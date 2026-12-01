@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T19:38:35.204Z",
+  "generatedAt": "2026-12-01T07:38:45.666Z",
   "args": {
     "top": 1000,
     "minStores": 2,
@@ -32,9 +32,9 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6684,
-    "removedRows": 1549,
-    "canonSkus": 2631,
+    "liveRows": 6696,
+    "removedRows": 1556,
+    "canonSkus": 2643,
     "outputCount": 1000
   },
   "rows": [
@@ -346,26 +346,26 @@
         "newdistrict": 58.79,
         "strath": 58.17,
         "tudor": 49.99,
-        "vessel": 45.99,
+        "vessel": 52.99,
         "vintage": 60.78
       },
       "representative": {
-        "name": "Victoria Distillers - Empress 1908 Gin",
-        "price": "$45.99",
-        "priceNum": 45.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "name": "Victoria Distillers Empress 1908 Indigo Gin 750 mL",
+        "price": "$49.99",
+        "priceNum": 49.99,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
         "skuRaw": "006968",
         "skuKey": "006968",
-        "url": "https://vesselliquor.com/products/victoria-distillers-empress-1908-gin-750-ml",
+        "url": "https://www.everythingwine.ca/victoria-distillers-empress-1908-gin-750-ml",
         "categoryLabel": "Gin",
-        "dbFile": "data/db/vessel__gin__679fac36.json"
+        "dbFile": "data/db/everythingwine__gin__c33de84b.json"
       },
       "cheapest": {
-        "price": "$45.99",
-        "priceNum": 45.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/victoria-distillers-empress-1908-gin-750-ml"
+        "price": "$49.99",
+        "priceNum": 49.99,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/victoria-distillers-empress-1908-gin-750-ml"
       }
     },
     {
@@ -476,6 +476,60 @@
         "priceNum": 44.79,
         "storeKey": "arc",
         "url": "https://kelownaharveyave.armstrong.coop/products/4591526-sheringham-seaside-gin"
+      }
+    },
+    {
+      "canonSku": "000042",
+      "storeCount": 12,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "liberty",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 23.29,
+        "bcl": 23.99,
+        "everythingwine": 23.99,
+        "gull": 23.8,
+        "highpointbws": 24.99,
+        "legacyliquor": 24.99,
+        "liquorwarehouse": 24.49,
+        "marquis": 25.99,
+        "newdistrict": 24.99,
+        "strath": 23.87,
+        "tudor": 22.99,
+        "vessel": 22.49
+      },
+      "representative": {
+        "name": "Canadian Club - Whisky",
+        "price": "$22.49",
+        "priceNum": 22.49,
+        "storeKey": "vessel",
+        "storeLabel": "Vessel Liquor",
+        "skuRaw": "766766",
+        "skuKey": "766766",
+        "url": "https://vesselliquor.com/products/canadian-club-whisky-750-ml",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+      },
+      "cheapest": {
+        "price": "$22.49",
+        "priceNum": 22.49,
+        "storeKey": "vessel",
+        "url": "https://vesselliquor.com/products/canadian-club-whisky-750-ml"
       }
     },
     {
@@ -746,59 +800,6 @@
         "priceNum": 45.99,
         "storeKey": "tudor",
         "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/rum/plantation-pineapple-ml-360"
-      }
-    },
-    {
-      "canonSku": "000042",
-      "storeCount": 11,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "strath",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 23.29,
-        "bcl": 23.99,
-        "everythingwine": 23.99,
-        "gull": 23.8,
-        "highpointbws": 24.99,
-        "legacyliquor": 24.99,
-        "liquorwarehouse": 24.49,
-        "marquis": 25.99,
-        "newdistrict": 24.99,
-        "tudor": 22.99,
-        "vessel": 22.49
-      },
-      "representative": {
-        "name": "Canadian Club - Whisky",
-        "price": "$22.49",
-        "priceNum": 22.49,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
-        "skuRaw": "766766",
-        "skuKey": "766766",
-        "url": "https://vesselliquor.com/products/canadian-club-whisky-750-ml",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
-      },
-      "cheapest": {
-        "price": "$22.49",
-        "priceNum": 22.49,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/canadian-club-whisky-750-ml"
       }
     },
     {
@@ -1255,7 +1256,7 @@
         "legacyliquor": 80.09,
         "liberty": 98.99,
         "marquis": 78.99,
-        "newdistrict": 76.29,
+        "newdistrict": 81.29,
         "tudor": 69.99,
         "vessel": 74.99
       },
@@ -1416,12 +1417,12 @@
         "newdistrict": 62.29,
         "strath": 61.65,
         "tudor": 59.99,
-        "vessel": 49.99
+        "vessel": 55.99
       },
       "representative": {
         "name": "Bumbu - The Original Rum",
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$55.99",
+        "priceNum": 55.99,
         "storeKey": "vessel",
         "storeLabel": "Vessel Liquor",
         "skuRaw": "281451",
@@ -1431,8 +1432,8 @@
         "dbFile": "data/db/vessel__rum-cane-spirit__f0a980b4.json"
       },
       "cheapest": {
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$55.99",
+        "priceNum": 55.99,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml"
       }
@@ -1838,7 +1839,7 @@
         "legacyliquor": 67.99,
         "liberty": 81.99,
         "marquis": 66.99,
-        "newdistrict": 62.99,
+        "newdistrict": 67.99,
         "tudor": 64.99,
         "vessel": 59.99
       },
@@ -2330,6 +2331,58 @@
       }
     },
     {
+      "canonSku": "105447",
+      "storeCount": 10,
+      "stores": [
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "arc",
+        "marquis",
+        "newdistrict",
+        "vintage"
+      ],
+      "storePrices": {
+        "bcl": 67.99,
+        "everythingwine": 74.99,
+        "gull": 69.99,
+        "highpointbws": 77.79,
+        "legacyliquor": 69.89,
+        "liberty": 91.99,
+        "liquorwarehouse": 82.99,
+        "strath": 88.31,
+        "tudor": 74.99,
+        "vessel": 69.99
+      },
+      "representative": {
+        "name": "JURA 12 YEAR OLD",
+        "price": "$67.99",
+        "priceNum": 67.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "772798",
+        "skuKey": "772798",
+        "url": "https://www.bcliquorstores.com/product/772798",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
+      },
+      "cheapest": {
+        "price": "$67.99",
+        "priceNum": 67.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/772798"
+      }
+    },
+    {
       "canonSku": "112400",
       "storeCount": 10,
       "stores": [
@@ -2464,25 +2517,25 @@
         "liquorwarehouse": 68.49,
         "strath": 70.78,
         "tudor": 66.99,
-        "vessel": 59.99
+        "vessel": 64.99
       },
       "representative": {
-        "name": "Bumbu - XO Rum",
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "name": "Bumbu XO Rum 750 mL",
+        "price": "$62.99",
+        "priceNum": 62.99,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
         "skuRaw": "185921",
         "skuKey": "185921",
-        "url": "https://vesselliquor.com/products/bumbu-xo-rum",
-        "categoryLabel": "Rum / Cane Spirit",
-        "dbFile": "data/db/vessel__rum-cane-spirit__f0a980b4.json"
+        "url": "https://www.everythingwine.ca/bumbu-xo-rum-750-ml",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/everythingwine__rum__e1373938.json"
       },
       "cheapest": {
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/bumbu-xo-rum"
+        "price": "$62.99",
+        "priceNum": 62.99,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/bumbu-xo-rum-750-ml"
       }
     },
     {
@@ -2587,58 +2640,6 @@
         "priceNum": 74.99,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/highland-park-12-year-old-single-malt-scotch-750-ml"
-      }
-    },
-    {
-      "canonSku": "243824",
-      "storeCount": 10,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "newdistrict",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "marquis",
-        "strath",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 153.89,
-        "bcl": 144.99,
-        "everythingwine": 154.99,
-        "gull": 149.75,
-        "highpointbws": 160.99,
-        "legacyliquor": 161.92,
-        "liquorwarehouse": 160,
-        "newdistrict": 164.99,
-        "tudor": 154.99,
-        "vessel": 139.99
-      },
-      "representative": {
-        "name": "Oban - 14 Year Old Single Malt Scotch",
-        "price": "$139.99",
-        "priceNum": 139.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
-        "skuRaw": "243824",
-        "skuKey": "243824",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
-      },
-      "cheapest": {
-        "price": "$139.99",
-        "priceNum": 139.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch"
       }
     },
     {
@@ -4130,57 +4131,6 @@
       }
     },
     {
-      "canonSku": "105447",
-      "storeCount": 9,
-      "stores": [
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "arc",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "vintage"
-      ],
-      "storePrices": {
-        "bcl": 67.99,
-        "everythingwine": 74.99,
-        "gull": 69.99,
-        "highpointbws": 77.79,
-        "legacyliquor": 69.89,
-        "liberty": 91.99,
-        "liquorwarehouse": 82.99,
-        "tudor": 74.99,
-        "vessel": 64.99
-      },
-      "representative": {
-        "name": "Isle of Jura - 12 Year Old Single Malt Scotch",
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
-        "skuRaw": "772798",
-        "skuKey": "772798",
-        "url": "https://vesselliquor.com/products/isle-of-jura-12-year-old-single-malt-scotch",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
-      },
-      "cheapest": {
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/isle-of-jura-12-year-old-single-malt-scotch"
-      }
-    },
-    {
       "canonSku": "123422",
       "storeCount": 9,
       "stores": [
@@ -4538,57 +4488,6 @@
       }
     },
     {
-      "canonSku": "199455",
-      "storeCount": 9,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "newdistrict",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "marquis",
-        "strath",
-        "tudor",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 32.39,
-        "bcl": 30.99,
-        "everythingwine": 32.99,
-        "gull": 35.3,
-        "highpointbws": 34.99,
-        "legacyliquor": 38.1,
-        "liquorwarehouse": 34.49,
-        "newdistrict": 35.29,
-        "vessel": 33.99
-      },
-      "representative": {
-        "name": "THE KRAKEN - BLACK SPICED RUM",
-        "price": "$30.99",
-        "priceNum": 30.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "677719",
-        "skuKey": "677719",
-        "url": "https://www.bcliquorstores.com/product/677719",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/bcl__rum__a3c59e55.json"
-      },
-      "cheapest": {
-        "price": "$30.99",
-        "priceNum": 30.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/677719"
-      }
-    },
-    {
       "canonSku": "210760",
       "storeCount": 9,
       "stores": [
@@ -4841,6 +4740,57 @@
         "priceNum": 109.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/238097"
+      }
+    },
+    {
+      "canonSku": "243824",
+      "storeCount": 9,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "liquorwarehouse",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "legacyliquor",
+        "liberty",
+        "marquis",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 153.89,
+        "bcl": 144.99,
+        "everythingwine": 154.99,
+        "gull": 149.75,
+        "highpointbws": 160.99,
+        "liquorwarehouse": 160,
+        "newdistrict": 164.99,
+        "tudor": 154.99,
+        "vessel": 139.99
+      },
+      "representative": {
+        "name": "Oban - 14 Year Old Single Malt Scotch",
+        "price": "$139.99",
+        "priceNum": 139.99,
+        "storeKey": "vessel",
+        "storeLabel": "Vessel Liquor",
+        "skuRaw": "243824",
+        "skuKey": "243824",
+        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+      },
+      "cheapest": {
+        "price": "$139.99",
+        "priceNum": 139.99,
+        "storeKey": "vessel",
+        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch"
       }
     },
     {
@@ -5147,57 +5097,6 @@
         "priceNum": 72.89,
         "storeKey": "arc",
         "url": "https://kelownaharveyave.armstrong.coop/products/5370677-the-wiseman-kentucky-straigt-bourbon"
-      }
-    },
-    {
-      "canonSku": "488236",
-      "storeCount": 9,
-      "stores": [
-        "everythingwine",
-        "gull",
-        "legacyliquor",
-        "liberty",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "arc",
-        "bcl",
-        "highpointbws",
-        "liquorwarehouse",
-        "vintage"
-      ],
-      "storePrices": {
-        "everythingwine": 93.98,
-        "gull": 89.45,
-        "legacyliquor": 97.99,
-        "liberty": 109.99,
-        "marquis": 108.99,
-        "newdistrict": 89.99,
-        "strath": 89.13,
-        "tudor": 89.99,
-        "vessel": 89.99
-      },
-      "representative": {
-        "name": "Shelter Point - Smoke Point",
-        "price": "$89.13",
-        "priceNum": 89.13,
-        "storeKey": "strath",
-        "storeLabel": "Strath Liquor",
-        "skuRaw": "488236",
-        "skuKey": "488236",
-        "url": "https://www.strathliquor.com/product/shelter-point-smoke-point/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
-      },
-      "cheapest": {
-        "price": "$89.13",
-        "priceNum": 89.13,
-        "storeKey": "strath",
-        "url": "https://www.strathliquor.com/product/shelter-point-smoke-point/"
       }
     },
     {
@@ -5536,25 +5435,25 @@
         "liquorwarehouse": 56.99,
         "newdistrict": 59.29,
         "tudor": 55.99,
-        "vessel": 49.99
+        "vessel": 54.99
       },
       "representative": {
-        "name": "Jameson - Irish Whiskey",
-        "price": "$49.99",
-        "priceNum": 49.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "name": "Jameson Distillery Irish Whiskey 1.14L",
+        "price": "$54.49",
+        "priceNum": 54.49,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
         "skuRaw": "928374",
         "skuKey": "928374",
-        "url": "https://vesselliquor.com/products/jameson-irish-whiskey-1140-ml",
+        "url": "https://www.everythingwine.ca/jameson-distillery-irish-whiskey-1-14l",
         "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
       },
       "cheapest": {
-        "price": "$49.99",
-        "priceNum": 49.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/jameson-irish-whiskey-1140-ml"
+        "price": "$54.49",
+        "priceNum": 54.49,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/jameson-distillery-irish-whiskey-1-14l"
       }
     },
     {
@@ -6317,17 +6216,17 @@
         "bcl",
         "gull",
         "highpointbws",
-        "legacyliquor",
         "liquorwarehouse",
         "newdistrict",
-        "tudor"
+        "tudor",
+        "vessel"
       ],
       "missingStores": [
         "everythingwine",
+        "legacyliquor",
         "liberty",
         "marquis",
         "strath",
-        "vessel",
         "vintage"
       ],
       "storePrices": {
@@ -6335,10 +6234,10 @@
         "bcl": 52.99,
         "gull": 57.1,
         "highpointbws": 57.99,
-        "legacyliquor": 59.91,
         "liquorwarehouse": 56.99,
         "newdistrict": 57.99,
-        "tudor": 54.99
+        "tudor": 54.99,
+        "vessel": 53.99
       },
       "representative": {
         "name": "BACARDI - SUPERIOR WHITE",
@@ -7460,6 +7359,56 @@
       }
     },
     {
+      "canonSku": "199455",
+      "storeCount": 8,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "newdistrict"
+      ],
+      "missingStores": [
+        "liberty",
+        "marquis",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 32.39,
+        "bcl": 30.99,
+        "everythingwine": 32.99,
+        "gull": 35.3,
+        "highpointbws": 34.99,
+        "legacyliquor": 38.1,
+        "liquorwarehouse": 34.49,
+        "newdistrict": 35.29
+      },
+      "representative": {
+        "name": "THE KRAKEN - BLACK SPICED RUM",
+        "price": "$30.99",
+        "priceNum": 30.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "677719",
+        "skuKey": "677719",
+        "url": "https://www.bcliquorstores.com/product/677719",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/bcl__rum__a3c59e55.json"
+      },
+      "cheapest": {
+        "price": "$30.99",
+        "priceNum": 30.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/677719"
+      }
+    },
+    {
       "canonSku": "207126",
       "storeCount": 8,
       "stores": [
@@ -7960,7 +7909,7 @@
       }
     },
     {
-      "canonSku": "367672",
+      "canonSku": "394984",
       "storeCount": 8,
       "stores": [
         "arc",
@@ -7968,45 +7917,45 @@
         "everythingwine",
         "gull",
         "highpointbws",
-        "legacyliquor",
+        "strath",
         "tudor",
         "vessel"
       ],
       "missingStores": [
+        "legacyliquor",
         "liberty",
         "liquorwarehouse",
         "marquis",
         "newdistrict",
-        "strath",
         "vintage"
       ],
       "storePrices": {
-        "arc": 33.99,
-        "bcl": 32.99,
-        "everythingwine": 34.99,
-        "gull": 33.85,
-        "highpointbws": 36.49,
-        "legacyliquor": 35.65,
-        "tudor": 34.99,
-        "vessel": 32.99
+        "arc": 73.99,
+        "bcl": 79.99,
+        "everythingwine": 99.99,
+        "gull": 98.99,
+        "highpointbws": 89.99,
+        "strath": 82.53,
+        "tudor": 99.99,
+        "vessel": 89.99
       },
       "representative": {
-        "name": "GOSLING'S - BLACK SEAL",
-        "price": "$32.99",
-        "priceNum": 32.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "367672",
-        "skuKey": "367672",
-        "url": "https://www.bcliquorstores.com/product/367672",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/bcl__rum__a3c59e55.json"
+        "name": "SUNTORY WORLD WHISKY AO",
+        "price": "$73.99",
+        "priceNum": 73.99,
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
+        "skuRaw": "394984",
+        "skuKey": "394984",
+        "url": "https://kelownaharveyave.armstrong.coop/products/5125890-suntory-world-whisky-ao",
+        "categoryLabel": "Spirits - Whiskey",
+        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
       },
       "cheapest": {
-        "price": "$32.99",
-        "priceNum": 32.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/367672"
+        "price": "$73.99",
+        "priceNum": 73.99,
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/5125890-suntory-world-whisky-ao"
       }
     },
     {
@@ -8357,6 +8306,56 @@
         "priceNum": 53.99,
         "storeKey": "gull",
         "url": "https://gullliquorstore.com/product/silkie-irish-whiskey-750m/"
+      }
+    },
+    {
+      "canonSku": "488236",
+      "storeCount": 8,
+      "stores": [
+        "everythingwine",
+        "gull",
+        "legacyliquor",
+        "liberty",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "arc",
+        "bcl",
+        "highpointbws",
+        "liquorwarehouse",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "everythingwine": 93.98,
+        "gull": 89.45,
+        "legacyliquor": 97.99,
+        "liberty": 109.99,
+        "marquis": 108.99,
+        "newdistrict": 89.99,
+        "tudor": 89.99,
+        "vessel": 89.99
+      },
+      "representative": {
+        "name": "Shelter Point Distillery – Smoke Point Single Malt 750ml",
+        "price": "$89.45",
+        "priceNum": 89.45,
+        "storeKey": "gull",
+        "storeLabel": "Gull Liquor",
+        "skuRaw": "488236",
+        "skuKey": "488236",
+        "url": "https://gullliquorstore.com/product/shelter-smoke-pt-3-750m/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
+      },
+      "cheapest": {
+        "price": "$89.45",
+        "priceNum": 89.45,
+        "storeKey": "gull",
+        "url": "https://gullliquorstore.com/product/shelter-smoke-pt-3-750m/"
       }
     },
     {
@@ -9007,6 +9006,56 @@
         "priceNum": 47.49,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/sheringham-distillery-beacon-gin-750-ml"
+      }
+    },
+    {
+      "canonSku": "956953",
+      "storeCount": 8,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "newdistrict",
+        "vessel"
+      ],
+      "missingStores": [
+        "bcl",
+        "liquorwarehouse",
+        "marquis",
+        "strath",
+        "tudor",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 75.19,
+        "everythingwine": 73.98,
+        "gull": 78.25,
+        "highpointbws": 82.79,
+        "legacyliquor": 85.99,
+        "liberty": 99.99,
+        "newdistrict": 78.29,
+        "vessel": 79.99
+      },
+      "representative": {
+        "name": "Okanagan Spirits BRBN (BC Bourbon-style) 750 mL",
+        "price": "$73.98",
+        "priceNum": 73.98,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
+        "skuRaw": "956953",
+        "skuKey": "956953",
+        "url": "https://www.everythingwine.ca/okanagan-spirits-brbn-bc-bourbon-style-750-ml",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
+      },
+      "cheapest": {
+        "price": "$73.98",
+        "priceNum": 73.98,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/okanagan-spirits-brbn-bc-bourbon-style-750-ml"
       }
     },
     {
@@ -10725,6 +10774,55 @@
       }
     },
     {
+      "canonSku": "367672",
+      "storeCount": 7,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 33.99,
+        "bcl": 32.99,
+        "everythingwine": 34.99,
+        "gull": 33.85,
+        "highpointbws": 36.49,
+        "tudor": 34.99,
+        "vessel": 32.99
+      },
+      "representative": {
+        "name": "GOSLING'S - BLACK SEAL",
+        "price": "$32.99",
+        "priceNum": 32.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "367672",
+        "skuKey": "367672",
+        "url": "https://www.bcliquorstores.com/product/367672",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/bcl__rum__a3c59e55.json"
+      },
+      "cheapest": {
+        "price": "$32.99",
+        "priceNum": 32.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/367672"
+      }
+    },
+    {
       "canonSku": "368456",
       "storeCount": 7,
       "stores": [
@@ -10869,55 +10967,6 @@
         "priceNum": 25.55,
         "storeKey": "gull",
         "url": "https://gullliquorstore.com/product/centennial-10yr-ltd-750m/"
-      }
-    },
-    {
-      "canonSku": "394984",
-      "storeCount": 7,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "strath",
-        "tudor"
-      ],
-      "missingStores": [
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 73.99,
-        "bcl": 79.99,
-        "everythingwine": 99.99,
-        "gull": 98.99,
-        "highpointbws": 89.99,
-        "strath": 82.53,
-        "tudor": 99.99
-      },
-      "representative": {
-        "name": "SUNTORY WORLD WHISKY AO",
-        "price": "$73.99",
-        "priceNum": 73.99,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "394984",
-        "skuKey": "394984",
-        "url": "https://kelownaharveyave.armstrong.coop/products/5125890-suntory-world-whisky-ao",
-        "categoryLabel": "Spirits - Whiskey",
-        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
-      },
-      "cheapest": {
-        "price": "$73.99",
-        "priceNum": 73.99,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/5125890-suntory-world-whisky-ao"
       }
     },
     {
@@ -11999,55 +12048,6 @@
       }
     },
     {
-      "canonSku": "956953",
-      "storeCount": 7,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "newdistrict"
-      ],
-      "missingStores": [
-        "bcl",
-        "liquorwarehouse",
-        "marquis",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 75.19,
-        "everythingwine": 73.98,
-        "gull": 78.25,
-        "highpointbws": 82.79,
-        "legacyliquor": 85.99,
-        "liberty": 99.99,
-        "newdistrict": 78.29
-      },
-      "representative": {
-        "name": "Okanagan Spirits BRBN (BC Bourbon-style) 750 mL",
-        "price": "$73.98",
-        "priceNum": 73.98,
-        "storeKey": "everythingwine",
-        "storeLabel": "Everything Wine",
-        "skuRaw": "956953",
-        "skuKey": "956953",
-        "url": "https://www.everythingwine.ca/okanagan-spirits-brbn-bc-bourbon-style-750-ml",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
-      },
-      "cheapest": {
-        "price": "$73.98",
-        "priceNum": 73.98,
-        "storeKey": "everythingwine",
-        "url": "https://www.everythingwine.ca/okanagan-spirits-brbn-bc-bourbon-style-750-ml"
-      }
-    },
-    {
       "canonSku": "000802",
       "storeCount": 6,
       "stores": [
@@ -12384,102 +12384,6 @@
       }
     },
     {
-      "canonSku": "012912",
-      "storeCount": 6,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "legacyliquor",
-        "tudor"
-      ],
-      "missingStores": [
-        "highpointbws",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 51.59,
-        "bcl": 48.99,
-        "everythingwine": 53.99,
-        "gull": 57.05,
-        "legacyliquor": 56.07,
-        "tudor": 53.99
-      },
-      "representative": {
-        "name": "GLENDALOUGH - DOUBLE BARREL",
-        "price": "$48.99",
-        "priceNum": 48.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "012912",
-        "skuKey": "012912",
-        "url": "https://www.bcliquorstores.com/product/12912",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
-      },
-      "cheapest": {
-        "price": "$48.99",
-        "priceNum": 48.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/12912"
-      }
-    },
-    {
-      "canonSku": "021758",
-      "storeCount": 6,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "missingStores": [
-        "bcl",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict"
-      ],
-      "storePrices": {
-        "arc": 182.59,
-        "everythingwine": 208.98,
-        "strath": 192.4,
-        "tudor": 209.99,
-        "vessel": 199.99,
-        "vintage": 179.04
-      },
-      "representative": {
-        "name": "ARDBEG CORRYVRECKAN",
-        "price": "$179.04",
-        "priceNum": 179.04,
-        "storeKey": "vintage",
-        "storeLabel": "Vintage Spirits",
-        "skuRaw": "021758",
-        "skuKey": "021758",
-        "url": "https://shop.vintagespirits.ca/products/4859198-ardbeg-corryvreckan",
-        "categoryLabel": "Single Malt Whisky",
-        "dbFile": "data/db/vintage__single-malt-whisky__aba80bb1.json"
-      },
-      "cheapest": {
-        "price": "$179.04",
-        "priceNum": 179.04,
-        "storeKey": "vintage",
-        "url": "https://shop.vintagespirits.ca/products/4859198-ardbeg-corryvreckan"
-      }
-    },
-    {
       "canonSku": "034637",
       "storeCount": 6,
       "stores": [
@@ -12506,12 +12410,12 @@
         "highpointbws": 57.49,
         "newdistrict": 57.29,
         "tudor": 54.49,
-        "vessel": 49.99
+        "vessel": 52.49
       },
       "representative": {
         "name": "Canadian Club - Whisky",
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$52.49",
+        "priceNum": 52.49,
         "storeKey": "vessel",
         "storeLabel": "Vessel Liquor",
         "skuRaw": "034637",
@@ -12521,8 +12425,8 @@
         "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
       },
       "cheapest": {
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$52.49",
+        "priceNum": 52.49,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/canadian-club-whisky-1750-ml"
       }
@@ -13130,12 +13034,12 @@
         "highpointbws": 64.49,
         "legacyliquor": 61.93,
         "tudor": 59.99,
-        "vessel": 49.99
+        "vessel": 54.99
       },
       "representative": {
         "name": "Tanqueray - Special Dry Gin",
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$54.99",
+        "priceNum": 54.99,
         "storeKey": "vessel",
         "storeLabel": "Vessel Liquor",
         "skuRaw": "096263",
@@ -13145,8 +13049,8 @@
         "dbFile": "data/db/vessel__gin__679fac36.json"
       },
       "cheapest": {
-        "price": "$49.99",
-        "priceNum": 49.99,
+        "price": "$54.99",
+        "priceNum": 54.99,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/tanqueray-special-dry-gin-1750-ml"
       }
@@ -15072,54 +14976,6 @@
       }
     },
     {
-      "canonSku": "411036",
-      "storeCount": 6,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "liberty",
-        "newdistrict",
-        "strath",
-        "tudor"
-      ],
-      "missingStores": [
-        "bcl",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "marquis",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 171.99,
-        "everythingwine": 185.98,
-        "liberty": 212.99,
-        "newdistrict": 182.99,
-        "strath": 175.87,
-        "tudor": 189.99
-      },
-      "representative": {
-        "name": "LAGAVULIN DISTILLERS EDITION 2022",
-        "price": "$171.99",
-        "priceNum": 171.99,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "411036",
-        "skuKey": "411036",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4589299-lagavulin-distillers-edition-2022",
-        "categoryLabel": "Spirits - Scotch",
-        "dbFile": "data/db/arc__spirits-scotch__8ee71bfb.json"
-      },
-      "cheapest": {
-        "price": "$171.99",
-        "priceNum": 171.99,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4589299-lagavulin-distillers-edition-2022"
-      }
-    },
-    {
       "canonSku": "412715",
       "storeCount": 6,
       "stores": [
@@ -16410,6 +16266,100 @@
       }
     },
     {
+      "canonSku": "012912",
+      "storeCount": 5,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "tudor"
+      ],
+      "missingStores": [
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 51.59,
+        "bcl": 48.99,
+        "everythingwine": 53.99,
+        "gull": 57.05,
+        "tudor": 53.99
+      },
+      "representative": {
+        "name": "GLENDALOUGH - DOUBLE BARREL",
+        "price": "$48.99",
+        "priceNum": 48.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "012912",
+        "skuKey": "012912",
+        "url": "https://www.bcliquorstores.com/product/12912",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
+      },
+      "cheapest": {
+        "price": "$48.99",
+        "priceNum": 48.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/12912"
+      }
+    },
+    {
+      "canonSku": "021758",
+      "storeCount": 5,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "missingStores": [
+        "bcl",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath"
+      ],
+      "storePrices": {
+        "arc": 182.59,
+        "everythingwine": 208.98,
+        "tudor": 209.99,
+        "vessel": 199.99,
+        "vintage": 179.04
+      },
+      "representative": {
+        "name": "ARDBEG CORRYVRECKAN",
+        "price": "$179.04",
+        "priceNum": 179.04,
+        "storeKey": "vintage",
+        "storeLabel": "Vintage Spirits",
+        "skuRaw": "021758",
+        "skuKey": "021758",
+        "url": "https://shop.vintagespirits.ca/products/4859198-ardbeg-corryvreckan",
+        "categoryLabel": "Single Malt Whisky",
+        "dbFile": "data/db/vintage__single-malt-whisky__aba80bb1.json"
+      },
+      "cheapest": {
+        "price": "$179.04",
+        "priceNum": 179.04,
+        "storeKey": "vintage",
+        "url": "https://shop.vintagespirits.ca/products/4859198-ardbeg-corryvreckan"
+      }
+    },
+    {
       "canonSku": "021949",
       "storeCount": 5,
       "stores": [
@@ -16642,53 +16592,6 @@
         "priceNum": 86.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/82628"
-      }
-    },
-    {
-      "canonSku": "093255",
-      "storeCount": 5,
-      "stores": [
-        "bcl",
-        "everythingwine",
-        "highpointbws",
-        "strath",
-        "tudor"
-      ],
-      "missingStores": [
-        "arc",
-        "gull",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "bcl": 68.97,
-        "everythingwine": 60.98,
-        "highpointbws": 58.29,
-        "strath": 57.3,
-        "tudor": 56.99
-      },
-      "representative": {
-        "name": "Matsui Hakuto Gin",
-        "price": "$56.99",
-        "priceNum": 56.99,
-        "storeKey": "tudor",
-        "storeLabel": "Tudor House",
-        "skuRaw": "093255",
-        "skuKey": "093255",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/matsui-hakuto-gin-ml-350",
-        "categoryLabel": "Gin",
-        "dbFile": "data/db/tudor__gin__26c75caf.json"
-      },
-      "cheapest": {
-        "price": "$56.99",
-        "priceNum": 56.99,
-        "storeKey": "tudor",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/matsui-hakuto-gin-ml-350"
       }
     },
     {
@@ -17516,25 +17419,25 @@
         "everythingwine": 69.99,
         "liberty": 99.99,
         "newdistrict": 96.49,
-        "vessel": 64.99
+        "vessel": 79.99
       },
       "representative": {
-        "name": "Old Pulteney - 12 Year Old Single Malt Scotch",
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "name": "Old Pulteney 12 Year Old Single Malt Scotch 750 mL",
+        "price": "$69.99",
+        "priceNum": 69.99,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
         "skuRaw": "132079",
         "skuKey": "132079",
-        "url": "https://vesselliquor.com/products/old-pulteney-12-year-old-single-malt-scotch",
+        "url": "https://www.everythingwine.ca/old-pulteney-12-year-old-single-malt-scotch-700-ml",
         "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
       },
       "cheapest": {
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/old-pulteney-12-year-old-single-malt-scotch"
+        "price": "$69.99",
+        "priceNum": 69.99,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/old-pulteney-12-year-old-single-malt-scotch-700-ml"
       }
     },
     {
@@ -17639,7 +17542,7 @@
         "gull",
         "legacyliquor",
         "liberty",
-        "vessel"
+        "strath"
       ],
       "missingStores": [
         "bcl",
@@ -17648,8 +17551,8 @@
         "liquorwarehouse",
         "marquis",
         "newdistrict",
-        "strath",
         "tudor",
+        "vessel",
         "vintage"
       ],
       "storePrices": {
@@ -17657,7 +17560,7 @@
         "gull": 91.99,
         "legacyliquor": 104.46,
         "liberty": 119.99,
-        "vessel": 99.99
+        "strath": 94.92
       },
       "representative": {
         "name": "SONS OF WHEATED RYE – 750M",
@@ -18854,6 +18757,53 @@
       }
     },
     {
+      "canonSku": "330665",
+      "storeCount": 5,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "gull",
+        "strath",
+        "tudor"
+      ],
+      "missingStores": [
+        "bcl",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 147.59,
+        "everythingwine": 153.98,
+        "gull": 149.99,
+        "strath": 91.22,
+        "tudor": 149.99
+      },
+      "representative": {
+        "name": "Kilchoman - Small Batch 2023 Edition",
+        "price": "$91.22",
+        "priceNum": 91.22,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "330665",
+        "skuKey": "330665",
+        "url": "https://www.strathliquor.com/product/kilchoman-small-batch-2023-edition/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$91.22",
+        "priceNum": 91.22,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/kilchoman-small-batch-2023-edition/"
+      }
+    },
+    {
       "canonSku": "335901",
       "storeCount": 5,
       "stores": [
@@ -19462,6 +19412,53 @@
         "priceNum": 76.74,
         "storeKey": "strath",
         "url": "https://www.strathliquor.com/product/jura-caribbean-rum-cask/"
+      }
+    },
+    {
+      "canonSku": "411036",
+      "storeCount": 5,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "liberty",
+        "newdistrict",
+        "tudor"
+      ],
+      "missingStores": [
+        "bcl",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "marquis",
+        "strath",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 171.99,
+        "everythingwine": 185.98,
+        "liberty": 212.99,
+        "newdistrict": 182.99,
+        "tudor": 189.99
+      },
+      "representative": {
+        "name": "LAGAVULIN DISTILLERS EDITION 2022",
+        "price": "$171.99",
+        "priceNum": 171.99,
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
+        "skuRaw": "411036",
+        "skuKey": "411036",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4589299-lagavulin-distillers-edition-2022",
+        "categoryLabel": "Spirits - Scotch",
+        "dbFile": "data/db/arc__spirits-scotch__8ee71bfb.json"
+      },
+      "cheapest": {
+        "price": "$171.99",
+        "priceNum": 171.99,
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4589299-lagavulin-distillers-edition-2022"
       }
     },
     {
@@ -21012,6 +21009,52 @@
       }
     },
     {
+      "canonSku": "009845",
+      "storeCount": 4,
+      "stores": [
+        "arc",
+        "bcl",
+        "highpointbws",
+        "vessel"
+      ],
+      "missingStores": [
+        "everythingwine",
+        "gull",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 20.19,
+        "bcl": 20.49,
+        "highpointbws": 21.99,
+        "vessel": 21.99
+      },
+      "representative": {
+        "name": "THE KRAKEN BLACK SPICED RUM 375ML",
+        "price": "$20.19",
+        "priceNum": 20.19,
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
+        "skuRaw": "677727",
+        "skuKey": "677727",
+        "url": "https://kelownaharveyave.armstrong.coop/products/5362736-the-kraken-black-spiced-rum-375ml",
+        "categoryLabel": "Spirits - Rum",
+        "dbFile": "data/db/arc__spirits-rum__2be006d7.json"
+      },
+      "cheapest": {
+        "price": "$20.19",
+        "priceNum": 20.19,
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/5362736-the-kraken-black-spiced-rum-375ml"
+      }
+    },
+    {
       "canonSku": "010102",
       "storeCount": 4,
       "stores": [
@@ -21515,6 +21558,52 @@
         "priceNum": 99.49,
         "storeKey": "arc",
         "url": "https://kelownaharveyave.armstrong.coop/products/4763881-ok-spirits-blk-brbn"
+      }
+    },
+    {
+      "canonSku": "093255",
+      "storeCount": 4,
+      "stores": [
+        "bcl",
+        "everythingwine",
+        "highpointbws",
+        "tudor"
+      ],
+      "missingStores": [
+        "arc",
+        "gull",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "bcl": 68.97,
+        "everythingwine": 60.98,
+        "highpointbws": 58.29,
+        "tudor": 56.99
+      },
+      "representative": {
+        "name": "Matsui Hakuto Gin",
+        "price": "$56.99",
+        "priceNum": 56.99,
+        "storeKey": "tudor",
+        "storeLabel": "Tudor House",
+        "skuRaw": "093255",
+        "skuKey": "093255",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/matsui-hakuto-gin-ml-350",
+        "categoryLabel": "Gin",
+        "dbFile": "data/db/tudor__gin__26c75caf.json"
+      },
+      "cheapest": {
+        "price": "$56.99",
+        "priceNum": 56.99,
+        "storeKey": "tudor",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/matsui-hakuto-gin-ml-350"
       }
     },
     {
@@ -22343,52 +22432,6 @@
         "priceNum": 71.69,
         "storeKey": "arc",
         "url": "https://kelownaharveyave.armstrong.coop/products/4586226-merser-and-co-rum"
-      }
-    },
-    {
-      "canonSku": "113606",
-      "storeCount": 4,
-      "stores": [
-        "arc",
-        "bcl",
-        "legacyliquor",
-        "strath"
-      ],
-      "missingStores": [
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 44.99,
-        "bcl": 39.99,
-        "legacyliquor": 50.34,
-        "strath": 47.83
-      },
-      "representative": {
-        "name": "ALBERTA PREMIUM - BATCH 10 LEGACY RESERVE",
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "304715",
-        "skuKey": "304715",
-        "url": "https://www.bcliquorstores.com/product/304715",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
-      },
-      "cheapest": {
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/304715"
       }
     },
     {
@@ -24735,98 +24778,6 @@
         "priceNum": 65.99,
         "storeKey": "gull",
         "url": "https://gullliquorstore.com/product/macleans-nose-blended-whisky-700ml/"
-      }
-    },
-    {
-      "canonSku": "330665",
-      "storeCount": 4,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "gull",
-        "tudor"
-      ],
-      "missingStores": [
-        "bcl",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 147.59,
-        "everythingwine": 153.98,
-        "gull": 149.99,
-        "tudor": 149.99
-      },
-      "representative": {
-        "name": "KILCHOMAN SMALL BATCH 2023",
-        "price": "$147.59",
-        "priceNum": 147.59,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "330665",
-        "skuKey": "330665",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4588349-kilchoman-small-batch-2023",
-        "categoryLabel": "Spirits - Scotch",
-        "dbFile": "data/db/arc__spirits-scotch__8ee71bfb.json"
-      },
-      "cheapest": {
-        "price": "$147.59",
-        "priceNum": 147.59,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4588349-kilchoman-small-batch-2023"
-      }
-    },
-    {
-      "canonSku": "356025",
-      "storeCount": 4,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "highpointbws",
-        "liquorwarehouse"
-      ],
-      "missingStores": [
-        "bcl",
-        "gull",
-        "legacyliquor",
-        "liberty",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 78.99,
-        "everythingwine": 83.98,
-        "highpointbws": 84.99,
-        "liquorwarehouse": 85.99
-      },
-      "representative": {
-        "name": "RABBIT HOLE HEIGOLD",
-        "price": "$78.99",
-        "priceNum": 78.99,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "356025",
-        "skuKey": "356025",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4588638-rabbit-hole-heigold",
-        "categoryLabel": "Spirits - Whiskey",
-        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
-      },
-      "cheapest": {
-        "price": "$78.99",
-        "priceNum": 78.99,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4588638-rabbit-hole-heigold"
       }
     },
     {
@@ -27900,51 +27851,6 @@
       }
     },
     {
-      "canonSku": "009845",
-      "storeCount": 3,
-      "stores": [
-        "arc",
-        "bcl",
-        "highpointbws"
-      ],
-      "missingStores": [
-        "everythingwine",
-        "gull",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 20.19,
-        "bcl": 20.49,
-        "highpointbws": 21.99
-      },
-      "representative": {
-        "name": "THE KRAKEN BLACK SPICED RUM 375ML",
-        "price": "$20.19",
-        "priceNum": 20.19,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "677727",
-        "skuKey": "677727",
-        "url": "https://kelownaharveyave.armstrong.coop/products/5362736-the-kraken-black-spiced-rum-375ml",
-        "categoryLabel": "Spirits - Rum",
-        "dbFile": "data/db/arc__spirits-rum__2be006d7.json"
-      },
-      "cheapest": {
-        "price": "$20.19",
-        "priceNum": 20.19,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/5362736-the-kraken-black-spiced-rum-375ml"
-      }
-    },
-    {
       "canonSku": "010643",
       "storeCount": 3,
       "stores": [
@@ -30060,6 +29966,51 @@
       }
     },
     {
+      "canonSku": "113606",
+      "storeCount": 3,
+      "stores": [
+        "arc",
+        "bcl",
+        "legacyliquor"
+      ],
+      "missingStores": [
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 44.99,
+        "bcl": 39.99,
+        "legacyliquor": 50.34
+      },
+      "representative": {
+        "name": "ALBERTA PREMIUM - BATCH 10 LEGACY RESERVE",
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "304715",
+        "skuKey": "304715",
+        "url": "https://www.bcliquorstores.com/product/304715",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
+      },
+      "cheapest": {
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/304715"
+      }
+    },
+    {
       "canonSku": "114900",
       "storeCount": 3,
       "stores": [
@@ -31272,6 +31223,51 @@
         "priceNum": 64.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/137136"
+      }
+    },
+    {
+      "canonSku": "137284",
+      "storeCount": 3,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "strath"
+      ],
+      "missingStores": [
+        "bcl",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 166.59,
+        "everythingwine": 178.98,
+        "strath": 147.74
+      },
+      "representative": {
+        "name": "Kilchoman - 11 Year 100% Islay Sherry Cask Matured",
+        "price": "$147.74",
+        "priceNum": 147.74,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "667926",
+        "skuKey": "667926",
+        "url": "https://www.strathliquor.com/product/kilchoman-11-year-100-islay-sherry-cask-matured/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$147.74",
+        "priceNum": 147.74,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/kilchoman-11-year-100-islay-sherry-cask-matured/"
       }
     },
     {
@@ -34380,6 +34376,51 @@
       }
     },
     {
+      "canonSku": "330660",
+      "storeCount": 3,
+      "stores": [
+        "legacyliquor",
+        "strath",
+        "tudor"
+      ],
+      "missingStores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "legacyliquor": 209.93,
+        "strath": 139.04,
+        "tudor": 199.99
+      },
+      "representative": {
+        "name": "Kilchoman - Fino Sherry Matured",
+        "price": "$139.04",
+        "priceNum": 139.04,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "330660",
+        "skuKey": "330660",
+        "url": "https://www.strathliquor.com/product/kilchoman-fino-sherry-matured/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$139.04",
+        "priceNum": 139.04,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/kilchoman-fino-sherry-matured/"
+      }
+    },
+    {
       "canonSku": "330934",
       "storeCount": 3,
       "stores": [
@@ -34872,6 +34913,51 @@
         "priceNum": 105.49,
         "storeKey": "highpointbws",
         "url": "https://shop.highpointbws.com/products/4512106-turntable-smokin-riff"
+      }
+    },
+    {
+      "canonSku": "356025",
+      "storeCount": 3,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "highpointbws"
+      ],
+      "missingStores": [
+        "bcl",
+        "gull",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 78.99,
+        "everythingwine": 83.98,
+        "highpointbws": 84.99
+      },
+      "representative": {
+        "name": "RABBIT HOLE HEIGOLD",
+        "price": "$78.99",
+        "priceNum": 78.99,
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
+        "skuRaw": "356025",
+        "skuKey": "356025",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4588638-rabbit-hole-heigold",
+        "categoryLabel": "Spirits - Whiskey",
+        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
+      },
+      "cheapest": {
+        "price": "$78.99",
+        "priceNum": 78.99,
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4588638-rabbit-hole-heigold"
       }
     },
     {
@@ -35502,6 +35588,51 @@
         "priceNum": 165.13,
         "storeKey": "strath",
         "url": "https://www.strathliquor.com/product/reservoir-distillery-wheat-whiskey/"
+      }
+    },
+    {
+      "canonSku": "390509",
+      "storeCount": 3,
+      "stores": [
+        "arc",
+        "highpointbws",
+        "strath"
+      ],
+      "missingStores": [
+        "bcl",
+        "everythingwine",
+        "gull",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 86.19,
+        "highpointbws": 89.29,
+        "strath": 56.92
+      },
+      "representative": {
+        "name": "Dublin City - Single Malt Irish Whiskey",
+        "price": "$56.92",
+        "priceNum": 56.92,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "390509",
+        "skuKey": "390509",
+        "url": "https://www.strathliquor.com/product/dublin-city-single-malt-irish-whiskey/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$56.92",
+        "priceNum": 56.92,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/dublin-city-single-malt-irish-whiskey/"
       }
     },
     {
@@ -38250,51 +38381,6 @@
       }
     },
     {
-      "canonSku": "732418",
-      "storeCount": 3,
-      "stores": [
-        "gull",
-        "highpointbws",
-        "strath"
-      ],
-      "missingStores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "gull": 86.99,
-        "highpointbws": 92.99,
-        "strath": 88.31
-      },
-      "representative": {
-        "name": "BEST COAST 1972 – 750M",
-        "price": "$86.99",
-        "priceNum": 86.99,
-        "storeKey": "gull",
-        "storeLabel": "Gull Liquor",
-        "skuRaw": "732418",
-        "skuKey": "732418",
-        "url": "https://gullliquorstore.com/product/best-coast-1972-750m/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
-      },
-      "cheapest": {
-        "price": "$86.99",
-        "priceNum": 86.99,
-        "storeKey": "gull",
-        "url": "https://gullliquorstore.com/product/best-coast-1972-750m/"
-      }
-    },
-    {
       "canonSku": "755778",
       "storeCount": 3,
       "stores": [
@@ -38562,51 +38648,6 @@
         "priceNum": 80.98,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/loch-lomond-12-year-old-single-malt-whisky-700-ml"
-      }
-    },
-    {
-      "canonSku": "848200",
-      "storeCount": 3,
-      "stores": [
-        "bcl",
-        "marquis",
-        "tudor"
-      ],
-      "missingStores": [
-        "arc",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "newdistrict",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "bcl": 115.99,
-        "marquis": 119.99,
-        "tudor": 129.99
-      },
-      "representative": {
-        "name": "ARDBEG - ESCAPE GIFT PACK",
-        "price": "$115.99",
-        "priceNum": 115.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "848200",
-        "skuKey": "848200",
-        "url": "https://www.bcliquorstores.com/product/848200",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
-      },
-      "cheapest": {
-        "price": "$115.99",
-        "priceNum": 115.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/848200"
       }
     },
     {
@@ -42746,50 +42787,6 @@
       }
     },
     {
-      "canonSku": "130050",
-      "storeCount": 2,
-      "stores": [
-        "legacyliquor",
-        "strath"
-      ],
-      "missingStores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "legacyliquor": 217.3,
-        "strath": 217.3
-      },
-      "representative": {
-        "name": "SMWS 59.95 - The Candlemaker's Workshop | 1 x 700ML",
-        "price": "$217.30",
-        "priceNum": 217.3,
-        "storeKey": "legacyliquor",
-        "storeLabel": "Legacy Liquor",
-        "skuRaw": "659081",
-        "skuKey": "659081",
-        "url": "https://www.legacyliquorstore.com/product/spirits/smws-59-95-the-candlemakers-workshop-1-x-700ml",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/legacyliquor__whisky__6231543b.json"
-      },
-      "cheapest": {
-        "price": "$217.30",
-        "priceNum": 217.3,
-        "storeKey": "legacyliquor",
-        "url": "https://www.legacyliquorstore.com/product/spirits/smws-59-95-the-candlemakers-workshop-1-x-700ml"
-      }
-    },
-    {
       "canonSku": "131101",
       "storeCount": 2,
       "stores": [
@@ -43032,12 +43029,12 @@
       ],
       "storePrices": {
         "everythingwine": 110.98,
-        "strath": 104.83
+        "strath": 99.31
       },
       "representative": {
         "name": "Living Souls - Blended Scotch 15 Year Batch #2",
-        "price": "$104.83",
-        "priceNum": 104.83,
+        "price": "$99.31",
+        "priceNum": 99.31,
         "storeKey": "strath",
         "storeLabel": "Strath Liquor",
         "skuRaw": "687041",
@@ -43047,8 +43044,8 @@
         "dbFile": "data/db/strath__whisky__76f5cf5a.json"
       },
       "cheapest": {
-        "price": "$104.83",
-        "priceNum": 104.83,
+        "price": "$99.31",
+        "priceNum": 99.31,
         "storeKey": "strath",
         "url": "https://www.strathliquor.com/product/living-souls-blended-scotch-15-year-batch-2/"
       }
@@ -44858,50 +44855,6 @@
       }
     },
     {
-      "canonSku": "330660",
-      "storeCount": 2,
-      "stores": [
-        "legacyliquor",
-        "tudor"
-      ],
-      "missingStores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "legacyliquor": 209.93,
-        "tudor": 199.99
-      },
-      "representative": {
-        "name": "Kilchoman Fino Sherr",
-        "price": "$199.99",
-        "priceNum": 199.99,
-        "storeKey": "tudor",
-        "storeLabel": "Tudor House",
-        "skuRaw": "330660",
-        "skuKey": "330660",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/kilchoman-fino-sherr-ml-420",
-        "categoryLabel": "Scotch Selections",
-        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
-      },
-      "cheapest": {
-        "price": "$199.99",
-        "priceNum": 199.99,
-        "storeKey": "tudor",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/kilchoman-fino-sherr-ml-420"
-      }
-    },
-    {
       "canonSku": "331472",
       "storeCount": 2,
       "stores": [
@@ -45427,50 +45380,6 @@
         "priceNum": 186.98,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/reservoir-distillery-founders-100-corn-bourbon-whiskey-750ml"
-      }
-    },
-    {
-      "canonSku": "390509",
-      "storeCount": 2,
-      "stores": [
-        "arc",
-        "highpointbws"
-      ],
-      "missingStores": [
-        "bcl",
-        "everythingwine",
-        "gull",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 86.19,
-        "highpointbws": 89.29
-      },
-      "representative": {
-        "name": "DUBLIN CITY SINGLE MALT IRISH WHISKEY",
-        "price": "$86.19",
-        "priceNum": 86.19,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "390509",
-        "skuKey": "390509",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4589003-dublin-city-single-malt-irish-whiskey",
-        "categoryLabel": "Spirits - Whiskey",
-        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
-      },
-      "cheapest": {
-        "price": "$86.19",
-        "priceNum": 86.19,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4589003-dublin-city-single-malt-irish-whiskey"
       }
     },
     {
@@ -46618,6 +46527,50 @@
       }
     },
     {
+      "canonSku": "732418",
+      "storeCount": 2,
+      "stores": [
+        "gull",
+        "highpointbws"
+      ],
+      "missingStores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "gull": 86.99,
+        "highpointbws": 92.99
+      },
+      "representative": {
+        "name": "BEST COAST 1972 – 750M",
+        "price": "$86.99",
+        "priceNum": 86.99,
+        "storeKey": "gull",
+        "storeLabel": "Gull Liquor",
+        "skuRaw": "732418",
+        "skuKey": "732418",
+        "url": "https://gullliquorstore.com/product/best-coast-1972-750m/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
+      },
+      "cheapest": {
+        "price": "$86.99",
+        "priceNum": 86.99,
+        "storeKey": "gull",
+        "url": "https://gullliquorstore.com/product/best-coast-1972-750m/"
+      }
+    },
+    {
       "canonSku": "737239",
       "storeCount": 2,
       "stores": [
@@ -46791,6 +46744,50 @@
         "priceNum": 33.79,
         "storeKey": "arc",
         "url": "https://kelownaharveyave.armstrong.coop/products/4814227-captain-morgan-bold"
+      }
+    },
+    {
+      "canonSku": "848200",
+      "storeCount": 2,
+      "stores": [
+        "bcl",
+        "tudor"
+      ],
+      "missingStores": [
+        "arc",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "bcl": 115.99,
+        "tudor": 129.99
+      },
+      "representative": {
+        "name": "ARDBEG - ESCAPE GIFT PACK",
+        "price": "$115.99",
+        "priceNum": 115.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "848200",
+        "skuKey": "848200",
+        "url": "https://www.bcliquorstores.com/product/848200",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
+      },
+      "cheapest": {
+        "price": "$115.99",
+        "priceNum": 115.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/848200"
       }
     }
   ]
