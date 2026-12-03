@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T07:38:42.173Z",
+  "generatedAt": "2026-12-03T19:38:32.892Z",
   "args": {
     "top": 250,
     "minStores": 2,
@@ -32,8 +32,8 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6695,
-    "removedRows": 1563,
+    "liveRows": 6694,
+    "removedRows": 1565,
     "canonSkus": 2638,
     "outputCount": 250
   },
@@ -1196,7 +1196,7 @@
         "vintage"
       ],
       "storePrices": {
-        "arc": 72.79,
+        "arc": 64.99,
         "bcl": 64.99,
         "everythingwine": 74.99,
         "gull": 73.99,
@@ -1209,22 +1209,22 @@
         "vessel": 64.99
       },
       "representative": {
-        "name": "BENROMACH - 10 YEARS OLD",
+        "name": "BENROMACH 10YO",
         "price": "$64.99",
         "priceNum": 64.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
         "skuRaw": "074548",
         "skuKey": "074548",
-        "url": "https://www.bcliquorstores.com/product/74548",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
+        "url": "https://kelownaharveyave.armstrong.coop/products/4614856-benromach-10yo",
+        "categoryLabel": "Spirits - Scotch",
+        "dbFile": "data/db/arc__spirits-scotch__8ee71bfb.json"
       },
       "cheapest": {
         "price": "$64.99",
         "priceNum": 64.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/74548"
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4614856-benromach-10yo"
       }
     },
     {
@@ -4512,7 +4512,7 @@
         "vintage"
       ],
       "storePrices": {
-        "arc": 31.99,
+        "arc": 29.99,
         "bcl": 29.49,
         "everythingwine": 30.99,
         "gull": 31.99,
@@ -4845,6 +4845,57 @@
         "priceNum": 109.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/238097"
+      }
+    },
+    {
+      "canonSku": "258137",
+      "storeCount": 9,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "legacyliquor",
+        "liberty",
+        "marquis",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "gull",
+        "highpointbws",
+        "liquorwarehouse",
+        "newdistrict",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 163.79,
+        "bcl": 168.99,
+        "everythingwine": 168.99,
+        "legacyliquor": 183.79,
+        "liberty": 165.99,
+        "marquis": 170.99,
+        "strath": 158.53,
+        "tudor": 179.99,
+        "vessel": 169.99
+      },
+      "representative": {
+        "name": "Redbreast - 15 Year",
+        "price": "$158.53",
+        "priceNum": 158.53,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "258137",
+        "skuKey": "258137",
+        "url": "https://www.strathliquor.com/product/redbreast-15-year/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$158.53",
+        "priceNum": 158.53,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/redbreast-15-year/"
       }
     },
     {
@@ -6690,7 +6741,7 @@
         "legacyliquor": 93.04,
         "liquorwarehouse": 92.99,
         "strath": 88.31,
-        "tudor": 80.99,
+        "tudor": 88.99,
         "vessel": 84.99
       },
       "representative": {
@@ -7613,56 +7664,6 @@
       }
     },
     {
-      "canonSku": "258137",
-      "storeCount": 8,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "legacyliquor",
-        "liberty",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "gull",
-        "highpointbws",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 163.79,
-        "bcl": 168.99,
-        "everythingwine": 168.99,
-        "legacyliquor": 183.79,
-        "liberty": 165.99,
-        "strath": 158.53,
-        "tudor": 179.99,
-        "vessel": 169.99
-      },
-      "representative": {
-        "name": "Redbreast - 15 Year",
-        "price": "$158.53",
-        "priceNum": 158.53,
-        "storeKey": "strath",
-        "storeLabel": "Strath Liquor",
-        "skuRaw": "258137",
-        "skuKey": "258137",
-        "url": "https://www.strathliquor.com/product/redbreast-15-year/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
-      },
-      "cheapest": {
-        "price": "$158.53",
-        "priceNum": 158.53,
-        "storeKey": "strath",
-        "url": "https://www.strathliquor.com/product/redbreast-15-year/"
-      }
-    },
-    {
       "canonSku": "271338",
       "storeCount": 8,
       "stores": [
@@ -8210,6 +8211,56 @@
         "priceNum": 73.99,
         "storeKey": "gull",
         "url": "https://gullliquorstore.com/product/glendronach-09-10-yr-700m/"
+      }
+    },
+    {
+      "canonSku": "438580",
+      "storeCount": 8,
+      "stores": [
+        "bcl",
+        "everythingwine",
+        "highpointbws",
+        "legacyliquor",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "arc",
+        "gull",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "vintage"
+      ],
+      "storePrices": {
+        "bcl": 89.99,
+        "everythingwine": 89.99,
+        "highpointbws": 96.99,
+        "legacyliquor": 93.59,
+        "newdistrict": 96.99,
+        "strath": 86.01,
+        "tudor": 89.99,
+        "vessel": 86.99
+      },
+      "representative": {
+        "name": "Nikka - Coffey Grain Whisky",
+        "price": "$86.01",
+        "priceNum": 86.01,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "438580",
+        "skuKey": "438580",
+        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$86.01",
+        "priceNum": 86.01,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/"
       }
     },
     {
@@ -9674,7 +9725,7 @@
         "everythingwine": 67.99,
         "gull": 64.99,
         "legacyliquor": 77.16,
-        "tudor": 67.99,
+        "tudor": 74.99,
         "vessel": 69.99
       },
       "representative": {
@@ -10017,7 +10068,7 @@
         "gull": 52.5,
         "highpointbws": 70.99,
         "legacyliquor": 74.95,
-        "tudor": 56.99,
+        "tudor": 61.99,
         "vessel": 57.99
       },
       "representative": {
@@ -10282,55 +10333,6 @@
         "priceNum": 39.99,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/sipsmith-london-dry-gin-750-ml"
-      }
-    },
-    {
-      "canonSku": "438580",
-      "storeCount": 7,
-      "stores": [
-        "bcl",
-        "everythingwine",
-        "highpointbws",
-        "legacyliquor",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "arc",
-        "gull",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vintage"
-      ],
-      "storePrices": {
-        "bcl": 89.99,
-        "everythingwine": 89.99,
-        "highpointbws": 96.99,
-        "legacyliquor": 93.59,
-        "strath": 86.01,
-        "tudor": 89.99,
-        "vessel": 86.99
-      },
-      "representative": {
-        "name": "Nikka - Coffey Grain Whisky",
-        "price": "$86.01",
-        "priceNum": 86.01,
-        "storeKey": "strath",
-        "storeLabel": "Strath Liquor",
-        "skuRaw": "438580",
-        "skuKey": "438580",
-        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
-      },
-      "cheapest": {
-        "price": "$86.01",
-        "priceNum": 86.01,
-        "storeKey": "strath",
-        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/"
       }
     },
     {

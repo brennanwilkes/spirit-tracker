@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T07:38:42.470Z",
+  "generatedAt": "2026-12-03T19:38:33.132Z",
   "args": {
     "top": 1000,
     "minStores": 2,
@@ -32,8 +32,8 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6695,
-    "removedRows": 1563,
+    "liveRows": 6694,
+    "removedRows": 1565,
     "canonSkus": 2638,
     "outputCount": 1000
   },
@@ -1196,7 +1196,7 @@
         "vintage"
       ],
       "storePrices": {
-        "arc": 72.79,
+        "arc": 64.99,
         "bcl": 64.99,
         "everythingwine": 74.99,
         "gull": 73.99,
@@ -1209,22 +1209,22 @@
         "vessel": 64.99
       },
       "representative": {
-        "name": "BENROMACH - 10 YEARS OLD",
+        "name": "BENROMACH 10YO",
         "price": "$64.99",
         "priceNum": 64.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
         "skuRaw": "074548",
         "skuKey": "074548",
-        "url": "https://www.bcliquorstores.com/product/74548",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
+        "url": "https://kelownaharveyave.armstrong.coop/products/4614856-benromach-10yo",
+        "categoryLabel": "Spirits - Scotch",
+        "dbFile": "data/db/arc__spirits-scotch__8ee71bfb.json"
       },
       "cheapest": {
         "price": "$64.99",
         "priceNum": 64.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/74548"
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4614856-benromach-10yo"
       }
     },
     {
@@ -4512,7 +4512,7 @@
         "vintage"
       ],
       "storePrices": {
-        "arc": 31.99,
+        "arc": 29.99,
         "bcl": 29.49,
         "everythingwine": 30.99,
         "gull": 31.99,
@@ -4845,6 +4845,57 @@
         "priceNum": 109.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/238097"
+      }
+    },
+    {
+      "canonSku": "258137",
+      "storeCount": 9,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "legacyliquor",
+        "liberty",
+        "marquis",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "gull",
+        "highpointbws",
+        "liquorwarehouse",
+        "newdistrict",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 163.79,
+        "bcl": 168.99,
+        "everythingwine": 168.99,
+        "legacyliquor": 183.79,
+        "liberty": 165.99,
+        "marquis": 170.99,
+        "strath": 158.53,
+        "tudor": 179.99,
+        "vessel": 169.99
+      },
+      "representative": {
+        "name": "Redbreast - 15 Year",
+        "price": "$158.53",
+        "priceNum": 158.53,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "258137",
+        "skuKey": "258137",
+        "url": "https://www.strathliquor.com/product/redbreast-15-year/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$158.53",
+        "priceNum": 158.53,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/redbreast-15-year/"
       }
     },
     {
@@ -6690,7 +6741,7 @@
         "legacyliquor": 93.04,
         "liquorwarehouse": 92.99,
         "strath": 88.31,
-        "tudor": 80.99,
+        "tudor": 88.99,
         "vessel": 84.99
       },
       "representative": {
@@ -7613,56 +7664,6 @@
       }
     },
     {
-      "canonSku": "258137",
-      "storeCount": 8,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "legacyliquor",
-        "liberty",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "gull",
-        "highpointbws",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 163.79,
-        "bcl": 168.99,
-        "everythingwine": 168.99,
-        "legacyliquor": 183.79,
-        "liberty": 165.99,
-        "strath": 158.53,
-        "tudor": 179.99,
-        "vessel": 169.99
-      },
-      "representative": {
-        "name": "Redbreast - 15 Year",
-        "price": "$158.53",
-        "priceNum": 158.53,
-        "storeKey": "strath",
-        "storeLabel": "Strath Liquor",
-        "skuRaw": "258137",
-        "skuKey": "258137",
-        "url": "https://www.strathliquor.com/product/redbreast-15-year/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
-      },
-      "cheapest": {
-        "price": "$158.53",
-        "priceNum": 158.53,
-        "storeKey": "strath",
-        "url": "https://www.strathliquor.com/product/redbreast-15-year/"
-      }
-    },
-    {
       "canonSku": "271338",
       "storeCount": 8,
       "stores": [
@@ -8210,6 +8211,56 @@
         "priceNum": 73.99,
         "storeKey": "gull",
         "url": "https://gullliquorstore.com/product/glendronach-09-10-yr-700m/"
+      }
+    },
+    {
+      "canonSku": "438580",
+      "storeCount": 8,
+      "stores": [
+        "bcl",
+        "everythingwine",
+        "highpointbws",
+        "legacyliquor",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "arc",
+        "gull",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "vintage"
+      ],
+      "storePrices": {
+        "bcl": 89.99,
+        "everythingwine": 89.99,
+        "highpointbws": 96.99,
+        "legacyliquor": 93.59,
+        "newdistrict": 96.99,
+        "strath": 86.01,
+        "tudor": 89.99,
+        "vessel": 86.99
+      },
+      "representative": {
+        "name": "Nikka - Coffey Grain Whisky",
+        "price": "$86.01",
+        "priceNum": 86.01,
+        "storeKey": "strath",
+        "storeLabel": "Strath Liquor",
+        "skuRaw": "438580",
+        "skuKey": "438580",
+        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
+      },
+      "cheapest": {
+        "price": "$86.01",
+        "priceNum": 86.01,
+        "storeKey": "strath",
+        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/"
       }
     },
     {
@@ -9772,7 +9823,7 @@
         "everythingwine": 67.99,
         "gull": 64.99,
         "legacyliquor": 77.16,
-        "tudor": 67.99,
+        "tudor": 74.99,
         "vessel": 69.99
       },
       "representative": {
@@ -9822,7 +9873,7 @@
         "gull": 43.99,
         "liquorwarehouse": 52.99,
         "strath": 52.79,
-        "tudor": 45.99
+        "tudor": 50.99
       },
       "representative": {
         "name": "BOWMORE 9 YEAR – 750M",
@@ -10262,7 +10313,7 @@
         "gull": 52.5,
         "highpointbws": 70.99,
         "legacyliquor": 74.95,
-        "tudor": 56.99,
+        "tudor": 61.99,
         "vessel": 57.99
       },
       "representative": {
@@ -10821,55 +10872,6 @@
         "priceNum": 45.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/416894"
-      }
-    },
-    {
-      "canonSku": "438580",
-      "storeCount": 7,
-      "stores": [
-        "bcl",
-        "everythingwine",
-        "highpointbws",
-        "legacyliquor",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "arc",
-        "gull",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vintage"
-      ],
-      "storePrices": {
-        "bcl": 89.99,
-        "everythingwine": 89.99,
-        "highpointbws": 96.99,
-        "legacyliquor": 93.59,
-        "strath": 86.01,
-        "tudor": 89.99,
-        "vessel": 86.99
-      },
-      "representative": {
-        "name": "Nikka - Coffey Grain Whisky",
-        "price": "$86.01",
-        "priceNum": 86.01,
-        "storeKey": "strath",
-        "storeLabel": "Strath Liquor",
-        "skuRaw": "438580",
-        "skuKey": "438580",
-        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/strath__whisky__76f5cf5a.json"
-      },
-      "cheapest": {
-        "price": "$86.01",
-        "priceNum": 86.01,
-        "storeKey": "strath",
-        "url": "https://www.strathliquor.com/product/nikka-coffey-grain-whisky/"
       }
     },
     {
@@ -14615,7 +14617,7 @@
         "everythingwine": 99.99,
         "highpointbws": 118.99,
         "newdistrict": 118.29,
-        "tudor": 99.99,
+        "tudor": 110.99,
         "vessel": 104.99
       },
       "representative": {
@@ -15623,7 +15625,7 @@
         "everythingwine": 52.99,
         "gull": 48.99,
         "legacyliquor": 66.76,
-        "tudor": 52.99,
+        "tudor": 59.99,
         "vessel": 55.99
       },
       "representative": {
@@ -18733,7 +18735,7 @@
         "everythingwine": 153.98,
         "gull": 149.99,
         "strath": 91.22,
-        "tudor": 149.99
+        "tudor": 159.99
       },
       "representative": {
         "name": "Kilchoman - Small Batch 2023 Edition",
@@ -20444,53 +20446,6 @@
         "priceNum": 66.99,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/689139"
-      }
-    },
-    {
-      "canonSku": "710296",
-      "storeCount": 5,
-      "stores": [
-        "arc",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "tudor"
-      ],
-      "missingStores": [
-        "bcl",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 82.49,
-        "everythingwine": 93.98,
-        "gull": 89.2,
-        "highpointbws": 77.29,
-        "tudor": 89.99
-      },
-      "representative": {
-        "name": "ZAYA GRAN RESERVA",
-        "price": "$77.29",
-        "priceNum": 77.29,
-        "storeKey": "highpointbws",
-        "storeLabel": "High Point BWS",
-        "skuRaw": "916718",
-        "skuKey": "916718",
-        "url": "https://shop.highpointbws.com/products/2705318-zaya-gran-reserva",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/highpointbws__rum__e2679cf6.json"
-      },
-      "cheapest": {
-        "price": "$77.29",
-        "priceNum": 77.29,
-        "storeKey": "highpointbws",
-        "url": "https://shop.highpointbws.com/products/2705318-zaya-gran-reserva"
       }
     },
     {
@@ -27079,6 +27034,52 @@
       }
     },
     {
+      "canonSku": "710296",
+      "storeCount": 4,
+      "stores": [
+        "arc",
+        "everythingwine",
+        "gull",
+        "highpointbws"
+      ],
+      "missingStores": [
+        "bcl",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 82.49,
+        "everythingwine": 93.98,
+        "gull": 89.2,
+        "highpointbws": 77.29
+      },
+      "representative": {
+        "name": "ZAYA GRAN RESERVA",
+        "price": "$77.29",
+        "priceNum": 77.29,
+        "storeKey": "highpointbws",
+        "storeLabel": "High Point BWS",
+        "skuRaw": "916718",
+        "skuKey": "916718",
+        "url": "https://shop.highpointbws.com/products/2705318-zaya-gran-reserva",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/highpointbws__rum__e2679cf6.json"
+      },
+      "cheapest": {
+        "price": "$77.29",
+        "priceNum": 77.29,
+        "storeKey": "highpointbws",
+        "url": "https://shop.highpointbws.com/products/2705318-zaya-gran-reserva"
+      }
+    },
+    {
       "canonSku": "713759",
       "storeCount": 4,
       "stores": [
@@ -27241,7 +27242,7 @@
         "arc": 143.49,
         "bcl": 171.97,
         "gull": 184.99,
-        "tudor": 164.99
+        "tudor": 184.99
       },
       "representative": {
         "name": "HIGHLAND PARK 15 YO",
@@ -31383,7 +31384,7 @@
         "vintage"
       ],
       "storePrices": {
-        "arc": 76.99,
+        "arc": 69.99,
         "gull": 68.5,
         "strath": 81.65
       },
@@ -32375,25 +32376,25 @@
       "storePrices": {
         "bcl": 144.99,
         "legacyliquor": 150.8,
-        "tudor": 139.49
+        "tudor": 144.99
       },
       "representative": {
-        "name": "GLENLIVET FOUNDER'S RESERVE 1.75L",
-        "price": "$139.49",
-        "priceNum": 139.49,
-        "storeKey": "tudor",
-        "storeLabel": "Tudor House",
+        "name": "GLENLIVET - FOUNDER'S RESERVE SCOTCH WHISKY",
+        "price": "$144.99",
+        "priceNum": 144.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
         "skuRaw": "168992",
         "skuKey": "168992",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/glenlivet-founders-l-420?variant=168992",
-        "categoryLabel": "Scotch Selections",
-        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
+        "url": "https://www.bcliquorstores.com/product/168992",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
       },
       "cheapest": {
-        "price": "$139.49",
-        "priceNum": 139.49,
-        "storeKey": "tudor",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/glenlivet-founders-l-420?variant=168992"
+        "price": "$144.99",
+        "priceNum": 144.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/168992"
       }
     },
     {
@@ -33275,12 +33276,12 @@
       "storePrices": {
         "everythingwine": 73.98,
         "legacyliquor": 77.19,
-        "tudor": 65.99
+        "tudor": 69.99
       },
       "representative": {
         "name": "Glen Moray Classic",
-        "price": "$65.99",
-        "priceNum": 65.99,
+        "price": "$69.99",
+        "priceNum": 69.99,
         "storeKey": "tudor",
         "storeLabel": "Tudor House",
         "skuRaw": "221742",
@@ -33290,8 +33291,8 @@
         "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
       },
       "cheapest": {
-        "price": "$65.99",
-        "priceNum": 65.99,
+        "price": "$69.99",
+        "priceNum": 69.99,
         "storeKey": "tudor",
         "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/glen-moray-classic-ml-420"
       }
@@ -34130,25 +34131,25 @@
       "storePrices": {
         "bcl": 219.99,
         "legacyliquor": 229.92,
-        "tudor": 199.99
+        "tudor": 219.99
       },
       "representative": {
         "name": "GLENMORANGIE - 18 YEAR OLD",
-        "price": "$199.99",
-        "priceNum": 199.99,
-        "storeKey": "tudor",
-        "storeLabel": "Tudor House",
+        "price": "$219.99",
+        "priceNum": 219.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
         "skuRaw": "285734",
         "skuKey": "285734",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/glenmorangie-18yr-ml-420",
-        "categoryLabel": "Scotch Selections",
-        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
+        "url": "https://www.bcliquorstores.com/product/285734",
+        "categoryLabel": "Whisky / Whiskey",
+        "dbFile": "data/db/bcl__whisky__28758adc.json"
       },
       "cheapest": {
-        "price": "$199.99",
-        "priceNum": 199.99,
-        "storeKey": "tudor",
-        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/glenmorangie-18yr-ml-420"
+        "price": "$219.99",
+        "priceNum": 219.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/285734"
       }
     },
     {
