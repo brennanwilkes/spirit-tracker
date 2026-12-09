@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T02:22:32.042Z",
+  "generatedAt": "2026-12-09T07:42:35.327Z",
   "args": {
     "top": 50,
     "minStores": 2,
@@ -32,8 +32,8 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6694,
-    "removedRows": 1611,
+    "liveRows": 6693,
+    "removedRows": 1612,
     "canonSkus": 2638,
     "outputCount": 50
   },
@@ -291,7 +291,7 @@
         "marquis": 54.99,
         "newdistrict": 56.99,
         "strath": 57.74,
-        "tudor": 53.99,
+        "tudor": 48.99,
         "vessel": 49.99
       },
       "representative": {
@@ -940,7 +940,7 @@
         "liquorwarehouse": 27.49,
         "marquis": 30.99,
         "newdistrict": 30.29,
-        "tudor": 28.49,
+        "tudor": 25.99,
         "vessel": 26.99
       },
       "representative": {
@@ -1046,7 +1046,7 @@
         "liberty": 149.99,
         "liquorwarehouse": 111.99,
         "strath": 108.96,
-        "tudor": 111.99,
+        "tudor": 104.99,
         "vessel": 104.99
       },
       "representative": {
@@ -2437,6 +2437,58 @@
       }
     },
     {
+      "canonSku": "243824",
+      "storeCount": 10,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "liberty",
+        "marquis",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 153.89,
+        "bcl": 144.99,
+        "everythingwine": 154.99,
+        "gull": 149.75,
+        "highpointbws": 160.99,
+        "legacyliquor": 159.16,
+        "liquorwarehouse": 160,
+        "newdistrict": 164.99,
+        "tudor": 144.99,
+        "vessel": 139.99
+      },
+      "representative": {
+        "name": "Oban - 14 Year Old Single Malt Scotch",
+        "price": "$139.99",
+        "priceNum": 139.99,
+        "storeKey": "vessel",
+        "storeLabel": "Vessel Liquor",
+        "skuRaw": "243824",
+        "skuKey": "243824",
+        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+      },
+      "cheapest": {
+        "price": "$139.99",
+        "priceNum": 139.99,
+        "storeKey": "vessel",
+        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch"
+      }
+    },
+    {
       "canonSku": "249680",
       "storeCount": 10,
       "stores": [
@@ -2465,7 +2517,7 @@
         "highpointbws": 121.79,
         "legacyliquor": 132.99,
         "liquorwarehouse": 122.99,
-        "tudor": 120.99,
+        "tudor": 110.99,
         "vessel": 109.99,
         "vintage": 133.83
       },
@@ -2640,57 +2692,6 @@
         "priceNum": 124.97,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/125930"
-      }
-    },
-    {
-      "canonSku": "243824",
-      "storeCount": 9,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "liquorwarehouse",
-        "newdistrict",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "legacyliquor",
-        "liberty",
-        "marquis",
-        "strath",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 153.89,
-        "bcl": 144.99,
-        "everythingwine": 154.99,
-        "gull": 149.75,
-        "highpointbws": 160.99,
-        "liquorwarehouse": 160,
-        "newdistrict": 164.99,
-        "tudor": 154.99,
-        "vessel": 139.99
-      },
-      "representative": {
-        "name": "Oban - 14 Year Old Single Malt Scotch",
-        "price": "$139.99",
-        "priceNum": 139.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
-        "skuRaw": "243824",
-        "skuKey": "243824",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
-      },
-      "cheapest": {
-        "price": "$139.99",
-        "priceNum": 139.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch"
       }
     }
   ]
