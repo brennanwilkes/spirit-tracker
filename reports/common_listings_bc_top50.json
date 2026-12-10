@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T07:38:54.364Z",
+  "generatedAt": "2026-12-10T19:38:54.584Z",
   "args": {
     "top": 50,
     "minStores": 2,
@@ -32,9 +32,9 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6701,
-    "removedRows": 1607,
-    "canonSkus": 2640,
+    "liveRows": 6717,
+    "removedRows": 1606,
+    "canonSkus": 2647,
     "outputCount": 50
   },
   "rows": [
@@ -291,26 +291,26 @@
         "marquis": 54.99,
         "newdistrict": 56.99,
         "strath": 57.74,
-        "tudor": 48.99,
+        "tudor": 45.99,
         "vessel": 49.99
       },
       "representative": {
-        "name": "TANQUERAY - NO. TEN BATCH DISTILLED",
-        "price": "$48.99",
-        "priceNum": 48.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
+        "name": "Tanqueray #10 Batch",
+        "price": "$45.99",
+        "priceNum": 45.99,
+        "storeKey": "tudor",
+        "storeLabel": "Tudor House",
         "skuRaw": "600163",
         "skuKey": "600163",
-        "url": "https://www.bcliquorstores.com/product/600163",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/tanqueray-10-batch-ml-350",
         "categoryLabel": "Gin",
-        "dbFile": "data/db/bcl__gin__bc2504fb.json"
+        "dbFile": "data/db/tudor__gin__26c75caf.json"
       },
       "cheapest": {
-        "price": "$48.99",
-        "priceNum": 48.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/600163"
+        "price": "$45.99",
+        "priceNum": 45.99,
+        "storeKey": "tudor",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/gin/tanqueray-10-batch-ml-350"
       }
     },
     {
@@ -1099,26 +1099,26 @@
         "liquorwarehouse": 65.99,
         "marquis": 67.99,
         "newdistrict": 69.79,
-        "tudor": 62.99,
+        "tudor": 59.99,
         "vessel": 63.99
       },
       "representative": {
         "name": "JOHNNIE WALKER - 12 YEAR OLD BLACK LABEL",
-        "price": "$62.99",
-        "priceNum": 62.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "tudor",
+        "storeLabel": "Tudor House",
         "skuRaw": "007880",
         "skuKey": "007880",
-        "url": "https://www.bcliquorstores.com/product/7880",
-        "categoryLabel": "Whisky / Whiskey",
-        "dbFile": "data/db/bcl__whisky__28758adc.json"
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/johnnie-walker-black-ml-420",
+        "categoryLabel": "Scotch Selections",
+        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
       },
       "cheapest": {
-        "price": "$62.99",
-        "priceNum": 62.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/7880"
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "tudor",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/johnnie-walker-black-ml-420"
       }
     },
     {
@@ -1360,7 +1360,7 @@
         "everythingwine": 79.99,
         "gull": 79.99,
         "highpointbws": 90.49,
-        "legacyliquor": 88.13,
+        "legacyliquor": 81.12,
         "liquorwarehouse": 89.99,
         "marquis": 82.99,
         "strath": 79.22,
@@ -1861,6 +1861,59 @@
         "priceNum": 97.99,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/lagavulin-8yr-old-scotch-whisky-750-ml"
+      }
+    },
+    {
+      "canonSku": "780196",
+      "storeCount": 11,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "liquorwarehouse",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 59.99,
+        "bcl": 59.99,
+        "everythingwine": 64.99,
+        "gull": 60.7,
+        "highpointbws": 70.99,
+        "legacyliquor": 67.99,
+        "liberty": 81.99,
+        "marquis": 66.99,
+        "newdistrict": 62.99,
+        "tudor": 64.99,
+        "vessel": 59.99
+      },
+      "representative": {
+        "name": "TOKI SUNTORY WHISKY",
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "arc",
+        "storeLabel": "ARC Liquor",
+        "skuRaw": "855445",
+        "skuKey": "855445",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4591789-toki-suntory-whisky",
+        "categoryLabel": "Spirits - Whiskey",
+        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
+      },
+      "cheapest": {
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "arc",
+        "url": "https://kelownaharveyave.armstrong.coop/products/4591789-toki-suntory-whisky"
       }
     },
     {
@@ -2413,26 +2466,26 @@
         "legacyliquor": 159.16,
         "liquorwarehouse": 160,
         "newdistrict": 164.99,
-        "tudor": 144.99,
+        "tudor": 139.99,
         "vessel": 139.99
       },
       "representative": {
-        "name": "Oban - 14 Year Old Single Malt Scotch",
+        "name": "OBAN - 14 YEAR OLD",
         "price": "$139.99",
         "priceNum": 139.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "storeKey": "tudor",
+        "storeLabel": "Tudor House",
         "skuRaw": "243824",
         "skuKey": "243824",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/oban-14-yr-old-ml-420",
+        "categoryLabel": "Scotch Selections",
+        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
       },
       "cheapest": {
         "price": "$139.99",
         "priceNum": 139.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/oban-14-year-old-single-malt-scotch"
+        "storeKey": "tudor",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/oban-14-yr-old-ml-420"
       }
     },
     {
@@ -2464,27 +2517,27 @@
         "highpointbws": 121.79,
         "legacyliquor": 132.99,
         "liquorwarehouse": 118.99,
-        "tudor": 110.99,
+        "tudor": 105.99,
         "vessel": 109.99,
         "vintage": 133.83
       },
       "representative": {
-        "name": "Talisker - 10 Year Old Single Malt Scotch",
-        "price": "$109.99",
-        "priceNum": 109.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
+        "name": "TALISKER - 10 YEAR OLD",
+        "price": "$105.99",
+        "priceNum": 105.99,
+        "storeKey": "tudor",
+        "storeLabel": "Tudor House",
         "skuRaw": "249680",
         "skuKey": "249680",
-        "url": "https://vesselliquor.com/products/talisker-10-year-old-single-malt-scotch",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/vessel__whisky__7e17ce4d.json"
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/talisker-10yr-ml-420",
+        "categoryLabel": "Scotch Selections",
+        "dbFile": "data/db/tudor__scotch-selections__8bb414e6.json"
       },
       "cheapest": {
-        "price": "$109.99",
-        "priceNum": 109.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/talisker-10-year-old-single-malt-scotch"
+        "price": "$105.99",
+        "priceNum": 105.99,
+        "storeKey": "tudor",
+        "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/talisker-10yr-ml-420"
       }
     },
     {
@@ -2537,58 +2590,6 @@
         "priceNum": 28.99,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/jp-wiser-s-10-year-old-canadian-whisky-750-ml"
-      }
-    },
-    {
-      "canonSku": "780196",
-      "storeCount": 10,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "marquis",
-        "newdistrict",
-        "tudor"
-      ],
-      "missingStores": [
-        "liquorwarehouse",
-        "strath",
-        "vessel",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 59.99,
-        "bcl": 59.99,
-        "everythingwine": 64.99,
-        "gull": 60.7,
-        "highpointbws": 70.99,
-        "legacyliquor": 67.99,
-        "liberty": 81.99,
-        "marquis": 66.99,
-        "newdistrict": 62.99,
-        "tudor": 64.99
-      },
-      "representative": {
-        "name": "TOKI SUNTORY WHISKY",
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "arc",
-        "storeLabel": "ARC Liquor",
-        "skuRaw": "855445",
-        "skuKey": "855445",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4591789-toki-suntory-whisky",
-        "categoryLabel": "Spirits - Whiskey",
-        "dbFile": "data/db/arc__spirits-whiskey__9d67b1dc.json"
-      },
-      "cheapest": {
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "arc",
-        "url": "https://kelownaharveyave.armstrong.coop/products/4591789-toki-suntory-whisky"
       }
     },
     {
