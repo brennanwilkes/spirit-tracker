@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T07:38:32.236Z",
+  "generatedAt": "2026-12-12T19:39:06.186Z",
   "args": {
     "top": 50,
     "minStores": 2,
@@ -32,9 +32,9 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6698,
-    "removedRows": 1630,
-    "canonSkus": 2644,
+    "liveRows": 6702,
+    "removedRows": 1631,
+    "canonSkus": 2647,
     "outputCount": 50
   },
   "rows": [
@@ -803,60 +803,6 @@
       }
     },
     {
-      "canonSku": "326223",
-      "storeCount": 12,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "marquis",
-        "strath",
-        "tudor",
-        "vessel",
-        "vintage"
-      ],
-      "missingStores": [
-        "liquorwarehouse",
-        "newdistrict"
-      ],
-      "storePrices": {
-        "arc": 39.19,
-        "bcl": 37.99,
-        "everythingwine": 40.99,
-        "gull": 42.85,
-        "highpointbws": 43.79,
-        "legacyliquor": 42.28,
-        "liberty": 43.99,
-        "marquis": 41.99,
-        "strath": 43.39,
-        "tudor": 40.99,
-        "vessel": 37.99,
-        "vintage": 40.78
-      },
-      "representative": {
-        "name": "WRAY AND NEPHEW OVERPROOF",
-        "price": "$37.99",
-        "priceNum": 37.99,
-        "storeKey": "bcl",
-        "storeLabel": "BCL",
-        "skuRaw": "326223",
-        "skuKey": "326223",
-        "url": "https://www.bcliquorstores.com/product/326223",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/bcl__rum__a3c59e55.json"
-      },
-      "cheapest": {
-        "price": "$37.99",
-        "priceNum": 37.99,
-        "storeKey": "bcl",
-        "url": "https://www.bcliquorstores.com/product/326223"
-      }
-    },
-    {
       "canonSku": "000570",
       "storeCount": 11,
       "stores": [
@@ -1440,59 +1386,6 @@
       }
     },
     {
-      "canonSku": "148788",
-      "storeCount": 11,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "marquis",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 57.99,
-        "bcl": 56.99,
-        "everythingwine": 59.99,
-        "gull": 58.55,
-        "highpointbws": 64.99,
-        "legacyliquor": 63.81,
-        "liquorwarehouse": 60.99,
-        "newdistrict": 62.29,
-        "strath": 61.65,
-        "tudor": 59.99,
-        "vessel": 55.99
-      },
-      "representative": {
-        "name": "Bumbu - The Original Rum",
-        "price": "$55.99",
-        "priceNum": 55.99,
-        "storeKey": "vessel",
-        "storeLabel": "Vessel Liquor",
-        "skuRaw": "281451",
-        "skuKey": "281451",
-        "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml",
-        "categoryLabel": "Rum / Cane Spirit",
-        "dbFile": "data/db/vessel__rum-cane-spirit__f0a980b4.json"
-      },
-      "cheapest": {
-        "price": "$55.99",
-        "priceNum": 55.99,
-        "storeKey": "vessel",
-        "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml"
-      }
-    },
-    {
       "canonSku": "177808",
       "storeCount": 11,
       "stores": [
@@ -1543,6 +1436,59 @@
         "priceNum": 28.49,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/appleton-estate-signature-blend-amber-rum-750-ml"
+      }
+    },
+    {
+      "canonSku": "326223",
+      "storeCount": 11,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "marquis",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "missingStores": [
+        "liberty",
+        "liquorwarehouse",
+        "newdistrict"
+      ],
+      "storePrices": {
+        "arc": 39.19,
+        "bcl": 37.99,
+        "everythingwine": 40.99,
+        "gull": 42.85,
+        "highpointbws": 43.79,
+        "legacyliquor": 42.28,
+        "marquis": 41.99,
+        "strath": 43.39,
+        "tudor": 40.99,
+        "vessel": 37.99,
+        "vintage": 40.78
+      },
+      "representative": {
+        "name": "WRAY AND NEPHEW OVERPROOF",
+        "price": "$37.99",
+        "priceNum": 37.99,
+        "storeKey": "bcl",
+        "storeLabel": "BCL",
+        "skuRaw": "326223",
+        "skuKey": "326223",
+        "url": "https://www.bcliquorstores.com/product/326223",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/bcl__rum__a3c59e55.json"
+      },
+      "cheapest": {
+        "price": "$37.99",
+        "priceNum": 37.99,
+        "storeKey": "bcl",
+        "url": "https://www.bcliquorstores.com/product/326223"
       }
     },
     {
@@ -2225,6 +2171,58 @@
         "priceNum": 109.99,
         "storeKey": "tudor",
         "url": "https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/scotch-selections/dalmore-12-year-ml-420"
+      }
+    },
+    {
+      "canonSku": "148788",
+      "storeCount": 10,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "newdistrict",
+        "strath",
+        "vessel"
+      ],
+      "missingStores": [
+        "liberty",
+        "marquis",
+        "tudor",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 57.99,
+        "bcl": 56.99,
+        "everythingwine": 59.99,
+        "gull": 58.55,
+        "highpointbws": 64.99,
+        "legacyliquor": 63.81,
+        "liquorwarehouse": 60.99,
+        "newdistrict": 62.29,
+        "strath": 61.65,
+        "vessel": 55.99
+      },
+      "representative": {
+        "name": "Bumbu - The Original Rum",
+        "price": "$55.99",
+        "priceNum": 55.99,
+        "storeKey": "vessel",
+        "storeLabel": "Vessel Liquor",
+        "skuRaw": "281451",
+        "skuKey": "281451",
+        "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml",
+        "categoryLabel": "Rum / Cane Spirit",
+        "dbFile": "data/db/vessel__rum-cane-spirit__f0a980b4.json"
+      },
+      "cheapest": {
+        "price": "$55.99",
+        "priceNum": 55.99,
+        "storeKey": "vessel",
+        "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml"
       }
     },
     {
