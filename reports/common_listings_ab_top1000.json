@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T19:39:08.715Z",
+  "generatedAt": "2026-12-13T07:38:51.498Z",
   "args": {
     "top": 1000,
     "minStores": 2,
@@ -40,15 +40,15 @@
     "zyn"
   ],
   "totals": {
-    "liveRows": 18620,
-    "removedRows": 9911,
-    "canonSkus": 5972,
+    "liveRows": 18617,
+    "removedRows": 9918,
+    "canonSkus": 5969,
     "outputCount": 1000
   },
   "rows": [
     {
       "canonSku": "605063",
-      "storeCount": 18,
+      "storeCount": 19,
       "stores": [
         "bsw",
         "canadianliquor",
@@ -66,13 +66,13 @@
         "sierrasprings",
         "silversprings",
         "vinearts",
+        "whiskydrop",
         "wineandbeyond",
         "zyn"
       ],
       "missingStores": [
         "elbowliquor",
         "highlander",
-        "whiskydrop",
         "willowpark"
       ],
       "storePrices": {
@@ -92,6 +92,7 @@
         "sierrasprings": 40.99,
         "silversprings": 46.52,
         "vinearts": 47.99,
+        "whiskydrop": 49,
         "wineandbeyond": 43.99,
         "zyn": 41.99
       },
@@ -245,6 +246,72 @@
         "priceNum": 40.99,
         "storeKey": "bsw",
         "url": "https://www.bswliquor.com/products/empress-1908-gin-1"
+      }
+    },
+    {
+      "canonSku": "133963",
+      "storeCount": 16,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "coop",
+        "highlander",
+        "kegncork",
+        "lime",
+        "liquorama",
+        "maltsandgrains",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "whiskydrop",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "colordevino",
+        "craftcellars",
+        "elbowliquor",
+        "kwm",
+        "rmwsb",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 59.99,
+        "canadianliquor": 61.66,
+        "clbspirits": 72.35,
+        "coop": 84.99,
+        "highlander": 84.99,
+        "kegncork": 79.96,
+        "lime": 69.99,
+        "liquorama": 74.99,
+        "maltsandgrains": 87.42,
+        "sherbrooke": 79.12,
+        "sierrasprings": 66.99,
+        "silversprings": 69.85,
+        "vinearts": 81.87,
+        "whiskydrop": 85,
+        "wineandbeyond": 78.99,
+        "zyn": 67
+      },
+      "representative": {
+        "name": "Angel's Envy Kentucky Straight Bourbon",
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "847170",
+        "skuKey": "847170",
+        "url": "https://www.bswliquor.com/products/angels-envy-bourbon-3",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/bsw__whisky__917b42d2.json"
+      },
+      "cheapest": {
+        "price": "$59.99",
+        "priceNum": 59.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/angels-envy-bourbon-3"
       }
     },
     {
@@ -443,72 +510,6 @@
         "priceNum": 35.99,
         "storeKey": "sierrasprings",
         "url": "https://sierraspringsliquor.ca/shop/american-whiskey/bourbon/wild-turkey-101-750ml-50-5/"
-      }
-    },
-    {
-      "canonSku": "325993",
-      "storeCount": 16,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "coop",
-        "craftcellars",
-        "kegncork",
-        "kwm",
-        "lime",
-        "liquorama",
-        "maltsandgrains",
-        "sherbrooke",
-        "sierrasprings",
-        "vinearts",
-        "whiskydrop",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "colordevino",
-        "elbowliquor",
-        "highlander",
-        "rmwsb",
-        "silversprings",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 99.99,
-        "canadianliquor": 99.88,
-        "clbspirits": 95.99,
-        "coop": 109.99,
-        "craftcellars": 84.99,
-        "kegncork": 110.96,
-        "kwm": 112.99,
-        "lime": 99.89,
-        "liquorama": 99.99,
-        "maltsandgrains": 86.94,
-        "sherbrooke": 112.52,
-        "sierrasprings": 92.99,
-        "vinearts": 111.49,
-        "whiskydrop": 105,
-        "wineandbeyond": 97.99,
-        "zyn": 113
-      },
-      "representative": {
-        "name": "Bookers Small Batch Bourbon 2026-01E",
-        "price": "$84.99",
-        "priceNum": 84.99,
-        "storeKey": "craftcellars",
-        "storeLabel": "Craft Cellars",
-        "skuRaw": "325993",
-        "skuKey": "325993",
-        "url": "https://craftcellars.ca/products/booker-s-small-batch-bourbon",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/craftcellars__whisky__649b2052.json"
-      },
-      "cheapest": {
-        "price": "$84.99",
-        "priceNum": 84.99,
-        "storeKey": "craftcellars",
-        "url": "https://craftcellars.ca/products/booker-s-small-batch-bourbon"
       }
     },
     {
@@ -841,71 +842,6 @@
       }
     },
     {
-      "canonSku": "133963",
-      "storeCount": 15,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "coop",
-        "highlander",
-        "kegncork",
-        "lime",
-        "liquorama",
-        "maltsandgrains",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "colordevino",
-        "craftcellars",
-        "elbowliquor",
-        "kwm",
-        "rmwsb",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 59.99,
-        "canadianliquor": 61.66,
-        "clbspirits": 72.35,
-        "coop": 84.99,
-        "highlander": 84.99,
-        "kegncork": 79.96,
-        "lime": 69.99,
-        "liquorama": 74.99,
-        "maltsandgrains": 87.42,
-        "sherbrooke": 79.12,
-        "sierrasprings": 66.99,
-        "silversprings": 69.85,
-        "vinearts": 81.87,
-        "wineandbeyond": 78.99,
-        "zyn": 67
-      },
-      "representative": {
-        "name": "Angel's Envy Kentucky Straight Bourbon",
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "bsw",
-        "storeLabel": "BSW",
-        "skuRaw": "847170",
-        "skuKey": "847170",
-        "url": "https://www.bswliquor.com/products/angels-envy-bourbon-3",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/bsw__whisky__917b42d2.json"
-      },
-      "cheapest": {
-        "price": "$59.99",
-        "priceNum": 59.99,
-        "storeKey": "bsw",
-        "url": "https://www.bswliquor.com/products/angels-envy-bourbon-3"
-      }
-    },
-    {
       "canonSku": "138495",
       "storeCount": 15,
       "stores": [
@@ -1098,6 +1034,71 @@
         "priceNum": 86.8,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/talisker-10-year-old-1"
+      }
+    },
+    {
+      "canonSku": "325993",
+      "storeCount": 15,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "coop",
+        "kegncork",
+        "kwm",
+        "lime",
+        "liquorama",
+        "maltsandgrains",
+        "sherbrooke",
+        "sierrasprings",
+        "vinearts",
+        "whiskydrop",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "colordevino",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "rmwsb",
+        "silversprings",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 99.99,
+        "canadianliquor": 99.88,
+        "clbspirits": 95.99,
+        "coop": 109.99,
+        "kegncork": 110.96,
+        "kwm": 112.99,
+        "lime": 99.89,
+        "liquorama": 99.99,
+        "maltsandgrains": 86.94,
+        "sherbrooke": 112.52,
+        "sierrasprings": 92.99,
+        "vinearts": 111.49,
+        "whiskydrop": 105,
+        "wineandbeyond": 97.99,
+        "zyn": 113
+      },
+      "representative": {
+        "name": "Bookers Small Batch Bourbon 2026-01E - 62ABV",
+        "price": "$86.94",
+        "priceNum": 86.94,
+        "storeKey": "maltsandgrains",
+        "storeLabel": "Malts & Grains",
+        "skuRaw": "325993",
+        "skuKey": "325993",
+        "url": "https://maltsandgrains.store/products/booker-s-small-batch-bourbon-2025-01e-63-abv",
+        "categoryLabel": "All Spirits",
+        "dbFile": "data/db/maltsandgrains__all-minus-gin-tequila-mezcal__c85199a7.json"
+      },
+      "cheapest": {
+        "price": "$86.94",
+        "priceNum": 86.94,
+        "storeKey": "maltsandgrains",
+        "url": "https://maltsandgrains.store/products/booker-s-small-batch-bourbon-2025-01e-63-abv"
       }
     },
     {
@@ -1879,6 +1880,70 @@
       }
     },
     {
+      "canonSku": "002838",
+      "storeCount": 14,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "craftcellars",
+        "kegncork",
+        "kwm",
+        "lime",
+        "liquorama",
+        "maltsandgrains",
+        "sierrasprings",
+        "whiskydrop",
+        "willowpark",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "rmwsb",
+        "sherbrooke",
+        "silversprings",
+        "vinearts"
+      ],
+      "storePrices": {
+        "bsw": 75,
+        "canadianliquor": 90.99,
+        "clbspirits": 101.66,
+        "craftcellars": 79.99,
+        "kegncork": 114.96,
+        "kwm": 96.99,
+        "lime": 107.99,
+        "liquorama": 104.99,
+        "maltsandgrains": 101.49,
+        "sierrasprings": 79.99,
+        "whiskydrop": 99,
+        "willowpark": 96.49,
+        "wineandbeyond": 114.99,
+        "zyn": 90
+      },
+      "representative": {
+        "name": "Bruichladdich Port Charlotte 10 Year Old",
+        "price": "$75.00",
+        "priceNum": 75,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "806524",
+        "skuKey": "806524",
+        "url": "https://www.bswliquor.com/products/bruichladdich-port-charlotte-10-year-old-1",
+        "categoryLabel": "Scotch Whisky",
+        "dbFile": "data/db/bsw__scotch-whisky__d9506bee.json"
+      },
+      "cheapest": {
+        "price": "$75.00",
+        "priceNum": 75,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/bruichladdich-port-charlotte-10-year-old-1"
+      }
+    },
+    {
       "canonSku": "021758",
       "storeCount": 14,
       "stores": [
@@ -2132,6 +2197,70 @@
         "priceNum": 72.99,
         "storeKey": "sierrasprings",
         "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/highlands/glenmorangie-quinta-ruban-46-alc-vol-750ml/"
+      }
+    },
+    {
+      "canonSku": "103747",
+      "storeCount": 14,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "coop",
+        "highlander",
+        "kwm",
+        "lime",
+        "liquorama",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "whiskydrop",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "clbspirits",
+        "colordevino",
+        "craftcellars",
+        "elbowliquor",
+        "kegncork",
+        "maltsandgrains",
+        "rmwsb",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 41.99,
+        "canadianliquor": 39.66,
+        "coop": 39.99,
+        "highlander": 45.99,
+        "kwm": 47.99,
+        "lime": 39.99,
+        "liquorama": 43.99,
+        "sherbrooke": 46.71,
+        "sierrasprings": 39,
+        "silversprings": 40.81,
+        "vinearts": 47.99,
+        "whiskydrop": 49,
+        "wineandbeyond": 35.95,
+        "zyn": 46
+      },
+      "representative": {
+        "name": "MAKER’S MARK 750ML 45%ALC.",
+        "price": "$39.00",
+        "priceNum": 39,
+        "storeKey": "sierrasprings",
+        "storeLabel": "Sierra Springs",
+        "skuRaw": "103747",
+        "skuKey": "103747",
+        "url": "https://sierraspringsliquor.ca/shop/american-whiskey/bourbon/makers-mark-kentucky-straight-bourbon-45-abv/",
+        "categoryLabel": "American Whiskey",
+        "dbFile": "data/db/sierrasprings__american-whiskey__caef1b48.json"
+      },
+      "cheapest": {
+        "price": "$35.95",
+        "priceNum": 35.95,
+        "storeKey": "wineandbeyond",
+        "url": "https://www.wineandbeyond.ca/products/makers-mark-bourbon-750ml-1000016"
       }
     },
     {
@@ -3543,133 +3672,6 @@
       }
     },
     {
-      "canonSku": "760843",
-      "storeCount": 14,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "craftcellars",
-        "kwm",
-        "lime",
-        "liquorama",
-        "maltsandgrains",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "rmwsb",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 77.99,
-        "canadianliquor": 76.66,
-        "clbspirits": 72.4,
-        "craftcellars": 85.99,
-        "kwm": 82.99,
-        "lime": 78.99,
-        "liquorama": 79.99,
-        "maltsandgrains": 87.69,
-        "sherbrooke": 83.16,
-        "sierrasprings": 79.99,
-        "silversprings": 76.05,
-        "vinearts": 82.49,
-        "wineandbeyond": 79.99,
-        "zyn": 78
-      },
-      "representative": {
-        "name": "Michters Small Batch Bourbon 750ml",
-        "price": "$72.40",
-        "priceNum": 72.4,
-        "storeKey": "clbspirits",
-        "storeLabel": "CLB Spirits",
-        "skuRaw": "760843",
-        "skuKey": "760843",
-        "url": "https://clbspirits.com/products/michters-small-batch-bourbon-1",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$72.40",
-        "priceNum": 72.4,
-        "storeKey": "clbspirits",
-        "url": "https://clbspirits.com/products/michters-small-batch-bourbon-1"
-      }
-    },
-    {
-      "canonSku": "002838",
-      "storeCount": 13,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "craftcellars",
-        "kegncork",
-        "kwm",
-        "lime",
-        "liquorama",
-        "maltsandgrains",
-        "sierrasprings",
-        "willowpark",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "rmwsb",
-        "sherbrooke",
-        "silversprings",
-        "vinearts",
-        "whiskydrop"
-      ],
-      "storePrices": {
-        "bsw": 75,
-        "canadianliquor": 90.99,
-        "clbspirits": 101.66,
-        "craftcellars": 79.99,
-        "kegncork": 114.96,
-        "kwm": 96.99,
-        "lime": 107.99,
-        "liquorama": 104.99,
-        "maltsandgrains": 101.49,
-        "sierrasprings": 79.99,
-        "willowpark": 96.49,
-        "wineandbeyond": 114.99,
-        "zyn": 90
-      },
-      "representative": {
-        "name": "Bruichladdich Port Charlotte 10 Year Old",
-        "price": "$75.00",
-        "priceNum": 75,
-        "storeKey": "bsw",
-        "storeLabel": "BSW",
-        "skuRaw": "806524",
-        "skuKey": "806524",
-        "url": "https://www.bswliquor.com/products/bruichladdich-port-charlotte-10-year-old-1",
-        "categoryLabel": "Scotch Whisky",
-        "dbFile": "data/db/bsw__scotch-whisky__d9506bee.json"
-      },
-      "cheapest": {
-        "price": "$75.00",
-        "priceNum": 75,
-        "storeKey": "bsw",
-        "url": "https://www.bswliquor.com/products/bruichladdich-port-charlotte-10-year-old-1"
-      }
-    },
-    {
       "canonSku": "007880",
       "storeCount": 13,
       "stores": [
@@ -4363,69 +4365,6 @@
       }
     },
     {
-      "canonSku": "103747",
-      "storeCount": 13,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "coop",
-        "highlander",
-        "kwm",
-        "lime",
-        "liquorama",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "clbspirits",
-        "colordevino",
-        "craftcellars",
-        "elbowliquor",
-        "kegncork",
-        "maltsandgrains",
-        "rmwsb",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 41.99,
-        "canadianliquor": 39.66,
-        "coop": 39.99,
-        "highlander": 45.99,
-        "kwm": 47.99,
-        "lime": 39.99,
-        "liquorama": 43.99,
-        "sherbrooke": 46.71,
-        "sierrasprings": 39,
-        "silversprings": 40.81,
-        "vinearts": 47.99,
-        "wineandbeyond": 35.95,
-        "zyn": 46
-      },
-      "representative": {
-        "name": "MAKER’S MARK 750ML 45%ALC.",
-        "price": "$39.00",
-        "priceNum": 39,
-        "storeKey": "sierrasprings",
-        "storeLabel": "Sierra Springs",
-        "skuRaw": "103747",
-        "skuKey": "103747",
-        "url": "https://sierraspringsliquor.ca/shop/american-whiskey/bourbon/makers-mark-kentucky-straight-bourbon-45-abv/",
-        "categoryLabel": "American Whiskey",
-        "dbFile": "data/db/sierrasprings__american-whiskey__caef1b48.json"
-      },
-      "cheapest": {
-        "price": "$35.95",
-        "priceNum": 35.95,
-        "storeKey": "wineandbeyond",
-        "url": "https://www.wineandbeyond.ca/products/makers-mark-bourbon-750ml-1000016"
-      }
-    },
-    {
       "canonSku": "106120",
       "storeCount": 13,
       "stores": [
@@ -4967,29 +4906,29 @@
         "kwm": 164.99,
         "lime": 139.89,
         "sherbrooke": 165.95,
-        "sierrasprings": 129.99,
+        "sierrasprings": 175,
         "whiskydrop": 170,
         "willowpark": 174.99,
         "wineandbeyond": 152.99,
         "zyn": 136.99
       },
       "representative": {
-        "name": "LAGAVULIN ISLAY MALT 16 YR 43%",
-        "price": "$129.99",
-        "priceNum": 129.99,
-        "storeKey": "sierrasprings",
-        "storeLabel": "Sierra Springs",
+        "name": "Lagavulin 16 Year Old",
+        "price": "$136.99",
+        "priceNum": 136.99,
+        "storeKey": "zyn",
+        "storeLabel": "ZYN The Wine Market",
         "skuRaw": "207126",
         "skuKey": "207126",
-        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/lagavulin-islay-malt-16-yr-43/",
-        "categoryLabel": "Scotch Whisky / Single Malt",
-        "dbFile": "data/db/sierrasprings__scotch-whisky-single-malt__58b19452.json"
+        "url": "https://zyn.ca/products/lagavulin-16-year-old",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/zyn__whisky__d5d4cd07.json"
       },
       "cheapest": {
-        "price": "$129.99",
-        "priceNum": 129.99,
-        "storeKey": "sierrasprings",
-        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/lagavulin-islay-malt-16-yr-43/"
+        "price": "$136.99",
+        "priceNum": 136.99,
+        "storeKey": "zyn",
+        "url": "https://zyn.ca/products/lagavulin-16-year-old"
       }
     },
     {
@@ -5053,6 +4992,69 @@
         "priceNum": 37.79,
         "storeKey": "kwm",
         "url": "https://kensingtonwinemarket.com/product/775901/high-west-bourbon"
+      }
+    },
+    {
+      "canonSku": "247542",
+      "storeCount": 13,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "coop",
+        "kegncork",
+        "kwm",
+        "lime",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "sierrasprings",
+        "whiskydrop",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "clbspirits",
+        "colordevino",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "sherbrooke",
+        "silversprings",
+        "vinearts",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 74.99,
+        "canadianliquor": 92.99,
+        "coop": 79.99,
+        "kegncork": 78.96,
+        "kwm": 79.99,
+        "lime": 77.99,
+        "liquorama": 79.99,
+        "maltsandgrains": 65.75,
+        "rmwsb": 75.99,
+        "sierrasprings": 78.99,
+        "whiskydrop": 83,
+        "wineandbeyond": 82.99,
+        "zyn": 75
+      },
+      "representative": {
+        "name": "Old Forester 1910 46.5",
+        "price": "$65.75",
+        "priceNum": 65.75,
+        "storeKey": "maltsandgrains",
+        "storeLabel": "Malts & Grains",
+        "skuRaw": "878240",
+        "skuKey": "878240",
+        "url": "https://maltsandgrains.store/products/old-forester-1910-46-5",
+        "categoryLabel": "All Spirits",
+        "dbFile": "data/db/maltsandgrains__all-minus-gin-tequila-mezcal__c85199a7.json"
+      },
+      "cheapest": {
+        "price": "$65.75",
+        "priceNum": 65.75,
+        "storeKey": "maltsandgrains",
+        "url": "https://maltsandgrains.store/products/old-forester-1910-46-5"
       }
     },
     {
@@ -5494,69 +5496,6 @@
         "priceNum": 83.7,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/glenfiddich-15-year-old-solera"
-      }
-    },
-    {
-      "canonSku": "547729",
-      "storeCount": 13,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "coop",
-        "craftcellars",
-        "kegncork",
-        "lime",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "colordevino",
-        "elbowliquor",
-        "highlander",
-        "kwm",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 39.99,
-        "canadianliquor": 47.66,
-        "clbspirits": 46.82,
-        "coop": 52.99,
-        "craftcellars": 39.99,
-        "kegncork": 54.96,
-        "lime": 48.99,
-        "sherbrooke": 53.78,
-        "sierrasprings": 59.99,
-        "silversprings": 52.24,
-        "vinearts": 53.49,
-        "wineandbeyond": 48.99,
-        "zyn": 52
-      },
-      "representative": {
-        "name": "Elijah Craig Small Batch Kentucky Straight Bourbon",
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "bsw",
-        "storeLabel": "BSW",
-        "skuRaw": "547729",
-        "skuKey": "547729",
-        "url": "https://www.bswliquor.com/products/elijah-craig-small-batch-bourbon-1",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/bsw__whisky__917b42d2.json"
-      },
-      "cheapest": {
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "bsw",
-        "url": "https://www.bswliquor.com/products/elijah-craig-small-batch-bourbon-1"
       }
     },
     {
@@ -6124,6 +6063,69 @@
         "priceNum": 40.99,
         "storeKey": "highlander",
         "url": "https://highlanderwine.com/product/1792-small-batch-straight-bourbon/"
+      }
+    },
+    {
+      "canonSku": "760843",
+      "storeCount": 13,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "craftcellars",
+        "lime",
+        "liquorama",
+        "maltsandgrains",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "kwm",
+        "rmwsb",
+        "whiskydrop",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 77.99,
+        "canadianliquor": 76.66,
+        "clbspirits": 72.4,
+        "craftcellars": 85.99,
+        "lime": 78.99,
+        "liquorama": 79.99,
+        "maltsandgrains": 87.69,
+        "sherbrooke": 83.16,
+        "sierrasprings": 79.99,
+        "silversprings": 76.05,
+        "vinearts": 82.49,
+        "wineandbeyond": 79.99,
+        "zyn": 78
+      },
+      "representative": {
+        "name": "Michters Small Batch Bourbon 750ml",
+        "price": "$72.40",
+        "priceNum": 72.4,
+        "storeKey": "clbspirits",
+        "storeLabel": "CLB Spirits",
+        "skuRaw": "760843",
+        "skuKey": "760843",
+        "url": "https://clbspirits.com/products/michters-small-batch-bourbon-1",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
+      },
+      "cheapest": {
+        "price": "$72.40",
+        "priceNum": 72.4,
+        "storeKey": "clbspirits",
+        "url": "https://clbspirits.com/products/michters-small-batch-bourbon-1"
       }
     },
     {
@@ -7247,6 +7249,68 @@
       }
     },
     {
+      "canonSku": "134712",
+      "storeCount": 12,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "craftcellars",
+        "highlander",
+        "kegncork",
+        "liquorama",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "whiskydrop",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "kwm",
+        "lime",
+        "maltsandgrains",
+        "rmwsb",
+        "vinearts",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 43.99,
+        "canadianliquor": 42.99,
+        "craftcellars": 44.99,
+        "highlander": 39.99,
+        "kegncork": 44.96,
+        "liquorama": 41.99,
+        "sherbrooke": 44.8,
+        "sierrasprings": 45.99,
+        "silversprings": 41.85,
+        "whiskydrop": 47,
+        "wineandbeyond": 43.99,
+        "zyn": 43
+      },
+      "representative": {
+        "name": "Diplomatico Mantuano 750ml",
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "highlander",
+        "storeLabel": "Highlander Wine & Spirits",
+        "skuRaw": "134712",
+        "skuKey": "134712",
+        "url": "https://highlanderwine.com/product/diplomatico-mantuano-750ml/",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/highlander__rum__5732cda2.json"
+      },
+      "cheapest": {
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "highlander",
+        "url": "https://highlanderwine.com/product/diplomatico-mantuano-750ml/"
+      }
+    },
+    {
       "canonSku": "143220",
       "storeCount": 12,
       "stores": [
@@ -7864,68 +7928,6 @@
         "priceNum": 115,
         "storeKey": "bsw",
         "url": "https://www.bswliquor.com/products/the-dalmore-port-wood-reserve"
-      }
-    },
-    {
-      "canonSku": "247542",
-      "storeCount": 12,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "coop",
-        "kegncork",
-        "kwm",
-        "lime",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "sierrasprings",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "clbspirits",
-        "colordevino",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "sherbrooke",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 74.99,
-        "canadianliquor": 92.99,
-        "coop": 79.99,
-        "kegncork": 78.96,
-        "kwm": 79.99,
-        "lime": 77.99,
-        "liquorama": 79.99,
-        "maltsandgrains": 65.75,
-        "rmwsb": 75.99,
-        "sierrasprings": 78.99,
-        "wineandbeyond": 82.99,
-        "zyn": 75
-      },
-      "representative": {
-        "name": "Old Forester 1910 46.5",
-        "price": "$65.75",
-        "priceNum": 65.75,
-        "storeKey": "maltsandgrains",
-        "storeLabel": "Malts & Grains",
-        "skuRaw": "878240",
-        "skuKey": "878240",
-        "url": "https://maltsandgrains.store/products/old-forester-1910-46-5",
-        "categoryLabel": "All Spirits",
-        "dbFile": "data/db/maltsandgrains__all-minus-gin-tequila-mezcal__c85199a7.json"
-      },
-      "cheapest": {
-        "price": "$65.75",
-        "priceNum": 65.75,
-        "storeKey": "maltsandgrains",
-        "url": "https://maltsandgrains.store/products/old-forester-1910-46-5"
       }
     },
     {
@@ -8611,6 +8613,68 @@
       }
     },
     {
+      "canonSku": "547729",
+      "storeCount": 12,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "coop",
+        "kegncork",
+        "lime",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "colordevino",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kwm",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "whiskydrop",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 39.99,
+        "canadianliquor": 47.66,
+        "clbspirits": 46.82,
+        "coop": 52.99,
+        "kegncork": 54.96,
+        "lime": 48.99,
+        "sherbrooke": 53.78,
+        "sierrasprings": 59.99,
+        "silversprings": 52.24,
+        "vinearts": 53.49,
+        "wineandbeyond": 48.99,
+        "zyn": 52
+      },
+      "representative": {
+        "name": "Elijah Craig Small Batch Kentucky Straight Bourbon",
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "547729",
+        "skuKey": "547729",
+        "url": "https://www.bswliquor.com/products/elijah-craig-small-batch-bourbon-1",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/bsw__whisky__917b42d2.json"
+      },
+      "cheapest": {
+        "price": "$39.99",
+        "priceNum": 39.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/elijah-craig-small-batch-bourbon-1"
+      }
+    },
+    {
       "canonSku": "573352",
       "storeCount": 12,
       "stores": [
@@ -8980,68 +9044,6 @@
         "priceNum": 43.85,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/makers-mark-46-bourbon-1"
-      }
-    },
-    {
-      "canonSku": "753890",
-      "storeCount": 12,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "craftcellars",
-        "kegncork",
-        "kwm",
-        "lime",
-        "maltsandgrains",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "liquorama",
-        "rmwsb",
-        "sherbrooke",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 94.99,
-        "canadianliquor": 92.99,
-        "craftcellars": 72.99,
-        "kegncork": 104.96,
-        "kwm": 99.99,
-        "lime": 109.99,
-        "maltsandgrains": 79.99,
-        "sierrasprings": 79.99,
-        "silversprings": 95.1,
-        "vinearts": 95.99,
-        "wineandbeyond": 77.99,
-        "zyn": 79.99
-      },
-      "representative": {
-        "name": "Longrow Peated Single Malt NV",
-        "price": "$72.99",
-        "priceNum": 72.99,
-        "storeKey": "craftcellars",
-        "storeLabel": "Craft Cellars",
-        "skuRaw": "753890",
-        "skuKey": "753890",
-        "url": "https://craftcellars.ca/products/longrow-peated-single-malt-nv",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/craftcellars__whisky__649b2052.json"
-      },
-      "cheapest": {
-        "price": "$72.99",
-        "priceNum": 72.99,
-        "storeKey": "craftcellars",
-        "url": "https://craftcellars.ca/products/longrow-peated-single-malt-nv"
       }
     },
     {
@@ -9958,67 +9960,6 @@
         "priceNum": 146.34,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/glenfarclas-17-year-old-1"
-      }
-    },
-    {
-      "canonSku": "134712",
-      "storeCount": 11,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "craftcellars",
-        "highlander",
-        "kegncork",
-        "liquorama",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "kwm",
-        "lime",
-        "maltsandgrains",
-        "rmwsb",
-        "vinearts",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 43.99,
-        "canadianliquor": 42.99,
-        "craftcellars": 44.99,
-        "highlander": 39.99,
-        "kegncork": 44.96,
-        "liquorama": 41.99,
-        "sherbrooke": 44.8,
-        "sierrasprings": 45.99,
-        "silversprings": 41.85,
-        "wineandbeyond": 43.99,
-        "zyn": 43
-      },
-      "representative": {
-        "name": "Diplomatico Mantuano 750ml",
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "highlander",
-        "storeLabel": "Highlander Wine & Spirits",
-        "skuRaw": "134712",
-        "skuKey": "134712",
-        "url": "https://highlanderwine.com/product/diplomatico-mantuano-750ml/",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/highlander__rum__5732cda2.json"
-      },
-      "cheapest": {
-        "price": "$39.99",
-        "priceNum": 39.99,
-        "storeKey": "highlander",
-        "url": "https://highlanderwine.com/product/diplomatico-mantuano-750ml/"
       }
     },
     {
@@ -11971,6 +11912,67 @@
         "priceNum": 69.99,
         "storeKey": "sierrasprings",
         "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/kilchoman-machir-bay-whisky-46-abv/"
+      }
+    },
+    {
+      "canonSku": "753890",
+      "storeCount": 11,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "kegncork",
+        "kwm",
+        "lime",
+        "maltsandgrains",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "liquorama",
+        "rmwsb",
+        "sherbrooke",
+        "whiskydrop",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 94.99,
+        "canadianliquor": 92.99,
+        "kegncork": 104.96,
+        "kwm": 99.99,
+        "lime": 109.99,
+        "maltsandgrains": 79.99,
+        "sierrasprings": 79.99,
+        "silversprings": 95.1,
+        "vinearts": 95.99,
+        "wineandbeyond": 77.99,
+        "zyn": 79.99
+      },
+      "representative": {
+        "name": "Longrow Peated Single Malt NV 46ABV",
+        "price": "$79.99",
+        "priceNum": 79.99,
+        "storeKey": "maltsandgrains",
+        "storeLabel": "Malts & Grains",
+        "skuRaw": "753890",
+        "skuKey": "753890",
+        "url": "https://maltsandgrains.store/products/longrow-peated-single-malt-nv-46-abv",
+        "categoryLabel": "All Spirits",
+        "dbFile": "data/db/maltsandgrains__all-minus-gin-tequila-mezcal__c85199a7.json"
+      },
+      "cheapest": {
+        "price": "$77.99",
+        "priceNum": 77.99,
+        "storeKey": "wineandbeyond",
+        "url": "https://www.wineandbeyond.ca/products/springbank-longrow-single-malt-scotch-whisky-nv-700ml-1010359"
       }
     },
     {
@@ -14260,6 +14262,66 @@
         "priceNum": 76.99,
         "storeKey": "wineandbeyond",
         "url": "https://www.wineandbeyond.ca/products/wild-life-wheat-whisky-750ml-1044077"
+      }
+    },
+    {
+      "canonSku": "152218",
+      "storeCount": 10,
+      "stores": [
+        "bsw",
+        "craftcellars",
+        "kegncork",
+        "kwm",
+        "liquorama",
+        "maltsandgrains",
+        "sierrasprings",
+        "vinearts",
+        "whiskydrop",
+        "zyn"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "lime",
+        "rmwsb",
+        "sherbrooke",
+        "silversprings",
+        "willowpark",
+        "wineandbeyond"
+      ],
+      "storePrices": {
+        "bsw": 150,
+        "craftcellars": 154.99,
+        "kegncork": 151.96,
+        "kwm": 154.99,
+        "liquorama": 149.99,
+        "maltsandgrains": 162.1,
+        "sierrasprings": 125.99,
+        "vinearts": 152.49,
+        "whiskydrop": 159,
+        "zyn": 150
+      },
+      "representative": {
+        "name": "Bunnahabhain 12 Yr Cask Strength 2026 55.8%",
+        "price": "$125.99",
+        "priceNum": 125.99,
+        "storeKey": "sierrasprings",
+        "storeLabel": "Sierra Springs",
+        "skuRaw": "152218",
+        "skuKey": "152218",
+        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/bunnahabhain-12-yr-cask-strength-2026-55-8/",
+        "categoryLabel": "Scotch Whisky / Single Malt",
+        "dbFile": "data/db/sierrasprings__scotch-whisky-single-malt__58b19452.json"
+      },
+      "cheapest": {
+        "price": "$125.99",
+        "priceNum": 125.99,
+        "storeKey": "sierrasprings",
+        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/bunnahabhain-12-yr-cask-strength-2026-55-8/"
       }
     },
     {
@@ -18786,65 +18848,6 @@
       }
     },
     {
-      "canonSku": "152218",
-      "storeCount": 9,
-      "stores": [
-        "bsw",
-        "craftcellars",
-        "kegncork",
-        "kwm",
-        "liquorama",
-        "maltsandgrains",
-        "sierrasprings",
-        "vinearts",
-        "zyn"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "lime",
-        "rmwsb",
-        "sherbrooke",
-        "silversprings",
-        "whiskydrop",
-        "willowpark",
-        "wineandbeyond"
-      ],
-      "storePrices": {
-        "bsw": 150,
-        "craftcellars": 154.99,
-        "kegncork": 151.96,
-        "kwm": 154.99,
-        "liquorama": 149.99,
-        "maltsandgrains": 162.1,
-        "sierrasprings": 125.99,
-        "vinearts": 152.49,
-        "zyn": 150
-      },
-      "representative": {
-        "name": "Bunnahabhain 12 Yr Cask Strength 2026 55.8%",
-        "price": "$125.99",
-        "priceNum": 125.99,
-        "storeKey": "sierrasprings",
-        "storeLabel": "Sierra Springs",
-        "skuRaw": "152218",
-        "skuKey": "152218",
-        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/bunnahabhain-12-yr-cask-strength-2026-55-8/",
-        "categoryLabel": "Scotch Whisky / Single Malt",
-        "dbFile": "data/db/sierrasprings__scotch-whisky-single-malt__58b19452.json"
-      },
-      "cheapest": {
-        "price": "$125.99",
-        "priceNum": 125.99,
-        "storeKey": "sierrasprings",
-        "url": "https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/bunnahabhain-12-yr-cask-strength-2026-55-8/"
-      }
-    },
-    {
       "canonSku": "162438",
       "storeCount": 9,
       "stores": [
@@ -19491,65 +19494,6 @@
         "priceNum": 39.6,
         "storeKey": "zyn",
         "url": "https://zyn.ca/products/ometeo-mexican-gin"
-      }
-    },
-    {
-      "canonSku": "294199",
-      "storeCount": 9,
-      "stores": [
-        "bsw",
-        "clbspirits",
-        "craftcellars",
-        "kegncork",
-        "lime",
-        "liquorama",
-        "vinearts",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "kwm",
-        "maltsandgrains",
-        "rmwsb",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 54.99,
-        "clbspirits": 53.9,
-        "craftcellars": 61.99,
-        "kegncork": 63.96,
-        "lime": 55.99,
-        "liquorama": 57.99,
-        "vinearts": 61.49,
-        "wineandbeyond": 60.99,
-        "zyn": 58
-      },
-      "representative": {
-        "name": "Sazerac Rye 6 Year Old Rye 750ml",
-        "price": "$53.90",
-        "priceNum": 53.9,
-        "storeKey": "clbspirits",
-        "storeLabel": "CLB Spirits",
-        "skuRaw": "754723",
-        "skuKey": "754723",
-        "url": "https://clbspirits.com/products/sazerac-6-year-old",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$53.90",
-        "priceNum": 53.9,
-        "storeKey": "clbspirits",
-        "url": "https://clbspirits.com/products/sazerac-6-year-old"
       }
     },
     {
@@ -24730,27 +24674,27 @@
         "clbspirits": 74.2,
         "lime": 79.99,
         "liquorama": 77.99,
-        "sierrasprings": 64.99,
+        "sierrasprings": 73.99,
         "wineandbeyond": 75.99,
         "zyn": 80
       },
       "representative": {
-        "name": "Jameson Irish Whiskey 1.75L 40%",
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "sierrasprings",
-        "storeLabel": "Sierra Springs",
+        "name": "Jameson Irish Whiskey 1.75L",
+        "price": "$71.99",
+        "priceNum": 71.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
         "skuRaw": "786155",
         "skuKey": "786155",
-        "url": "https://sierraspringsliquor.ca/shop/irish-whiskey/jameson-irish-whiskey-1-75l-40/",
-        "categoryLabel": "Irish Whiskey",
-        "dbFile": "data/db/sierrasprings__irish-whiskey__632e0ea3.json"
+        "url": "https://www.bswliquor.com/products/jameson-irish-whiskey-5",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/bsw__whisky__917b42d2.json"
       },
       "cheapest": {
-        "price": "$64.99",
-        "priceNum": 64.99,
-        "storeKey": "sierrasprings",
-        "url": "https://sierraspringsliquor.ca/shop/irish-whiskey/jameson-irish-whiskey-1-75l-40/"
+        "price": "$71.99",
+        "priceNum": 71.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/jameson-irish-whiskey-5"
       }
     },
     {
@@ -26900,6 +26844,64 @@
       }
     },
     {
+      "canonSku": "294199",
+      "storeCount": 8,
+      "stores": [
+        "bsw",
+        "clbspirits",
+        "kegncork",
+        "lime",
+        "liquorama",
+        "vinearts",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kwm",
+        "maltsandgrains",
+        "rmwsb",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "whiskydrop",
+        "willowpark"
+      ],
+      "storePrices": {
+        "bsw": 54.99,
+        "clbspirits": 53.9,
+        "kegncork": 63.96,
+        "lime": 55.99,
+        "liquorama": 57.99,
+        "vinearts": 61.49,
+        "wineandbeyond": 60.99,
+        "zyn": 58
+      },
+      "representative": {
+        "name": "Sazerac Rye 6 Year Old Rye 750ml",
+        "price": "$53.90",
+        "priceNum": 53.9,
+        "storeKey": "clbspirits",
+        "storeLabel": "CLB Spirits",
+        "skuRaw": "754723",
+        "skuKey": "754723",
+        "url": "https://clbspirits.com/products/sazerac-6-year-old",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
+      },
+      "cheapest": {
+        "price": "$53.90",
+        "priceNum": 53.9,
+        "storeKey": "clbspirits",
+        "url": "https://clbspirits.com/products/sazerac-6-year-old"
+      }
+    },
+    {
       "canonSku": "298667",
       "storeCount": 8,
       "stores": [
@@ -28057,64 +28059,6 @@
         "priceNum": 84.99,
         "storeKey": "bsw",
         "url": "https://www.bswliquor.com/products/chivas-regal-xv-15-year-old"
-      }
-    },
-    {
-      "canonSku": "449309",
-      "storeCount": 8,
-      "stores": [
-        "bsw",
-        "clbspirits",
-        "kwm",
-        "lime",
-        "sherbrooke",
-        "vinearts",
-        "willowpark",
-        "zyn"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "colordevino",
-        "coop",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "sierrasprings",
-        "silversprings",
-        "whiskydrop",
-        "wineandbeyond"
-      ],
-      "storePrices": {
-        "bsw": 54.99,
-        "clbspirits": 48.4,
-        "kwm": 54.99,
-        "lime": 50.99,
-        "sherbrooke": 55.69,
-        "vinearts": 55.49,
-        "willowpark": 52.99,
-        "zyn": 46
-      },
-      "representative": {
-        "name": "Condesa Prickly Pear and Orange Blossom Gin",
-        "price": "$46.00",
-        "priceNum": 46,
-        "storeKey": "zyn",
-        "storeLabel": "ZYN The Wine Market",
-        "skuRaw": "889818",
-        "skuKey": "889818",
-        "url": "https://zyn.ca/products/condesa-prickly-pear-and-orange-blossom-gin",
-        "categoryLabel": "Gin",
-        "dbFile": "data/db/zyn__gin__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$46.00",
-        "priceNum": 46,
-        "storeKey": "zyn",
-        "url": "https://zyn.ca/products/condesa-prickly-pear-and-orange-blossom-gin"
       }
     },
     {
@@ -31641,63 +31585,6 @@
       }
     },
     {
-      "canonSku": "008458",
-      "storeCount": 7,
-      "stores": [
-        "bsw",
-        "liquorama",
-        "maltsandgrains",
-        "sherbrooke",
-        "silversprings",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "kwm",
-        "lime",
-        "rmwsb",
-        "sierrasprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark"
-      ],
-      "storePrices": {
-        "bsw": 37.99,
-        "liquorama": 38.99,
-        "maltsandgrains": 42.81,
-        "sherbrooke": 43.08,
-        "silversprings": 41.62,
-        "wineandbeyond": 38.99,
-        "zyn": 33.99
-      },
-      "representative": {
-        "name": "Lambs Dark Navy Rum - 1.14 Litre Plastic Bottle",
-        "price": "$33.99",
-        "priceNum": 33.99,
-        "storeKey": "zyn",
-        "storeLabel": "ZYN The Wine Market",
-        "skuRaw": "745075",
-        "skuKey": "745075",
-        "url": "https://zyn.ca/products/lambs-navy-rum-1-14-litre-bottle",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/zyn__rum__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$33.99",
-        "priceNum": 33.99,
-        "storeKey": "zyn",
-        "url": "https://zyn.ca/products/lambs-navy-rum-1-14-litre-bottle"
-      }
-    },
-    {
       "canonSku": "008854",
       "storeCount": 7,
       "stores": [
@@ -33405,63 +33292,6 @@
         "priceNum": 101.99,
         "storeKey": "liquorama",
         "url": "https://liquorama.ca/product/103329/glenglassaugh-sanded"
-      }
-    },
-    {
-      "canonSku": "103342",
-      "storeCount": 7,
-      "stores": [
-        "bsw",
-        "clbspirits",
-        "kwm",
-        "lime",
-        "sherbrooke",
-        "vinearts",
-        "willowpark"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "colordevino",
-        "coop",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "sierrasprings",
-        "silversprings",
-        "whiskydrop",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "storePrices": {
-        "bsw": 44.99,
-        "clbspirits": 48.88,
-        "kwm": 55.99,
-        "lime": 57.99,
-        "sherbrooke": 45.48,
-        "vinearts": 58.49,
-        "willowpark": 42.99
-      },
-      "representative": {
-        "name": "Last Best 'Savage Love' Gin",
-        "price": "$42.99",
-        "priceNum": 42.99,
-        "storeKey": "willowpark",
-        "storeLabel": "Willow Park",
-        "skuRaw": "834648",
-        "skuKey": "834648",
-        "url": "https://www.willowpark.net/products/last-best-brewing-distilling-last-best-savage-gin-834648",
-        "categoryLabel": "Gin",
-        "dbFile": "data/db/willowpark__gin__c408a3b4.json"
-      },
-      "cheapest": {
-        "price": "$42.99",
-        "priceNum": 42.99,
-        "storeKey": "willowpark",
-        "url": "https://www.willowpark.net/products/last-best-brewing-distilling-last-best-savage-gin-834648"
       }
     },
     {
@@ -36179,12 +36009,12 @@
         "kwm": 279.99,
         "lime": 284.99,
         "wineandbeyond": 269.99,
-        "zyn": 271
+        "zyn": 261
       },
       "representative": {
         "name": "Bruichladdich Octomore 16.2 Super Heavily Peated Single Malt",
-        "price": "$271.00",
-        "priceNum": 271,
+        "price": "$261.00",
+        "priceNum": 261,
         "storeKey": "zyn",
         "storeLabel": "ZYN The Wine Market",
         "skuRaw": "139826",
@@ -36194,10 +36024,10 @@
         "dbFile": "data/db/zyn__whisky__d5d4cd07.json"
       },
       "cheapest": {
-        "price": "$269.99",
-        "priceNum": 269.99,
-        "storeKey": "wineandbeyond",
-        "url": "https://www.wineandbeyond.ca/products/bruichladdich-octomore-162-islay-scotch-whisky-700ml-1077221"
+        "price": "$261.00",
+        "priceNum": 261,
+        "storeKey": "zyn",
+        "url": "https://zyn.ca/products/bruichladdich-octomore-16-2-super-heavily-peated-single-malt"
       }
     },
     {
@@ -37623,6 +37453,63 @@
         "priceNum": 375,
         "storeKey": "bsw",
         "url": "https://www.bswliquor.com/products/redbreast-21-year-old"
+      }
+    },
+    {
+      "canonSku": "261376",
+      "storeCount": 7,
+      "stores": [
+        "bsw",
+        "clbspirits",
+        "craftcellars",
+        "kwm",
+        "lime",
+        "whiskydrop",
+        "wineandbeyond"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "willowpark",
+        "zyn"
+      ],
+      "storePrices": {
+        "bsw": 115,
+        "clbspirits": 99.99,
+        "craftcellars": 114.99,
+        "kwm": 114.99,
+        "lime": 103.99,
+        "whiskydrop": 120,
+        "wineandbeyond": 113.99
+      },
+      "representative": {
+        "name": "Ardnamurchan Sherry Cask 50 ABV 700ml",
+        "price": "$99.99",
+        "priceNum": 99.99,
+        "storeKey": "clbspirits",
+        "storeLabel": "CLB Spirits",
+        "skuRaw": "893357",
+        "skuKey": "893357",
+        "url": "https://clbspirits.com/products/ardnamurchan-sherry-cask-single-malt",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
+      },
+      "cheapest": {
+        "price": "$99.99",
+        "priceNum": 99.99,
+        "storeKey": "clbspirits",
+        "url": "https://clbspirits.com/products/ardnamurchan-sherry-cask-single-malt"
       }
     },
     {
@@ -39165,6 +39052,63 @@
       }
     },
     {
+      "canonSku": "449309",
+      "storeCount": 7,
+      "stores": [
+        "bsw",
+        "clbspirits",
+        "lime",
+        "sherbrooke",
+        "vinearts",
+        "willowpark",
+        "zyn"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "kwm",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "sierrasprings",
+        "silversprings",
+        "whiskydrop",
+        "wineandbeyond"
+      ],
+      "storePrices": {
+        "bsw": 54.99,
+        "clbspirits": 48.4,
+        "lime": 50.99,
+        "sherbrooke": 55.69,
+        "vinearts": 55.49,
+        "willowpark": 52.99,
+        "zyn": 46
+      },
+      "representative": {
+        "name": "Condesa Prickly Pear and Orange Blossom Gin",
+        "price": "$46.00",
+        "priceNum": 46,
+        "storeKey": "zyn",
+        "storeLabel": "ZYN The Wine Market",
+        "skuRaw": "889818",
+        "skuKey": "889818",
+        "url": "https://zyn.ca/products/condesa-prickly-pear-and-orange-blossom-gin",
+        "categoryLabel": "Gin",
+        "dbFile": "data/db/zyn__gin__d5d4cd07.json"
+      },
+      "cheapest": {
+        "price": "$46.00",
+        "priceNum": 46,
+        "storeKey": "zyn",
+        "url": "https://zyn.ca/products/condesa-prickly-pear-and-orange-blossom-gin"
+      }
+    },
+    {
       "canonSku": "455298",
       "storeCount": 7,
       "stores": [
@@ -39846,6 +39790,63 @@
         "priceNum": 175.06,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/kujira-10-year-old-bourbon-barrel"
+      }
+    },
+    {
+      "canonSku": "592485",
+      "storeCount": 7,
+      "stores": [
+        "bsw",
+        "canadianliquor",
+        "clbspirits",
+        "kwm",
+        "lime",
+        "whiskydrop",
+        "wineandbeyond"
+      ],
+      "missingStores": [
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "willowpark",
+        "zyn"
+      ],
+      "storePrices": {
+        "bsw": 210,
+        "canadianliquor": 238.99,
+        "clbspirits": 218,
+        "kwm": 254.99,
+        "lime": 229.99,
+        "whiskydrop": 259,
+        "wineandbeyond": 204.99
+      },
+      "representative": {
+        "name": "Jameson 18 Year Old Irish Whiskey",
+        "price": "$210.00",
+        "priceNum": 210,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "876761",
+        "skuKey": "876761",
+        "url": "https://www.bswliquor.com/products/jameson-18yo-irish-whiskey",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/bsw__whisky__917b42d2.json"
+      },
+      "cheapest": {
+        "price": "$204.99",
+        "priceNum": 204.99,
+        "storeKey": "wineandbeyond",
+        "url": "https://www.wineandbeyond.ca/products/jameson-18yr-irish-whiskey-750ml-1010679"
       }
     },
     {
@@ -42351,6 +42352,62 @@
       }
     },
     {
+      "canonSku": "008458",
+      "storeCount": 6,
+      "stores": [
+        "bsw",
+        "liquorama",
+        "maltsandgrains",
+        "sherbrooke",
+        "silversprings",
+        "wineandbeyond"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "kwm",
+        "lime",
+        "rmwsb",
+        "sierrasprings",
+        "vinearts",
+        "whiskydrop",
+        "willowpark",
+        "zyn"
+      ],
+      "storePrices": {
+        "bsw": 37.99,
+        "liquorama": 38.99,
+        "maltsandgrains": 42.81,
+        "sherbrooke": 43.08,
+        "silversprings": 41.62,
+        "wineandbeyond": 38.99
+      },
+      "representative": {
+        "name": "Lamb's Navy Rum 1.14L",
+        "price": "$37.99",
+        "priceNum": 37.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "745075",
+        "skuKey": "745075",
+        "url": "https://www.bswliquor.com/products/lambs-navy",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/bsw__rum__110a6e5d.json"
+      },
+      "cheapest": {
+        "price": "$37.99",
+        "priceNum": 37.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/lambs-navy"
+      }
+    },
+    {
       "canonSku": "008805",
       "storeCount": 6,
       "stores": [
@@ -44423,6 +44480,62 @@
       }
     },
     {
+      "canonSku": "103342",
+      "storeCount": 6,
+      "stores": [
+        "bsw",
+        "clbspirits",
+        "kwm",
+        "lime",
+        "sherbrooke",
+        "vinearts"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "sierrasprings",
+        "silversprings",
+        "whiskydrop",
+        "willowpark",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "storePrices": {
+        "bsw": 44.99,
+        "clbspirits": 48.88,
+        "kwm": 55.99,
+        "lime": 57.99,
+        "sherbrooke": 45.48,
+        "vinearts": 58.49
+      },
+      "representative": {
+        "name": "Last Best Distillery First Love Gin",
+        "price": "$44.99",
+        "priceNum": 44.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "103342",
+        "skuKey": "103342",
+        "url": "https://www.bswliquor.com/products/last-best-first-love-gin-6x750ml-cls",
+        "categoryLabel": "Gin",
+        "dbFile": "data/db/bsw__gin__e3817c55.json"
+      },
+      "cheapest": {
+        "price": "$44.99",
+        "priceNum": 44.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/last-best-first-love-gin-6x750ml-cls"
+      }
+    },
+    {
       "canonSku": "104545",
       "storeCount": 6,
       "stores": [
@@ -45711,62 +45824,6 @@
       }
     },
     {
-      "canonSku": "123503",
-      "storeCount": 6,
-      "stores": [
-        "bsw",
-        "lime",
-        "maltsandgrains",
-        "sherbrooke",
-        "sierrasprings",
-        "zyn"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "kwm",
-        "liquorama",
-        "rmwsb",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark",
-        "wineandbeyond"
-      ],
-      "storePrices": {
-        "bsw": 45.99,
-        "lime": 43,
-        "maltsandgrains": 45.54,
-        "sherbrooke": 36.67,
-        "sierrasprings": 32.28,
-        "zyn": 41.5
-      },
-      "representative": {
-        "name": "AMRUT TWO INDIES RUM",
-        "price": "$32.28",
-        "priceNum": 32.28,
-        "storeKey": "sierrasprings",
-        "storeLabel": "Sierra Springs",
-        "skuRaw": "815687",
-        "skuKey": "815687",
-        "url": "https://sierraspringsliquor.ca/shop/spirits/rum/amrut-two-indies-52-8-abv/",
-        "categoryLabel": "Spirits",
-        "dbFile": "data/db/sierrasprings__spirits__73860fca.json"
-      },
-      "cheapest": {
-        "price": "$32.28",
-        "priceNum": 32.28,
-        "storeKey": "sierrasprings",
-        "url": "https://sierraspringsliquor.ca/shop/spirits/rum/amrut-two-indies-52-8-abv/"
-      }
-    },
-    {
       "canonSku": "124134",
       "storeCount": 6,
       "stores": [
@@ -46753,12 +46810,12 @@
         "vinearts": 127.49,
         "whiskydrop": 135,
         "wineandbeyond": 134.49,
-        "zyn": 125
+        "zyn": 121
       },
       "representative": {
-        "name": "Glen Elgin (Master of Malt) Single Malt 16 Year Old 2009",
-        "price": "$125.00",
-        "priceNum": 125,
+        "name": "Master of Malt Glen Elgin 2009 16 Year Old Single Malt Scotch Whisky",
+        "price": "$121.00",
+        "priceNum": 121,
         "storeKey": "zyn",
         "storeLabel": "ZYN The Wine Market",
         "skuRaw": "140303",
@@ -46768,8 +46825,8 @@
         "dbFile": "data/db/zyn__whisky__d5d4cd07.json"
       },
       "cheapest": {
-        "price": "$125.00",
-        "priceNum": 125,
+        "price": "$121.00",
+        "priceNum": 121,
         "storeKey": "zyn",
         "url": "https://zyn.ca/products/glen-elgin-master-of-malt-single-malt-16-year-old-2006"
       }
@@ -48567,62 +48624,6 @@
       }
     },
     {
-      "canonSku": "261376",
-      "storeCount": 6,
-      "stores": [
-        "bsw",
-        "clbspirits",
-        "craftcellars",
-        "kwm",
-        "lime",
-        "wineandbeyond"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark",
-        "zyn"
-      ],
-      "storePrices": {
-        "bsw": 115,
-        "clbspirits": 99.99,
-        "craftcellars": 114.99,
-        "kwm": 114.99,
-        "lime": 103.99,
-        "wineandbeyond": 113.99
-      },
-      "representative": {
-        "name": "Ardnamurchan Sherry Cask 50 ABV 700ml",
-        "price": "$99.99",
-        "priceNum": 99.99,
-        "storeKey": "clbspirits",
-        "storeLabel": "CLB Spirits",
-        "skuRaw": "893357",
-        "skuKey": "893357",
-        "url": "https://clbspirits.com/products/ardnamurchan-sherry-cask-single-malt",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$99.99",
-        "priceNum": 99.99,
-        "storeKey": "clbspirits",
-        "url": "https://clbspirits.com/products/ardnamurchan-sherry-cask-single-malt"
-      }
-    },
-    {
       "canonSku": "262918",
       "storeCount": 6,
       "stores": [
@@ -50079,62 +50080,6 @@
       }
     },
     {
-      "canonSku": "592485",
-      "storeCount": 6,
-      "stores": [
-        "bsw",
-        "canadianliquor",
-        "clbspirits",
-        "kwm",
-        "lime",
-        "wineandbeyond"
-      ],
-      "missingStores": [
-        "colordevino",
-        "coop",
-        "craftcellars",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "liquorama",
-        "maltsandgrains",
-        "rmwsb",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark",
-        "zyn"
-      ],
-      "storePrices": {
-        "bsw": 210,
-        "canadianliquor": 238.99,
-        "clbspirits": 218,
-        "kwm": 254.99,
-        "lime": 229.99,
-        "wineandbeyond": 204.99
-      },
-      "representative": {
-        "name": "Jameson 18 Year Old Irish Whiskey",
-        "price": "$210.00",
-        "priceNum": 210,
-        "storeKey": "bsw",
-        "storeLabel": "BSW",
-        "skuRaw": "876761",
-        "skuKey": "876761",
-        "url": "https://www.bswliquor.com/products/jameson-18yo-irish-whiskey",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/bsw__whisky__917b42d2.json"
-      },
-      "cheapest": {
-        "price": "$204.99",
-        "priceNum": 204.99,
-        "storeKey": "wineandbeyond",
-        "url": "https://www.wineandbeyond.ca/products/jameson-18yr-irish-whiskey-750ml-1010679"
-      }
-    },
-    {
       "canonSku": "610790",
       "storeCount": 6,
       "stores": [
@@ -50860,62 +50805,6 @@
         "priceNum": 76.04,
         "storeKey": "clbspirits",
         "url": "https://clbspirits.com/products/the-gauldrons"
-      }
-    },
-    {
-      "canonSku": "842439",
-      "storeCount": 6,
-      "stores": [
-        "canadianliquor",
-        "clbspirits",
-        "craftcellars",
-        "liquorama",
-        "sherbrooke",
-        "zyn"
-      ],
-      "missingStores": [
-        "bsw",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "kwm",
-        "lime",
-        "maltsandgrains",
-        "rmwsb",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark",
-        "wineandbeyond"
-      ],
-      "storePrices": {
-        "canadianliquor": 105.99,
-        "clbspirits": 81.86,
-        "craftcellars": 95.99,
-        "liquorama": 87.99,
-        "sherbrooke": 96.78,
-        "zyn": 91
-      },
-      "representative": {
-        "name": "Still Austin The Musician Straight Bourbon 49.2 ABV 750ml",
-        "price": "$81.86",
-        "priceNum": 81.86,
-        "storeKey": "clbspirits",
-        "storeLabel": "CLB Spirits",
-        "skuRaw": "842439",
-        "skuKey": "842439",
-        "url": "https://clbspirits.com/products/still-austin-straight-bourbon-whiskey",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
-      },
-      "cheapest": {
-        "price": "$81.86",
-        "priceNum": 81.86,
-        "storeKey": "clbspirits",
-        "url": "https://clbspirits.com/products/still-austin-straight-bourbon-whiskey"
       }
     },
     {
@@ -53960,6 +53849,61 @@
       }
     },
     {
+      "canonSku": "123503",
+      "storeCount": 5,
+      "stores": [
+        "bsw",
+        "lime",
+        "sherbrooke",
+        "sierrasprings",
+        "zyn"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "craftcellars",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "kwm",
+        "liquorama",
+        "maltsandgrains",
+        "rmwsb",
+        "silversprings",
+        "vinearts",
+        "whiskydrop",
+        "willowpark",
+        "wineandbeyond"
+      ],
+      "storePrices": {
+        "bsw": 45.99,
+        "lime": 43,
+        "sherbrooke": 36.67,
+        "sierrasprings": 32.28,
+        "zyn": 41.5
+      },
+      "representative": {
+        "name": "AMRUT TWO INDIES RUM",
+        "price": "$32.28",
+        "priceNum": 32.28,
+        "storeKey": "sierrasprings",
+        "storeLabel": "Sierra Springs",
+        "skuRaw": "815687",
+        "skuKey": "815687",
+        "url": "https://sierraspringsliquor.ca/shop/spirits/rum/amrut-two-indies-52-8-abv/",
+        "categoryLabel": "Spirits",
+        "dbFile": "data/db/sierrasprings__spirits__73860fca.json"
+      },
+      "cheapest": {
+        "price": "$32.28",
+        "priceNum": 32.28,
+        "storeKey": "sierrasprings",
+        "url": "https://sierraspringsliquor.ca/shop/spirits/rum/amrut-two-indies-52-8-abv/"
+      }
+    },
+    {
       "canonSku": "123727",
       "storeCount": 5,
       "stores": [
@@ -54287,6 +54231,61 @@
         "priceNum": 95,
         "storeKey": "bsw",
         "url": "https://www.bswliquor.com/products/amrut-marudham-single-malt-whisky"
+      }
+    },
+    {
+      "canonSku": "131101",
+      "storeCount": 5,
+      "stores": [
+        "bsw",
+        "craftcellars",
+        "kwm",
+        "maltsandgrains",
+        "whiskydrop"
+      ],
+      "missingStores": [
+        "canadianliquor",
+        "clbspirits",
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "lime",
+        "liquorama",
+        "rmwsb",
+        "sherbrooke",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "willowpark",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "storePrices": {
+        "bsw": 79.99,
+        "craftcellars": 82.99,
+        "kwm": 82.99,
+        "maltsandgrains": 86.93,
+        "whiskydrop": 90
+      },
+      "representative": {
+        "name": "Ardnamurchan AD/ The Midgie Release Highland Single Malt",
+        "price": "$79.99",
+        "priceNum": 79.99,
+        "storeKey": "bsw",
+        "storeLabel": "BSW",
+        "skuRaw": "131101",
+        "skuKey": "131101",
+        "url": "https://www.bswliquor.com/products/ardnamurchan-the-midgie",
+        "categoryLabel": "Scotch Whisky",
+        "dbFile": "data/db/bsw__scotch-whisky__d9506bee.json"
+      },
+      "cheapest": {
+        "price": "$79.99",
+        "priceNum": 79.99,
+        "storeKey": "bsw",
+        "url": "https://www.bswliquor.com/products/ardnamurchan-the-midgie"
       }
     },
     {
@@ -56215,6 +56214,61 @@
       }
     },
     {
+      "canonSku": "842439",
+      "storeCount": 5,
+      "stores": [
+        "canadianliquor",
+        "clbspirits",
+        "craftcellars",
+        "liquorama",
+        "sherbrooke"
+      ],
+      "missingStores": [
+        "bsw",
+        "colordevino",
+        "coop",
+        "elbowliquor",
+        "highlander",
+        "kegncork",
+        "kwm",
+        "lime",
+        "maltsandgrains",
+        "rmwsb",
+        "sierrasprings",
+        "silversprings",
+        "vinearts",
+        "whiskydrop",
+        "willowpark",
+        "wineandbeyond",
+        "zyn"
+      ],
+      "storePrices": {
+        "canadianliquor": 105.99,
+        "clbspirits": 81.86,
+        "craftcellars": 95.99,
+        "liquorama": 87.99,
+        "sherbrooke": 96.78
+      },
+      "representative": {
+        "name": "Still Austin The Musician Straight Bourbon 49.2 ABV 750ml",
+        "price": "$81.86",
+        "priceNum": 81.86,
+        "storeKey": "clbspirits",
+        "storeLabel": "CLB Spirits",
+        "skuRaw": "842439",
+        "skuKey": "842439",
+        "url": "https://clbspirits.com/products/still-austin-straight-bourbon-whiskey",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/clbspirits__whisky__d5d4cd07.json"
+      },
+      "cheapest": {
+        "price": "$81.86",
+        "priceNum": 81.86,
+        "storeKey": "clbspirits",
+        "url": "https://clbspirits.com/products/still-austin-straight-bourbon-whiskey"
+      }
+    },
+    {
       "canonSku": "845176",
       "storeCount": 5,
       "stores": [
@@ -57414,60 +57468,6 @@
         "priceNum": 80,
         "storeKey": "zyn",
         "url": "https://zyn.ca/products/mermaid-pink-gin"
-      }
-    },
-    {
-      "canonSku": "131101",
-      "storeCount": 4,
-      "stores": [
-        "bsw",
-        "craftcellars",
-        "kwm",
-        "maltsandgrains"
-      ],
-      "missingStores": [
-        "canadianliquor",
-        "clbspirits",
-        "colordevino",
-        "coop",
-        "elbowliquor",
-        "highlander",
-        "kegncork",
-        "lime",
-        "liquorama",
-        "rmwsb",
-        "sherbrooke",
-        "sierrasprings",
-        "silversprings",
-        "vinearts",
-        "whiskydrop",
-        "willowpark",
-        "wineandbeyond",
-        "zyn"
-      ],
-      "storePrices": {
-        "bsw": 79.99,
-        "craftcellars": 82.99,
-        "kwm": 82.99,
-        "maltsandgrains": 86.93
-      },
-      "representative": {
-        "name": "Ardnamurchan AD/ The Midgie Release Highland Single Malt",
-        "price": "$79.99",
-        "priceNum": 79.99,
-        "storeKey": "bsw",
-        "storeLabel": "BSW",
-        "skuRaw": "131101",
-        "skuKey": "131101",
-        "url": "https://www.bswliquor.com/products/ardnamurchan-the-midgie",
-        "categoryLabel": "Scotch Whisky",
-        "dbFile": "data/db/bsw__scotch-whisky__d9506bee.json"
-      },
-      "cheapest": {
-        "price": "$79.99",
-        "priceNum": 79.99,
-        "storeKey": "bsw",
-        "url": "https://www.bswliquor.com/products/ardnamurchan-the-midgie"
       }
     },
     {
