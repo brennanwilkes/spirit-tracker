@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T19:38:56.093Z",
+  "generatedAt": "2026-12-15T07:38:30.376Z",
   "args": {
     "top": 50,
     "minStores": 2,
@@ -32,8 +32,8 @@
     "vintage"
   ],
   "totals": {
-    "liveRows": 6682,
-    "removedRows": 1655,
+    "liveRows": 6684,
+    "removedRows": 1654,
     "canonSkus": 2647,
     "outputCount": 50
   },
@@ -94,6 +94,61 @@
       }
     },
     {
+      "canonSku": "001487",
+      "storeCount": 14,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liberty",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "strath",
+        "tudor",
+        "vessel",
+        "vintage"
+      ],
+      "missingStores": [],
+      "storePrices": {
+        "arc": 29.99,
+        "bcl": 28.49,
+        "everythingwine": 30.49,
+        "gull": 27.99,
+        "highpointbws": 30.79,
+        "legacyliquor": 32.3,
+        "liberty": 38.99,
+        "liquorwarehouse": 30.99,
+        "marquis": 31.99,
+        "newdistrict": 32.49,
+        "strath": 31.31,
+        "tudor": 27.99,
+        "vessel": 31.99,
+        "vintage": 33.39
+      },
+      "representative": {
+        "name": "Crown Royal 750ml",
+        "price": "$27.99",
+        "priceNum": 27.99,
+        "storeKey": "gull",
+        "storeLabel": "Gull Liquor",
+        "skuRaw": "001487",
+        "skuKey": "001487",
+        "url": "https://gullliquorstore.com/product/crown-royal-750m/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
+      },
+      "cheapest": {
+        "price": "$27.99",
+        "priceNum": 27.99,
+        "storeKey": "gull",
+        "url": "https://gullliquorstore.com/product/crown-royal-750m/"
+      }
+    },
+    {
       "canonSku": "010157",
       "storeCount": 14,
       "stores": [
@@ -146,61 +201,6 @@
         "priceNum": 35.49,
         "storeKey": "bcl",
         "url": "https://www.bcliquorstores.com/product/10157"
-      }
-    },
-    {
-      "canonSku": "001487",
-      "storeCount": 13,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vintage"
-      ],
-      "missingStores": [
-        "vessel"
-      ],
-      "storePrices": {
-        "arc": 29.99,
-        "bcl": 28.49,
-        "everythingwine": 30.49,
-        "gull": 27.99,
-        "highpointbws": 30.79,
-        "legacyliquor": 32.3,
-        "liberty": 38.99,
-        "liquorwarehouse": 30.99,
-        "marquis": 31.99,
-        "newdistrict": 32.49,
-        "strath": 31.31,
-        "tudor": 27.99,
-        "vintage": 33.39
-      },
-      "representative": {
-        "name": "Crown Royal 750ml",
-        "price": "$27.99",
-        "priceNum": 27.99,
-        "storeKey": "gull",
-        "storeLabel": "Gull Liquor",
-        "skuRaw": "001487",
-        "skuKey": "001487",
-        "url": "https://gullliquorstore.com/product/crown-royal-750m/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
-      },
-      "cheapest": {
-        "price": "$27.99",
-        "priceNum": 27.99,
-        "storeKey": "gull",
-        "url": "https://gullliquorstore.com/product/crown-royal-750m/"
       }
     },
     {
@@ -641,60 +641,6 @@
       }
     },
     {
-      "canonSku": "034672",
-      "storeCount": 12,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 128.99,
-        "bcl": 124.89,
-        "everythingwine": 129.99,
-        "gull": 119.99,
-        "highpointbws": 142.79,
-        "legacyliquor": 137.17,
-        "liquorwarehouse": 135.99,
-        "marquis": 131.99,
-        "newdistrict": 138.79,
-        "strath": 130.44,
-        "tudor": 124.99,
-        "vessel": 124.99
-      },
-      "representative": {
-        "name": "Macallan – Double Cask 12 Year Old 750ml",
-        "price": "$119.99",
-        "priceNum": 119.99,
-        "storeKey": "gull",
-        "storeLabel": "Gull Liquor",
-        "skuRaw": "034672",
-        "skuKey": "034672",
-        "url": "https://gullliquorstore.com/product/macallan-12-double-750m/",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
-      },
-      "cheapest": {
-        "price": "$119.99",
-        "priceNum": 119.99,
-        "storeKey": "gull",
-        "url": "https://gullliquorstore.com/product/macallan-12-double-750m/"
-      }
-    },
-    {
       "canonSku": "057706",
       "storeCount": 12,
       "stores": [
@@ -1068,6 +1014,59 @@
       }
     },
     {
+      "canonSku": "034672",
+      "storeCount": 11,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "liberty",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 128.99,
+        "bcl": 124.89,
+        "everythingwine": 129.99,
+        "gull": 119.99,
+        "highpointbws": 142.79,
+        "legacyliquor": 137.17,
+        "liquorwarehouse": 135.99,
+        "marquis": 131.99,
+        "newdistrict": 138.79,
+        "tudor": 124.99,
+        "vessel": 124.99
+      },
+      "representative": {
+        "name": "Macallan – Double Cask 12 Year Old 750ml",
+        "price": "$119.99",
+        "priceNum": 119.99,
+        "storeKey": "gull",
+        "storeLabel": "Gull Liquor",
+        "skuRaw": "034672",
+        "skuKey": "034672",
+        "url": "https://gullliquorstore.com/product/macallan-12-double-750m/",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/gull__whisky__11e2f4b2.json"
+      },
+      "cheapest": {
+        "price": "$119.99",
+        "priceNum": 119.99,
+        "storeKey": "gull",
+        "url": "https://gullliquorstore.com/product/macallan-12-double-750m/"
+      }
+    },
+    {
       "canonSku": "074548",
       "storeCount": 11,
       "stores": [
@@ -1436,59 +1435,6 @@
         "priceNum": 55.99,
         "storeKey": "vessel",
         "url": "https://vesselliquor.com/products/bumbu-the-original-rum-750-ml"
-      }
-    },
-    {
-      "canonSku": "177808",
-      "storeCount": 11,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "legacyliquor",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "highpointbws",
-        "liberty",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 29.49,
-        "bcl": 29.99,
-        "everythingwine": 28.49,
-        "gull": 30.25,
-        "legacyliquor": 31.86,
-        "liquorwarehouse": 29.49,
-        "marquis": 30.99,
-        "newdistrict": 32.49,
-        "strath": 32.96,
-        "tudor": 29.99,
-        "vessel": 31.99
-      },
-      "representative": {
-        "name": "Appleton Estate Signature Blend Amber Rum 750 mL",
-        "price": "$28.49",
-        "priceNum": 28.49,
-        "storeKey": "everythingwine",
-        "storeLabel": "Everything Wine",
-        "skuRaw": "177808",
-        "skuKey": "177808",
-        "url": "https://www.everythingwine.ca/appleton-estate-signature-blend-amber-rum-750-ml",
-        "categoryLabel": "Rum",
-        "dbFile": "data/db/everythingwine__rum__e1373938.json"
-      },
-      "cheapest": {
-        "price": "$28.49",
-        "priceNum": 28.49,
-        "storeKey": "everythingwine",
-        "url": "https://www.everythingwine.ca/appleton-estate-signature-blend-amber-rum-750-ml"
       }
     },
     {
@@ -2069,6 +2015,58 @@
       }
     },
     {
+      "canonSku": "177808",
+      "storeCount": 10,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "legacyliquor",
+        "liquorwarehouse",
+        "marquis",
+        "newdistrict",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "highpointbws",
+        "liberty",
+        "strath",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 29.49,
+        "bcl": 29.99,
+        "everythingwine": 28.49,
+        "gull": 30.25,
+        "legacyliquor": 31.86,
+        "liquorwarehouse": 29.49,
+        "marquis": 30.99,
+        "newdistrict": 32.49,
+        "tudor": 29.99,
+        "vessel": 31.99
+      },
+      "representative": {
+        "name": "Appleton Estate Signature Blend Amber Rum 750 mL",
+        "price": "$28.49",
+        "priceNum": 28.49,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
+        "skuRaw": "177808",
+        "skuKey": "177808",
+        "url": "https://www.everythingwine.ca/appleton-estate-signature-blend-amber-rum-750-ml",
+        "categoryLabel": "Rum",
+        "dbFile": "data/db/everythingwine__rum__e1373938.json"
+      },
+      "cheapest": {
+        "price": "$28.49",
+        "priceNum": 28.49,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/appleton-estate-signature-blend-amber-rum-750-ml"
+      }
+    },
+    {
       "canonSku": "186109",
       "storeCount": 10,
       "stores": [
@@ -2277,6 +2275,58 @@
       }
     },
     {
+      "canonSku": "263304",
+      "storeCount": 10,
+      "stores": [
+        "arc",
+        "bcl",
+        "everythingwine",
+        "gull",
+        "highpointbws",
+        "legacyliquor",
+        "liquorwarehouse",
+        "strath",
+        "tudor",
+        "vessel"
+      ],
+      "missingStores": [
+        "liberty",
+        "marquis",
+        "newdistrict",
+        "vintage"
+      ],
+      "storePrices": {
+        "arc": 29.99,
+        "bcl": 31.99,
+        "everythingwine": 28.99,
+        "gull": 33.8,
+        "highpointbws": 33.99,
+        "legacyliquor": 32.99,
+        "liquorwarehouse": 32.99,
+        "strath": 32.96,
+        "tudor": 32.99,
+        "vessel": 32.99
+      },
+      "representative": {
+        "name": "JP Wiser's 10 Year Old Canadian Whisky 750 mL",
+        "price": "$28.99",
+        "priceNum": 28.99,
+        "storeKey": "everythingwine",
+        "storeLabel": "Everything Wine",
+        "skuRaw": "263304",
+        "skuKey": "263304",
+        "url": "https://www.everythingwine.ca/jp-wiser-s-10-year-old-canadian-whisky-750-ml",
+        "categoryLabel": "Whisky",
+        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
+      },
+      "cheapest": {
+        "price": "$28.99",
+        "priceNum": 28.99,
+        "storeKey": "everythingwine",
+        "url": "https://www.everythingwine.ca/jp-wiser-s-10-year-old-canadian-whisky-750-ml"
+      }
+    },
+    {
       "canonSku": "521992",
       "storeCount": 10,
       "stores": [
@@ -2337,16 +2387,16 @@
         "everythingwine",
         "gull",
         "highpointbws",
-        "legacyliquor",
         "liberty",
         "marquis",
         "newdistrict",
-        "tudor"
+        "tudor",
+        "vessel"
       ],
       "missingStores": [
+        "legacyliquor",
         "liquorwarehouse",
         "strath",
-        "vessel",
         "vintage"
       ],
       "storePrices": {
@@ -2355,11 +2405,11 @@
         "everythingwine": 67.99,
         "gull": 71.65,
         "highpointbws": 74.99,
-        "legacyliquor": 74.99,
         "liberty": 87.99,
         "marquis": 69.99,
         "newdistrict": 71.79,
-        "tudor": 67.99
+        "tudor": 67.99,
+        "vessel": 69.99
       },
       "representative": {
         "name": "NIKKA - FROM THE BARREL",
@@ -2633,57 +2683,6 @@
         "priceNum": 62.99,
         "storeKey": "everythingwine",
         "url": "https://www.everythingwine.ca/bumbu-xo-rum-750-ml"
-      }
-    },
-    {
-      "canonSku": "263304",
-      "storeCount": 9,
-      "stores": [
-        "arc",
-        "bcl",
-        "everythingwine",
-        "gull",
-        "highpointbws",
-        "legacyliquor",
-        "strath",
-        "tudor",
-        "vessel"
-      ],
-      "missingStores": [
-        "liberty",
-        "liquorwarehouse",
-        "marquis",
-        "newdistrict",
-        "vintage"
-      ],
-      "storePrices": {
-        "arc": 29.99,
-        "bcl": 31.99,
-        "everythingwine": 28.99,
-        "gull": 33.8,
-        "highpointbws": 33.99,
-        "legacyliquor": 32.99,
-        "strath": 32.96,
-        "tudor": 32.99,
-        "vessel": 32.99
-      },
-      "representative": {
-        "name": "JP Wiser's 10 Year Old Canadian Whisky 750 mL",
-        "price": "$28.99",
-        "priceNum": 28.99,
-        "storeKey": "everythingwine",
-        "storeLabel": "Everything Wine",
-        "skuRaw": "263304",
-        "skuKey": "263304",
-        "url": "https://www.everythingwine.ca/jp-wiser-s-10-year-old-canadian-whisky-750-ml",
-        "categoryLabel": "Whisky",
-        "dbFile": "data/db/everythingwine__whisky__2241c6e6.json"
-      },
-      "cheapest": {
-        "price": "$28.99",
-        "priceNum": 28.99,
-        "storeKey": "everythingwine",
-        "url": "https://www.everythingwine.ca/jp-wiser-s-10-year-old-canadian-whisky-750-ml"
       }
     }
   ]
