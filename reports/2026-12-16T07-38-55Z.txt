@@ -1,0 +1,377 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=28 | Categories=95 | Unique=22713 | New=23 | Restored=16 | Removed=37 | PriceChanges=38 | Runtime=   683s
+
+FAILED CATEGORIES (30)
+  ✗ Gull Liquor | Whisky
+  ✗ Elbow Liquor | Whisky
+  ✗ Gull Liquor | Rum
+  ✗ Elbow Liquor | Rum
+  ✗ Gull Liquor | Gin
+  ✗ Elbow Liquor | Gin
+  ✗ Everything Wine | Whisky
+  ✗ Everything Wine | Rum
+  ✗ Everything Wine | Gin
+  ✗ Highlander Wine & Spirits | Whiskey
+  ✗ Highlander Wine & Spirits | Rum
+  ✗ Highlander Wine & Spirits | Gin
+  ✗ Rocky Mountain Wine Spirits Beer | Whiskey
+  ✗ Rocky Mountain Wine Spirits Beer | Rum
+  ✗ Rocky Mountain Wine Spirits Beer | Gin
+  ✗ Sherbrooke Liquor | Whisky
+  ✗ Sherbrooke Liquor | Rum
+  ✗ Sherbrooke Liquor | Gin
+  ✗ Color de Vino | Whisky/Whiskey
+  ✗ Color de Vino | Whisky SC SM
+  ✗ Color de Vino | Rum
+  ✗ Color de Vino | Gin
+  ✗ Silver Springs Liquor | Scotch Whisky
+  ✗ Silver Springs Liquor | US Whiskey
+  ✗ Silver Springs Liquor | Canadian Whiskey
+  ✗ High Point BWS | Whiskey
+  ✗ Silver Springs Liquor | Rum
+  ✗ Silver Springs Liquor | Gin
+  ✗ High Point BWS | Rum
+  ✗ High Point BWS | Gin
+
+MASS-REMOVAL GUARD TRIPPED (3)
+  ⚠ Silver Springs Liquor | Irish Whiskey — scan found 0/13; DB preserved (api pages=0 sub=IRISH WHISKEY)
+  ⚠ Silver Springs Liquor | World Whisky — scan found 0/13; DB preserved (api pages=0 sub=WORLD WHISKY)
+  ⚠ Silver Springs Liquor | Japanese Whisky — scan found 0/6; DB preserved (api pages=0 sub=JAPANESE WHISKY)
+
+Per-category summary:
+Store | Category                               Pages  Unique   New   Res   Rem   Upd      Sec
+---------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Sierra Springs | Scotch Whisky / Single Malt       4     309     0     0     0     0      14s
+Co-op World of Whisky | Canadian Whisky            2      48     0     0     0     0      14s
+Wine and Beyond | Whiskey                          9    1210     0     0     2     0      22s
+Sierra Springs | Canadian Whiskey                  1      77     0     0     0     0     6.3s
+Wine and Beyond | Rum                              3     276     0     0     1     0     7.9s
+Co-op World of Whisky | Bourbon Whiskey            3      56     0     0     0     0      13s
+Sierra Springs | Irish Whiskey                     1      33     0     0     0     0     6.5s
+Wine and Beyond | Gin                              2     149     0     0     0     0     5.3s
+Sierra Springs | American Whiskey                  3     169     0     0     0     0      12s
+Sierra Springs | World Whisky                      1      61     0     0     0     0     6.3s
+Co-op World of Whisky | Scottish Single Malts     10     237     0     0     0     0      35s
+Sierra Springs | Spirits                           5     398     0     0     0     0      19s
+Craft Cellars | Whisky                            28     874     0     0     0     0      73s
+Craft Cellars | Rum                               28      92     0     0     0     0     0.2s
+Craft Cellars | Gin                               28      80     0     0     0     1     0.2s
+Sierra Springs | Other                             1       8     0     0     0     0     6.2s
+Co-op World of Whisky | American Whiskey           2      27     0     0     0     0     9.5s
+Sierra Springs | Gin                               1      51     0     0     0     0     6.3s
+Co-op World of Whisky | Rum                        2      28     0     0     0     0     9.2s
+Co-op World of Whisky | Gin                        1      14     0     0     0     0     6.2s
+Strath Liquor | Whisky                            13     418     0     0     0     0      79s
+Willow Park | Scotch                               6     237     0     0     1     8      30s
+BSW | Scotch Whisky                               24    1179    12     8     0     0      60s
+Willow Park | Rum                                  3      85     0     0     0     4      22s
+BCL | Whisky / Whiskey                            30     708     0     0     0     0      77s
+Willow Park | Gin                                  2      84     0     0     0     6      15s
+Strath Liquor | Spirits - Rum                     11      41     0     0     0     0      46s
+BCL | Rum                                          4      93     0     0     0     0      10s
+BCL | Gin                                          4      75     0     0     0     0      10s
+BSW | Rum                                         12     597     3     0     1     0      31s
+Vessel Liquor | Whisky                             5     201     0     0     0     4      27s
+Malts & Grains | All Spirits                       8     623     0     0     1     1      20s
+Malts & Grains | Gin                               8       0     0     0     0     0     0.0s
+Vessel Liquor | Rum / Cane Spirit                  2      59     0     0     0     0      21s
+Strath Liquor | Spirits - Gin                     13      35     0     0     0     0      50s
+Keg N Cork | Whisky                                7     609     1     0     1     0      35s
+Vessel Liquor | Gin                                2      79     1     0     1     1      21s
+Vintage Spirits | Whisky & Whiskey                 1      12     0     0     0     0     0.2s
+Vintage Spirits | Single Malt Whisky               2      24     0     0     0     0     5.2s
+Keg N Cork | Rum                                   1      70     0     0     1     0     8.4s
+BSW | Whisky                                      24    1176     4     3     4     0      62s
+Tudor House | Rum                                  2     149     0     0     0     0      28s
+Keg N Cork | Gin                                   1      69     0     0     3     0     8.4s
+Vintage Spirits | Rum                              4      49     0     0     0     0      10s
+Vintage Spirits | Gin                              1      15     0     0     0     0     2.6s
+Legacy Liquor | Whisky                             5     415     0     0     4     0      15s
+BSW | Gin                                          9     436     0     0     0     0      23s
+Legacy Liquor | Rum                                2     109     0     0     1     0     5.2s
+Legacy Liquor | Gin                                1      92     0     0     1     0     2.6s
+ARC Liquor | Spirits - Rum                         8     106     0     0     0     1      21s
+Tudor House | Whiskey / Scotch                     3     243     0     0     3     0      33s
+ZYN The Wine Market | Whisky                       5     891     0     0     0     0      12s
+ZYN The Wine Market | Rum                          1     173     0     0     0     0     2.8s
+ZYN The Wine Market | Gin                          1     171     0     0     0     0     3.0s
+Canadian Liquor Store | Whisky                     4     599     0     2     3     5      10s
+Lime Liquor | Whiskey                             13    1260     0     0     0     1      33s
+Canadian Liquor Store | Rum                        1      67     0     0     0     2     2.8s
+Canadian Liquor Store | Gin                        1      86     0     1     0     2     2.8s
+Liquor Warehouse | Whiskey/Scotch                  1     187     0     0     1     0     0.5s
+Liquor Warehouse | Rum                             1      63     0     0     0     0     2.7s
+Liquor Warehouse | Gin                             1      44     0     0     0     0     2.7s
+Lime Liquor | Rum                                  4     342     0     0     0     0      11s
+Tudor House | Scotch Selections                    4     379     0     0     0     0      36s
+ARC Liquor | Spirits - Scotch                     17     252     0     0     0     0      47s
+Lime Liquor | Gin                                  3     288     0     0     0     0     8.1s
+Whisky Drop | Whisky                               2     297     0     0     1     0     4.2s
+Whisky Drop | Rum                                  1      18     0     0     0     0     2.7s
+Whisky Drop | Gin                                  1       8     0     0     0     0     2.6s
+Vine Arts | Whiskey                                2     288     0     0     3     0     3.4s
+Vine Arts | Rum                                    1      58     0     0     0     0     2.8s
+Vine Arts | Gin                                    1      66     0     0     2     0     2.8s
+Tudor House | Gin                                  2     149     0     0     0     0      31s
+Liberty Wine Merchants | Whisky                    4     336     0     0     0     0      13s
+ARC Liquor | Spirits - Whiskey                    13     180     1     0     1     2      37s
+Liberty Wine Merchants | Rum                       1      44     0     0     0     0     3.4s
+Liberty Wine Merchants | Gin                       1      58     1     0     0     0     3.6s
+ARC Liquor | Spirits - Gin                         6      87     0     0     0     0      18s
+New District | Whiskey                             6      73     0     0     0     0      16s
+New District | Rum                                 2      21     0     0     0     0     7.9s
+Silver Springs Liquor | Irish Whiskey              1      13     0     0     0     0     5.0s
+Silver Springs Liquor | World Whisky               1      13     0     0     0     0     5.0s
+New District | Gin                                 4      50     0     0     0     0      13s
+Silver Springs Liquor | Japanese Whisky            1       6     0     0     0     0     5.0s
+CLB Spirits | Whisky                              38    1692     0     0     0     0     102s
+CLB Spirits | Rum                                  9     270     0     0     0     0      24s
+Marquis Wine Cellars | Whisky                      0      56     0     0     0     0      26s
+CLB Spirits | Gin                                  2     247     0     0     0     0     5.3s
+Marquis Wine Cellars | Rum                         0      21     0     0     0     0      11s
+Liquorama | Whisky                                 0     317     0     0     0     0      55s
+Marquis Wine Cellars | Gin                         0      21     0     0     0     0      12s
+Liquorama | Rum                                    0      61     0     0     0     0     7.9s
+Liquorama | Gin                                    0      30     0     0     0     0     5.3s
+Kensington Wine Market | Scotch                  114    1019     0     2     0     0     584s
+Kensington Wine Market | Rum                       7      60     0     0     0     0      39s
+Kensington Wine Market | Gin                       8      67     0     0     1     0      60s
+
+NEW LISTINGS (23)
++ ARC Liquor | Spirits - Whiskey    | CANADIAN CLUB 12YO 455340  $35.99 (Cheaper at BCL)
+  https://kelownaharveyave.armstrong.coop/products/5391076-canadian-club-12yo
++ BSW | Rum                         | Prairie Gold Spiced Rum 1.14L 157020  $41.99
+  https://www.bswliquor.com/products/prairie-gold-spiced-rum
++ BSW | Rum                         | The Whisky Jury TDL 25 Year Old 2000 #04 153578  $470.00
+  https://www.bswliquor.com/products/tdl-2001
++ BSW | Rum                         | The Whisky Jury The Many Faces of Rum TDL 2003 22 Year Old 60.9% ABV 153570  $460.00
+  https://www.bswliquor.com/products/tdl-2003
++ BSW | Scotch Whisky               | Blackadder Raw Cask Ardmore 2011 #800153 153805  $215.00
+  https://www.bswliquor.com/products/blackadder-ardmore-2011-raw-cask-800153
++ BSW | Scotch Whisky               | Blackadder Raw Cask Auchroisk 12 Year Old 2014 #803574 153806  $185.00
+  https://www.bswliquor.com/products/blackadder-auchroisk-2014-raw-803574
++ BSW | Scotch Whisky               | Blackadder Raw Cask Caol Ila 12 Year Old 2013 #311868 153803  $230.00
+  https://www.bswliquor.com/products/blackadder-caol-ila-2013-raw-cask-311868
++ BSW | Scotch Whisky               | Blackadder Raw Cask Linkwood 12 Year Old 2013 #70 153804  $185.00
+  https://www.bswliquor.com/products/blackadder-linkwood-2013-raw-cask-70
++ BSW | Scotch Whisky               | Blackadder Raw Cask Statement Glen Moray 31 Year Old 1990 #4563 153811  $815.00
+  https://www.bswliquor.com/products/blackadder-glen-moray-1990-statement4563
++ BSW | Scotch Whisky               | Blackadder Raw Cask Statement No. 61 Bowmore 27 Year Old 1996 #1353 153813  $1,185.00
+  https://www.bswliquor.com/products/blackadder-bowmore-1996-statement-1353
++ BSW | Scotch Whisky               | Decadent Drinks Decadent Drams Knockdhu 2006 20 Year Old Refill Hogshead 53.6% ABV 149519  $365.00
+  https://www.bswliquor.com/products/knockdhu-20-yo
++ BSW | Scotch Whisky               | Decadent Drinks Old Islay Bruichladdich 2002 and 2005 20 Year Old 53% ABV 149530  $725.00
+  https://www.bswliquor.com/products/oi-laddie-20-yo
++ BSW | Scotch Whisky               | Decadent Drinks Old Orkney Relics 30 Year Old 1996 Blended Scotch 41.7% ABV 156528  $310.00
+  https://www.bswliquor.com/products/orkney-30
++ BSW | Scotch Whisky               | Decadent Drinks Old Raasay 8 Year Old 52% ABV 156749  $240.00
+  https://www.bswliquor.com/products/raasay-8
++ BSW | Scotch Whisky               | Decadent Drinks Old Skye Torabhaig 8 Year Old 2018 52% ABV 156537  $240.00
+  https://www.bswliquor.com/products/skye-8
++ BSW | Scotch Whisky               | Glen Scotia Icons of Campbeltown Release No. 4 12 Year Old Vin Santo Cask Finish 155854  $170.00
+  https://www.bswliquor.com/products/glen-scotia-icons-campbeltown-series-4
++ BSW | Whisky                      | Blackadder Raw Cask Millstone 6 Year Old 2016 #17B040 153816  $135.00
+  https://www.bswliquor.com/products/blackadder-millstone-oloroso-cask-17b040
++ BSW | Whisky                      | Blackadder Raw Cask Millstone Heavily Peated #2625 153815  $135.00
+  https://www.bswliquor.com/products/blackadder-millstone-heavily-peated2625
++ BSW | Whisky                      | Paul John Christmas Edition 2026 155795  $80.99
+  https://www.bswliquor.com/products/paul-john-christmas-edition-2026
++ BSW | Whisky                      | Rare Character Limited Release Bourbon 157326  $150.00 (Cheaper at Craft Cellars)
+  https://www.bswliquor.com/products/rare-character-limited-release-bourbon
++ Keg N Cork | Whisky               | FRUITFUL SPIRITS THE CIGAR MALT 16 YO 700 ML  $193.96
+  https://kegncork.com/fruitful-spirits-the-cigar-malt-16-yo-700-ml/
++ Liberty Wine Merchants | Gin      | Noosh Aran Persian Rose Gin 750 mL 258743  $69.99 (Cheaper at Gull Liquor)
+  https://www.libertywinemerchants.com/product/258743/
++ Vessel Liquor | Gin               | Ginebra San Miguel - Gin 686764  $34.99 (Cheaper at Liquorama)
+  https://vesselliquor.com/products/ginebra-san-miguel-gin
+
+RESTORED (16)
+R BSW | Scotch Whisky               | Decadent Drinks Decadent Drams Ardnamurchan 7 Year Old 53% ABV 138905  $225.00
+  https://www.bswliquor.com/products/decadent-drinks-adnamurchan-7
+R BSW | Scotch Whisky               | Decadent Drinks Decadent Drams Glenlitigious (Glenfarclas) 2012 12 Year Old 50% ABV 138783  $225.00
+  https://www.bswliquor.com/products/glenlitigious-12
+R BSW | Scotch Whisky               | Decadent Drinks Decadent Drams Glenlivet 19 Year Old 2006 Single Malt Scotch Whisky 57.1% ABV 149528  $420.00
+  https://www.bswliquor.com/products/glenlivet-19-yo
+R BSW | Scotch Whisky               | Decadent Drinks Decadent Drams Westport (Glenmorangie) 2003 21 Year Old 53% ABV 138779  $335.00
+  https://www.bswliquor.com/products/westport-21
+R BSW | Scotch Whisky               | Equinox & Solstice Spring 2026 Edition Ardnamurchan 10 Year Old 2015 48.5% ABV 149514  $225.00
+  https://www.bswliquor.com/products/e-s-adnamurchan-10-yo
+R BSW | Scotch Whisky               | Glenrothes 1988 Second Edition Single Malt Scotch Whisky 788065  $500.00
+  https://www.bswliquor.com/products/glenrothes-vintage-1988-2nd-edition
+R BSW | Scotch Whisky               | Hunter Laing The First Editions Fettercairn 14 Year Old 2008 Bourbon Cask #19729 58.1% ABV 881019  $143.00
+  https://www.bswliquor.com/products/edi-fettercairn-bourbon
+R BSW | Scotch Whisky               | Isle of Raasay Oak Species Maturation Series Tasting Pack 4 x 50ml 133112  $54.99
+  https://www.bswliquor.com/products/raasay-oak-species-tasting-pack
+R BSW | Whisky                      | Penelope Toasted Series Bourbon 889793  $94.99 (Cheaper at CLB Spirits)
+  https://www.bswliquor.com/products/penelope-toasted-series-bourbon-1
+R BSW | Whisky                      | Pikesville 6 Year Old Straight Rye 779036  $99.99 (Cheaper at CLB Spirits)
+  https://www.bswliquor.com/products/pikesville-6yo-rye
+R BSW | Whisky                      | Wilderness Trail BSW Barrel Pick Wheated Bourbon 115875  $79.99
+  https://www.bswliquor.com/products/wilderness-trail-wheated-bsw-cask
+R Canadian Liquor Store | Gin       | Mermaid Gin 861146  $88.99 (Cheaper at CLB Spirits)
+  https://www.canadianliquorstore.ca/products/mermaid-gin
+R Canadian Liquor Store | Whisky    | Grants (Family Reserve) Triplewood 1.75L (Case of 6) 247056  $373.00 (Cheaper at Wine and Beyond)
+  https://www.canadianliquorstore.ca/products/grants-the-family-reserve-1-75l
+R Canadian Liquor Store | Whisky    | Highwood 25 Year Canadian Whisky 151906  $149.99 (Cheaper at Keg N Cork)
+  https://www.canadianliquorstore.ca/products/highwood-25-year-canadian-whisky
+R Kensington Wine Market | Scotch   | Jura 14 Year Old 868712  $84.99 (Cheaper at CLB Spirits)
+  https://kensingtonwinemarket.com/product/868712/jura-14-year-old
+R Kensington Wine Market | Scotch   | SMWS 18.69 THIS ONE IS A MUST 123910  $194.99
+  https://kensingtonwinemarket.com/product/123910/smws-18-69-this-one-is-a-must
+
+REMOVED (37)
+- ARC Liquor | Spirits - Whiskey    | GIBSONS RARE 12Y 375ML 113837  $18.99 (Available at Tudor House)
+  https://kelownaharveyave.armstrong.coop/products/4586231-gibsons-rare-12y-375ml
+- BSW | Rum                         | Royal Jamaican 15 Year Old Rum 107836  $66.00 (Available at CLB Spirits)
+  https://www.bswliquor.com/products/royal-jamaican-aged-15-years-old-rum
+- BSW | Whisky                      | Alberta Reserve Whisky 150165  $22.99 (Available at Sierra Springs)
+  https://www.bswliquor.com/products/alberta-reserve-whisky-cls-glass
+- BSW | Whisky                      | Angel's Envy 10 Year Old Cask Strength Port Finish 2025 Release 136155  $200.00 (Available at Wine and Beyond)
+  https://www.bswliquor.com/products/angels-envy-10yo-cask-strength
+- BSW | Whisky                      | Glen Breton Rare 21 Year Old Single Malt Canadian Whisky 126990  $280.00 (Available at Lime Liquor)
+  https://www.bswliquor.com/products/glen-breton-rare-21-year-old-whisky
+- BSW | Whisky                      | Macaloney's Cath-Nah-Aven Canadian Single Malt Whisky 876623  $71.99 (Available at ARC Liquor)
+  https://www.bswliquor.com/products/macaloneys-cath-na-haven-700ml-46
+- Canadian Liquor Store | Whisky    | Candadian Club Invitation High Proof 750ml 113608  $89.99 (Available at ARC Liquor)
+  https://www.canadianliquorstore.ca/products/canadian-club-invitation-18-high-proof
+- Canadian Liquor Store | Whisky    | Macaloneys Cath-Na-Haven 700ml 876623  $73.99 (Available at ARC Liquor)
+  https://www.canadianliquorstore.ca/products/macaloneys-cath-na-haven
+- Canadian Liquor Store | Whisky    | MACALONEYS PEATED KILDARA 130273  $76.99 (Available at Lime Liquor)
+  https://www.canadianliquorstore.ca/products/macaloneys-peated-kildara
+- Keg N Cork | Gin                  | AVIATION GIN 750 ML  $42.96 (Available at Lime Liquor)
+  https://kegncork.com/aviation-gin-750-ml/
+- Keg N Cork | Gin                  | HOLYROOD HEIGHT OF ARROWS GIN 700 ML  $67.96 (Available at CLB Spirits)
+  https://kegncork.com/holyrood-height-of-arrows-gin-700-ml/
+- Keg N Cork | Gin                  | ROKU SAKURA BLOOM 700 ML  $61.96 (Available at Wine and Beyond)
+  https://kegncork.com/roku-sakura-bloom-700-ml/
+- Keg N Cork | Rum                  | DRINKS BY THE DRAM RUM ADVENT CALENDAR 2026 25 x 30 ML  $249.00 (Available at Craft Cellars)
+  https://kegncork.com/drinks-by-the-dram-rum-advent-calendar-2026-25-x-30-ml/
+- Keg N Cork | Whisky               | SCALLYWAG ALBERTA EDITION 700 ML  $80.00 (Available at Whisky Drop)
+  https://kegncork.com/scallywag-alberta-edition-700-ml/
+- Kensington Wine Market | Gin      | Boutique-y Gin Advent 2024 Singles  $4.99
+  https://kensingtonwinemarket.com/product/113240S/boutique-y-gin-advent-2024-singles
+- Legacy Liquor | Gin               | FORDS GIN | 1 x 750ML 610790  $51.91 (Available at BSW)
+  https://www.legacyliquorstore.com/product/spirits/fords-gin-1-x-750ml
+- Legacy Liquor | Rum               | Appleton Estate VX Rum | 1 x 750ML 177808  $31.86 (Available at Craft Cellars)
+  https://www.legacyliquorstore.com/product/spirits/appleton-estate-signature-blend-1-x-750ml
+- Legacy Liquor | Whisky            | FORTY CREEK HONEY 750ML | 1 x 750ML 655266  $29.99 (Available at BCL)
+  https://www.legacyliquorstore.com/product/spirits/forty-creek-spike-1-x-750ml
+- Legacy Liquor | Whisky            | RESERVOIR HUNTER AND SCOTT  | 1 x 750ML 388096  $133.38 (Available at CLB Spirits)
+  https://www.legacyliquorstore.com/product/spirits/reservoir-hunter-and-scott-bourbon-1-x-750ml
+- Legacy Liquor | Whisky            | SMWS - SMOULDERING MOJO | 1 x 700ML 660098  $164.26 (Available at Kensington Wine Market)
+  https://www.legacyliquorstore.com/product/spirits/smws-smouldering-mojo-1-x-700ml
+- Legacy Liquor | Whisky            | SMWS 64.169 - BRIGHT, EFFERVESCENT AND FULL OF ENERGY | 1 x 700ML 678695  $252.09 (Available at Kensington Wine Market)
+  https://www.legacyliquorstore.com/product/spirits/smws-64-169-bright-effervescent-and-full-of-energy-1-x-700ml
+- Liquor Warehouse | Whiskey/Scotch | SKREWBALL PEANUT BUTTER WHISKEY 750ML 096923  $47.99 (Available at ARC Liquor)
+  https://liquorwarehouse.ca/products/skrewball-pb-whiskey
+- Malts & Grains | All Spirits      | Diplomatico Planas 40 (750ml) 134906  $46.35 (Available at Liquorama)
+  https://maltsandgrains.store/products/diplomatico-planas-40-750ml
+- Tudor House | Whiskey / Scotch    | CENTENNIAL - CANADIAN RYE LIMITED EDITION 387209  $26.99 (Available at Sierra Springs)
+  https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/whiskey-scotch/centennial-10yr-ltd-ml-380
+- Tudor House | Whiskey / Scotch    | JAMESON - IRISH 230987  $22.99 (Available at BCL)
+  https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/whiskey-scotch/jameson-ml-380
+- Tudor House | Whiskey / Scotch    | JAMESON - IRISH 928374  $55.99 (Available at Liquorama)
+  https://www.tudorhouseliquorstore.com/TUDOR_HOUSE_0/product/spirits/whiskey-scotch/jameson-l-380
+- Vessel Liquor | Gin               | Phillips Fermentorium Distilling Co - Discovery Street Gin 201973  $49.99 (Available at Sherbrooke Liquor)
+  https://vesselliquor.com/products/phillips-fermentorium-distilling-co-discovery-street-gin
+- Vine Arts | Gin                   | Isle of Harris Gin 836827  $77.49 (Available at CLB Spirits)
+  https://vinearts.ca/products/isle-of-harris-gin
+- Vine Arts | Gin                   | James Gin Asian Parsnip 877752  $56.49 (Available at ZYN The Wine Market)
+  https://vinearts.ca/products/james-gin-asian-parsnip
+- Vine Arts | Whiskey               | Angels Envy 10 Year Cask Strength Bourbon 136155  $245.99 (Available at Wine and Beyond)
+  https://vinearts.ca/products/angels-envy-10-year-cask-strength-bourbon
+- Vine Arts | Whiskey               | Longrow Nv 753890  $95.99 (Available at Craft Cellars)
+  https://vinearts.ca/products/longrow-nv
+- Vine Arts | Whiskey               | Maligne Range Tekarra 148698  $116.49 (Available at Craft Cellars)
+  https://vinearts.ca/products/maligne-range-tekarra
+- Whisky Drop | Whisky              | Benromach Contrasts Unpeated 12 Year Sherry Cask 148527  $98.00 (Available at Kensington Wine Market)
+  https://www.whiskydrop.ca/products/benromach-contrasts-unpeated-12-year-sherry-cask
+- Willow Park | Scotch              | Isle Of Raasay Hebridean Single Malt Scotch Whisky 853876  $90.99 (Available at Silver Springs Liquor)
+  https://www.willowpark.net/products/isle-of-raasay-single-malt
+- Wine and Beyond | Rum             | HAVANA CLUB SELECCION DE MAESTROS RUM 700ML  $50.99
+  https://www.wineandbeyond.ca/products/havana-club-seleccion-de-maestros-rum-700ml-1042723
+- Wine and Beyond | Whiskey         | JURA JOURNEY SINGLE MALT SCOTCH WHISKY 750ML  $40.99
+  https://www.wineandbeyond.ca/products/jura-journey-single-malt-scotch-whisky-750ml-1025668
+- Wine and Beyond | Whiskey         | WATERFORD SINGLE FARM SHEESTOWN 1.2 IRISH WHISKEY 700ML  $80.97
+  https://www.wineandbeyond.ca/products/waterford-single-farm-sheestown-12-irish-whiskey-700ml-1028881
+
+PRICE CHANGES (38)
+~ ARC Liquor | Spirits - Rum        | BACARDI GOLD 375ML 002808  $13.69 -> $14.09 (Cheaper at Everything Wine)
+  https://kelownaharveyave.armstrong.coop/products/4587945-bacardi-gold-375ml
+~ ARC Liquor | Spirits - Whiskey    | CANADIAN CLUB 100% RYE 501668  $26.99 -> $25.69 [5% Off] (Cheaper at BCL)
+  https://kelownaharveyave.armstrong.coop/products/5305111-canadian-club-100-rye
+~ ARC Liquor | Spirits - Whiskey    | CROWN ROYAL 1.14L 010108  $43.99 -> $45.49 (Cheaper at Wine and Beyond)
+  https://kelownaharveyave.armstrong.coop/products/4586025-crown-royal-1-14l
+~ Canadian Liquor Store | Gin       | DRUMSHANBO GUNPOWDER GIN CALI ORANGE 884499  $58.99 -> $62.99 (Cheaper at ARC Liquor)
+  https://www.canadianliquorstore.ca/products/drumshanbo-gunpowder-gin-cali-orange
+~ Canadian Liquor Store | Gin       | Grace OMalley Heather Infused Irish Gin 848766  $51.99 -> $53.99 (Cheaper at BSW)
+  https://www.canadianliquorstore.ca/products/grace-omalley-heather-infused-irish-gin
+~ Canadian Liquor Store | Rum       | DIPLOMATICO EXCLUSIVE RESERVE 726098  $59.99 -> $63.99 (Cheaper at BSW)
+  https://www.canadianliquorstore.ca/products/diplomatico-exclusive-reserve
+~ Canadian Liquor Store | Rum       | Zaya Gran Reserva 750mL 710296  $68.99 -> $72.99 (Cheaper at CLB Spirits)
+  https://www.canadianliquorstore.ca/products/zaya-gran-reserva-750ml
+~ Canadian Liquor Store | Whisky    | Benriach 12 Year Old 839932  $92.99 -> $97.99 (Cheaper at CLB Spirits)
+  https://www.canadianliquorstore.ca/products/benriach-12-year-old
+~ Canadian Liquor Store | Whisky    | Bruichladdich Port Charlotte 10 806524  $90.99 -> $98.99 (Cheaper at BSW)
+  https://www.canadianliquorstore.ca/products/bruichladdich-port-charlotte-10
+~ Canadian Liquor Store | Whisky    | MONDAY Zero Alcohol Whiskey 750ml 891404  $54.99 -> $55.99
+  https://www.canadianliquorstore.ca/products/monday-zero-alcohol-whiskey
+~ Canadian Liquor Store | Whisky    | Rampur Asava Cabernet Sauvignon Finish Single Malt Whisky 750ml 855767  $101.99 -> $107.99 (Cheaper at CLB Spirits)
+  https://www.canadianliquorstore.ca/products/rampur-asava-cabernet-sauvignon-finish-single-malt-whisky
+~ Canadian Liquor Store | Whisky    | The Glenlivet Archive 21 Year Old The Sample Room Collection 720526  $348.99 -> $366.99 (Cheaper at Craft Cellars)
+  https://www.canadianliquorstore.ca/products/the-glenlivet-archive-21-year-old-single-malt-scotch-whisky
+~ Craft Cellars | Gin               | Burwood Cool Cucumber Gin 849560  $54.99 -> $42.99 [22% Off]
+  https://craftcellars.ca/products/burwood-cool-cucumber-gin
+~ Lime Liquor | Whiskey             | Redbreast 15 Year Old Irish Whisky 750mL 774960  $140.00 -> $145.00 (Cheaper at CLB Spirits)
+  https://limeliquor.ca/products/redbreast-15-year-old-irish-whisky-750ml
+~ Malts & Grains | All Spirits      | Macallan Double Cask 15 Year Old 43 834717  $259.99 -> $260.00 (Cheaper at CLB Spirits)
+  https://maltsandgrains.store/products/macallan-double-cask-15-year-old-43
+~ Vessel Liquor | Gin               | Hendrick's - Grand Cabaret Gin 383362  $57.49 -> $59.99 (Cheaper at CLB Spirits)
+  https://vesselliquor.com/products/hendricks-grand-cabaret-gin
+~ Vessel Liquor | Whisky            | Crown Royal - Whisky 114694  $57.99 -> $62.99 (Cheaper at Tudor House)
+  https://vesselliquor.com/products/crown-royal-whisky-1750-ml
+~ Vessel Liquor | Whisky            | Grant's - Family Reserve Blended Scotch 129031  $39.99 -> $42.99 (Cheaper at Wine and Beyond)
+  https://vesselliquor.com/products/grants-family-reserve-blended-scotch-1140-ml
+~ Vessel Liquor | Whisky            | Johnnie Walker - Red Label Blended Scotch 003467  $17.99 -> $19.99 (Cheaper at ARC Liquor)
+  https://vesselliquor.com/products/johnnie-walker-red-label-blended-scotch-375-ml
+~ Vessel Liquor | Whisky            | Nikka - Coffey Grain Whisky 438580  $86.99 -> $89.99 (Cheaper at Highlander Wine & Spirits)
+  https://vesselliquor.com/products/nikka-coffey-grain-whisky
+~ Willow Park | Gin                 | Dillon's Gin Variety Pack - 12x355mL 865872  $23.99 -> $33.99 (Cheaper at Everything Wine)
+  https://www.willowpark.net/products/dillons-gin-variety-pack
+~ Willow Park | Gin                 | Kim Crawford Sauvignon Blanc 2025 100594  $18.49 -> $14.99 [19% Off]
+  https://www.willowpark.net/products/kim-crawford-sauv-bl
+~ Willow Park | Gin                 | La Marca Prosecco 786825  $16.99 -> $14.99 [12% Off]
+  https://www.willowpark.net/products/la-marca-prosecco-1
+~ Willow Park | Gin                 | Strait & Narrow Gin Cocktail Adventure Pack - 12x355mL 848603  $33.99 -> $23.99 [29% Off]
+  https://www.willowpark.net/products/connect-logistics-strait-narrow-adventure-848603
+~ Willow Park | Gin                 | Tanqueray 'No. Ten' Gin 600163  $37.99 -> $53.99 (Cheaper at Tudor House)
+  https://www.willowpark.net/products/aglc-tanqueray-10-600163
+~ Willow Park | Gin                 | Victoria Distillers Empress 1908 Indigo Gin 793071  $44.99 -> $38.99 [13% Off]
+  https://www.willowpark.net/products/victoria-distillers-empress-1908
+~ Willow Park | Rum                 | El Dorado Special Reserve 21 Year Old Rum 730868  $107.99 -> $77.99 [28% Off]
+  https://www.willowpark.net/products/aglc-el-dorado-21-yr-rum-730868
+~ Willow Park | Rum                 | Flor De Cana 'Centenario' Gold 18 Year Old Rum 585836  $51.99 -> $70.99 (Cheaper at BCL)
+  https://www.willowpark.net/products/aglc-flor-de-cana-centenariio-gold-18-585836
+~ Willow Park | Rum                 | Kim Crawford Sauvignon Blanc 2025 100594  $18.49 -> $14.99 [19% Off]
+  https://www.willowpark.net/products/kim-crawford-sauv-bl
+~ Willow Park | Rum                 | La Marca Prosecco 786825  $16.99 -> $14.99 [12% Off]
+  https://www.willowpark.net/products/la-marca-prosecco-1
+~ Willow Park | Scotch              | Aberfeldy 21 Year-Old Highland Single Malt Scotch Whisky 773861  $179.99 -> $114.99 [36% Off]
+  https://www.willowpark.net/products/aberfeldy-21-yr
+~ Willow Park | Scotch              | Auchentoshan 'Three Wood' Single Malt Scotch Whisky 703245  $49.99 -> $71.99 (Cheaper at ARC Liquor)
+  https://www.willowpark.net/products/auchentoshan-3-wood
+~ Willow Park | Scotch              | Glenfiddich 18 Year Old Single Malt 895283  $126.99 -> $176.99 (Cheaper at Co-op World of Whisky)
+  https://www.willowpark.net/products/glenfiddich-18-yr
+~ Willow Park | Scotch              | Glenlivet 15 Year-Old 'French Oak Reserve' Single Malt Scotch Whisky 716552  $65.99 -> $94.99 (Cheaper at BSW)
+  https://www.willowpark.net/products/glenlivet-french-oak-15yr
+~ Willow Park | Scotch              | Kim Crawford Sauvignon Blanc 2025 100594  $18.49 -> $14.99 [19% Off]
+  https://www.willowpark.net/products/kim-crawford-sauv-bl
+~ Willow Park | Scotch              | La Marca Prosecco 786825  $16.99 -> $14.99 [12% Off]
+  https://www.willowpark.net/products/la-marca-prosecco-1
+~ Willow Park | Scotch              | Macallan 12 Year-Old Double Cask Single Malt Scotch Whisky 787186  $129.99 -> $99.99 [23% Off]
+  https://www.willowpark.net/products/macallan-12-year-old-double-cask
+~ Willow Park | Scotch              | Oban 14 Year Old Single Malt Whisky 243824  $144.99 -> $99.99 [31% Off]
+  https://www.willowpark.net/products/oban-14-yr
+
+======== END REPORT ========
