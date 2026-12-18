@@ -41,18 +41,23 @@ fi
 
 umask 077
 CONF=/tmp/wg0.conf
-SETCONF=/tmp/wg0.setconf.conf
+# Root-owned under /etc/wireguard: since ~2026-11 `sudo wg setconf` on a runner-owned /tmp file fails with
+# "fopen: Permission denied" on GH runners (every VPN run fell back to direct).
+SETCONF=/etc/wireguard/wg0.setconf.conf
 printf '%s\n' "$WG_CONF" > "$CONF"
-# wg setconf only understands the [Interface]/[Peer] crypto keys; the wg-quick keys are applied by hand below.
-awk '/^(Address|DNS|MTU|Table|PreUp|PostUp|PreDown|PostDown|SaveConfig)[[:space:]]*=/ {next} {print}' "$CONF" > "$SETCONF"
 ADDR="$(grep -i '^Address' "$CONF" | head -1 | sed 's/^[^=]*=[[:space:]]*//' | cut -d, -f1)"
 ENDPOINT="$(grep -i '^Endpoint' "$CONF" | head -1 | sed 's/^[^=]*=[[:space:]]*//')"
+sudo mkdir -p /etc/wireguard
+# wg setconf only understands the [Interface]/[Peer] crypto keys; the wg-quick keys are applied by hand below.
+awk '/^(Address|DNS|MTU|Table|PreUp|PostUp|PreDown|PostDown|SaveConfig)[[:space:]]*=/ {next} {print}' "$CONF" | sudo tee "$SETCONF" >/dev/null
+sudo chmod 600 "$SETCONF"
+rm -f "$CONF"
 
 sudo timeout 15 ip link add dev wg0 type wireguard
-if ! sudo timeout 15 wg setconf wg0 "$SETCONF"; then
+if ! SETCONF_ERR="$(sudo timeout 15 wg setconf wg0 "$SETCONF" 2>&1)"; then
 	teardown
-	echo "::warning::wg setconf failed; running direct"
-	diag "vpn: off (wg setconf failed, endpoint $ENDPOINT)"
+	echo "::warning::wg setconf failed ($SETCONF_ERR); running direct"
+	diag "vpn: off (wg setconf failed: $SETCONF_ERR, endpoint $ENDPOINT)"
 	exit 0
 fi
 [[ -n "$ADDR" ]] && sudo timeout 15 ip address add "$ADDR" dev wg0
