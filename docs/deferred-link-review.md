@@ -47,3 +47,17 @@ JW Red 3L vs 750, Glenallachie 2014 / Benromach Triple Distilled / Relicario Pea
 link on the first big run; re-check these vague ones afterwards: Strathcona "Spirits Gin" vs Badland Seaberry, EH Taylor
 "Single Barrel Small Batch" listings vs Small Batch, Rumson's "Rum" vs Gold, Forty Creek sizeless vs 1.14L, G&M
 "Glenrothes" vs Discovery 11.
+
+## Unique-listing pass (2026-12-20)
+
+The 1,129 deferred pairs touching an in-stock new-store listing that no other store carries were judged
+(`audit/onboarding/s5/waves/uq/`, local): 17 links, 601 ignores, 6 ignores removed (Legacy AB Blanton's +
+Buffalo Trace bundles, linked per the Bundles rule), 41 hides (Malibu, akvavit, Bacardi Mojito RTD, Kings County
+moonshine, Glenmorangie Taster Pack), 16 wrong code splits removed (store title was wrong, code and price matched).
+Left for the whole-catalog review:
+- 9 links a judge proposed that contradict older ignores: Glenlivet 12 "Double Oak" (750 / 1.14L / 1.75L) vs core
+  Glenlivet 12, Glenfiddich 14 Bourbon Barrel, Glenfiddich 23 Grand Cru, The Botanist "Islay Gin", Rebel Yell
+  "800mL", Mount Gay "Amber Sleeve" vs Eclipse, "HIBIKI HARMONAY". Re-judge the old ignores.
+- Ignores were withheld for any pair touching a generic title (plain "Connoisseurs Choice", "GLENALLACHIE SINGLE
+  MALT", "BENROMACH", "MACALONEYS SPEYSIDE", "Appleton Estate"): those stay undecidable.
+- Live conflict found: `u:806cd9be` vs `847238` is ignored but the two are joined through auto-links via `143551`.
