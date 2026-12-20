@@ -7,6 +7,9 @@ import { getAuthStatus } from "../cloud.js";
  * page re-renders never destroy it; call on every route() to refresh the
  * active tab and the auth-dependent shortlist target.
  */
+// #/stats is unlinked until its rework for 100+ stores (owner 2026-12-20); the route itself still works.
+export const STATS_DISABLED_TITLE = "Stats are being reworked for 100+ stores";
+
 export function renderBottomNav() {
 	const auth = getAuthStatus();
 	const shortlistHref = auth.ok
@@ -16,7 +19,7 @@ export function renderBottomNav() {
 	const tabs = [
 		{ key: "search", href: "#/", icon: "fa-magnifying-glass", label: "Search" },
 		{ key: "stores", href: "#/stores", icon: "fa-store", label: "Stores" },
-		{ key: "stats", href: "#/stats", icon: "fa-chart-line", label: "Stats" },
+		{ key: "stats", href: "#/stats", icon: "fa-chart-line", label: "Stats", disabled: true },
 		{ key: "shortlist", href: shortlistHref, icon: "fa-list-check", label: "Shortlist" },
 		{ key: "settings", href: "#/settings", icon: "fa-gear", label: "Settings" },
 	];
@@ -49,6 +52,7 @@ export function renderBottomNav() {
 			if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
 			tapped = true;
 			const href = d.$a.getAttribute("href");
+			if (href === null) return;
 			if (location.hash === href) window.scrollTo({ top: 0, behavior: "smooth" }); // native: re-tap the tab = top
 			else location.hash = href;
 		});
@@ -65,7 +69,11 @@ export function renderBottomNav() {
 	const active = activeTabKey();
 	$nav.innerHTML = tabs
 		.map(
-			(t) => `
+			(t) => t.disabled ? `
+		<span class="bottomNavItem isDisabled" aria-disabled="true" title="${esc(STATS_DISABLED_TITLE)}">
+			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
+			<span>${esc(t.label)}</span>
+		</span>` : `
 		<a class="bottomNavItem${t.key === active ? " isActive" : ""}" href="${esc(t.href)}"${t.key === active ? ` aria-current="page"` : ""}>
 			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
 			<span>${esc(t.label)}</span>

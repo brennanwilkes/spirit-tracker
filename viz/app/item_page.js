@@ -830,7 +830,7 @@ export async function renderItem($app, skuInput) {
 	const liveListRows = linkRows.filter(({ r, store }) => !Boolean(r?.removed) && !seenPin.has(store));
 	const removedListRows = linkRows.filter(({ r, store }) => Boolean(r?.removed) && !seenPin.has(store));
 
-	function rowLinkHtml({ store, r }, isRemoved) {
+	function rowLinkHtml({ store, r }, isRemoved, hidden = false) {
 		const href = String(r.url || "").trim();
 
 		const num = rowMinPrice(r);
@@ -860,14 +860,48 @@ export async function renderItem($app, skuInput) {
 				inner = `${anchor}<button type="button" class="hideListingBtn" data-storeid="${esc(sid)}" data-sku="${esc(rawSku)}" data-store-label="${esc(store)}" title="${esc(title)}" aria-label="${esc(title)}">✕</button>`;
 			}
 		}
-		return `<span class="storeLinkRow">${inner}</span>`;
+		return `<span class="storeLinkRow"${hidden ? " hidden" : ""}>${inner}</span>`;
 	}
+
+	const SHOW_MORE_STEP = 12;
+	const myLiveRows = [];
+	const otherLiveRows = [];
+	for (const row of liveListRows) {
+		(myStoresSet.has(normalizeStoreId(row.r?.storeLabel || row.r?.store || "")) ? myLiveRows : otherLiveRows).push(row);
+	}
+	const curatedRows = [];
+	const curatedSet = new Set();
+	const seenSpread = new Set();
+	for (const row of otherLiveRows) {
+		if (curatedRows.length >= SHOW_MORE_STEP) break;
+		const st = storeOf(row.r);
+		if (st === null) throw new Error(`item_page: no store entry for "${row.store}"`);
+		const spreadKey = st.cities.length ? st.cities[0] : st.region;
+		if (spreadKey === undefined) throw new Error(`item_page: store "${st.id}" has no region`);
+		if (seenSpread.has(spreadKey)) continue;
+		seenSpread.add(spreadKey);
+		curatedRows.push(row);
+		curatedSet.add(row);
+	}
+	for (const row of otherLiveRows) {
+		if (curatedRows.length >= SHOW_MORE_STEP) break;
+		if (!curatedSet.has(row)) {
+			curatedRows.push(row);
+			curatedSet.add(row);
+		}
+	}
+	const orderedLiveRows = [
+		...myLiveRows,
+		...otherLiveRows.filter((row) => curatedSet.has(row)),
+		...otherLiveRows.filter((row) => !curatedSet.has(row)),
+	];
+	const initialLiveCount = myLiveRows.length + curatedRows.length;
 
 	let summaryBtnHtml = "";
 	let listContentHtml = "";
 	let listHtmlMobile = "";
 	if (liveListRows.length > 0 || removedListRows.length > 0) {
-		const liveHtml = liveListRows.map((r) => rowLinkHtml(r, false));
+		const liveHtml = orderedLiveRows.map((r, i) => rowLinkHtml(r, false, i >= initialLiveCount));
 		const removedHtml = removedListRows.map((r) => rowLinkHtml(r, true));
 		let summary;
 		if (removedHtml.length === 0) {
@@ -877,7 +911,10 @@ export async function renderItem($app, skuInput) {
 		} else {
 			summary = `In stock (${liveHtml.length}) · Out of stock (${removedHtml.length})`;
 		}
-		const inner = liveHtml.join("")
+		const moreBtnHtml = liveHtml.length > initialLiveCount
+			? `<button type="button" class="btn btnSm storeLinksShowMore">Show ${Math.min(SHOW_MORE_STEP, liveHtml.length - initialLiveCount)} more (${liveHtml.length - initialLiveCount} left)</button>`
+			: "";
+		const inner = liveHtml.join("") + moreBtnHtml
 			+ (liveHtml.length && removedHtml.length ? `<hr class="storeListDivider">` : "")
 			+ removedHtml.join("");
 
@@ -894,6 +931,20 @@ export async function renderItem($app, skuInput) {
 	if ($links) $links.innerHTML = pinnedHtml + summaryBtnHtml;
 	if ($linksDropdown) $linksDropdown.innerHTML = listContentHtml;
 	if ($linksMobile) $linksMobile.innerHTML = pinnedHtml + listHtmlMobile;
+
+	const onShowMore = (ev) => {
+		const btn = ev.target.closest(".storeLinksShowMore");
+		if (!btn) return;
+		ev.preventDefault();
+		const hiddenRows = [...btn.parentElement.querySelectorAll(".storeLinkRow[hidden]")];
+		for (const el of hiddenRows.slice(0, SHOW_MORE_STEP)) el.hidden = false;
+		const left = hiddenRows.length - SHOW_MORE_STEP;
+		if (left > 0) btn.textContent = `Show ${Math.min(SHOW_MORE_STEP, left)} more (${left} left)`;
+		else btn.remove();
+	};
+	for (const el of [$linksDropdown, $linksMobile]) {
+		if (el) el.addEventListener("click", onShowMore);
+	}
 
 	// Toggle desktop dropdown
 	if ($links) {

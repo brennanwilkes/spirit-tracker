@@ -205,6 +205,8 @@ pen_C(T,C) = 1                                  if coverage_C = 1
 Sizes are extracted from name text via `parseSizesMlFromText` (units converted
 to mL: 1.14L → 1140, 1.75L → 1750, etc.) and then canonicalised through
 equivalence buckets so 700↔750, 350↔375, etc. are treated as the same size.
+Recognised units, each behind a word boundary: `ml`, `cl`, `l`, `lt` (the "1.75LT" /
+"1.14 LT" spelling; `5 LTD`, `SALT`, `MALT` do not match), `litre(s)`, `liter(s)`.
 
 ```
 SIZE_BUCKETS = [ 50, 100, 200, 375, 500, 700, 1000, 1140, 1500, 1750, 3000 ]

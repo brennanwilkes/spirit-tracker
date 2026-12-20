@@ -6,27 +6,33 @@ const { normalizeAbsUrl } = require("./url");
 
 const BARNET_IMG_BASE = "https://s.barnetnetwork.com/img/m/";
 
+// The tracker records PRE-TAX prices (owner, 2026-10-21). `net_price` is the shop's pre-tax CURRENT price, sale
+// included. At shops whose storefront shows tax-in prices, `sale_price` / `regular_price` are tax-in, at each
+// product's own rate (Cheers: liquor x1.15, soda x1.12, water x1.05; Silver Springs x1.05 GST); elsewhere
+// sale_price = net_price. So never substitute sale / regular: a missing net is an unknown price ("").
 function barnetPickBestPrice(p) {
-	function toNum(v) {
-		const n = Number(String(v ?? "").trim().replace(/[^0-9.]/g, ""));
-		return Number.isFinite(n) ? n : NaN;
-	}
-	const reg = toNum(p?.regular_price);
-	const sale = toNum(p?.sale_price);
-	const net = toNum(p?.net_price);
-
-	let n = NaN;
-	if (Number.isFinite(sale) && sale > 0) {
-		if (p?.is_sale === true) n = sale;
-		else if (Number.isFinite(reg) && reg > 0 && sale < reg) n = sale;
-		else if (!Number.isFinite(net) || net <= 0 || sale <= net) n = sale;
-	}
-	if (!Number.isFinite(n) && Number.isFinite(net) && net > 0) n = net;
-	if (!Number.isFinite(n) && Number.isFinite(reg) && reg > 0) n = reg;
-	return Number.isFinite(n) ? `$${n.toFixed(2)}` : "";
+	const net = Number(String(p?.net_price ?? "").replace(/[^0-9.]/g, ""));
+	return Number.isFinite(net) && net > 0 ? `$${net.toFixed(2)}` : "";
 }
 
-function barnetIsInStock(p) {
+// Non-product rows (shipping, deposits, bag fees, tips, gift cards, donations, coupons, delivery)
+// live in dedicated groups/categories, measured over ~200 shops (group|category): SERVICE|CHARGE FEE,
+// SERVICE|LIQUOR RECYCLE, SERVICES|SERVICES, DELIVERY|DELIVERY FEE, UBER FEES|UBER FEES, CASH TIPS|CASH TIPS,
+// DEPOSIT|DEPOSIT, DONATIONS|FUNDRAISER, GIFTCARD|GIFTCARD, COUPON|COUPON, and even SPIRITS|CHARGES
+// (debit surcharge). Matched on those structured fields only, never the name (Depth Charge rum, Fee Brothers
+// bitters, La Fee absinthe are real products).
+const BARNET_NONPRODUCT_FIELD_RE = /\b(?:CHARGES?|FEES?|SERVICES?|DELIVERY|RECYCL\w*|ENVIRO\w*|DEPOSITS?|DONATIONS?|FUNDRAISER|GIFT ?CARDS?|COUPONS?|CASH TIPS|UBER|MEMBERSHIP|DISCOUNT)\b/i;
+
+function barnetIsNonProduct(p) {
+	return BARNET_NONPRODUCT_FIELD_RE.test(String(p?.group_name ?? "")) || BARNET_NONPRODUCT_FIELD_RE.test(String(p?.category_name ?? ""));
+}
+
+function barnetIsInStock(p, onHandOnly) {
+	if (onHandOnly) {
+		const n = Number(p?.on_hand);
+		if (!Number.isFinite(n)) throw new Error(`barnet: onHandOnly row without on_hand (id ${p?.id})`);
+		return n > 0;
+	}
 	if (p && p.available_for_sale === false) return false;
 	const onHand = Number(p?.on_hand);
 	if (Number.isFinite(onHand)) return onHand > 0;
@@ -52,9 +58,10 @@ function barnetNormalizeImgUrl(raw) {
  * Convert a Barnet API product object to a tracked item.
  * Returns null if the item is out of stock or missing required fields.
  */
-function barnetItemToTracked(p, ctx) {
+function barnetItemToTracked(p, ctx, onHandOnly) {
 	if (!p) return null;
-	if (!barnetIsInStock(p)) return null;
+	if (barnetIsNonProduct(p)) return null;
+	if (!barnetIsInStock(p, onHandOnly)) return null;
 
 	const url = normalizeAbsUrl(p.url, `https://${ctx.store.host}/`);
 	if (!url) return null;
@@ -98,4 +105,4 @@ function buildBarnetApiUrl(host, shopId, category, subCategory, page, sortBy = "
 	return u.toString();
 }
 
-module.exports = { barnetPickBestPrice, barnetIsInStock, barnetNormalizeImgUrl, barnetItemToTracked, buildBarnetApiUrl };
+module.exports = { barnetPickBestPrice, barnetIsNonProduct, barnetIsInStock, barnetNormalizeImgUrl, barnetItemToTracked, buildBarnetApiUrl };

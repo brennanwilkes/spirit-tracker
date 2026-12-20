@@ -36,7 +36,7 @@ function buildSkuBaselinesFromRaw(raw) {
 			const prices = [];
 			for (const s of stores) {
 				const p = sp[s];
-				if (Number.isFinite(p)) prices.push(p);
+				if (isFinitePos(p)) prices.push(p);
 			}
 			prices.sort((a, b) => a - b);
 
@@ -158,10 +158,10 @@ function rowPriceNum(r, stores) {
 	const rep = r?.representative;
 	const ch = r?.cheapest;
 
-	const a = rep && Number.isFinite(rep.priceNum) ? rep.priceNum : null;
+	const a = rep && isFinitePos(rep.priceNum) ? rep.priceNum : null;
 	if (a !== null) return a;
 
-	const b = ch && Number.isFinite(ch.priceNum) ? ch.priceNum : null;
+	const b = ch && isFinitePos(ch.priceNum) ? ch.priceNum : null;
 	if (b !== null) return b;
 
 	const sp = r && typeof r === "object" ? r.storePrices : null;
@@ -170,7 +170,7 @@ function rowPriceNum(r, stores) {
 	const prices = [];
 	for (const s of stores) {
 		const p = sp[s];
-		if (Number.isFinite(p)) prices.push(p);
+		if (isFinitePos(p)) prices.push(p);
 	}
 	prices.sort((x, y) => x - y);
 	const med = medianOfSorted(prices);
@@ -251,8 +251,9 @@ function computeDailyStoreSeriesFromReport(report, filter, skuBaselines, skuFloo
 		let skuMinV = null;
 
 		for (const s of stores) {
+			// Some committed reports carry 0 for a blank scraped price (High Point, 2026-11-23 19:48 run).
 			const p = sp[s];
-			if (!Number.isFinite(p)) continue;
+			if (!isFinitePos(p)) continue;
 
 			const v = valueMode === "dollars" ? p - base : ((p - base) / base) * 100;
 
@@ -660,6 +661,9 @@ function applySmoothingToSeries(series) {
 	if (Array.isArray(series.marketFloorTrend)) {
 		series.marketFloorTrend = adaptiveSmooth(series.marketFloorTrend);
 	}
+	if (Array.isArray(series.otherStoresTrend)) {
+		series.otherStoresTrend = adaptiveSmooth(series.otherStoresTrend);
+	}
 }
 
 function movingAverage(arr, window = 5) {
@@ -793,6 +797,41 @@ function computeSeriesFromRaw(raw, filter) {
 	};
 }
 
+const TOP_STORES_SHOWN = 12;
+let showAllStores = false;
+
+function capStoresForChart(series) {
+	const total = series.stores.length;
+	series.storeCap = { shown: total, total };
+	if (showAllStores || total <= TOP_STORES_SHOWN) return;
+
+	const lastFinite = (arr) => {
+		for (let i = arr.length - 1; i >= 0; i--) if (Number.isFinite(arr[i])) return arr[i];
+		return null;
+	};
+	const withLast = series.stores.map((s) => ({ s, v: lastFinite(series.seriesByStore[s]) }));
+	const live = withLast.filter((x) => x.v !== null).sort((a, b) => a.v - b.v);
+	const keep = new Set(live.slice(0, TOP_STORES_SHOWN).map((x) => x.s));
+	const rest = series.stores.filter((s) => !keep.has(s));
+
+	const other = series.labels.map((_, i) => {
+		const vals = [];
+		for (const s of rest) {
+			const v = series.seriesByStore[s][i];
+			if (Number.isFinite(v)) vals.push(v);
+		}
+		vals.sort((a, b) => a - b);
+		return vals.length ? medianOfSorted(vals) : null;
+	});
+
+	const seriesByStore = {};
+	for (const s of keep) seriesByStore[s] = series.seriesByStore[s];
+	series.stores = series.stores.filter((s) => keep.has(s));
+	series.seriesByStore = seriesByStore;
+	series.otherStoresTrend = other;
+	series.storeCap = { shown: keep.size, total, others: rest.length };
+}
+
 /* ---------------- y-axis bounds ---------------- */
 
 function computeYBounds(seriesByStore, arg2, arg3, arg4) {
@@ -906,6 +945,7 @@ function saveSmoothPref(smooth) {
 
 export async function renderStats($app) {
 	destroyStatsChart();
+	showAllStores = false;
 
 	const pref = loadPrefs();
 
@@ -988,6 +1028,10 @@ export async function renderStats($app) {
       <div class="card cardFill">
         <div class="chartFill">
           <canvas id="statsChart" aria-label="Statistics chart" role="img"></canvas>
+        </div>
+        <div class="statsCapRow" id="statsCapRow" hidden>
+          <span id="statsCapText"></span>
+          <button type="button" class="btn btnSm" id="statsCapBtn"></button>
         </div>
         <details class="chartLegend" id="statsLegend" hidden>
           <summary><span id="statsLegendCount">Series</span></summary>
@@ -1110,6 +1154,20 @@ export async function renderStats($app) {
 	let raw = null;
 	let applyTimer = null;
 
+	function updateCapRow(series) {
+		const row = document.getElementById("statsCapRow");
+		const text = document.getElementById("statsCapText");
+		const btn = document.getElementById("statsCapBtn");
+		if (!row || !text || !btn) return;
+		const { total, others } = series.storeCap;
+		row.hidden = series.marketOnly || total <= TOP_STORES_SHOWN;
+		if (row.hidden) return;
+		text.textContent = showAllStores
+			? `Showing all ${total} stores`
+			: `Showing the ${TOP_STORES_SHOWN} cheapest of ${total} stores; the grey line is the median of the other ${others}`;
+		btn.textContent = showAllStores ? `Top ${TOP_STORES_SHOWN} only` : `Show all ${total}`;
+	}
+
 	async function rerender() {
 		destroyStatsChart();
 
@@ -1157,6 +1215,7 @@ export async function renderStats($app) {
 
 			const trendOnly = !!$trendOnlyInput?.checked;
 			series.marketOnly = trendOnly;
+			capStoresForChart(series);
 
 			const isDollars = series.valueMode === "dollars";
 			const yMinSpan = isDollars ? (group === "all" ? 20 : 15) : group === "all" ? 8 : 6;
@@ -1174,6 +1233,7 @@ export async function renderStats($app) {
 			if ($smoothInput?.checked) applySmoothingToSeries(series);
 
 			await drawOrUpdateChart(series, yBounds);
+			updateCapRow(series);
 			resizeStatsChart();
 
 			const short = `${series.labels.length}d · ${series.newestUsed}/${series.newestTotal} SKUs`;
@@ -1205,6 +1265,7 @@ export async function renderStats($app) {
 
 			const trendOnly = !!$trendOnlyInput?.checked;
 			series.marketOnly = trendOnly;
+			capStoresForChart(series);
 
 			const isDollars = series.valueMode === "dollars";
 			const yMinSpan = isDollars ? (group === "all" ? 20 : 15) : group === "all" ? 8 : 6;
@@ -1222,6 +1283,7 @@ export async function renderStats($app) {
 			if ($smoothInput?.checked) applySmoothingToSeries(series);
 
 			await drawOrUpdateChart(series, yBounds);
+			updateCapRow(series);
 			resizeStatsChart();
 
 			const short = `${series.labels.length}d · ${series.newestUsed}/${series.newestTotal} SKUs`;
@@ -1261,6 +1323,10 @@ export async function renderStats($app) {
 	$size?.addEventListener("change", async () => {
 		onStatus("Loading…");
 		await rerender();
+	});
+	document.getElementById("statsCapBtn")?.addEventListener("click", () => {
+		showAllStores = !showAllStores;
+		applyFiltersDebounced(0);
 	});
 	$trendOnly?.addEventListener("click", (e) => {
 		e.preventDefault();

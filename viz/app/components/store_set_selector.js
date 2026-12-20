@@ -7,6 +7,8 @@ import { esc } from "../dom.js";
 import { STORES, storesByRegion, FAVOURITE_STORE_IDS } from "../stores.js";
 import {
 	builtInPresets,
+	storeSearchKey,
+	storeMatchesQuery,
 	resolveStoreSet,
 	serializeStoreSet,
 	storeSetLabel,
@@ -45,7 +47,7 @@ export function storeSetSelectorHtml() {
 		const rows = storesByRegion(region)
 			.map(
 				(s) => `
-				<label class="storeSetOption${FAVOURITE_STORE_IDS.has(s.id) ? " favStore" : ""}">
+				<label class="storeSetOption${FAVOURITE_STORE_IDS.has(s.id) ? " favStore" : ""}" data-search="${esc(storeSearchKey(s))}">
 					<input type="checkbox" value="${esc(s.id)}">
 					<span class="storeSetCheck"></span>
 					<span class="storeSetOptionLabel">${esc(s.label)}</span>
@@ -70,6 +72,7 @@ export function storeSetSelectorHtml() {
 			</button>
 			<div class="storeSetPanel" hidden role="dialog" aria-label="Filter by store">
 				<div class="storeSetPresets"></div>
+				<input class="storeSetSearch" type="search" placeholder="Search stores or cities" aria-label="Search stores" autocomplete="off">
 				<div class="storeSetListWrap">${groups}</div>
 				<div class="storeSetActions">
 					<span class="small storeSetCount"></span>
@@ -191,6 +194,21 @@ export function installStoreSetSelector({ $container, spec, myStores = null, aut
 	$panel.addEventListener("change", (e) => {
 		if (e.target?.type !== "checkbox") return;
 		commit(specFromCheckboxes());
+	});
+
+	const $search = $panel.querySelector(".storeSetSearch");
+	const $groups = [...$panel.querySelectorAll(".storeSetGroup")];
+	$search.addEventListener("input", () => {
+		const q = $search.value.trim().toLowerCase();
+		for (const g of $groups) {
+			let any = false;
+			for (const label of g.querySelectorAll(".storeSetOption")) {
+				const show = storeMatchesQuery(label.dataset.search, q);
+				label.hidden = !show;
+				any = any || show;
+			}
+			g.hidden = !any;
+		}
 	});
 
 	$clear.addEventListener("click", () => commit({ kind: "all" }));

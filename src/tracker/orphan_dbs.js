@@ -62,7 +62,8 @@ function flipOrphanDbItems(file, nowIso) {
 	return { ok: true, flipped, already, total: db.items.length };
 }
 
-function detectAndFlipOrphanDbs({ stores, report, config, logger }) {
+function detectAndFlipOrphanDbs({ stores, allStores, report, config, logger }) {
+	if (!Array.isArray(allStores) || !allStores.length) throw new Error("detectAndFlipOrphanDbs: allStores (full registry) is required");
 	const dbDir = config.dbDir;
 
 	// Which storeKeys ran >= 1 successful category this run?
@@ -116,6 +117,21 @@ function detectAndFlipOrphanDbs({ stores, report, config, logger }) {
 					`Orphan DB ${path.basename(file)}: flipped ${result.flipped} items to removed (category no longer in ${storeKey} config; ${result.already} already removed)`,
 				);
 			}
+		}
+	}
+
+	// A store with no adapter (dropped) has no live listings: retire its whole DB so the UI stops showing frozen stock.
+	// Keyed on the FULL registry, never the run's --stores filter.
+	const registered = new Set(allStores.map((s) => s.key));
+	for (const file of onDiskAll) {
+		const storeKey = storeKeyFromDbFile(file);
+		if (!storeKey || registered.has(storeKey)) continue;
+		const result = flipOrphanDbItems(file, nowIso);
+		if (!result.ok) throw new Error(`Retired-store DB ${path.basename(file)}: ${result.error}`);
+		orphansFound++;
+		flippedItems += result.flipped;
+		if (result.flipped > 0) {
+			logger.warn?.(`Retired-store DB ${path.basename(file)}: flipped ${result.flipped} items to removed (no adapter for ${storeKey})`);
 		}
 	}
 

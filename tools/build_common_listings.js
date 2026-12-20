@@ -58,16 +58,6 @@ function stableRowSort(a, b) {
 
 /* ---------------- sku helpers ---------------- */
 
-function loadSkuMapOrNull() {
-	try {
-		// eslint-disable-next-line node/no-missing-require
-		const { loadSkuMap } = require(path.join(process.cwd(), "src/utils/sku_map"));
-		return loadSkuMap({ dbDir: path.join(process.cwd(), "data/db") });
-	} catch {
-		return null;
-	}
-}
-
 function normalizeSkuKeyOrEmpty({ skuRaw, storeLabel, url }) {
 	try {
 		// eslint-disable-next-line node/no-missing-require
@@ -84,10 +74,7 @@ function normalizeSkuKeyOrEmpty({ skuRaw, storeLabel, url }) {
 
 function canonicalize(k, skuMap) {
 	if (!k) return "";
-	if (skuMap && typeof skuMap.canonicalSku === "function") {
-		return String(skuMap.canonicalSku(k) || k);
-	}
-	return k;
+	return String(skuMap.canonicalSku(k) || k);
 }
 
 /* ---------------- grouping ---------------- */
@@ -236,8 +223,9 @@ function main() {
 		return;
 	}
 
-	const skuMap = loadSkuMapOrNull();
-	console.log(`[debug] skuMap: ${skuMap ? "loaded" : "missing"}`);
+	// eslint-disable-next-line node/no-missing-require
+	const { loadSkuMap } = require(path.join(process.cwd(), "src/utils/sku_map"));
+	const skuMap = loadSkuMap({ dbDir: path.join(process.cwd(), "data/db") });
 	console.log(`[debug] scanning ${dbFiles.length} db files`);
 
 	const storeToCanon = new Map(); // storeKey -> Set(canonSku)

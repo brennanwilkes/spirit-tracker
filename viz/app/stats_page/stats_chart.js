@@ -102,6 +102,7 @@ export async function drawOrUpdateChart(series, yBounds) {
 		marketFloorTrend,
 		valueMode,
 		marketOnly,
+		otherStoresTrend,
 	} = series;
 
 	const Chart = await ensureChartJs();
@@ -198,6 +199,21 @@ export async function drawOrUpdateChart(series, yBounds) {
 	}
 
 	const datasets = [...storeDatasets];
+
+	if (!marketOnly && Array.isArray(otherStoresTrend)) {
+		datasets.push({
+			label: "Other stores (median)",
+			data: otherStoresTrend,
+			spanGaps: true,
+			tension: 0.15,
+			backgroundColor: "rgba(130,140,150,0.7)",
+			borderColor: "rgba(130,140,150,0.7)",
+			pointRadius: 0,
+			pointHoverRadius: 0,
+			pointHitRadius: 6,
+			borderWidth: 1.25,
+		});
+	}
 
 	datasets.push({
 		label: "Market Median",

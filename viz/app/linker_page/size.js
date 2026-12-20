@@ -6,7 +6,7 @@ export function parseSizesMlFromText(text) {
 	if (!s) return [];
 
 	const out = new Set();
-	const re = /\b(\d+(?:\.\d+)?)\s*(ml|cl|l|litre|litres|liter|liters)\b/g;
+	const re = /\b(\d+(?:\.\d+)?)\s*(ml|cl|lt|l|litre|litres|liter|liters)\b/g;
 
 	let m;
 	while ((m = re.exec(s))) {

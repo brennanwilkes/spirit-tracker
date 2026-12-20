@@ -63,11 +63,17 @@ const SIERRA_WHISKY_MARKER =
 function allowSierraWorldWhiskyNotWine(item) {
 	const u = item && item.url ? String(item.url) : "";
 	if (!/^https?:\/\/sierraspringsliquor\.ca\//i.test(u)) return false;
+	// Some wine keeps its own shop path even when filed under world-whisky
+	// ("Q&A RED CUVEE 750ML 14%ALC" → /shop/wine/red-wine/…, 2026-10-17).
+	if (/^https?:\/\/sierraspringsliquor\.ca\/shop\/wine\//i.test(u)) return false;
 
-	// NAME only, never the URL: every product in this category has "world-whisky" in
-	// its path, which would satisfy the whisky marker for wine and pass everything.
+	// NAME only, never the URL: most products in this category have "world-whisky" in
+	// their path, which would satisfy the whisky marker for wine and pass everything.
 	const name = item && item.name ? String(item.name) : "";
 	if (SIERRA_WINE_VARIETAL.test(name) && !SIERRA_WHISKY_MARKER.test(name)) return false;
+	// A stated strength under 20% is wine; no whisky is bottled that low.
+	const abv = name.match(/(\d{1,2}(?:\.\d+)?)\s*%/);
+	if (abv && Number(abv[1]) < 20) return false;
 
 	return true;
 }
@@ -137,7 +143,7 @@ function parseProductsSierra(body, ctx) {
 	const t = s.trimStart();
 
 	if (t.startsWith("[") || t.startsWith("{")) {
-		const jsonItems = parseWooStoreProductsJson(s, ctx);
+		const jsonItems = parseWooStoreProductsJson(s, ctx, { skuFromPostId: false });
 		ctx.logger?.dbg?.(`parseProductsSierra: storeApiItems=${jsonItems.length} bytes=${s.length}`);
 		return jsonItems;
 	}
@@ -384,6 +390,8 @@ async function scanCategoryWooStoreApi(ctx, prevDb, report) {
 			pageUrl,
 			`page:${ctx.store.key}:${ctx.cat.key}:${page}`,
 			ctx.store.ua,
+			// A category holding an exact multiple of perPage ends on a "[]" page; see woocommerce_store_api.js.
+			{ allowShortBody: true },
 		);
 
 		// NEW: determine API page size BEFORE our parsing drops/normalizes items

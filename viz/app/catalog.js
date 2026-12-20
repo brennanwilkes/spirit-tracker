@@ -21,10 +21,16 @@ function storeDisplayTier(storeLabel) {
 	return STORE_DISPLAY_TIER[normalizeStoreId(storeLabel)] ?? 7;
 }
 
+// A group can hold a combo listing linked to its allocated bottle (policy "Bundles"), and its
+// longer name would otherwise win. A bare "&" is too often a brand ("Berry Bros & Rudd", "Old &
+// Rare"), so it counts only right after an age ("5YR& Ledaig", "40 Year Old 2016 & Highland Park").
+const BUNDLE_NAME_RE = /\b(duo|trio|bundle|combo)\b|\s\+\s|\d\s*(yrs?|yo|years?)(\s+old)?(\s+\d{4})?\s*&/i;
+
 /**
  * Pick the best name and image for a canonical SKU group.
  *
- * Sort key per row: (displayTier, hasPhoto, -nameLength)
+ * Sort key per row: (nameRank, displayTier, hasPhoto, -nameLength)
+ *   - nameRank: a single-bottle name, then a bundle name, then a name with no letters (a bare sku)
  *   - displayTier: photo bumps up one tier (max(0, tier-1))
  *   - hasPhoto: rows with a photo sort first (same-tier tiebreaker)
  *   - nameLength: longer names preferred (final tiebreaker)
@@ -42,10 +48,12 @@ export function selectBestDisplayInfo(rows) {
 		const tier = storeDisplayTier(storeLabel);
 		const hasPhoto = !!img;
 		const displayTier = hasPhoto ? Math.max(0, tier - 1) : tier;
-		scored.push({ name, img, displayTier, hasPhoto, nameLen: name.length });
+		const nameRank = !/\p{L}/u.test(name) ? 2 : BUNDLE_NAME_RE.test(name) ? 1 : 0;
+		scored.push({ name, img, nameRank, displayTier, hasPhoto, nameLen: name.length });
 	}
 
 	scored.sort((a, b) => {
+		if (a.nameRank !== b.nameRank) return a.nameRank - b.nameRank;
 		if (a.displayTier !== b.displayTier) return a.displayTier - b.displayTier;
 		if (a.hasPhoto !== b.hasPhoto) return a.hasPhoto ? -1 : 1;
 		return b.nameLen - a.nameLen;

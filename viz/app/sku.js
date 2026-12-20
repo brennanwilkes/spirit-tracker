@@ -35,7 +35,7 @@ export function keySkuForRow(r) {
 export function displaySku(key) {
 	const s = String(key || "");
 	if (s.startsWith("u:")) return "unknown";
-	const m = s.match(/^c:([^:]+):[a-z0-9]+$/);
+	const m = s.match(/^c:((?:upc:)?[^:]+):[a-z0-9]+$/);
 	return m ? m[1] : s;
 }
 

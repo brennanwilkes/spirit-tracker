@@ -9,7 +9,7 @@ in `~/spirit-tracker-api` (`src/tracker_schedule.ts`, `wrangler.toml` `crons = [
 which matches on Pacific wall time (DST-proof) and POSTs one `workflow_dispatch` per slot using
 the Worker secret `GH_DISPATCH_TOKEN` (fine-grained PAT, Actions r/w on this repo). No KV, no retries.
 - **Big** (all stores, direct): dispatched 23:25 / 11:25 PT (run ~30 min → email ~00:00 / 12:00 PT)
-- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander; VPN): dispatched
+- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander, whiskydrop, maltsandgrains; VPN): dispatched
   :48 before 03/06/09/15/18/21 PT (run ~10 min → email ~on the hour). 02:48 does not exist on the
   spring-forward day, so that one run is skipped once a year.
 
@@ -48,11 +48,25 @@ visible at a glance in `git log` over time:
 - **First line**: `run: <ts>` — and, when any category's scan threw, ` | FAILED(n): Store | Label; …`.
   Source of truth: the tracker prints a stable `[[FAILED-CATEGORIES]] …` sentinel on
   stdout (always, even on no-op runs); `run_daily.sh` tees tracker output and lifts it.
-  Internally, `report.failedCategories[]` (populated in `run_all.js`'s catch) also
-  renders a `FAILED CATEGORIES (n)` section in the report body.
+  Internally, `report.failedCategories[]` (`{ store, key, label, reason }`, populated in
+  `run_all.js`'s catch) also renders a `FAILED CATEGORIES (n)` section in the report body,
+  one `✗ Store | Label: reason` line each.
 - **Body**: a `runner: ip=<egress-ip> run_id=… os=… name=…` line (egress IP via
   best-effort `api.ipify.org`) so store blocks can be correlated to the runner IP —
   most store failures are datacenter-IP reputation (see §"Cloudflare Egress Proxy").
+- **Failure reasons (body, 2026-10-21)**: one `failed: <Store> | <Label>: <reason>` line per failed
+  category, after the `vpn:` lines and before the report; absent when nothing failed. The tracker
+  prints one `[[FAILED-REASON]] <Store> | <Label>: <reason>` sentinel per failure (next to
+  `[[FAILED-CATEGORIES]]` / `[[FAILED-STORES]]`, which are unchanged) and `run_daily.sh` rewrites
+  each to `failed: …`. Retry runs write them too (each run's commit lists its own failures).
+  `reason` = the thrown message (`e.message`, or the string/`String(e)` if not an Error), plus
+  `(<cause.code>)` when the error has a cause (undici's `fetch failed` is otherwise unspecific),
+  whitespace collapsed to one line, capped at 200 chars with a trailing `...`. A thrown value with
+  no text at all prints `(no message)`; nothing else is defaulted.
+  Review: `git log origin/data --format=%B | grep '^failed:' | sort | uniq -c | sort -rn`. Reasons
+  that embed counts or ids split into separate buckets; collapse them with
+  `sed -E 's/[0-9]+/N/g'` before `sort`. Only runs that produced a commit are recorded, and the
+  history starts at the first run after this change.
 - **Limitation**: the `meaningful`-changes short-circuit means a run where *everything*
   fails (no data at all) writes no commit, so it leaves no record. Partial failures
   (the common case) do commit and are recorded.

@@ -201,3 +201,15 @@
 
 html[data-theme="light"] .rangeDual .rangeFill { background: #3d7fa8; }
 html[data-theme="dark"] .rangeDual .rangeFill { background: #37566b; }
+
+.statsCapRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.statsCapRow[hidden] { display: none; }

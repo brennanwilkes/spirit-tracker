@@ -488,7 +488,8 @@ function validateEmailNotificationsV1(v) {
 						.map((s) => String(s || "").trim())
 						.filter((s) => s && s.length <= 64 && /^[a-z0-9_-]+$/.test(s))
 				)];
-				if (ids.length) out.storeIds = ids.slice(0, 64);
+				if (ids.length > 256) throw new TypeError("storeIds must have at most 256 entries");
+				if (ids.length) out.storeIds = ids;
 			} else if (filtersIn.storeId != null) {
 				const s = String(filtersIn.storeId || "").trim();
 				if (!s || s.length > 64 || !/^[a-z0-9_-]+$/.test(s))

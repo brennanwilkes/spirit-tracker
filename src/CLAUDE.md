@@ -24,7 +24,7 @@ Each store is a file in `src/stores/` that exports a plain object with:
 }
 ```
 
-`src/stores/index.js` exports `createStores()` which instantiates all 36 adapters.
+`src/stores/index.js` exports `createStores()` which instantiates all 112 adapters.
 
 ## Tudor House multi-size variants (`src/stores/tudor.js`)
 
@@ -60,35 +60,9 @@ SKU come for free — **no detail fetch needed** for multi-size products.
   appear fresh (the larger size keeps history via merge's skuKey-rematch); their stale
   `data/sku_links.json` entries were bulk-removed for manual relinking.
 
-## Everything Wine (`src/stores/everythingwine.js`) — Magento gotchas
+## Everything Wine and Sherbrooke (dropped 2026-12-18)
 
-BC chain, Magento storefront, uses a **custom `scanCategory`** (not the standard probe flow)
-for two reasons:
-
-- **Pagination CLAMPS.** `?p=99999` returns page 1, not an empty grid — the standard
-  binary-search discovery would never see a MISS and would hit the safety cap. Instead the
-  scan reads the total product count from the `toolbar-number` markup ("1-24 of **543**")
-  and computes `pages = ceil(total / itemsOnPage1)`. Page URLs via
-  `makePageUrlQueryParam(baseUrl, "p", N)`. Do NOT add `?p=` to the shared
-  `extractTotalPagesFromPaginationHtml` — the on-page nav only lists pages 1–5, so it would
-  under-scan.
-- **Real SKU = BCL CSPC, sourced from the IMAGE filename.** Listing cards expose only the
-  Magento entity id (`data-product-id`), which is NOT the catalogue code. But the catalog
-  image filename is prefixed with the real CSPC (`.../4/2/42_canadian_club.jpg` → `42`),
-  verified to equal the detail-page SKU for every non-placeholder image. `parseProducts`
-  extracts it (no fetch). 6-digit codes are CSPCs as-is; shorter ones get the liquorama-style
-  `id:` zero-pad (`42` → `000042`) so they implicitly link with other BC stores (~20/24
-  whisky SKUs already match strath/gull/arc/bcl/tudor/legacy). Only **placeholder-image**
-  products (no number) fall through to a budgeted detail-page fetch (`"sku"` in JSON-LD,
-  seeded from prevDb). Measured: ~5/24 placeholders/page.
-- **Stock: treat all listed products as in-stock.** The per-card stock class
-  (`stock available`/`unavailable`) is relative to the *selected* store (Vancouver), NOT a
-  global signal — e.g. an item "unavailable" at Vancouver can be in stock at South Surrey.
-  An audit of a full listing page found every listed product globally salable
-  (`is_salable:1`), incl. all "unavailable"-at-default ones — Magento drops
-  sold-out-everywhere products from category listings. The detail fetch (done anyway for
-  placeholder SKUs) reads `is_salable` and drops a product only if it's explicitly `0`
-  (defense-in-depth; none seen on listings).
+Both are Cloudflare-challenged even from a residential IP, so their adapters were deleted (history, `stores.js` entries and logos kept). Re-check dates and evidence: `docs/dropped-stores.md`. Everything Wine's Magento gotchas (clamping `?p=` pagination, CSPC from the image filename, per-store stock classes) are in git history of `src/stores/everythingwine.js` and this file.
 
 ## Keg N Cork event tickets (`src/stores/kegncork.js`)
 
@@ -175,6 +149,21 @@ deliberately; only ARC has the catalog size + price-tie density to straddle a pa
 Re-check the same way if one of them starts flip-flopping: sweep every page, compare unique row
 ids against `paginator.items_count`, and look for `duplicateRows === shortfall`.
 
+## Barnet platform upgrades (2026-10-17, `src/platforms/barnet_network.js`)
+
+Detail and how to write a store/chain: `docs/writing-store-scrapers.md` §2c. Facts measured while building it:
+- **API limits (measured 2026-10-20, Wave 1):** page size is fixed at 15 (~50 `limit`/`per_page`-style params ignored), `avail_for_sale=true` does not filter, and only three sorts exist (name, price_asc, price_desc; anything else falls back to name), so the re-sweep can't be avoided. Shops with no own domain (Angry Otter, Neighbourhood, Burrard, Northgate, six Wave 1b shops) go through `barnetnetwork.com/api/shop/<id>`, i.e. ONE host paced for all of them.
+- **`hostIntervalMs` store field** (`src/main.js`, after `filterStoresOrThrow`): calls `http.setHostInterval` for `host` and every `locations[].host`; throws on a non-positive value or on two stores asking for different intervals on one host. Angry Otter + Neighbourhood set 500 (605-request tolerance test, all 200): 771 pages ~38 min → 10.5 min. Other stores on that host inherit 0.5 s only when they run in the same process.
+- **Price = `net_price`, always (pre-tax rule, owner 2026-10-21).** `net_price` is the shop's pre-tax current price, sale included; `sale_price` / `regular_price` are tax-in at shops whose storefront shows tax-in (John B, Cheers, Hope, Select ×1.15 BC GST+PST; Silver Springs ×1.05 AB GST; the ratio follows each product's tax class), equal to net elsewhere. The storefront picks which one shoppers see via `SHOP_CONFIG.net_prices`. Before 2026-10-21 `barnetPickBestPrice` took `sale_price` on `is_sale` rows, so Silver Springs' sale items were recorded tax-in.
+- Many shops return sold-out rows (9 of 13 Wave 1b shops); `barnetItemToTracked` drops them, so a first scrape has no `removed` rows.
+- Generic buckets list scotch by distillery name with no type word (BENROMACH 10YR): the type-word pass alone missed ~25% of whisky there, so `utils/barnet_spirits.js::barnetSpiritKind` has a second, stricter-gated pass of distillery / bottler / brand names and bare age statements for any category its category tests leave undecided. Its leaks (Malibu, SoCo, Yukon Jack) are hide candidates, never filters.
+- `.crs` is Federated Co-op's public brand TLD: `<loc>.<chain>.crs` hosts (Mid Island) resolve publicly and serve the shop; they are not internal names.
+- `createBarnetAdapter({ itemUrl })` rewrites tracked urls for a shop whose feed points at a dead own domain (Northgate); single-shop only, because a chain's url pin is keyed to its locations' hosts.
+- **`available_for_sale` was already honoured** (`utils/barnet.js::barnetIsInStock`, since the big refactor): false means stock 0 or a web-sales switch off (2 New District rows with `on_hand>0`, all of LightHouse Bay); both tracked and new stores read it identically. Measured on all 22 tracked Barnet categories: 0 listings flip.
+- **Fee rows** sit in dedicated groups (`SERVICE|CHARGE FEE`, `SERVICES|SERVICES`, `DEPOSIT`, `GIFTCARD`, `UBER FEES`, `DONATIONS`, ...) and even `SPIRITS|CHARGES`; `barnetIsNonProduct` matches those fields (617 of 466k rows over ~200 shops, 0 false positives), never the name. It lives in `barnetItemToTracked`, so ARC and vintage get it too.
+- **The ARC re-sweep now runs for every platform store.** It fires on real data under `name_asc` as well (Mid Island: 3 of 5 shops short by 1-5 rows, all recovered by the `price_asc` re-sweep).
+- `category` is the shop's `group_name`, case-sensitive and exact; taxonomies differ per shop (see the doc). Parksville (398) and Departure Bay (402) of Mid Island collapsed from 4744 / 1442 rows (2026-10-09) to 171 / 1 (2026-10-17): a chain location can go empty without any error, and only the merged total is guarded.
+
 ## Elbow Liquor → vinox.ca, and why only `per case of 1` (2026-09-04)
 
 Elbow Liquor rebranded to **vinox.ca**; `elbowliquor.ca/products/spirits/*` 301s to
@@ -230,7 +219,16 @@ looked like a broken scraper for weeks (~140 category failures in 35 days) when 
 telling the truth. It affected every Woo store, not just RMWSB.
 
 Fixed with an **opt-in** `allowShortBody` option, passed only by
-`woocommerce_store_api.js::fetchAllPagesViaApi`; every HTML-scraping caller keeps the guard.
+`woocommerce_store_api.js::fetchAllPagesViaApi` and Sierra Springs' own Store API scan (its American Whiskey
+category held exactly 200 = 2 × perPage, so page 3 was `[]` and the category FAILED in 15 of 40 runs until
+2026-10-30); every HTML-scraping caller keeps the guard.
+
+**Woo post-id keys (2026-10-30).** For a product with an empty `sku`, `parseWooStoreProductsJson` falls back to the
+WordPress post id (`id:<n>`, ≤ 6 digits zero-padded), which looks like a real BC CSPC and can collide with another
+store's product. New stores pass `skuFromPostId: false` (adapter option / 3rd parse argument → `u:` key); live stores
+keep the default `true` so their keys don't churn. Sierra Springs passes `false` too: its existing post-id rows keep
+their keys anyway, because `merge.js` `pickBetterSku` prefers the CSPC-shaped key on a same-url match, so only new
+code-less products get `u:`.
 
 Because an empty response is now accepted rather than retried, the adapter also needs protection
 against a WAF/outage answering `[]` for a populated category — that would mark everything OOS.
@@ -340,7 +338,7 @@ All optional. CLI flags take precedence over env vars.
 
 ## Stores Reference
 
-36 adapters (extracted from `createStores()`; categories reflect current config —
+Stores tracked before the 2026-12 onboarding launch, minus the dropped ones (the stores added at the launch are listed in `src/stores/index.js` and `viz/app/stores.js`, with platform notes in `docs/writing-store-scrapers.md`; categories reflect current config —
 note **Gin** is now scraped across all stores, not just whisky/rum). Region: BC =
 British Columbia, AB = Alberta. Many AB stores run on **Shopify**, which is why
 they often share raw SKUs across stores (the implicit "free" SKU links).
@@ -353,13 +351,11 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `canadianliquor` | Canadian Liquor Store | AB | Shopify HTML | Whisky, Rum, Gin |
 | `clbspirits` | CLB Spirits | AB | Shopify HTML | Whisky, Rum, Gin |
 | `colordevino` | Color de Vino | AB | WooCommerce | Whisky/Whiskey, Whisky SC SM, Rum, Gin |
-| `coop` | Co-op World of Whisky | AB | Custom session API (POST /api/v2/products/category) | Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Rum, Gin |
+| `coop` | Co-op World of Whisky | AB | Instacart GraphQL (World of Whisky storefront); `other-whisky` = whisky collection minus the 4 whisky subjects' ids | Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Other Whisky (Irish / Japanese / Rye / unsubjected), Rum, Gin |
 | `elbowliquor` | Elbow Liquor | AB | **vinox.ca** Bootstrap grid (`?Page=N`, 24/page) + budgeted detail fetch for the CSPC. Tracks ONLY `per case of 1` listings — see §"Elbow Liquor → vinox.ca" | Whisky, Rum, Gin |
 | `craftcellars` | Craft Cellars | AB | Shopify `/products.json` + HTML fallback | Whisky, Rum, Gin |
-| `everythingwine` | Everything Wine | BC | Magento HTML (custom scanCategory) | Whisky, Rum, Gin |
 | `gull` | Gull Liquor | BC | WooCommerce HTML (12 s throttle) | Whisky, Rum, Gin |
 | `highlander` | Highlander Wine & Spirits | AB | WooCommerce | Whiskey, Rum, Gin |
-| `highpointbws` | High Point BWS | BC | Barnet network API | Whiskey, Rum, Gin |
 | `kegncork` | Keg N Cork | AB | WooCommerce HTML | Whisky, Rum, Gin |
 | `kwm` | Kensington Wine Market | AB | Custom session + binary-search pagination | Scotch, Rum, Gin |
 | `legacyliquor` | Legacy Liquor | BC | Shopify GraphQL Storefront cursor pagination | Whisky, Rum, Gin |
@@ -370,9 +366,8 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `maltsandgrains` | Malts & Grains | AB | WooCommerce HTML | All Spirits, Gin |
 | `marquis` | Marquis Wine Cellars | BC | Shopify GraphQL | Whisky, Rum, Gin |
 | `newdistrict` | New District | BC | Barnet network API | Whiskey, Rum, Gin |
-| `rmwsb` | Rocky Mountain Wine Spirits Beer | AB | WooCommerce Store API, addressed by category **slug** (whiskey/rum/gin). Catalogue gutted in 2026 — whisky+tequila only; rum/gin return `[]` until they relaunch | Whiskey, Rum, Gin |
-| `silversprings` | Silver Springs Liquor | AB | Barnet network API (shopId `574-242`), `sortBy: name_asc` | Scotch / US / Canadian / Irish / World / Japanese whisky, Rum, Gin |
-| `sherbrooke` | Sherbrooke Liquor | AB | WooCommerce | Whisky, Rum, Gin |
+| `rmwsb` | Rocky Mountain Wine Spirits Beer | AB | Custom PHP site (2026-12-12, was Woo): POST `ajax_request?action=render_product_only` per category, stock from `ajax_request.php?action=quick_product` for EVERY listed product (listing includes sold-out; JSON-LD says InStock regardless), code from product-page JSON-LD only for urls without a known sku. ~11 min/run. Prices pre-tax as shown | Whiskey (American), Scotch Whisky, World Whisky, Rum, Gin |
+| `silversprings` | Silver Springs Liquor | AB | WooCommerce Store API by slug (moved off Barnet 2026-12; startUrls keep the old Barnet values so DB files persist; prices tax-in as shown) | Scotch / US / Canadian / Irish / World / Japanese whisky, Rum, Gin |
 | `sierrasprings` | Sierra Springs | AB | WooCommerce Store API + HTML TMB blocks | Scotch/Single Malt, Canadian, Irish, American, World Whisky, Spirits, Gin |
 | `strath` | Strath Liquor | BC | Divi Ajax Filter + WooCommerce Store API | Whisky, Spirits - Rum, Gin |
 | `tudor` | Tudor House | BC | Shopify GraphQL Storefront (cursor paging, budgeted detail fetches) | Rum, Whiskey/Scotch, Scotch Selections, Gin |
