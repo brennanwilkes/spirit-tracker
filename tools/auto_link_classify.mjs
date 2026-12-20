@@ -43,6 +43,7 @@ import { autoLinkConfidenceBar } from "../viz/app/linker_page/strong_threshold.j
 import { BLEND_WEIGHTS_EMBED, BLEND_WEIGHTS_NOEMBED } from "../viz/app/linker_page/blend_weights.js";
 import { smwsKeyFromName } from "../viz/app/linker_page/similarity.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
+import { parseSizesMlFromText, sizePenalty } from "../viz/app/linker_page/size.js";
 
 /* ---------------- args ---------------- */
 
@@ -100,7 +101,65 @@ const isIgnoredPair = (a, b) => {
 	const k = canonicalPairKey(a, b);
 	return k ? ignoreSet.has(k) : false;
 };
-const sameGroup = (a, b) => canonicalSku(a) === canonicalSku(b);
+// Links made during this run merge groups, so a later candidate can reach an ignored group
+// through a hub listing (a size-less Co-op name linked to the 750 and then the 1.75L, 2026-12-20).
+// Guard against the LIVE groups: never join two groups an ignore separates, and never join
+// groups whose stated bottle sizes differ.
+const liveParent = new Map();
+const liveRoot = (s) => {
+	let x = canonicalSku(s);
+	while (liveParent.has(x)) x = liveParent.get(x);
+	return x;
+};
+const ignoredRoots = new Map();
+for (const k of ignoreSet) {
+	const [x, y] = k.split("|");
+	if (!ignoredRoots.has(x)) ignoredRoots.set(x, new Set());
+	if (!ignoredRoots.has(y)) ignoredRoots.set(y, new Set());
+	ignoredRoots.get(x).add(y);
+	ignoredRoots.get(y).add(x);
+}
+const groupSizes = new Map();
+for (const it of allAgg) {
+	const sizes = parseSizesMlFromText(String(it?.name || ""));
+	if (!sizes.length) continue;
+	const r = canonicalSku(it.sku);
+	if (!groupSizes.has(r)) groupSizes.set(r, new Set());
+	for (const ml of sizes) groupSizes.get(r).add(ml);
+}
+function liveConflict(a, b) {
+	const x = liveRoot(a);
+	const y = liveRoot(b);
+	if (x === y) return "same";
+	const ig = ignoredRoots.get(x);
+	if (ig && ig.has(y)) return "ignored";
+	if (sizePenalty(groupSizes.get(x), groupSizes.get(y)) < 1) return "size";
+	return "";
+}
+function liveUnion(a, b) {
+	const x = liveRoot(a);
+	const y = liveRoot(b);
+	if (x === y) return;
+	liveParent.set(y, x);
+	const igY = ignoredRoots.get(y);
+	if (igY) {
+		if (!ignoredRoots.has(x)) ignoredRoots.set(x, new Set());
+		const igX = ignoredRoots.get(x);
+		for (const z of igY) {
+			igX.add(z);
+			const back = ignoredRoots.get(z);
+			back.delete(y);
+			back.add(x);
+		}
+	}
+	const sY = groupSizes.get(y);
+	if (sY) {
+		if (!groupSizes.has(x)) groupSizes.set(x, new Set());
+		for (const ml of sY) groupSizes.get(x).add(ml);
+	}
+}
+const refused = { ignored: 0, size: 0 };
+const sameGroup = (a, b) => liveRoot(a) === liveRoot(b);
 
 const rules = { canonicalSku };
 const sameStoreFn = makeSameStoreCanonFn(rules, buildCanonStoreCache(allAgg, rules));
@@ -279,6 +338,13 @@ for (const anchor of anchors) {
 			if (sameGroup(f, t) || isIgnoredPair(f, t)) continue;
 			const pk = pairKey(f, t);
 			if (existingPairs.has(pk) || emitted.has(pk)) continue;
+			const why = liveConflict(f, t);
+			if (why === "same") continue;
+			if (why) {
+				refused[why]++;
+				continue;
+			}
+			liveUnion(f, t);
 			emitted.add(pk);
 			newLinks.push({
 				fromSku: f,
@@ -298,7 +364,7 @@ for (const anchor of anchors) {
 }
 
 console.log(
-	`[auto-link] scanned ${anchors.length} anchors (${scoredCandidates} candidate comparisons) · found ${newLinks.length} new links (>= ${BAR.toFixed(3)})`,
+	`[auto-link] scanned ${anchors.length} anchors (${scoredCandidates} candidate comparisons) · found ${newLinks.length} new links (>= ${BAR.toFixed(3)}) · refused ${refused.ignored} joining an ignored group, ${refused.size} across sizes`,
 );
 
 /* ---------------- output ---------------- */
