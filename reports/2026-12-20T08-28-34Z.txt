@@ -1,0 +1,67 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=7 | Categories=30 | Unique=3567 | New=0 | Restored=0 | Removed=3 | PriceChanges=1 | Runtime=   607s
+
+FAILED CATEGORIES (7)
+  ✗ Liquor On McLeod | Rye Whiskey: Empty scan: 0 discovered vs 57 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum Flavored / Dark: Empty scan: 0 discovered vs 45 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum White / Light: Empty scan: 0 discovered vs 29 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Mickeys (whisky / rum / gin): Empty scan: 0 discovered vs 25 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Mid Island Co-op | Whisky: midislandcoop/whisky: chain location(s) 402 returned 0 rows; refusing a merge without them
+  ✗ Mid Island Co-op | Rum: midislandcoop/rum: chain location(s) 402 returned 0 rows; refusing a merge without them
+  ✗ Mid Island Co-op | Gin: midislandcoop/gin: chain location(s) 402 returned 0 rows; refusing a merge without them
+
+MASS-REMOVAL GUARD TRIPPED (1)
+  ⚠ Liquor On McLeod | Scotch — scan found 7/31; DB preserved (central finalize guard)
+
+Per-category summary:
+Store | Category                                  Pages  Unique   New   Res   Rem   Upd      Sec
+------------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                        1      45     0     0     0     0     1.6s
+Highlander Wine & Spirits | Whiskey                   1      61     0     0     0     0     4.3s
+Color de Vino | Whisky SC SM                          1      10     0     0     0     0     3.1s
+Highlander Wine & Spirits | Rum                       1      12     0     0     0     0     3.6s
+Color de Vino | Rum                                   1      20     0     0     0     0     3.5s
+Color de Vino | Gin                                   1      18     0     0     0     0     3.2s
+Highlander Wine & Spirits | Gin                       1       5     0     0     0     0     3.6s
+Liquor On McLeod | Scotch                             2      31     0     0     0     0     6.5s
+Liquor On McLeod | Whiskey Bourbon                    1       0     0     0     0     0     5.5s
+Liquor On McLeod | Whiskey Irish                      1       0     0     0     0     0     5.6s
+Liquor On McLeod | World Whisky                       1       0     0     0     0     0     5.6s
+The Crown Cellars | Scotch                          101     918     0     0     1     1      47s
+Liquor On McLeod | Gin                                2       4     0     0     0     0     8.3s
+Liquor On McLeod | Craft Spirits                      1       0     0     0     0     0     5.5s
+Liquor On McLeod | Miniatures (whisky / rum / gin)      1       0     0     0     0     0     5.6s
+Every Wine & Spirits | Whisky                         2     132     0     0     0     0     5.8s
+The Crown Cellars | Whisky                           80     873     0     0     0     0      36s
+Every Wine & Spirits | Rum                            1      12     0     0     0     0     3.7s
+Every Wine & Spirits | Gin                            1       7     0     0     0     0     3.6s
+Every Wine & Spirits | Fine & Rare                    1       5     0     0     0     0     3.7s
+Every Wine & Spirits | Mickys                         1       2     0     0     0     0     3.8s
+The Crown Cellars | Rum                              41     473     0     0     0     0      19s
+The Crown Cellars | Gin                              23     238     0     0     0     0      10s
+Elbow Liquor | Whisky                                43      30     0     0     0     0     125s
+Elbow Liquor | Rum                                   10       1     0     0     0     0      30s
+Elbow Liquor | Gin                                    9       0     0     0     0     0      27s
+The Crown Cellars | Other spirits                   396      55     0     0     0     0     199s
+Gull Liquor | Whisky                                 32     380     0     0     0     0     361s
+Gull Liquor | Rum                                    11     126     0     0     0     0     128s
+Gull Liquor | Gin                                    10     109     0     0     2     0     117s
+
+NEW LISTINGS (0)
+
+RESTORED (0)
+
+REMOVED (3)
+- Gull Liquor | Gin          | Citadelle 750ml 232587  $36.15 (Available at Borderline Bottles)
+  https://gullliquorstore.com/product/citadelle-gin-750m/
+- Gull Liquor | Gin          | HENDRICKS ANOTHER – 750M 662911  $53.99 (Available at Canadian Liquor Store)
+  https://gullliquorstore.com/product/hendricks-another-750m/
+- The Crown Cellars | Scotch | Glengoyne 18-year-old 700ML 133765  $219.99 (Available at Wine and Beyond)
+  https://www.thecrowncellars.com/liquor/glengoyne-18-year-old/9744
+
+PRICE CHANGES (1)
+~ The Crown Cellars | Scotch | Aberfeldy 21 Yr 750ML 852543  $114.99 -> $188.99 (Cheaper at Liquor Bank)
+  https://www.thecrowncellars.com/liquor/aberfeldy-21-yr/6212
+
+======== END REPORT ========
