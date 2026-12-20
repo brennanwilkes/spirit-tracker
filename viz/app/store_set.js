@@ -93,13 +93,59 @@ export function sameStoreSet(a, b) {
 	return serializeStoreSet(a) === serializeStoreSet(b);
 }
 
+const squash = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+// Words + punctuation-free forms ("co-op" → "coop") + the label's initials ("Kensington Wine Market" → "kwm").
 export function storeSearchKey(store) {
-	return [store.label, ...store.cities.map(cityLabel)].join(" ").toLowerCase();
+	const words = [store.label, ...store.cities.map(cityLabel), store.id, ...(store.aliases || [])];
+	const initials = store.label
+		.split(/[\s&-]+/)
+		.filter((w) => /^[a-z0-9]/i.test(w))
+		.map((w) => w[0])
+		.join("");
+	return [...words.map(squash), ...words.join(" ").toLowerCase().split(/[^a-z0-9]+/), squash(initials)]
+		.filter(Boolean)
+		.join(" ");
 }
 
+function withinOneEdit(a, b) {
+	if (Math.abs(a.length - b.length) > 1) return false;
+	if (a.length === b.length) {
+		const diff = [...a].flatMap((c, k) => (c === b[k] ? [] : [k]));
+		if (diff.length === 2 && diff[1] === diff[0] + 1 && a[diff[0]] === b[diff[1]] && a[diff[1]] === b[diff[0]]) return true;
+	}
+	let i = 0;
+	let j = 0;
+	let edits = 0;
+	while (i < a.length && j < b.length) {
+		if (a[i] === b[j]) {
+			i++;
+			j++;
+			continue;
+		}
+		if (++edits > 1) return false;
+		if (a.length > b.length) i++;
+		else if (b.length > a.length) j++;
+		else {
+			i++;
+			j++;
+		}
+	}
+	return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+// Every query word must appear in the key; words of 5+ letters may be one typo off a key word's prefix.
 export function storeMatchesQuery(key, query) {
-	const q = String(query || "").trim().toLowerCase();
-	return !q || key.includes(q);
+	const tokens = String(query || "")
+		.toLowerCase()
+		.split(/\s+/)
+		.map(squash)
+		.filter(Boolean);
+	if (!tokens.length) return true;
+	const words = key.split(" ");
+	return tokens.every(
+		(t) => key.includes(t) || (t.length >= 5 && words.some((w) => withinOneEdit(t, w.slice(0, t.length)) || withinOneEdit(t, w))),
+	);
 }
 
 export { STORES };

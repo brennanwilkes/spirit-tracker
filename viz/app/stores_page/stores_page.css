@@ -150,3 +150,8 @@ html[data-theme="dark"] .storesPage .row:hover { border-color: #2f3a46; }
 html[data-theme="dark"] .storesPage .logoBox { background: #e9edf2; }
 html[data-theme="dark"] .storesPage .logoPlaceholder { background: rgba(255,255,255,0.03); }
 html[data-theme="dark"] .storesPage .openPill { background: rgba(255,255,255,0.02); }
+
+.storesFavs { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+@media (min-width: 641px) {
+  .storesFavs .list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+}

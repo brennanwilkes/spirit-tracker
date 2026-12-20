@@ -21,13 +21,14 @@ import {
 	getDetails,
 	getScore,
 	getSampled,
-	setScore,
-	setSampled,
+	patchScore,
+	patchSampled,
 	getFavourites,
 	getShortlists,
 	getMyStores,
 } from "./cloud.js";
 import { computeScore } from "./shortlist_page/shortlist_scoring.js";
+import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
 import { spiritFilterHtml, installSpiritFilter } from "./components/spirit_filter.js";
 import { filterToggleHtml, installFilterCollapse } from "./components/filter_collapse.js";
 import { storeSetSelectorHtml, installStoreSetSelector } from "./components/store_set_selector.js";
@@ -315,6 +316,11 @@ export async function renderShortlist($app, accountUuidRaw) {
 	// normalize
 	const scoreObj = scoreMap && typeof scoreMap === "object" ? scoreMap : {};
 	const sampledList = Array.isArray(sampledArr) ? sampledArr : [];
+	let scoreKeys = storedKeysByCanon(Object.keys(scoreObj), rules.canonicalSku);
+	let sampledKeys = storedKeysByCanon(sampledList, rules.canonicalSku);
+	const foldedScores = canonicalScoreMap(scoreObj, rules.canonicalSku);
+	for (const k of Object.keys(scoreObj)) delete scoreObj[k];
+	Object.assign(scoreObj, foldedScores);
 
 	// Canonicalize favourites
 	const favArr = Array.isArray(fav) ? fav : Array.isArray(fav?.set) ? fav.set : [];
@@ -1211,8 +1217,10 @@ export async function renderShortlist($app, accountUuidRaw) {
 	$results.dataset.onRestore = "";
 	$results.addEventListener("st:restored", async () => {
 		const [nextScore, nextSampled] = await Promise.all([getScore(accountUuid), getSampled(accountUuid)]);
+		scoreKeys = storedKeysByCanon(Object.keys(nextScore), rules.canonicalSku);
+		sampledKeys = storedKeysByCanon(nextSampled, rules.canonicalSku);
 		for (const k of Object.keys(scoreMap)) delete scoreMap[k];
-		Object.assign(scoreMap, nextScore);
+		Object.assign(scoreMap, canonicalScoreMap(nextScore, rules.canonicalSku));
 		sampledSet.clear();
 		for (const k of nextSampled) sampledSet.add(String(rules.canonicalSku(k) || k));
 		for (const it of decoratedBySku.values()) {
@@ -1293,7 +1301,8 @@ export async function renderShortlist($app, accountUuidRaw) {
 
 		setSaving(wrap, true);
 		try {
-			await setScore(accountUuid, sku, toSend);
+			await patchScore(accountUuid, canonicalPatch(sku, toSend, scoreKeys.get(sku) || [], null));
+			scoreKeys.set(sku, new Set(toSend === null ? [] : [sku]));
 			if (scoreMap && typeof scoreMap === "object") {
 				if (toSend === null) delete scoreMap[sku];
 				else scoreMap[sku] = toSend;
@@ -1344,7 +1353,8 @@ export async function renderShortlist($app, accountUuidRaw) {
 
 		setSaving(btn, true);
 		try {
-			await setSampled(accountUuid, sku, next);
+			await patchSampled(accountUuid, canonicalPatch(sku, next, sampledKeys.get(sku) || [], false));
+			sampledKeys.set(sku, new Set(next ? [sku] : []));
 			if (next) sampledSet.add(sku);
 			else sampledSet.delete(sku);
 			flashSaved(btn);

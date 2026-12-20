@@ -310,16 +310,6 @@
   justify-content: center;
 }
 
-/* Divider between live and removed entries in the store list. */
-.storeListDivider {
-  border: none;
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
-  width: 100%;
-  flex: 0 0 auto;
-}
-
 /* ── Mobile: show links row, rework header grid ─────────────────────────── */
 
 #links, #status, #loadingBar { display: none; }
@@ -401,11 +391,10 @@
   /* status/debug sits below both columns */
   .detailStatus { margin-top: 12px; }
 
-  /* Locked app-shell height. --nav-space is 0 on desktop-with-mouse and the
-     real tab-bar footprint on touch/narrow, so this one rule covers both. */
+  /* Fills the viewport (the chart takes the slack) but grows past it when the
+     store list is expanded, so the card surface always reaches the last row. */
   .detailContainer {
-    height: calc(100dvh - var(--chrome-space));
-    min-height: 0;
+    min-height: calc(100dvh - var(--chrome-space));
   }
 }
 
@@ -413,7 +402,7 @@
 
   .chartBox {
     flex: 1;
-    min-height: 150px;
+    min-height: 320px;
     height: auto;
     max-height: none;
     aspect-ratio: auto;
@@ -452,8 +441,7 @@
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 6px 8px;
   }
-  .storeLinksList > .storeLinksShowMore,
-  .storeLinksList > .storeListDivider {
+  .storeLinksList > .storeLinksShowMore {
     grid-column: 1 / -1;
   }
   .storeLinkRow {

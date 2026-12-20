@@ -1,6 +1,6 @@
 // viz/app/stores_page.js
 import { esc } from "./dom.js";
-import { storesByRegion, FAVOURITE_STORE_IDS, CITIES, cityLabel } from "./stores.js";
+import { storesByRegion, storeById, FAVOURITE_STORE_IDS, CITIES, cityLabel } from "./stores.js";
 import { storeSearchKey, storeMatchesQuery } from "./store_set.js";
 import { goBack, peekBack, openOrNavigateTo } from "./nav.js";
 
@@ -36,6 +36,19 @@ function renderRegion({ region, label }) {
 		<div class="storesRegion">
 			<div class="storesColTitle"><span class="badge">${esc(label)}</span></div>
 			${groups}
+		</div>`;
+}
+
+function renderFavourites() {
+	const stores = [...FAVOURITE_STORE_IDS].map((id) => {
+		const s = storeById(id);
+		if (s === null) throw new Error(`FAVOURITE_STORE_IDS names unknown store ${id}`);
+		return s;
+	});
+	return `
+		<div class="storesGroup storesFavs">
+			<div class="storesGroupTitle">Recommended</div>
+			<div class="list">${stores.map(renderStoreRow).join("")}</div>
 		</div>`;
 }
 
@@ -87,6 +100,7 @@ export function renderStores($app) {
 			<input id="storesSearch" class="storesSearch" type="search" placeholder="Search stores or cities" aria-label="Search stores" autocomplete="off">
 
 			<div class="card">
+				${renderFavourites()}
 				<div class="storesGrid">
 					${REGIONS.map(renderRegion).join("")}
 				</div>
@@ -104,6 +118,14 @@ export function renderStores($app) {
 	const $search = document.getElementById("storesSearch");
 	const $empty = $app.querySelector(".storesEmpty");
 	$search.addEventListener("input", () => {
+		const $favs = $app.querySelector(".storesFavs");
+		let anyFav = false;
+		for (const row of $favs.querySelectorAll(".row")) {
+			const show = storeMatchesQuery(row.dataset.search, $search.value);
+			row.hidden = !show;
+			anyFav = anyFav || show;
+		}
+		$favs.hidden = !anyFav;
 		let anyRegion = false;
 		for (const region of $app.querySelectorAll(".storesRegion")) {
 			let anyGroup = false;
