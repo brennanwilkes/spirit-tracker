@@ -11,7 +11,8 @@ import { favStarHtml, loadMyFavouritesSet, installFavStars } from "./fav_star.js
 import { unifySameStoreEntries, tierFor, effectiveRarity } from "./rarity.js";
 import { detectFlapSpans } from "./flip_flop.js";
 import { selectBestDisplayInfo } from "./catalog.js";
-import { getAuthStatus, getMySampled, getMyScore, setMySampled, setMyScore, getMyStores } from "./cloud.js";
+import { getAuthStatus, getMySampled, getMyScore, patchMySampled, patchMyScore, getMyStores } from "./cloud.js";
+import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
 import {
 	isBcStoreLabel,
 	weightedMeanByDuration,
@@ -507,6 +508,8 @@ export async function renderItem($app, skuInput) {
 
 	const auth = getAuthStatus();
 	const cloudKey = sku;
+	let storedSampledKeys = new Set();
+	let storedScoreKeys = new Set();
 
 	if (!auth.ok) {
 		if ($sampledBtn) $sampledBtn.classList.add("isLoginGate");
@@ -533,13 +536,11 @@ export async function renderItem($app, skuInput) {
 		(async () => {
 			try {
 				const [sampledArr, scoreMap] = await Promise.all([getMySampled(), getMyScore()]);
-				const sampled = Array.isArray(sampledArr) && sampledArr.includes(cloudKey);
-
-				let score = null;
-				if (scoreMap && typeof scoreMap === "object") {
-					const n = Number(scoreMap[cloudKey]);
-					if (Number.isFinite(n)) score = n;
-				}
+				storedSampledKeys = storedKeysByCanon(sampledArr, rules.canonicalSku).get(cloudKey) || new Set();
+				storedScoreKeys = storedKeysByCanon(Object.keys(scoreMap), rules.canonicalSku).get(cloudKey) || new Set();
+				const sampled = storedSampledKeys.size > 0;
+				const n = canonicalScoreMap(scoreMap, rules.canonicalSku)[cloudKey];
+				const score = n === undefined ? null : n;
 
 				setSampledUi(sampled);
 				setScoreUi(score);
@@ -557,7 +558,8 @@ export async function renderItem($app, skuInput) {
 
 				setSaving($sampledBtn, true);
 				try {
-					await setMySampled(cloudKey, next);
+					await patchMySampled(canonicalPatch(cloudKey, next, storedSampledKeys, false));
+					storedSampledKeys = new Set(next ? [cloudKey] : []);
 					flashSaved($sampledBtn);
 				} catch {
 					setSampledUi(!next);
@@ -586,7 +588,8 @@ export async function renderItem($app, skuInput) {
 
 				setSaving($scoreWrap, true);
 				try {
-					await setMyScore(cloudKey, toSend);
+					await patchMyScore(canonicalPatch(cloudKey, toSend, storedScoreKeys, null));
+					storedScoreKeys = new Set(toSend === null ? [] : [cloudKey]);
 					flashSaved($scoreWrap);
 				} catch {
 					// keep silent like now
@@ -864,6 +867,7 @@ export async function renderItem($app, skuInput) {
 	}
 
 	const SHOW_MORE_STEP = 12;
+	const showMoreLabel = (left) => `Show ${Math.min(SHOW_MORE_STEP, left)} more (${left} left)`;
 	const myLiveRows = [];
 	const otherLiveRows = [];
 	for (const row of liveListRows) {
@@ -902,7 +906,7 @@ export async function renderItem($app, skuInput) {
 	let listHtmlMobile = "";
 	if (liveListRows.length > 0 || removedListRows.length > 0) {
 		const liveHtml = orderedLiveRows.map((r, i) => rowLinkHtml(r, false, i >= initialLiveCount));
-		const removedHtml = removedListRows.map((r) => rowLinkHtml(r, true));
+		const removedHtml = removedListRows.map((r) => rowLinkHtml(r, true, liveHtml.length > 0));
 		let summary;
 		if (removedHtml.length === 0) {
 			summary = `In stock (${liveHtml.length})`;
@@ -911,12 +915,11 @@ export async function renderItem($app, skuInput) {
 		} else {
 			summary = `In stock (${liveHtml.length}) · Out of stock (${removedHtml.length})`;
 		}
-		const moreBtnHtml = liveHtml.length > initialLiveCount
-			? `<button type="button" class="btn btnSm storeLinksShowMore">Show ${Math.min(SHOW_MORE_STEP, liveHtml.length - initialLiveCount)} more (${liveHtml.length - initialLiveCount} left)</button>`
+		const hiddenCount = liveHtml.length - initialLiveCount + (liveHtml.length > 0 ? removedHtml.length : 0);
+		const moreBtnHtml = hiddenCount > 0
+			? `<button type="button" class="btn btnSm storeLinksShowMore">${showMoreLabel(hiddenCount)}</button>`
 			: "";
-		const inner = liveHtml.join("") + moreBtnHtml
-			+ (liveHtml.length && removedHtml.length ? `<hr class="storeListDivider">` : "")
-			+ removedHtml.join("");
+		const inner = liveHtml.join("") + removedHtml.join("") + moreBtnHtml;
 
 		// Both desktop and mobile use a collapsible disclosure that starts
 		// retracted. Mobile uses native <details>; desktop uses the toggle
@@ -939,7 +942,7 @@ export async function renderItem($app, skuInput) {
 		const hiddenRows = [...btn.parentElement.querySelectorAll(".storeLinkRow[hidden]")];
 		for (const el of hiddenRows.slice(0, SHOW_MORE_STEP)) el.hidden = false;
 		const left = hiddenRows.length - SHOW_MORE_STEP;
-		if (left > 0) btn.textContent = `Show ${Math.min(SHOW_MORE_STEP, left)} more (${left} left)`;
+		if (left > 0) btn.textContent = showMoreLabel(left);
 		else btn.remove();
 	};
 	for (const el of [$linksDropdown, $linksMobile]) {
