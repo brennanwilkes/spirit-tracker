@@ -1,45 +1,2160 @@
 {
   "note": "Cross-store SKU collisions: one normalized SKU carrying two genuinely DIFFERENT products because store numbering namespaces overlap. Each entry SPLITS the sku: listings matched by split[].listings are re-keyed to split[].key (c:<sku>:<tag>) wherever a data/db row is read (src/utils/sku_collisions.js), before canonical mapping; every other listing keeps the bare sku. listings[] = {storeId} (db-file prefix) or {storeId, url} when one store carries both products. Listed ONLY when the products belong in different canonical groups (a benign collision, e.g. 876891, is not recorded). Candidates: tools/detect_sku_collisions.mjs; validate after every edit: node tools/validate_sku_collisions.js. Plan: docs/sku-collision-split-plan.md.",
   "collisions": [
-    { "sku": "148534", "products": ["BCL: Johnnie Walker Game of Thrones A Song of Fire", "BSW/KWM/Malts & Grains: G&M Highland Park 2005 21yo"], "keep": "BCL (JW GoT)", "split": [{ "key": "c:148534:gmhp", "listings": [{ "storeId": "bsw" }, { "storeId": "kwm" }, { "storeId": "maltsandgrains" }] }] },
-    { "sku": "111168", "products": ["7 stores: Bruichladdich Octomore 15.3", "Highlander: L'Eroe Negroni 700ml"], "keep": "Octomore 15.3 (incl. Highlander's removed Octomore row)", "split": [{ "key": "c:111168:negroni", "listings": [{ "storeId": "highlander", "url": "https://highlanderwine.com/product/leroe-negroni-700ml/" }] }] },
-    { "sku": "134037", "products": ["3 stores: Seventh Heaven Dry Gin 750ml", "Whisky Drop: Watt Whisky Sherried Speyside 14"], "keep": "Seventh Heaven", "split": [{ "key": "c:134037:watt", "listings": [{ "storeId": "whiskydrop" }] }] },
-    { "sku": "136399", "products": ["3 stores: Twin Fin Coconut Lychee Rum", "Legacy/Strath: Bruichladdich Tallant 14yo cask 1125"], "keep": "Twin Fin", "split": [{ "key": "c:136399:tallant", "listings": [{ "storeId": "legacyliquor" }, { "storeId": "strath" }] }] },
-    { "sku": "105751", "products": ["BCL: Alberta Premium 20 Year Old", "CLB Spirits: Yukon Single Malt Two Brewers Release 43"], "keep": "BCL (Alberta Premium 20)", "split": [{ "key": "c:105751:yukon", "listings": [{ "storeId": "clbspirits" }] }] },
-    { "sku": "121105", "products": ["KWM: True Wild Ropers Hold 8yr Straight Rye", "Sherbrooke: True Wild Ropers Hold 20yr Canadian Whisky"], "keep": "KWM (8yr)", "split": [{ "key": "c:121105:20yr", "listings": [{ "storeId": "sherbrooke" }] }] },
-    { "sku": "108763", "products": ["BSW: 2007 Aultmore 57.1% Signatory", "Craft Cellars: Signatory Aultmore 16yo 2009 100 Proof"], "keep": "BSW", "split": [{ "key": "c:108763:cc", "listings": [{ "storeId": "craftcellars" }] }] },
-    { "sku": "id:1049487", "products": ["Sierra Springs: Bruichladdich Octomore 11.1", "Wine and Beyond: Clynelish 10yr 2023 Special Release"], "keep": "Sierra Springs", "split": [{ "key": "c:1049487:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "id:1049495", "products": ["Sierra Springs: Laphroaig Cairdeas port and wine cask", "Wine and Beyond: Roseisle 12yr Special Release"], "keep": "Sierra Springs", "split": [{ "key": "c:1049495:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "id:1049488", "products": ["Sierra Springs: Jack Daniel Master Distiller Jess Gamble No 4", "Wine and Beyond: Glenkinchie 27yr 2023 Special Release"], "keep": "Sierra Springs", "split": [{ "key": "c:1049488:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "id:1049489", "products": ["Sierra Springs: Jack Daniel Master Distiller Bobo No 5", "Wine and Beyond: Johnnie Walker Blue Label Elusive Umami"], "keep": "Sierra Springs", "split": [{ "key": "c:1049489:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "132835", "products": ["BSW/KWM: Whiskyland Chapter 12 Tormore 1992 33yo", "Everything Wine: Winestillery London Dry Gin 700ml"], "keep": "Everything Wine (gin)", "split": [{ "key": "c:132835:tormore", "listings": [{ "storeId": "bsw" }, { "storeId": "kwm" }] }] },
-    { "sku": "134024", "products": ["Sierra Springs: Springbank 10yr + Kilkerran 12 / Longrow combo bundle", "Whisky Drop: Watt Whisky Aultmore 10yo single malt"], "keep": "Sierra Springs", "split": [{ "key": "c:134024:watt", "listings": [{ "storeId": "whiskydrop" }] }] },
-    { "sku": "134232", "products": ["BSW/Malts & Grains: Bedford Park Bunnahabhain 2001 19yo 56% Oloroso single bottle", "Canadian Liquor Store: Bedford Park Bunnahabhain case of 6"], "keep": "BSW/Malts & Grains (single bottle)", "split": [{ "key": "c:134232:case6", "listings": [{ "storeId": "canadianliquor" }] }] },
-    { "sku": "138985", "products": ["Sierra Springs/ZYN: Springbank 10yo Fino Cask Matured 700ml", "Tudor House: Shin White Oak Aged Whisky - Umeshu"], "keep": "Sierra Springs/ZYN", "split": [{ "key": "c:138985:shin", "listings": [{ "storeId": "tudor" }] }] },
-    { "sku": "145014", "products": ["Sierra Springs: Speyburn 10yo single malt 750ml", "Whisky Drop: Koval Bottled In Bond Bourbon"], "keep": "Sierra Springs", "split": [{ "key": "c:145014:koval", "listings": [{ "storeId": "whiskydrop" }] }] },
-    { "sku": "744086", "products": ["ARC/BCL/Everything Wine/Gull/Tudor/Vessel: Midleton Yellow Spot 12yo Irish whiskey", "BSW/Lime/Sherbrooke/ZYN: Brinley Gold Shipwreck Spiced Rum 750ml"], "keep": "Yellow Spot", "split": [{ "key": "c:744086:brinley", "listings": [{ "storeId": "bsw" }, { "storeId": "lime" }, { "storeId": "sherbrooke" }, { "storeId": "zyn" }] }] },
-    { "sku": "id:1049302", "products": ["Sierra Springs: Glenmorangie Tusail Private Edition 46%", "Wine and Beyond: Maker's Mark Cask Strength Bourbon 750ml"], "keep": "Wine and Beyond (Maker's Mark CS; the manual link 264232 points here)", "split": [{ "key": "c:1049302:tusail", "listings": [{ "storeId": "sierrasprings" }] }] },
-    { "sku": "id:1049496", "products": ["Sierra Springs: Laphroaig Cairdeas Warehouse 1 (slug laphroaig-cairdeas-warehouse-1-52-2)", "Wine and Beyond: Rossville Union W&B Single Barrel Rye 750ml"], "keep": "Sierra Springs", "split": [{ "key": "c:1049496:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "id:1049498", "products": ["Sierra Springs: Alberta Premium Cask Strength Rye 66%", "Wine and Beyond: Talisker 2023 Special Release"], "keep": "Sierra Springs", "split": [{ "key": "c:1049498:wb", "listings": [{ "storeId": "wineandbeyond" }] }] },
-    { "sku": "503102", "products": ["Malts & Grains: Cragganmore 12 YO 40% (removed)", "Sierra Springs: Cragganmore Distillers Edition 40%"], "keep": "Sierra Springs (Distillers Edition)", "split": [{ "key": "c:503102:cr12", "listings": [{ "storeId": "maltsandgrains" }] }] },
-    { "sku": "id:1049301", "products": ["Sierra Springs: Glenmorangie Spios Private Edition No. 9 46% (750ml, $151.32)", "Wine and Beyond: LEGENT YAMAZAKI 750ML ($369.95)"], "keep": "Wine and Beyond (Legent; the manual link 892474 points here)", "split": [{ "key": "c:1049301:spios", "listings": [{ "storeId": "sierrasprings" }] }] },
-    { "sku": "879160", "products": ["BSW: Kavalan Solist Ex-Bourbon 57.1% Sierra Springs cask (stale slug -53-20); Lime: Solist Ex-Bourbon (ABV unstated)", "CLB Spirits: Kavalan Solist Ex-Bourbon 53.20%"], "keep": "BSW/Lime (57.1%; the link 104972 points here)", "split": [{ "key": "c:879160:clb", "listings": [{ "storeId": "clbspirits" }] }] },
-    { "sku": "809905", "products": ["Malts & Grains (live): Singleton of Glen Ord 14yo 54.7%", "Malts & Grains (removed, older url): Singleton Glen Ord 14yo 57.6%"], "keep": "the live 54.7% url", "split": [{ "key": "c:809905:576", "listings": [{ "storeId": "maltsandgrains", "url": "https://maltsandgrains.store/product/singleton-glen-ord-14-yo-57-6/" }] }] },
-    { "sku": "836297", "products": ["Drumshanbo Gunpowder Gin 50ml (BSW, Lime, Whisky Drop)", "Whisky Drop: Drumshanbo Gunpowder Gin 12 pk"], "keep": "50ml single", "split": [{ "key": "c:836297:12pk", "listings": [{ "storeId": "whiskydrop", "url": "https://www.whiskydrop.ca/products/drumshanbo-gunpowder-irish-gin-12-pk" }] }] },
-    { "sku": "263379", "products": ["Penderyn Tawny Port single cask (Gull, Legacy, Liquor Warehouse)", "Liberty: Penderyn Icons of Wales No.7 Rhiannon"], "keep": "Tawny Port", "split": [{ "key": "c:263379:rhiannon", "listings": [{ "storeId": "liberty" }] }] },
-    { "sku": "893585", "products": ["CLB: Jura 30 Year Old (official)", "Craft Cellars: Auld Goonsys Malt Jura 30yo 1992 42.2% (independent bottling)"], "keep": "official Jura 30", "split": [{ "key": "c:893585:goonsys", "listings": [{ "storeId": "craftcellars" }] }] },
-    { "sku": "10496071", "products": ["Alberta Premium Cask Strength Batch 3 63.7%", "Sierra Springs Feb 2026 row: Batch 1 65.1%"], "keep": "Batch 3 (63.7%)", "split": [{ "key": "c:10496071:b1", "listings": [{ "storeId": "sierrasprings", "url": "https://sierraspringsliquor.ca/shop/whisky-2/alberta-premium-cask-strenth-rye-65-1/" }] }] },
-    { "sku": "808743", "products": ["Sierra Springs: Glenfarclas 17 Year Old", "ZYN: Michter’s Bomberger’s Declaration (2021/2024/2025 releases, all removed)"], "keep": "Sierra Springs (Glenfarclas 17)", "split": [{ "key": "c:808743:bomberger", "listings": [{ "storeId": "zyn" }] }] },
-    { "sku": "864296", "products": ["CLB: Barrell Craft Gold Label Toasted Oak Release 2 51.1%", "Malts & Grains: Barrell Gold Toasted 16 Yr 56.77%"], "keep": "CLB Spirits (Gold Label Toasted Oak Release 2, 51.1%)", "split": [{"key": "c:864296:gold16", "listings": [{"storeId": "maltsandgrains"}]}] },
-    { "sku": "114647", "products": ["BSW / Silver Springs / CLB: Glen Deveron 16 Year Old", "Sierra Springs: Deveron 18 Year Old 750ml"], "keep": "BSW (Glen Deveron 16)", "split": [{"key": "c:114647:deveron18", "listings": [{"storeId": "sierrasprings"}]}] },
-    { "sku": "127544", "products": ["North Star NcNean 6 Year Old", "BSW: North Star NcNean 7 Yo"], "keep": "North Star NcNean 6 Year Old", "split": [{"key": "c:127544:7yo", "listings": [{"storeId": "bsw"}]}] },
-    { "sku": "822908", "products": ["OMC Craigellachie 12 Year Old (lime, sherbrooke, zyn)", "OMC Craigellachie 15 Year Old (bsw, kwm)"], "keep": "OMC Craigellachie 12 Year Old", "split": [{"key": "c:822908:15yo", "listings": [{"storeId": "bsw"}, {"storeId": "kwm"}]}] },
-    { "sku": "118611", "products": ["Craftcellars: Signatory Linkwood 10yo #19", "KWM: Signatory Linkwood 14yo #72"], "keep": "Craftcellars (Linkwood 10yo #19)", "split": [{"key": "c:118611:14yo72", "listings": [{"storeId": "kwm"}]}] },
-    { "sku": "136578", "products": ["Signatory Mortlach 12yo 2013 #60", "KWM: Signatory 100 Proof Mortlach 11 Yr 73"], "keep": "Mortlach 12yo #60", "split": [{"key": "c:136578:11yr73", "listings": [{"storeId": "kwm", "url": "https://kensingtonwinemarket.com/product/136578/signatory-100-proof-mortlach-11-yr-73"}]}] },
-    { "sku": "837187", "products": ["Signatory Ben Nevis 2014 9yo", "Maltsandgrains: Signatory Ben Nevis 2013 7yo", "Craftcellars/KWM: Tartan Army Ben Nevis 11yo"], "keep": "Signatory Ben Nevis 2014 9yo", "split": [{"key": "c:837187:7yo2013", "listings": [{"storeId": "maltsandgrains"}]}, {"key": "c:837187:tartan11", "listings": [{"storeId": "craftcellars"}, {"storeId": "kwm"}]}] },
-    { "sku": "7921046", "products": ["High Coast American Oak 60.3% 500ml", "Sierra Springs (removed): High Coast 2017-881 50.8%"], "keep": "High Coast American Oak", "split": [{"key": "c:7921046:hc2017881", "listings": [{"storeId": "sierrasprings", "url": "https://sierraspringsliquor.ca/shop/whisky-2/high-coast-whisky-2017-881-50-8/"}]}] },
-    { "sku": "105534", "products": ["CLB Spirits (removed): Kavalan Solist Vinhobarrique Barterhouse", "Sierra Springs (removed): Kavalan Canada exclusive Oloroso Sherry 57.1%"], "keep": "Kavalan Solist Vinhobarrique", "split": [{"key": "c:105534:oloroso", "listings": [{"storeId": "sierrasprings"}]}] },
-    { "sku": "115785", "products": ["Craft Cellars: Murray McDavid Caol Ila 10 Year Old", "Craft Cellars (removed): Murray McDavid Caol Ila 12 Year Old"], "keep": "Murray McDavid Caol Ila 10", "split": [{"key": "c:115785:12yo", "listings": [{"storeId": "craftcellars", "url": "https://craftcellars.ca/products/murray-mcdavid-caol-ila-12-year-old"}]}] },
-    { "sku": "1049335", "products": ["Sierra Springs (removed): Kavalan Solist ex-Bourbon 59.4%", "Sierra Springs: Kavalan Solist Rum Cask 58.6% (same reused product page)"], "keep": "Kavalan Solist ex-Bourbon 59.4%", "split": [{"key": "c:1049335:rumcask", "listings": [{"storeId": "sierrasprings", "url": "https://sierraspringsliquor.ca/shop/world-whisky/taiwanese/kavalan-amontillado-57-1/"}]}] }
+    {
+      "sku": "148534",
+      "products": [
+        "BCL: Johnnie Walker Game of Thrones A Song of Fire",
+        "BSW/KWM/Malts & Grains: G&M Highland Park 2005 21yo"
+      ],
+      "keep": "BCL (JW GoT)",
+      "split": [
+        {
+          "key": "c:148534:gmhp",
+          "listings": [
+            {
+              "storeId": "bsw"
+            },
+            {
+              "storeId": "kwm"
+            },
+            {
+              "storeId": "maltsandgrains"
+            }
+          ]
+        },
+        {
+          "key": "c:148534:jwsongofice",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "111168",
+      "products": [
+        "7 stores: Bruichladdich Octomore 15.3",
+        "Highlander: L'Eroe Negroni 700ml"
+      ],
+      "keep": "Octomore 15.3 (incl. Highlander's removed Octomore row)",
+      "split": [
+        {
+          "key": "c:111168:negroni",
+          "listings": [
+            {
+              "storeId": "highlander",
+              "url": "https://highlanderwine.com/product/leroe-negroni-700ml/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "134037",
+      "products": [
+        "3 stores: Seventh Heaven Dry Gin 750ml",
+        "Whisky Drop: Watt Whisky Sherried Speyside 14"
+      ],
+      "keep": "Seventh Heaven",
+      "split": [
+        {
+          "key": "c:134037:watt",
+          "listings": [
+            {
+              "storeId": "whiskydrop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "136399",
+      "products": [
+        "3 stores: Twin Fin Coconut Lychee Rum",
+        "Legacy/Strath: Bruichladdich Tallant 14yo cask 1125"
+      ],
+      "keep": "Twin Fin",
+      "split": [
+        {
+          "key": "c:136399:tallant",
+          "listings": [
+            {
+              "storeId": "legacyliquor"
+            },
+            {
+              "storeId": "strath"
+            },
+            {
+              "storeId": "lighthousebay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "105751",
+      "products": [
+        "BCL: Alberta Premium 20 Year Old",
+        "CLB Spirits: Yukon Single Malt Two Brewers Release 43"
+      ],
+      "keep": "BCL (Alberta Premium 20)",
+      "split": [
+        {
+          "key": "c:105751:yukon",
+          "listings": [
+            {
+              "storeId": "clbspirits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "121105",
+      "products": [
+        "KWM: True Wild Ropers Hold 8yr Straight Rye",
+        "Sherbrooke: True Wild Ropers Hold 20yr Canadian Whisky"
+      ],
+      "keep": "KWM (8yr)",
+      "split": [
+        {
+          "key": "c:121105:20yr",
+          "listings": [
+            {
+              "storeId": "sherbrooke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "108763",
+      "products": [
+        "BSW: 2007 Aultmore 57.1% Signatory",
+        "Craft Cellars: Signatory Aultmore 16yo 2009 100 Proof"
+      ],
+      "keep": "BSW",
+      "split": [
+        {
+          "key": "c:108763:cc",
+          "listings": [
+            {
+              "storeId": "craftcellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049487",
+      "products": [
+        "Sierra Springs: Bruichladdich Octomore 11.1",
+        "Wine and Beyond: Clynelish 10yr 2023 Special Release"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049487:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049495",
+      "products": [
+        "Sierra Springs: Laphroaig Cairdeas port and wine cask",
+        "Wine and Beyond: Roseisle 12yr Special Release"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049495:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049488",
+      "products": [
+        "Sierra Springs: Jack Daniel Master Distiller Jess Gamble No 4",
+        "Wine and Beyond: Glenkinchie 27yr 2023 Special Release"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049488:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049489",
+      "products": [
+        "Sierra Springs: Jack Daniel Master Distiller Bobo No 5",
+        "Wine and Beyond: Johnnie Walker Blue Label Elusive Umami"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049489:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "132835",
+      "products": [
+        "BSW/KWM: Whiskyland Chapter 12 Tormore 1992 33yo",
+        "Everything Wine: Winestillery London Dry Gin 700ml"
+      ],
+      "keep": "Everything Wine (gin)",
+      "split": [
+        {
+          "key": "c:132835:tormore",
+          "listings": [
+            {
+              "storeId": "bsw"
+            },
+            {
+              "storeId": "kwm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "134024",
+      "products": [
+        "Sierra Springs: Springbank 10yr + Kilkerran 12 / Longrow combo bundle",
+        "Whisky Drop: Watt Whisky Aultmore 10yo single malt"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:134024:watt",
+          "listings": [
+            {
+              "storeId": "whiskydrop"
+            },
+            {
+              "storeId": "marketwines"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "134232",
+      "products": [
+        "BSW/Malts & Grains: Bedford Park Bunnahabhain 2001 19yo 56% Oloroso single bottle",
+        "Canadian Liquor Store: Bedford Park Bunnahabhain case of 6"
+      ],
+      "keep": "BSW/Malts & Grains (single bottle)",
+      "split": [
+        {
+          "key": "c:134232:case6",
+          "listings": [
+            {
+              "storeId": "canadianliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "138985",
+      "products": [
+        "Sierra Springs/ZYN: Springbank 10yo Fino Cask Matured 700ml",
+        "Tudor House: Shin White Oak Aged Whisky - Umeshu"
+      ],
+      "keep": "Sierra Springs/ZYN",
+      "split": [
+        {
+          "key": "c:138985:shin",
+          "listings": [
+            {
+              "storeId": "tudor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "145014",
+      "products": [
+        "Sierra Springs: Speyburn 10yo single malt 750ml",
+        "Whisky Drop: Koval Bottled In Bond Bourbon"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:145014:koval",
+          "listings": [
+            {
+              "storeId": "whiskydrop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "744086",
+      "products": [
+        "ARC/BCL/Everything Wine/Gull/Tudor/Vessel: Midleton Yellow Spot 12yo Irish whiskey",
+        "BSW/Lime/Sherbrooke/ZYN: Brinley Gold Shipwreck Spiced Rum 750ml"
+      ],
+      "keep": "Yellow Spot",
+      "split": [
+        {
+          "key": "c:744086:brinley",
+          "listings": [
+            {
+              "storeId": "bsw"
+            },
+            {
+              "storeId": "lime"
+            },
+            {
+              "storeId": "sherbrooke"
+            },
+            {
+              "storeId": "zyn"
+            },
+            {
+              "storeId": "borderlinebottles"
+            },
+            {
+              "storeId": "citycellars"
+            },
+            {
+              "storeId": "crestwood"
+            },
+            {
+              "storeId": "hintonliquor"
+            },
+            {
+              "storeId": "horsemanliquor"
+            },
+            {
+              "storeId": "liquoronmcleod"
+            },
+            {
+              "storeId": "petris"
+            },
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049302",
+      "products": [
+        "Sierra Springs: Glenmorangie Tusail Private Edition 46%",
+        "Wine and Beyond: Maker's Mark Cask Strength Bourbon 750ml"
+      ],
+      "keep": "Wine and Beyond (Maker's Mark CS; the manual link 264232 points here)",
+      "split": [
+        {
+          "key": "c:1049302:tusail",
+          "listings": [
+            {
+              "storeId": "sierrasprings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049496",
+      "products": [
+        "Sierra Springs: Laphroaig Cairdeas Warehouse 1 (slug laphroaig-cairdeas-warehouse-1-52-2)",
+        "Wine and Beyond: Rossville Union W&B Single Barrel Rye 750ml"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049496:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049498",
+      "products": [
+        "Sierra Springs: Alberta Premium Cask Strength Rye 66%",
+        "Wine and Beyond: Talisker 2023 Special Release"
+      ],
+      "keep": "Sierra Springs",
+      "split": [
+        {
+          "key": "c:1049498:wb",
+          "listings": [
+            {
+              "storeId": "wineandbeyond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "503102",
+      "products": [
+        "Malts & Grains: Cragganmore 12 YO 40% (removed)",
+        "Sierra Springs: Cragganmore Distillers Edition 40%"
+      ],
+      "keep": "Sierra Springs (Distillers Edition)",
+      "split": [
+        {
+          "key": "c:503102:cr12",
+          "listings": [
+            {
+              "storeId": "maltsandgrains"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "id:1049301",
+      "products": [
+        "Sierra Springs: Glenmorangie Spios Private Edition No. 9 46% (750ml, $151.32)",
+        "Wine and Beyond: LEGENT YAMAZAKI 750ML ($369.95)"
+      ],
+      "keep": "Wine and Beyond (Legent; the manual link 892474 points here)",
+      "split": [
+        {
+          "key": "c:1049301:spios",
+          "listings": [
+            {
+              "storeId": "sierrasprings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "879160",
+      "products": [
+        "BSW: Kavalan Solist Ex-Bourbon 57.1% Sierra Springs cask (stale slug -53-20); Lime: Solist Ex-Bourbon (ABV unstated)",
+        "CLB Spirits: Kavalan Solist Ex-Bourbon 53.20%"
+      ],
+      "keep": "BSW/Lime (57.1%; the link 104972 points here)",
+      "split": [
+        {
+          "key": "c:879160:clb",
+          "listings": [
+            {
+              "storeId": "clbspirits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "809905",
+      "products": [
+        "Malts & Grains (live): Singleton of Glen Ord 14yo 54.7%",
+        "Malts & Grains (removed, older url): Singleton Glen Ord 14yo 57.6%"
+      ],
+      "keep": "the live 54.7% url",
+      "split": [
+        {
+          "key": "c:809905:576",
+          "listings": [
+            {
+              "storeId": "maltsandgrains",
+              "url": "https://maltsandgrains.store/product/singleton-glen-ord-14-yo-57-6/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "836297",
+      "products": [
+        "Drumshanbo Gunpowder Gin 50ml (BSW, Lime, Whisky Drop)",
+        "Whisky Drop: Drumshanbo Gunpowder Gin 12 pk"
+      ],
+      "keep": "50ml single",
+      "split": [
+        {
+          "key": "c:836297:12pk",
+          "listings": [
+            {
+              "storeId": "whiskydrop",
+              "url": "https://www.whiskydrop.ca/products/drumshanbo-gunpowder-irish-gin-12-pk"
+            }
+          ]
+        },
+        {
+          "key": "c:836297:gunpowdergin750ml",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "263379",
+      "products": [
+        "Penderyn Tawny Port single cask (Gull, Legacy, Liquor Warehouse)",
+        "Liberty: Penderyn Icons of Wales No.7 Rhiannon"
+      ],
+      "keep": "Tawny Port",
+      "split": [
+        {
+          "key": "c:263379:rhiannon",
+          "listings": [
+            {
+              "storeId": "liberty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "893585",
+      "products": [
+        "CLB: Jura 30 Year Old (official)",
+        "Craft Cellars: Auld Goonsys Malt Jura 30yo 1992 42.2% (independent bottling)"
+      ],
+      "keep": "official Jura 30",
+      "split": [
+        {
+          "key": "c:893585:goonsys",
+          "listings": [
+            {
+              "storeId": "craftcellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "10496071",
+      "products": [
+        "Alberta Premium Cask Strength Batch 3 63.7%",
+        "Sierra Springs Feb 2026 row: Batch 1 65.1%"
+      ],
+      "keep": "Batch 3 (63.7%)",
+      "split": [
+        {
+          "key": "c:10496071:b1",
+          "listings": [
+            {
+              "storeId": "sierrasprings",
+              "url": "https://sierraspringsliquor.ca/shop/whisky-2/alberta-premium-cask-strenth-rye-65-1/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "808743",
+      "products": [
+        "Sierra Springs: Glenfarclas 17 Year Old",
+        "ZYN: Michter’s Bomberger’s Declaration (2021/2024/2025 releases, all removed)"
+      ],
+      "keep": "Sierra Springs (Glenfarclas 17)",
+      "split": [
+        {
+          "key": "c:808743:bomberger",
+          "listings": [
+            {
+              "storeId": "zyn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "864296",
+      "products": [
+        "CLB: Barrell Craft Gold Label Toasted Oak Release 2 51.1%",
+        "Malts & Grains: Barrell Gold Toasted 16 Yr 56.77%"
+      ],
+      "keep": "CLB Spirits (Gold Label Toasted Oak Release 2, 51.1%)",
+      "split": [
+        {
+          "key": "c:864296:gold16",
+          "listings": [
+            {
+              "storeId": "maltsandgrains"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "114647",
+      "products": [
+        "BSW / Silver Springs / CLB: Glen Deveron 16 Year Old",
+        "Sierra Springs: Deveron 18 Year Old 750ml"
+      ],
+      "keep": "BSW (Glen Deveron 16)",
+      "split": [
+        {
+          "key": "c:114647:deveron18",
+          "listings": [
+            {
+              "storeId": "sierrasprings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "127544",
+      "products": [
+        "North Star NcNean 6 Year Old",
+        "BSW: North Star NcNean 7 Yo"
+      ],
+      "keep": "North Star NcNean 6 Year Old",
+      "split": [
+        {
+          "key": "c:127544:7yo",
+          "listings": [
+            {
+              "storeId": "bsw"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "822908",
+      "products": [
+        "OMC Craigellachie 12 Year Old (lime, sherbrooke, zyn)",
+        "OMC Craigellachie 15 Year Old (bsw, kwm)"
+      ],
+      "keep": "OMC Craigellachie 12 Year Old",
+      "split": [
+        {
+          "key": "c:822908:15yo",
+          "listings": [
+            {
+              "storeId": "bsw"
+            },
+            {
+              "storeId": "kwm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "118611",
+      "products": [
+        "Craftcellars: Signatory Linkwood 10yo #19",
+        "KWM: Signatory Linkwood 14yo #72"
+      ],
+      "keep": "Craftcellars (Linkwood 10yo #19)",
+      "split": [
+        {
+          "key": "c:118611:14yo72",
+          "listings": [
+            {
+              "storeId": "kwm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "136578",
+      "products": [
+        "Signatory Mortlach 12yo 2013 #60",
+        "KWM: Signatory 100 Proof Mortlach 11 Yr 73"
+      ],
+      "keep": "Mortlach 12yo #60",
+      "split": [
+        {
+          "key": "c:136578:11yr73",
+          "listings": [
+            {
+              "storeId": "kwm",
+              "url": "https://kensingtonwinemarket.com/product/136578/signatory-100-proof-mortlach-11-yr-73"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "837187",
+      "products": [
+        "Signatory Ben Nevis 2014 9yo",
+        "Maltsandgrains: Signatory Ben Nevis 2013 7yo",
+        "Craftcellars/KWM: Tartan Army Ben Nevis 11yo"
+      ],
+      "keep": "Signatory Ben Nevis 2014 9yo",
+      "split": [
+        {
+          "key": "c:837187:7yo2013",
+          "listings": [
+            {
+              "storeId": "maltsandgrains"
+            }
+          ]
+        },
+        {
+          "key": "c:837187:tartan11",
+          "listings": [
+            {
+              "storeId": "craftcellars"
+            },
+            {
+              "storeId": "kwm"
+            },
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "7921046",
+      "products": [
+        "High Coast American Oak 60.3% 500ml",
+        "Sierra Springs (removed): High Coast 2017-881 50.8%"
+      ],
+      "keep": "High Coast American Oak",
+      "split": [
+        {
+          "key": "c:7921046:hc2017881",
+          "listings": [
+            {
+              "storeId": "sierrasprings",
+              "url": "https://sierraspringsliquor.ca/shop/whisky-2/high-coast-whisky-2017-881-50-8/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "105534",
+      "products": [
+        "CLB Spirits (removed): Kavalan Solist Vinhobarrique Barterhouse",
+        "Sierra Springs (removed): Kavalan Canada exclusive Oloroso Sherry 57.1%"
+      ],
+      "keep": "Kavalan Solist Vinhobarrique",
+      "split": [
+        {
+          "key": "c:105534:oloroso",
+          "listings": [
+            {
+              "storeId": "sierrasprings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "115785",
+      "products": [
+        "Craft Cellars: Murray McDavid Caol Ila 10 Year Old",
+        "Craft Cellars (removed): Murray McDavid Caol Ila 12 Year Old"
+      ],
+      "keep": "Murray McDavid Caol Ila 10",
+      "split": [
+        {
+          "key": "c:115785:12yo",
+          "listings": [
+            {
+              "storeId": "craftcellars",
+              "url": "https://craftcellars.ca/products/murray-mcdavid-caol-ila-12-year-old"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "1049335",
+      "products": [
+        "Sierra Springs (removed): Kavalan Solist ex-Bourbon 59.4%",
+        "Sierra Springs: Kavalan Solist Rum Cask 58.6% (same reused product page)"
+      ],
+      "keep": "Kavalan Solist ex-Bourbon 59.4%",
+      "split": [
+        {
+          "key": "c:1049335:rumcask",
+          "listings": [
+            {
+              "storeId": "sierrasprings",
+              "url": "https://sierraspringsliquor.ca/shop/world-whisky/taiwanese/kavalan-amontillado-57-1/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "003517",
+      "products": [
+        "keep: WISERS SPECIAL BLEND 375ML",
+        "borderlinebottles: wisers-special-750 ($25.79 is over 2x the 375ml price, so likely the 750ml bottle)"
+      ],
+      "keep": "WISERS SPECIAL BLEND 375ML",
+      "split": [
+        {
+          "key": "c:003517:wisersspecial750",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "027078",
+      "products": [
+        "keep: Potters Superior White Rum 750mL",
+        "thecrowncellars: potters-white-rum-1.14l (Crown Cellars lists a 1.14L row under a 750ml group)"
+      ],
+      "keep": "Potters Superior White Rum 750mL",
+      "split": [
+        {
+          "key": "c:027078:potterswhiterum114l",
+          "listings": [
+            {
+              "storeId": "thecrowncellars",
+              "url": "https://www.thecrowncellars.com/liquor/potter-s-superior-white-rum/3104"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "047548",
+      "products": [
+        "keep: ARRAN MACHRIE MOOR 8TH EDITION SINGLE MALT WHISKY",
+        "johnb: arran-machrie-moor-4th (4th edition versus 8th edition in the group)"
+      ],
+      "keep": "ARRAN MACHRIE MOOR 8TH EDITION SINGLE MALT WHISKY",
+      "split": [
+        {
+          "key": "c:047548:arranmachriemoor4th",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "067325",
+      "products": [
+        "keep: Macaloney’s Caledonian Invermallie Single Cask Island Single Malt Whisky",
+        "publicliquor: macaloneys-moscatel (Moscatel cask expression, group is Invermallie single cask)"
+      ],
+      "keep": "Macaloney’s Caledonian Invermallie Single Cask Island Single Malt Whisky",
+      "split": [
+        {
+          "key": "c:067325:macaloneysmoscatel",
+          "listings": [
+            {
+              "storeId": "publicliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "090231",
+      "products": [
+        "keep: Resurrection Spirits Rye Whisky 750 mL",
+        "wclkerrisdale: resurrection-white-rye (White rye is unaged, different from the group's Resurrection rye)"
+      ],
+      "keep": "Resurrection Spirits Rye Whisky 750 mL",
+      "split": [
+        {
+          "key": "c:090231:resurrectionwhiterye",
+          "listings": [
+            {
+              "storeId": "wclkerrisdale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "151467",
+      "products": [
+        "keep: Caol Ila – 9 Yo Single Malt Scotch Whisky Hepburn’s Choice 700ml",
+        "kingedward/nesters: canadian-club-43-year (Canadian Club 43 Year, group is Caol Ila 9)"
+      ],
+      "keep": "Caol Ila – 9 Yo Single Malt Scotch Whisky Hepburn’s Choice 700ml",
+      "split": [
+        {
+          "key": "c:151467:canadianclub43year",
+          "listings": [
+            {
+              "storeId": "kingedward"
+            },
+            {
+              "storeId": "nesters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "003558",
+      "products": [
+        "keep: GIBSONS 12YR .750",
+        "cheersliquor: gibsons-gold (Gibsons Gold is a different expression from Finest Rare 12)"
+      ],
+      "keep": "GIBSONS 12YR .750",
+      "split": [
+        {
+          "key": "c:003558:gibsonsgold",
+          "listings": [
+            {
+              "storeId": "cheersliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "000471",
+      "products": [
+        "keep: Seagram VO Select",
+        "northgate: seagrams-vo-1.14l (1.14L size versus the 750ml group)"
+      ],
+      "keep": "Seagram VO Select",
+      "split": [
+        {
+          "key": "c:000471:seagramsvo114l",
+          "listings": [
+            {
+              "storeId": "northgate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "102546",
+      "products": [
+        "keep: Fine Tennessee Sippin' Shine",
+        "thecrowncellars: robersons-mellomoon (Mellomoon is a different product from Sippin' Shine)"
+      ],
+      "keep": "Fine Tennessee Sippin' Shine",
+      "split": [
+        {
+          "key": "c:102546:robersonsmellomoon",
+          "listings": [
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "853797",
+      "products": [
+        "keep: CITADELLE JARDIN DETE",
+        "borderlinebottles: citadelle-jardin-dete-lemon-yuzu (Lemon-Yuzu is a distinct edition from standard Jardin d'Ete)"
+      ],
+      "keep": "CITADELLE JARDIN DETE",
+      "split": [
+        {
+          "key": "c:853797:citadellejardindetelemonyuzu",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "327236",
+      "products": [
+        "keep: The Deacon Blended Scotch Whisky",
+        "beaconlanding: deacon-peated (Peated variant is different from the plain blend)"
+      ],
+      "keep": "The Deacon Blended Scotch Whisky",
+      "split": [
+        {
+          "key": "c:327236:deaconpeated",
+          "listings": [
+            {
+              "storeId": "beaconlanding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "106375",
+      "products": [
+        "keep: Blue Chair Bay Coconut Rum Cream 750 mL",
+        "northgate: blue-chair-spiced-coconut-rum-cream (Spiced coconut cream versus plain coconut cream)"
+      ],
+      "keep": "Blue Chair Bay Coconut Rum Cream 750 mL",
+      "split": [
+        {
+          "key": "c:106375:bluechairspicedcoconutrumcream",
+          "listings": [
+            {
+              "storeId": "northgate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "110671",
+      "products": [
+        "keep: Skrewball Peanut Butter Whiskey Krew Pack 8 x 50ml",
+        "fivevinesbridgeland/fivevinesvicpark: skrewball-50ml-single (Single 50ml minis, not the 8x50 pack)"
+      ],
+      "keep": "Skrewball Peanut Butter Whiskey Krew Pack 8 x 50ml",
+      "split": [
+        {
+          "key": "c:110671:skrewball50mlsingle",
+          "listings": [
+            {
+              "storeId": "fivevinesbridgeland"
+            },
+            {
+              "storeId": "fivevinesvicpark"
+            }
+          ]
+        },
+        {
+          "key": "c:110671:skrewball4x100mlpack",
+          "listings": [
+            {
+              "storeId": "abasand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "117739",
+      "products": [
+        "keep: Jack Daniel's Old No. 7 Tennessee Whiskey 50ml",
+        "argyllliquorlink: jd-no7-1.14l (1.14L bottle versus 50ml group)"
+      ],
+      "keep": "Jack Daniel's Old No. 7 Tennessee Whiskey 50ml",
+      "split": [
+        {
+          "key": "c:117739:jdno7114l",
+          "listings": [
+            {
+              "storeId": "argyllliquorlink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "125711",
+      "products": [
+        "keep: GrainHenge Meeting Creek No. 3 Single Malt Whisky",
+        "citycellars: grainhenge-meeting-creek-iv (Meeting Creek IV versus No. 3)"
+      ],
+      "keep": "GrainHenge Meeting Creek No. 3 Single Malt Whisky",
+      "split": [
+        {
+          "key": "c:125711:grainhengemeetingcreekiv",
+          "listings": [
+            {
+              "storeId": "citycellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "131680",
+      "products": [
+        "keep: CACHACA THOQUINO 2 YR 1L | 1 x 1L",
+        "wclkerrisdale: thoquino-amber-750 (Amber 750ml versus Dark 2 Yr 1L)"
+      ],
+      "keep": "CACHACA THOQUINO 2 YR 1L | 1 x 1L",
+      "split": [
+        {
+          "key": "c:131680:thoquinoamber750",
+          "listings": [
+            {
+              "storeId": "wclkerrisdale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "136393",
+      "products": [
+        "keep: BRUICHLADDICH PORT CHARLOTTE 14 YEAR OLD",
+        "mylsct: tallant-pc-14-cask730 (Tallant independent single cask, not the official Bruichladdich Port Charlotte 14)"
+      ],
+      "keep": "BRUICHLADDICH PORT CHARLOTTE 14 YEAR OLD",
+      "split": [
+        {
+          "key": "c:136393:tallantpc14cask730",
+          "listings": [
+            {
+              "storeId": "mylsct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "674171",
+      "products": [
+        "keep: Yukon Single Malt Two Brewers Release 51",
+        "midislandcoop: two-brewers-release-49 (Release #49 differs from Release 51 peated)"
+      ],
+      "keep": "Yukon Single Malt Two Brewers Release 51",
+      "split": [
+        {
+          "key": "c:674171:twobrewersrelease49",
+          "listings": [
+            {
+              "storeId": "midislandcoop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "143738",
+      "products": [
+        "keep: Gordon & MacPhail Ardmore 17 Year Old 1999 HNWS Taiwan Exclusive Single Malt Scotch Whisky",
+        "thecrowncellars: ardmore-1999-18yo-hnws (Named 18yo; group is the 17yo 1999 HNWS bottling)"
+      ],
+      "keep": "Gordon & MacPhail Ardmore 17 Year Old 1999 HNWS Taiwan Exclusive Single Malt Scotch Whisky",
+      "split": [
+        {
+          "key": "c:143738:ardmore199918yohnws",
+          "listings": [
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "148525",
+      "products": [
+        "keep: JOHNNIE WALKER - GAME OF THRONES A SONG OF ICE",
+        "johnb: jw-got-song-of-fire (Song of Fire edition differs from Song of Ice)"
+      ],
+      "keep": "JOHNNIE WALKER - GAME OF THRONES A SONG OF ICE",
+      "split": [
+        {
+          "key": "c:148525:jwgotsongoffire",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "887674",
+      "products": [
+        "keep: Bridgeland Alberta Wheat Whisky",
+        "devine: bridgeland-wheat-single-cask (Single Cask edition differs from standard Wheat Whisky)"
+      ],
+      "keep": "Bridgeland Alberta Wheat Whisky",
+      "split": [
+        {
+          "key": "c:887674:bridgelandwheatsinglecask",
+          "listings": [
+            {
+              "storeId": "devine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "157113",
+      "products": [
+        "keep: KAIYO - UN-CHILLFILTERED",
+        "nesters: kaiyo-mizunara-oak (Mizunara Oak is a different Kaiyo expression)"
+      ],
+      "keep": "KAIYO - UN-CHILLFILTERED",
+      "split": [
+        {
+          "key": "c:157113:kaiyomizunaraoak",
+          "listings": [
+            {
+              "storeId": "nesters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "190838",
+      "products": [
+        "keep: Tofino Distillery Rose Hibiscus Gin 375 mL",
+        "kingedward: tofino-west-coast-gin-375 (West Coast Gin, group is Rose Hibiscus)"
+      ],
+      "keep": "Tofino Distillery Rose Hibiscus Gin 375 mL",
+      "split": [
+        {
+          "key": "c:190838:tofinowestcoastgin375",
+          "listings": [
+            {
+              "storeId": "kingedward"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "201729",
+      "products": [
+        "keep: Tofino Westcoast Gin",
+        "kingedward: tofino-rose-hibiscus-gin-375 (Rose Hibiscus, group is West Coast Gin)"
+      ],
+      "keep": "Tofino Westcoast Gin",
+      "split": [
+        {
+          "key": "c:201729:tofinorosehibiscusgin375",
+          "listings": [
+            {
+              "storeId": "kingedward"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "271117",
+      "products": [
+        "keep: Deep Blue Traveller",
+        "arcvernonsquare: deep-blue-travellers-cucumber-gin (Cucumber gin is a distinct expression)"
+      ],
+      "keep": "Deep Blue Traveller",
+      "split": [
+        {
+          "key": "c:271117:deepbluetravellerscucumbergin",
+          "listings": [
+            {
+              "storeId": "arcvernonsquare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "295142",
+      "products": [
+        "keep: other new-store rows",
+        "arcvernonsquare: demons-share-el-oro (El Oro is a distinct expression from the 3 Year Old)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:295142:demonsshareeloro",
+          "listings": [
+            {
+              "storeId": "arcvernonsquare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "326223",
+      "products": [
+        "keep: WRAY AND NEPHEW OVERPROOF",
+        "langleyliquorstore: appleton-overproof (Appleton Overproof is a different brand; J Wray 151 name likely abbreviated)"
+      ],
+      "keep": "WRAY AND NEPHEW OVERPROOF",
+      "split": [
+        {
+          "key": "c:326223:appletonoverproof",
+          "listings": [
+            {
+              "storeId": "langleyliquorstore"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "414701",
+      "products": [
+        "keep: BOULDER AMERICAN SINGLE MALT | 1 x 750ML",
+        "angryotter: boulder-single-malt-bib (Bottled in Bond expression differs from standard single malt)"
+      ],
+      "keep": "BOULDER AMERICAN SINGLE MALT | 1 x 750ML",
+      "split": [
+        {
+          "key": "c:414701:bouldersinglemaltbib",
+          "listings": [
+            {
+              "storeId": "angryotter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "417504",
+      "products": [
+        "keep: MACALONEY'S - TRUTH SERUM",
+        "tbcliquor: macaloney-cath-na-haven (Cath na Haven is a different Macaloney's expression from Truth Serum)"
+      ],
+      "keep": "MACALONEY'S - TRUTH SERUM",
+      "split": [
+        {
+          "key": "c:417504:macaloneycathnahaven",
+          "listings": [
+            {
+              "storeId": "tbcliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "359896",
+      "products": [
+        "keep: SKREWBALL PB 50ML – 50M",
+        "angryotter/arcrevelstoke: skrewball-krew-pack (Krew packs at $24-33 are not 50ml bottles)"
+      ],
+      "keep": "SKREWBALL PB 50ML – 50M",
+      "split": [
+        {
+          "key": "c:359896:skrewballkrewpack",
+          "listings": [
+            {
+              "storeId": "angryotter"
+            },
+            {
+              "storeId": "arcrevelstoke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "491845",
+      "products": [
+        "keep: Legend Distilling Black Moon Smoked Rosemary Gin 500 mL",
+        "langleyliquorstore: legend-defender-island-gin (Defender Island Gin differs from Black Moon Gin)"
+      ],
+      "keep": "Legend Distilling Black Moon Smoked Rosemary Gin 500 mL",
+      "split": [
+        {
+          "key": "c:491845:legenddefenderislandgin",
+          "listings": [
+            {
+              "storeId": "langleyliquorstore"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "550715",
+      "products": [
+        "keep: Forty Creek Barrel Select Whisky",
+        "legacyliquorab: forty-creek-barrel-select-1-14l (1.14L size differs from 750ml group)"
+      ],
+      "keep": "Forty Creek Barrel Select Whisky",
+      "split": [
+        {
+          "key": "c:550715:fortycreekbarrelselect114l",
+          "listings": [
+            {
+              "storeId": "legacyliquorab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "560334",
+      "products": [
+        "keep: Kings County Distillery Straight Bourbon Whiskey",
+        "johnb: kings-county-bourbon-375 (375ml differs from the 750ml group)"
+      ],
+      "keep": "Kings County Distillery Straight Bourbon Whiskey",
+      "split": [
+        {
+          "key": "c:560334:kingscountybourbon375",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "709576",
+      "products": [
+        "keep: WISERS DELUXE 3L",
+        "argyllliquorlink: wiser-deluxe-750 ($29.99 is a 750ml price; group is 3L)"
+      ],
+      "keep": "WISERS DELUXE 3L",
+      "split": [
+        {
+          "key": "c:709576:wiserdeluxe750",
+          "listings": [
+            {
+              "storeId": "argyllliquorlink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "677735",
+      "products": [
+        "keep: other new-store rows",
+        "thelanding: kraken-gold-1-14l (Named 1.14L; other rows are standard size)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:677735:krakengold114l",
+          "listings": [
+            {
+              "storeId": "thelanding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "687520",
+      "products": [
+        "keep: other new-store rows",
+        "tagliquor: fireball-blazin-apple-1-14l (Named 1.14L and priced higher than the other rows)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:687520:fireballblazinapple114l",
+          "listings": [
+            {
+              "storeId": "tagliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "122317",
+      "products": [
+        "keep: WHITE OWL WHISKY 750ML",
+        "wclfraser: white-owl-spiced (Spiced whisky differs from plain White Owl; Century likely brand variant)"
+      ],
+      "keep": "WHITE OWL WHISKY 750ML",
+      "split": [
+        {
+          "key": "c:122317:whiteowlspiced",
+          "listings": [
+            {
+              "storeId": "wclfraser"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "744424",
+      "products": [
+        "keep: Johnnie Walker - Red Label Blended Scotch (200ml)",
+        "borderlinebottles: jw-red-750 ($30.96 is a 750ml price; this store's 200ml prices are around $8)"
+      ],
+      "keep": "Johnnie Walker - Red Label Blended Scotch (200ml)",
+      "split": [
+        {
+          "key": "c:744424:jwred750",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "264369",
+      "products": [
+        "keep: KILCHOMAN 100% ISLAY 700ML | 1 x 700ML",
+        "beaconlanding: kilchoman-100-islay-13th-edition (Named 13th Edition release; group holds standard 100% Islay)"
+      ],
+      "keep": "KILCHOMAN 100% ISLAY 700ML | 1 x 700ML",
+      "split": [
+        {
+          "key": "c:264369:kilchoman100islay13thedition",
+          "listings": [
+            {
+              "storeId": "beaconlanding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "764051",
+      "products": [
+        "keep: Old Monk 'The Legend' Very Old Vatted Rum 180ml",
+        "abasand: old-monk-legend-200ml (200 mL versus 180 mL group)"
+      ],
+      "keep": "Old Monk 'The Legend' Very Old Vatted Rum 180ml",
+      "split": [
+        {
+          "key": "c:764051:oldmonklegend200ml",
+          "listings": [
+            {
+              "storeId": "abasand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "765908",
+      "products": [
+        "keep: Crown Royal 50ml",
+        "borderlinebottles/thecrowncellars: crown-royal-650ml-or-6pk (650ml / 6-50ml pack at about $20 versus 50ml minis)"
+      ],
+      "keep": "Crown Royal 50ml",
+      "split": [
+        {
+          "key": "c:765908:crownroyal650mlor6pk",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            },
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "772939",
+      "products": [
+        "keep: Dillon's Cherry Gin",
+        "horsemanliquor: dillons-cherry-gin-375ml (375 ML versus 750 mL group)"
+      ],
+      "keep": "Dillon's Cherry Gin",
+      "split": [
+        {
+          "key": "c:772939:dillonscherrygin375ml",
+          "listings": [
+            {
+              "storeId": "horsemanliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "773309",
+      "products": [
+        "keep: Castillo Rum - Anejo 38 (750ml)",
+        "hintonliquor: castillo-spiced-rum (Spiced rum versus Castillo Anejo)"
+      ],
+      "keep": "Castillo Rum - Anejo 38 (750ml)",
+      "split": [
+        {
+          "key": "c:773309:castillospicedrum",
+          "listings": [
+            {
+              "storeId": "hintonliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "774976",
+      "products": [
+        "keep: Glen Scotia 15 Year Old",
+        "johnb: george-dickel-whiskey (George Dickel is not Glen Scotia 15)"
+      ],
+      "keep": "Glen Scotia 15 Year Old",
+      "split": [
+        {
+          "key": "c:774976:georgedickelwhiskey",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "775130",
+      "products": [
+        "keep: other new-store rows",
+        "angryotter: bacardi-gran-reserva-limitada (Gran Reserva Limitada at $125 versus Reserva Limitada at $95)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:775130:bacardigranreservalimitada",
+          "listings": [
+            {
+              "storeId": "angryotter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "775256",
+      "products": [
+        "keep: Yellow Spot Irish Whiskey",
+        "thecrowncellars: yellow-spot-250ml (250ML bottle versus 750ml group)"
+      ],
+      "keep": "Yellow Spot Irish Whiskey",
+      "split": [
+        {
+          "key": "c:775256:yellowspot250ml",
+          "listings": [
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "779639",
+      "products": [
+        "keep: Benromach Contrasts: Organic 2012",
+        "fivevinesvicpark: benromach-organic-virgin-oak (Virgin Oak is a distinct expression from Organic 2012)"
+      ],
+      "keep": "Benromach Contrasts: Organic 2012",
+      "split": [
+        {
+          "key": "c:779639:benromachorganicvirginoak",
+          "listings": [
+            {
+              "storeId": "fivevinesvicpark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "780460",
+      "products": [
+        "keep: Talisker 57° North Single Malt Scotch Whisky 700 mL",
+        "southparkliquor: revel-stoke-cinnamon-whisky (Revel Stoke cinnamon whisky, not Talisker 57)"
+      ],
+      "keep": "Talisker 57° North Single Malt Scotch Whisky 700 mL",
+      "split": [
+        {
+          "key": "c:780460:revelstokecinnamonwhisky",
+          "listings": [
+            {
+              "storeId": "southparkliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "783942",
+      "products": [
+        "keep: CROWN ROYAL - APPLE",
+        "thecrowncellars: crown-royal-apple-750ml (750ML at $35.99 versus 375ml group)"
+      ],
+      "keep": "CROWN ROYAL - APPLE",
+      "split": [
+        {
+          "key": "c:783942:crownroyalapple750ml",
+          "listings": [
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "801800",
+      "products": [
+        "keep: Kura The Whisky Pure Malt Japanese Whisky",
+        "albertabeerexchange: kura-rum-cask-finish (Japanese Rum Cask Finish differs from standard Pure Malt)"
+      ],
+      "keep": "Kura The Whisky Pure Malt Japanese Whisky",
+      "split": [
+        {
+          "key": "c:801800:kurarumcaskfinish",
+          "listings": [
+            {
+              "storeId": "albertabeerexchange"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "180698",
+      "products": [
+        "keep: Whitley Neill Gin",
+        "mylsct: whitley-neill-lemon-ginger (Flavoured Lemon Ginger gin versus original)"
+      ],
+      "keep": "Whitley Neill Gin",
+      "split": [
+        {
+          "key": "c:180698:whitleyneilllemonginger",
+          "listings": [
+            {
+              "storeId": "mylsct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "818159",
+      "products": [
+        "keep: Wakatsuru Saburomaru Junenmyo Rouge Whisky",
+        "fivevineswestmarket: junenmyo-peated (Peated expression versus Red Label (Rouge))"
+      ],
+      "keep": "Wakatsuru Saburomaru Junenmyo Rouge Whisky",
+      "split": [
+        {
+          "key": "c:818159:junenmyopeated",
+          "listings": [
+            {
+              "storeId": "fivevineswestmarket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "820539",
+      "products": [
+        "keep: Gibson's Finest Bold 8 Year Old Whisky 1L",
+        "southparkliquor: gibsons-bold-8-750ml (750 mL versus 1L group)"
+      ],
+      "keep": "Gibson's Finest Bold 8 Year Old Whisky 1L",
+      "split": [
+        {
+          "key": "c:820539:gibsonsbold8750ml",
+          "listings": [
+            {
+              "storeId": "southparkliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "820588",
+      "products": [
+        "keep: BACARDI COCONUT",
+        "liquorexoutlet: bacardi-rock-coconut (Rock Coconut at $40 is a different product from Coconut Rum)"
+      ],
+      "keep": "BACARDI COCONUT",
+      "split": [
+        {
+          "key": "c:820588:bacardirockcoconut",
+          "listings": [
+            {
+              "storeId": "liquorexoutlet",
+              "url": "https://liquorexoutlet.ca/products/bacardi-rock-coconut-750ml"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "043891",
+      "products": [
+        "keep: Sammys Beach Bar Rum",
+        "tenthoncentral: sammys-red-head-rum (Red Head expression versus Platinum/White)"
+      ],
+      "keep": "Sammys Beach Bar Rum",
+      "split": [
+        {
+          "key": "c:043891:sammysredheadrum",
+          "listings": [
+            {
+              "storeId": "tenthoncentral"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "836219",
+      "products": [
+        "keep: Dead Mans Fingers Coffee Rum",
+        "hintonliquor: deadmans-fingers-spiced (Spiced rum versus Coffee Rum)"
+      ],
+      "keep": "Dead Mans Fingers Coffee Rum",
+      "split": [
+        {
+          "key": "c:836219:deadmansfingersspiced",
+          "listings": [
+            {
+              "storeId": "hintonliquor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "837070",
+      "products": [
+        "keep: Santo Fino Blanco 750ml 40%",
+        "johnb: captain-morgan-black-spiced (Captain Morgan Black Spiced versus Santo Fino Blanco)"
+      ],
+      "keep": "Santo Fino Blanco 750ml 40%",
+      "split": [
+        {
+          "key": "c:837070:captainmorganblackspiced",
+          "listings": [
+            {
+              "storeId": "johnb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "839428",
+      "products": [
+        "keep: Revelstoke Peach",
+        "liquorexoutlet: revel-stoke-roasted-pineapple (Roasted Pineapple flavour versus Peach)"
+      ],
+      "keep": "Revelstoke Peach",
+      "split": [
+        {
+          "key": "c:839428:revelstokeroastedpineapple",
+          "listings": [
+            {
+              "storeId": "liquorexoutlet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "840842",
+      "products": [
+        "keep: KAVALAN PODIUM SINGLE MALT WHISKY 46%",
+        "fivevinesbridgeland/fivevinesvicpark: kavalan-podium-cs (56% cask strength versus standard 46% Podium)"
+      ],
+      "keep": "KAVALAN PODIUM SINGLE MALT WHISKY 46%",
+      "split": [
+        {
+          "key": "c:840842:kavalanpodiumcs",
+          "listings": [
+            {
+              "storeId": "fivevinesbridgeland"
+            },
+            {
+              "storeId": "fivevinesvicpark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "852545",
+      "products": [
+        "keep: The Legendary Silkie Irish Whiskey",
+        "legacyliquorab: silkie-dark (Dark Silkie versus standard Silkie)"
+      ],
+      "keep": "The Legendary Silkie Irish Whiskey",
+      "split": [
+        {
+          "key": "c:852545:silkiedark",
+          "listings": [
+            {
+              "storeId": "legacyliquorab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "862927",
+      "products": [
+        "keep: The Whisky Agency Glen Garioch 2009 12 Year Old 53.2% ABV",
+        "borderlinebottles: glen-garioch-2011 (2011 vintage versus 2009 Whisky Agency bottling)"
+      ],
+      "keep": "The Whisky Agency Glen Garioch 2009 12 Year Old 53.2% ABV",
+      "split": [
+        {
+          "key": "c:862927:glengarioch2011",
+          "listings": [
+            {
+              "storeId": "borderlinebottles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "864154",
+      "products": [
+        "keep: SHIN Group - Eigashima Select Reserve Whisky",
+        "legacyliquorab: shin-select-750ml (Named 750ML versus 500ml group)"
+      ],
+      "keep": "SHIN Group - Eigashima Select Reserve Whisky",
+      "split": [
+        {
+          "key": "c:864154:shinselect750ml",
+          "listings": [
+            {
+              "storeId": "legacyliquorab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "872339",
+      "products": [
+        "keep: Old Monk XXX Very Old Vatted 7 Year Old Rum 375ml",
+        "liquorexoutlet: old-monk-7yr-750ml (750ML at $37.95 versus 375ml group)"
+      ],
+      "keep": "Old Monk XXX Very Old Vatted 7 Year Old Rum 375ml",
+      "split": [
+        {
+          "key": "c:872339:oldmonk7yr750ml",
+          "listings": [
+            {
+              "storeId": "liquorexoutlet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "417499",
+      "products": [
+        "keep: Macaloney St Mallie",
+        "midislandcoop: macaloneys-bang-sauce-old (Bang Sauce Old is not St Mallie STR)"
+      ],
+      "keep": "Macaloney St Mallie",
+      "split": [
+        {
+          "key": "c:417499:macaloneysbangsauceold",
+          "listings": [
+            {
+              "storeId": "midislandcoop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "879984",
+      "products": [
+        "keep: Omc Glen Garioch 700ml",
+        "fivevinesvicpark: omc-glen-garioch-13 (13 YO versus 14 YO group)"
+      ],
+      "keep": "Omc Glen Garioch 700ml",
+      "split": [
+        {
+          "key": "c:879984:omcglengarioch13",
+          "listings": [
+            {
+              "storeId": "fivevinesvicpark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "879985",
+      "products": [
+        "keep: Omc Inchgower",
+        "fivevinesvicpark: omc-inchgower-13 (13YR versus 15 year 25th Anniversary bottling)"
+      ],
+      "keep": "Omc Inchgower",
+      "split": [
+        {
+          "key": "c:879985:omcinchgower13",
+          "listings": [
+            {
+              "storeId": "fivevinesvicpark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "814947",
+      "products": [
+        "keep: The Macallan Rare Cask",
+        "liquorbank: macallan-rare-cask-v2020 (V2020 release versus 2023 release)"
+      ],
+      "keep": "The Macallan Rare Cask",
+      "split": [
+        {
+          "key": "c:814947:macallanrarecaskv2020",
+          "listings": [
+            {
+              "storeId": "liquorbank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "249505",
+      "products": [
+        "keep: MIDLETON VERY RARE IRISH WHISKEY",
+        "angryotter: mvr-2023 (2023 release versus 2024 refs)"
+      ],
+      "keep": "MIDLETON VERY RARE IRISH WHISKEY",
+      "split": [
+        {
+          "key": "c:249505:mvr2023",
+          "listings": [
+            {
+              "storeId": "angryotter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "889786",
+      "products": [
+        "keep: Spirits of French Lick (SOFL) The Morning Glory Private Barrel 53.6 750ml",
+        "thecrowncellars: sofl-morning-glory-250ml (250ML versus 750ml group)"
+      ],
+      "keep": "Spirits of French Lick (SOFL) The Morning Glory Private Barrel 53.6 750ml",
+      "split": [
+        {
+          "key": "c:889786:soflmorningglory250ml",
+          "listings": [
+            {
+              "storeId": "thecrowncellars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "353621",
+      "products": [
+        "keep: G&M CC LINKWOOD 1995 27YO SHERRY CASK #8088",
+        "nesters: cc-linkwood-1998 (1998 vintage versus 1995)"
+      ],
+      "keep": "G&M CC LINKWOOD 1995 27YO SHERRY CASK #8088",
+      "split": [
+        {
+          "key": "c:353621:cclinkwood1998",
+          "listings": [
+            {
+              "storeId": "nesters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "897627",
+      "products": [
+        "keep: Raasay Whisky Distillery Of The Year 50.7 700ml",
+        "fivevinesmahogany/fivevineswestmarket: raasay-bourbon-single-cask (Bourbon Single Cask versus Distillery of the Year)"
+      ],
+      "keep": "Raasay Whisky Distillery Of The Year 50.7 700ml",
+      "split": [
+        {
+          "key": "c:897627:raasaybourbonsinglecask",
+          "listings": [
+            {
+              "storeId": "fivevinesmahogany"
+            },
+            {
+              "storeId": "fivevineswestmarket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "994020",
+      "products": [
+        "keep: other new-store rows",
+        "liquormart: colossal-pink-gin (Colossal versus Bohemian brand; no refs, tie)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:994020:colossalpinkgin",
+          "listings": [
+            {
+              "storeId": "liquormart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sku": "upc:087000007253",
+      "products": [
+        "keep: Crown Royal (plain) 750ml at downtownliquor, mixtale",
+        "wowliquor: Crown Royal Northern Harvest Rye 750ml (hand-typed plain Crown Royal UPC; url crown-royal-n-750-ml)"
+      ],
+      "keep": "majority",
+      "split": [
+        {
+          "key": "c:upc:087000007253:northernharvest",
+          "listings": [
+            {
+              "storeId": "wowliquor"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }
