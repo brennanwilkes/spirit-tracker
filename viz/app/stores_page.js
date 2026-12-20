@@ -1,10 +1,43 @@
 // viz/app/stores_page.js
 import { esc } from "./dom.js";
-import { storesByRegion, FAVOURITE_STORE_IDS } from "./stores.js";
+import { storesByRegion, FAVOURITE_STORE_IDS, CITIES, cityLabel } from "./stores.js";
+import { storeSearchKey, storeMatchesQuery } from "./store_set.js";
 import { goBack, peekBack, openOrNavigateTo } from "./nav.js";
 
-const BC_STORES = storesByRegion("bc");
-const AB_STORES = storesByRegion("ab");
+const REGIONS = [
+	{ region: "bc", label: "BC" },
+	{ region: "ab", label: "Alberta" },
+];
+
+function groupByCity(stores) {
+	const byCity = new Map();
+	for (const s of stores) {
+		const key = s.cities.length ? s.cities[0] : "";
+		if (!byCity.has(key)) byCity.set(key, []);
+		byCity.get(key).push(s);
+	}
+	const order = CITIES.map((c) => c.id).filter((id) => byCity.has(id));
+	order.sort((a, b) => byCity.get(b).length - byCity.get(a).length);
+	if (byCity.has("")) order.push("");
+	return order.map((id) => ({ title: id ? cityLabel(id) : "Other", stores: byCity.get(id) }));
+}
+
+function renderRegion({ region, label }) {
+	const groups = groupByCity(storesByRegion(region))
+		.map(
+			(g) => `
+				<div class="storesGroup">
+					<div class="storesGroupTitle">${esc(g.title)} <span class="storesGroupCount">${g.stores.length}</span></div>
+					<div class="list">${g.stores.map(renderStoreRow).join("")}</div>
+				</div>`,
+		)
+		.join("");
+	return `
+		<div class="storesRegion">
+			<div class="storesColTitle"><span class="badge">${esc(label)}</span></div>
+			${groups}
+		</div>`;
+}
 
 /* CSS is in app/stores_page/stores_page.css, loaded via index.html */
 
@@ -21,7 +54,7 @@ function renderStoreRow(store) {
 
 	const logoHtml = src
 		? `
-			<img 
+			<img loading="lazy" decoding="async"
 				src="${esc(src)}" 
 				alt=""
 				onerror="this.style.display='none'; this.parentElement.querySelector('.logoPlaceholder').style.display='block';"
@@ -31,7 +64,7 @@ function renderStoreRow(store) {
 		: `<div class="logoPlaceholder"></div>`;
 
 	return `
-		<div class="row${FAVOURITE_STORE_IDS.has(store.id) ? " favStore" : ""}" role="button" tabindex="0" data-label="${esc(store.label)}">
+		<div class="row${FAVOURITE_STORE_IDS.has(store.id) ? " favStore" : ""}" role="button" tabindex="0" data-label="${esc(store.label)}" data-search="${esc(storeSearchKey(store))}">
 		  <div class="rowLeft">
 		    <div class="logoBox">
 		      ${logoHtml}
@@ -51,28 +84,13 @@ export function renderStores($app) {
 				<div class="h1" style="margin:0;">Stores</div>
 			</div>
 
+			<input id="storesSearch" class="storesSearch" type="search" placeholder="Search stores or cities" aria-label="Search stores" autocomplete="off">
+
 			<div class="card">
 				<div class="storesGrid">
-
-					<div>
-						<div class="storesColTitle">
-							<span class="badge">BC</span>
-						</div>
-						<div class="list">
-							${BC_STORES.map(renderStoreRow).join("")}
-						</div>
-					</div>
-
-					<div>
-						<div class="storesColTitle">
-							<span class="badge">Alberta</span>
-						</div>
-						<div class="list">
-							${AB_STORES.map(renderStoreRow).join("")}
-						</div>
-					</div>
-
+					${REGIONS.map(renderRegion).join("")}
 				</div>
+				<div class="storesEmpty small" hidden>No stores match.</div>
 			</div>
 		</div>
 	`;
@@ -81,6 +99,28 @@ export function renderStores($app) {
 		if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 		e.preventDefault();
 		goBack();
+	});
+
+	const $search = document.getElementById("storesSearch");
+	const $empty = $app.querySelector(".storesEmpty");
+	$search.addEventListener("input", () => {
+		let anyRegion = false;
+		for (const region of $app.querySelectorAll(".storesRegion")) {
+			let anyGroup = false;
+			for (const group of region.querySelectorAll(".storesGroup")) {
+				let anyRow = false;
+				for (const row of group.querySelectorAll(".row")) {
+					const show = storeMatchesQuery(row.dataset.search, $search.value);
+					row.hidden = !show;
+					anyRow = anyRow || show;
+				}
+				group.hidden = !anyRow;
+				anyGroup = anyGroup || anyRow;
+			}
+			region.hidden = !anyGroup;
+			anyRegion = anyRegion || anyGroup;
+		}
+		$empty.hidden = anyRegion;
 	});
 
 	$app.addEventListener("click", (e) => {
@@ -98,7 +138,7 @@ export function renderStores($app) {
 			e.preventDefault();
 			const label = row.getAttribute("data-label");
 			if (!label) return;
-			goToStore(label);
+			goToStore(e, label);
 		}
 	});
 }

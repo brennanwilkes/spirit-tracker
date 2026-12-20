@@ -448,19 +448,31 @@
   }
 
   .storeLinksList {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 6px 8px;
+  }
+  .storeLinksList > .storeLinksShowMore,
+  .storeLinksList > .storeListDivider {
+    grid-column: 1 / -1;
   }
   .storeLinkRow {
     width: auto;
+    min-width: 0;
   }
   .links .storeLinkRow a {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 34px;
     padding: 5px 10px;
     font-size: var(--text-sm);
+  }
+  .links .storeLinkRow .sqlInfo { overflow: hidden; }
+  .links .storeLinkRow .sqlStore {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .links .storeLinkRow .sqlPrice { flex: 0 0 auto; }
 
   /* Toggle button — subtle text inline (same line as photo), no border */
   .storeLinksToggle {
@@ -489,24 +501,7 @@
   }
 
   /* Dropdown content below header — hidden until toggled */
-  .linksDropdown.linksDropdownOpen { display: block; }
-  .linksDropdown .storeLinksList {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px 8px;
-  }
-  .linksDropdown .storeLinkRow {
-    width: auto;
-  }
-  .linksDropdown .storeLinkRow a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
-    padding: 5px 10px;
-    font-size: var(--text-sm);
-    white-space: nowrap;
-  }
+  .linksDropdown.linksDropdownOpen { display: block; margin-bottom: 0; }
 }
 
 @media (prefers-color-scheme: light) {
@@ -586,9 +581,9 @@ html[data-theme="dark"] .links .storeLinkRow a { background: transparent; }
 
 /* At rest (load finished) the bar is invisible — collapse it so it doesn't
    leave a dead gap below the status text. */
-.loadingBar:not(.loadingBarActive) {
-  height: 0;
-  margin-top: 0;
+.loadingBar:not(.loadingBarActive),
+.detailStatus:empty {
+  display: none !important;
 }
 
 .loadingBar.loadingBarActive {

@@ -729,6 +729,21 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
   border-bottom: 1px solid var(--border);
 }
 
+@media (max-width: 640px) {
+  .storeSetPresets {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 28px;
+  }
+  .storeSetPresets::-webkit-scrollbar { display: none; }
+  .storeSetPreset { flex: 0 0 auto; white-space: nowrap; }
+}
+
 .storeSetListWrap {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -744,6 +759,20 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
   border-radius: var(--radius-md);
 }
 .storeSetListWrap::-webkit-scrollbar-thumb:hover { background: #2f3a46; }
+
+.storeSetSearch {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  font-size: var(--text-lg);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.storeSetGroup[hidden], .storeSetOption[hidden], .storeLinkRow[hidden] { display: none !important; }
+.storeLinksShowMore { display: block; width: 100%; margin-top: 6px; }
 
 .storeSetGroup { margin-bottom: 6px; }
 .storeSetGroupLabel {
@@ -2131,3 +2160,12 @@ html[data-theme="dark"] .filterToggleChevron { background: rgba(255, 255, 255, 0
   white-space: nowrap;
   opacity: 0.9;
 }
+
+/* #/stats links greyed out until the 100+ store rework (owner 2026-12-20). */
+.bottomNavItem.isDisabled,
+.btn.isDisabled {
+	opacity: 0.35;
+	cursor: default;
+	pointer-events: auto;
+}
+.btn.isDisabled:hover { background: inherit; }

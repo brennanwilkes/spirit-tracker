@@ -447,6 +447,14 @@ if [[ -f "$TRACKER_LOG" ]]; then
   FAILED_LINE="$(grep -aoE '\[\[FAILED-CATEGORIES\]\].*' "$TRACKER_LOG" | tail -n1 | sed -E 's/^\[\[FAILED-CATEGORIES\]\] ?//')"
 fi
 
+# One [[FAILED-REASON]] line per failed category becomes a `failed: Store | Label: reason`
+# body line, so the cause is greppable from the data branch history (the first line
+# only names the category). grep exits 1 when nothing failed; that must not trip set -e.
+FAILED_REASONS=""
+if [[ -f "$TRACKER_LOG" ]]; then
+  FAILED_REASONS="$(grep -aoE '\[\[FAILED-REASON\]\].*' "$TRACKER_LOG" | sed -E 's/^\[\[FAILED-REASON\]\] ?/failed: /' || true)"
+fi
+
 # Mass-removal guard trips: a category whose scan came back so short that the DB
 # was preserved instead of mass-removing. Data is intact, but the scraper is
 # broken — surface it on the commit first line so `git log` shows it over time.
@@ -488,6 +496,9 @@ MSG_FILE="$(mktemp)"
     fi
   fi
   echo
+  if [[ -n "$FAILED_REASONS" ]]; then
+    printf '%s\n\n' "$FAILED_REASONS"
+  fi
   if [[ -n "$REPORT_FILE" && -f "$REPORT_FILE" ]]; then
     cat "$REPORT_FILE"
   else

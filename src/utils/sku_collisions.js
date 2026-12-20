@@ -11,7 +11,7 @@ const { normalizeImplicitSkuKey } = require("./sku_canonical");
 
 // Charset is load-bearing: spirit-tracker-api's SKU_RE is /^[A-Za-z0-9:]+$/ (favourites, email packs),
 // so a tag with '-' or '_' would be rejected by the API.
-const KEY_RE = /^c:([A-Za-z0-9]+):([a-z0-9]+)$/;
+const KEY_RE = /^c:((?:upc:)?[A-Za-z0-9]+):([a-z0-9]+)$/;
 const STORE_RE = /^[a-z0-9]+$/;
 
 // host + path, no scheme/query/hash/trailing slash. Same key shape as build_viz_index's url key.

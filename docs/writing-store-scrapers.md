@@ -111,6 +111,7 @@ JSON). Options:
 | `allowProduct` | `(item) => boolean` filter (runs on the parsed item, which has `url`) |
 | `stockStatusFilter` | default `"instock"` |
 | `htmlFallback`, `ogMetaFallback` | fallbacks if the JSON API is blocked |
+| `skuFromPostId` | default `true`: a product with an EMPTY sku is keyed `id:<Woo post id>`, and post ids of up to 6 digits zero-pad into a fake CSPC that can group it with an unrelated bottle (see §7 WooCommerce). **Pass `false` for every new store** (such products get the `u:` url-hash key). Bespoke scans calling `parseWooStoreProductsJson` pass `{ skuFromPostId: false }` as its third argument |
 
 The WC Store API **requires** `Accept: application/json` (the adapter sends
 it). A plain browser request gets a Cloudflare HTML page.
@@ -118,20 +119,46 @@ it). A plain browser request gets a Cloudflare HTML page.
 ### 2c. Barnet Network — `createBarnetAdapter(opts)`
 
 For stores whose JS loads from `s.barnetnetwork.com` (look for
-`Api.init({ shop_id: '...' })`). The store config needs `shopId`. Options:
+`Api.init({ shop_id: '...' })`). The store config needs `host` + `shopId`. Options:
 
 | opt | meaning |
 |---|---|
-| `category` | Barnet `category` param, e.g. `"SPIRITS"` |
-| `subCategory` | `sub_category` param, **case-sensitive** (`"WHISKEY"` not `"Whiskey"`) — server-side filter |
-| `allowItem` | `(rawItem) => boolean` — client-side classify mode; fetches the broad `category` once (shared per-run cache) and filters. Use only if `sub_category` can't partition. |
-| `sortBy` | default `"price_desc"` |
+| `category` | Barnet `category` param = the shop's `group_name`, matched **case-sensitively and exactly** (`"SPIRITS"`, `"SPIRIT"` and `"Spirit"` are three different groups; Angry Otter shops carry both `Spirit` and `SPIRIT`, so pass an array). `locations[i].category` overrides it per shop |
+| `subCategory` | `sub_category` param = `category_name`, **case-sensitive** (`"WHISKEY"` not `"Whiskey"`) — server-side filter |
+| `allowItem` | `(rawItem) => boolean` client-side classification. Alone: fetches the whole group once per run (shared cache) and every category filters it. With `subCategory`: the server narrows first (John B `LIQUOR` bucket, 18 pages instead of 86), `allowItem` refines |
+| `sortBy` | default `"price_desc"`; use `"name_asc"` on catalogs with price ties |
 
-Endpoint: `/api/shop/{shopId}/products?category=...&sub_category=...&p=N`.
-Uses the shared `src/utils/barnet.js` helpers for SKU/price/stock/image.
+`src/utils/barnet_spirits.js::barnetSpiritKind(row)` → `"whisky" | "rum" | "gin" | null` partitions
+a generic bucket (category tokens first, then name words, then a short brand list). Use it as
+`allowItem: (p) => barnetSpiritKind(p) === "whisky"` when the shop's own categories cannot split
+spirits (Neighbourhood: one `SPIRITS|Spirits` bucket; Angry Otter `Spirit|Spirit`; John B `LIQUOR|LIQUOR`).
 
-> Note: `arc.js` and `vintagespirits.js` predate this adapter and carry their
-> own copies of the loop. Migrating them is tracked in `todo_work.md`.
+Endpoint: `/api/shop/{shopId}/products?category=...&sub_category=...&p=N`. Which of host / shop id
+selects the shop varies: on a shop's own domain (`shop.johnbpub.com`, `*.midislandliquor.crs`) the
+HOST selects it and the path id is ignored; on the shared `barnetnetwork.com` the path id (or `id-slug`) selects it and
+item urls are `https://barnetnetwork.com/shop/<id>-<n>/products/<rowid>-<name>`. Row ids (`id`) are
+per shop; the cross-shop key is `cspcid`.
+
+Built in (do not re-add per store): non-product rows (`barnetIsNonProduct`: group/category like
+`SERVICE|CHARGE FEE`, `SPIRITS|CHARGES`, `DEPOSIT`, `GIFTCARD`, `DONATIONS`, `COUPON`, `UBER FEES`) are
+dropped by structured field, never by name; `available_for_sale === false` and `on_hand <= 0` are both out
+of stock (false means stock 0, or a web-sales switch off: whole LightHouse Bay, 2 New District rows); the
+ARC completeness re-sweep (a different sort when unique ids < `items_count`, covering the LIMIT/OFFSET
+tie-swap) runs for every store; a failed page aborts into `avoidMassRemoval`.
+
+**Chains (one store key over several shops).** Give the store `locations: [{ host, shopId, category? }]`
+instead of a single shop. Every location is fetched (shared per-run cache, so three categories cost one
+sweep) and merged by sku: in stock if any location has it; price = the LOWEST in-stock price at any location
+(owner 2026-10-21; a one-shop sale is the chain's price), name/img from the first location (config order) with
+that price; **url pinned** to whatever url
+the sku already holds in the category DB (active record first, then removed, then smallest), so it never
+hops with stock; a sku never seen takes the first in-stock location in config order. Config order is
+therefore load-bearing: biggest catalog first. A location failing mid-sweep throws (no partial merge).
+Reference: `src/stores/midislandcoop.js`.
+
+> Note: `arc.js` and `vintagespirits.js` predate this adapter and carry
+> their own copies of the loop (they share the row helpers in `src/utils/barnet.js`, so the fee filter
+> applies to them, but not the re-sweep for vintage). Migrating them is tracked in `todo_work.md`.
 
 ### 2d. Bespoke
 
@@ -305,6 +332,11 @@ throttle) lead the list.
 - Send `Accept: application/json` (+ `Referer`); else you get Cloudflare HTML.
 - `category` accepts comma-separated ids/slugs with OR + dedup — use for
   unions (§5).
+- **Empty sku -> fake CSPC (found 2026-10-30).** `parseWooStoreProductsJson` falls back to the Woo post id for a
+  product with no sku, and the catalog folds `id:N` = `N`, so e.g. Sierra Springs' Speyburn 10 (post id 145014) is
+  key `145014`, the same as a Whisky Drop Koval. Every new store passes `skuFromPostId: false`. The default stays
+  `true` only because 14 Sierra Springs rows (13 live; every one has a link or an ignore) carry such keys; flipping a live store re-keys
+  its history, links and email events, so do it as one deliberate migration, never as a side effect.
 - Filter `__trashed` records (`/\/__trashed/` in the permalink; they're
   numbered like `__trashed-12`) via `allowProduct` (sherbrooke).
 - Term-id vs slug: some stores' permalinks/term-ids don't resolve cleanly;
@@ -368,13 +400,28 @@ throttle) lead the list.
 
 ## 8. Rejected stores (do NOT re-attempt without new evidence)
 
-- **West Coast Liquor** (`gulp.tech` SaaS) — SSR-only, no client API; bundles
-  searched, all API paths 404, no Wayback captures. Unreachable.
-- **liquorlodge** — abandoned online store: newest product Nov 2024, 99% of
-  the catalog flagged unavailable. Tracking it = noise.
-- **cascadia** — Shopify is a "featured items" front-end only (9 whisky / 6
-  rum / 5 gin, newest Dec 2025). Real inventory lives in an in-store/kiosk
-  system. Not worth integrating for ~20 items.
+- **liquorlodge** — live Shopify sync, but only ~17 of 1,102 spirits in stock
+  (re-measured 2026-10-09). Tracking it = noise.
+- **cascadia** — now a full Shopify catalog with inventory_quantity (2026-10-09),
+  but only ~68 mainstream spirits in stock. Borderline, not worth it yet.
+
+- **Sandy Lane** (Edmonton, Shopify) — 974 "in stock" spirits is an artifact:
+  18,549 of its 20,055 rows are $0.10 "Bottle Deposit for …" rows. ~72 real
+  distinct whisky/rum/gin (2026-10-10).
+- **Glover** (Barnet shop 397) — placeholder feed, all 980 items `on_hand=100`.
+- **Kegs Unlimited** — 5 whisky/rum/gin in stock on two separate days.
+- **Shady Rest** (Ecwid) — the catalog is one gift card.
+- **Liquor Xpress** (StoreRav) — whole catalog last updated 2026-03-20.
+- **CJ's Liquor** (`cjsliquor.ca`, Whitecourt) — one-page brochure, no catalog.
+
+Not rejected, on HOLD: **LightHouse Bay** (Barnet 752) has stock on hand, but
+`available_for_sale=false` on every row (the store's sales switch is off).
+Full verdicts: `STORE_HUNT_HANDOFF.md` and `audit/store_hunt/round4-strict-counts.md`.
+
+**Un-rejected 2026-10-09:** West Coast Liquor IS reachable. Each gulp client has
+its own GraphQL host with the same schema as `legacyliquor.js`
+(`production-storefront-api-jphszuadlq…/graphql`, storeIds WB/FR). See
+`STORE_HUNT_HANDOFF.md`.
 
 If any of these later expose a real API, re-probe before reviving.
 

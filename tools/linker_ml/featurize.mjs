@@ -62,15 +62,13 @@ const HIDDEN_PATH = path.join(WORKTREE, "data/sku_hidden.json");
 // system where hide is presentation-only. Mirror viz/app/hidden.js's key + catalog.js's
 // per-listing filter. See [[feedback_notrain_and_hidden_exclusion]].
 function loadHiddenSet() {
+	const obj = readJson(HIDDEN_PATH);
+	if (!Array.isArray(obj?.hidden)) throw new Error(`${HIDDEN_PATH}: "hidden" is not an array`);
 	const set = new Set();
-	try {
-		for (const e of readJson(HIDDEN_PATH).hidden || []) {
-			const sid = normalizeStoreId(e?.storeId);
-			const sku = String(e?.sku || "").trim();
-			if (sid && sku) set.add(`${sid}|${sku}`);
-		}
-	} catch {
-		/* no hidden file → no exclusions */
+	for (const e of obj.hidden) {
+		const sid = normalizeStoreId(e?.storeId);
+		const sku = String(e?.sku || "").trim();
+		if (sid && sku) set.add(`${sid}|${sku}`);
 	}
 	return set;
 }
@@ -163,27 +161,21 @@ export function buildEnv() {
 	}
 	const allAgg = [...bySku.values()];
 
-	const manualLinks = (() => {
-		try {
-			return readJson(LINKS_PATH).links || [];
-		} catch {
-			return [];
-		}
-	})();
-	const ignoreEntries = (() => {
-		try {
-			return readJson(LINKS_PATH).ignores || [];
-		} catch {
-			return [];
-		}
-	})();
-	const autoLinks = (() => {
-		try {
-			return readJson(LINKS_AUTO_PATH).links || [];
-		} catch {
-			return [];
-		}
-	})();
+	// An unreadable or malformed links file must throw: an empty set makes auto_link_classify re-propose
+	// every already-linked pair. Only the auto file may be absent (the tracker creates it on its first
+	// in-place sku upgrade); sku_links.json missing means DATA_WORKTREE is wrong.
+	const linksDoc = readJson(LINKS_PATH);
+	if (!Array.isArray(linksDoc.links) || !Array.isArray(linksDoc.ignores)) {
+		throw new Error(`${LINKS_PATH}: expected {links:[], ignores:[]}`);
+	}
+	const manualLinks = linksDoc.links;
+	const ignoreEntries = linksDoc.ignores;
+	let autoLinks = [];
+	if (fs.existsSync(LINKS_AUTO_PATH)) {
+		const autoDoc = readJson(LINKS_AUTO_PATH);
+		if (!Array.isArray(autoDoc.links)) throw new Error(`${LINKS_AUTO_PATH}: expected {links:[]}`);
+		autoLinks = autoDoc.links;
+	}
 	const allLinks = [...manualLinks, ...autoLinks];
 
 	// Link adjacency (manual+auto) for canonical-GROUP BFS used by the group-wise

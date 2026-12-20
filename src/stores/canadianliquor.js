@@ -1,12 +1,13 @@
 "use strict";
 const { createShopifyCollectionAdapter } = require("../platforms/shopify_collection");
 
-// "case sale only product" listings price the full case (typically 6 bottles)
-// rather than a single bottle. Including them would skew cross-store
-// price comparisons. Drop at the adapter layer.
+// Case listings price the full case (typically 6 bottles) under the single
+// bottle's code, which would skew cross-store price comparisons. Most carry the
+// "case sale only product" tag; ~50 are only marked by a "(Case of N)" title.
+const CASE_TITLE_RE = /\(\s*case of \d+\s*\)/i;
 function isNotCaseOnly(p) {
 	const tags = Array.isArray(p?.tags) ? p.tags : [];
-	return !tags.includes("case sale only product");
+	return !tags.includes("case sale only product") && !CASE_TITLE_RE.test(String(p?.title || ""));
 }
 
 function createStore(defaultUa) {

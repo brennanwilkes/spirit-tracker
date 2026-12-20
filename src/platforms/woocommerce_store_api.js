@@ -20,7 +20,7 @@ class WooStoreApiUnavailable extends Error {
 	}
 }
 
-function parseWooHtmlListing(html, ctx) {
+function parseWooHtmlListing(html, ctx, { skuFromPostId }) {
 	const s = String(html || "");
 	const items = [];
 	const base = `https://${ctx?.store?.host || ""}/`;
@@ -50,7 +50,7 @@ function parseWooHtmlListing(html, ctx) {
 
 		const rawSku =
 			block.match(/\bdata-product_sku=["']([^"']+)["']/i)?.[1] ||
-			block.match(/\bdata-product_id=["']([^"']+)["']/i)?.[1] || "";
+			(skuFromPostId ? block.match(/\bdata-product_id=["']([^"']+)["']/i)?.[1] : "") || "";
 		const tagged = /^\d{1,11}$/.test(String(rawSku).trim()) ? `id:${String(rawSku).trim()}` : String(rawSku || "").trim();
 		const sku = normalizeSkuKey(tagged, { storeLabel: ctx?.store?.name, url });
 
@@ -85,6 +85,13 @@ function extractOgMetaSku(html) {
  *  - htmlFallback: boolean (default false) — walk HTML listing if /wp-json is restricted
  *  - ogMetaFallback: boolean (default false) — for NEW items with synthetic SKU, GET the
  *      product page and read OpenGraph/itemprop SKU
+ *  - handTypedUpc: boolean (default false) — the store's own sku is a hand-typed UPC: a 6-digit CSPC is kept, a
+ *      12-14 digit (or 11-digit, leading zero lost) code with a valid GTIN check digit becomes `upc:<digits>`,
+ *      anything else (mangled `5.01E+12`, short codes, bad check digit) is keyed `u:<url hash>`.
+ *  - skuFromPostId: boolean (default true) — a product with no sku of its own is keyed `id:<Woo post id>`, which
+ *      zero-pads (<= 6 digits) into a CSPC-lookalike that can group it with an unrelated bottle. false keys it
+ *      `u:<url hash>` instead. The default only exists to keep live Sierra Springs / tracked keys stable: pass
+ *      false for every new store.
  */
 function createWooStoreApiAdapter(opts) {
 	const {
@@ -96,6 +103,8 @@ function createWooStoreApiAdapter(opts) {
 		allowProduct = null,
 		htmlFallback = false,
 		ogMetaFallback = false,
+		skuFromPostId = true,
+		handTypedUpc = false,
 	} = opts || {};
 
 	if (!categoryUrl && !Number.isFinite(wooCategoryId) && !categorySlug) {
@@ -136,7 +145,7 @@ function createWooStoreApiAdapter(opts) {
 				throw new WooStoreApiUnavailable(status, u.toString());
 			}
 
-			const items = parseWooStoreProductsJson(text, ctx);
+			const items = parseWooStoreProductsJson(text, ctx, { skuFromPostId, handTypedUpc });
 
 			// raw API count is what determines pagination
 			let apiCount = items.length;
@@ -181,7 +190,7 @@ function createWooStoreApiAdapter(opts) {
 
 			if (status === 404) break;
 
-			const items = parseWooHtmlListing(text, ctx);
+			const items = parseWooHtmlListing(text, ctx, { skuFromPostId });
 			if (!items.length) break;
 
 			for (const it of items) {
@@ -230,8 +239,7 @@ function createWooStoreApiAdapter(opts) {
 				mode = "html";
 				({ discovered, pagesFetched } = await fetchAllPagesViaHtml(ctx));
 			} else if (e instanceof WooStoreApiUnavailable) {
-				ctx.logger.warn(`${ctx.catPrefixOut} | ${e.message}; htmlFallback not enabled, aborting`);
-				return;
+				throw e;
 			} else {
 				throw e;
 			}

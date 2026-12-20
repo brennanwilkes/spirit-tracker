@@ -16,6 +16,19 @@ Durable facts:
   `available_for_sale` is a per-store sales switch, separate from `on_hand` (LightHouse Bay: stock on hand, switch off).
 - Each gulp.tech client has its own GraphQL host with the same schema as `legacyliquor.js`. Some gulp feeds are
   frozen (0 quantity changes overnight), so verify movement before adding one.
+- **Gulp facts (2026-11-06):**
+  - Gulp `price` is PRE-TAX (it equals Barnet `net_price` for the same store; cart taxes are added on top).
+  - The API returns only quantity > 0 rows, so "100% in stock" is normal, not a frozen-feed sign.
+  - Ids are MongoDB ObjectIds: `int(id[:8], 16)` = creation time in unix seconds.
+  - PRODUCT ids are re-created on every sync, so the newest product id dates the last sync.
+  - VARIANT ids are mostly stable, so they date a product's arrival (noisy: single variants are occasionally re-made).
+- Platform creation dates are the staleness evidence (owner 2026-11-06: three quiet weeks is not death; stale = no
+  product added in ~a year, or a provably frozen feed): Woo `date_created`, iOrders `created_at`, gulp variant ids.
+  Barnet has no dates; there, zero `on_hand` change over weeks on BEER rows means the feed isn't syncing. BCL
+  "first listed" dates are NOT a new-release signal (BCL re-lists old products).
+- Lightspeed C-series (`/collection/?format=json`) ignores `?page=N` and silently returns page 1. Page with
+  `/collection/page<N>.html?format=json&limit=100`, up to `collection.pages`.
+- Dropped candidates and how to re-check each: `docs/dropped-stores.md`.
 - AB is enumerable via Liquor Connect: AGLC licensees, which stores stock a SKU, and `AgentName` (importer) per
   product. BC has no equivalent.
 - An all-"available" Shopify/Woo catalog proves nothing; diff it over days. Shopify `updated_at` is often bulk-stamped.

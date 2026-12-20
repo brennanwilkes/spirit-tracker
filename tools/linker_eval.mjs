@@ -85,27 +85,20 @@ for (const r of rows) {
 }
 const allAgg = [...bySku.values()];
 
-const manualLinks = (() => {
-	try {
-		return readJson(LINKS_PATH).links || [];
-	} catch {
-		return [];
-	}
-})();
-const ignoreEntries = (() => {
-	try {
-		return readJson(LINKS_PATH).ignores || [];
-	} catch {
-		return [];
-	}
-})();
-const autoLinks = (() => {
-	try {
-		return readJson(LINKS_AUTO_PATH).links || [];
-	} catch {
-		return [];
-	}
-})();
+// An unreadable or malformed links file must throw (an empty set silently scores against no labels);
+// only the auto file may be absent.
+const linksDoc = readJson(LINKS_PATH);
+if (!Array.isArray(linksDoc.links) || !Array.isArray(linksDoc.ignores)) {
+	throw new Error(`${LINKS_PATH}: expected {links:[], ignores:[]}`);
+}
+const manualLinks = linksDoc.links;
+const ignoreEntries = linksDoc.ignores;
+let autoLinks = [];
+if (fs.existsSync(LINKS_AUTO_PATH)) {
+	const autoDoc = readJson(LINKS_AUTO_PATH);
+	if (!Array.isArray(autoDoc.links)) throw new Error(`${LINKS_AUTO_PATH}: expected {links:[]}`);
+	autoLinks = autoDoc.links;
+}
 const allLinks = [...manualLinks, ...autoLinks];
 
 // Union-find over labeled links → canonical groups (= positives = same-product).

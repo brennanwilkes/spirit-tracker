@@ -1831,11 +1831,21 @@ async function main() {
 	}
 
 	// ---- load link sources (explicit) ----
-	const manualFile = readJson(path.join(root, "data", "sku_links.json")) || { links: [], ignores: [] };
-	const autoFile = readJson(path.join(root, "data", "sku_links_auto.json")) || { links: [] };
-	const manualLinks = Array.isArray(manualFile.links) ? manualFile.links : [];
-	const autoLinks = Array.isArray(autoFile.links) ? autoFile.links : [];
-	const ignores = Array.isArray(manualFile.ignores) ? manualFile.ignores : [];
+	// Unreadable or malformed links files throw (readJson above swallows); only the auto file may be absent.
+	const manualPath = path.join(root, "data", "sku_links.json");
+	const autoPath = path.join(root, "data", "sku_links_auto.json");
+	const manualFile = JSON.parse(fs.readFileSync(manualPath, "utf8"));
+	if (!Array.isArray(manualFile.links) || !Array.isArray(manualFile.ignores)) {
+		throw new Error(`${manualPath}: expected {links:[], ignores:[]}`);
+	}
+	const manualLinks = manualFile.links;
+	const ignores = manualFile.ignores;
+	let autoLinks = [];
+	if (fs.existsSync(autoPath)) {
+		const autoFile = JSON.parse(fs.readFileSync(autoPath, "utf8"));
+		if (!Array.isArray(autoFile.links)) throw new Error(`${autoPath}: expected {links:[]}`);
+		autoLinks = autoFile.links;
+	}
 
 	// Adjacency: normalized sku -> explicit link entries that touch it.
 	const adjacency = new Map();

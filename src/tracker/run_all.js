@@ -14,6 +14,8 @@ function formatErr(e) {
 	return String(e);
 }
 
+const FAILURE_REASON_MAX = 200;
+
 async function runAllStores(stores, { config, logger, http }) {
 	const report = createReport();
 	const { catPrefixOut } = makeCatPrefixers(stores, logger);
@@ -49,7 +51,16 @@ async function runAllStores(stores, { config, logger, http }) {
 			const storeKey = w?.ctx?.store?.key || "";
 			const catLabel = w?.ctx?.cat?.label || w?.ctx?.cat?.key || "unknown-category";
 
-			report.failedCategories.push({ store: storeName, key: storeKey, label: catLabel });
+			let message;
+			if (typeof e === "string") message = e;
+			else if (e && typeof e.message === "string") message = e.message;
+			else message = String(e);
+			if (e && e.cause && e.cause.code) message += ` (${e.cause.code})`;
+			message = message.replace(/\s+/g, " ").trim();
+			if (message === "") message = "(no message)";
+			const reason = message.length > FAILURE_REASON_MAX ? `${message.slice(0, FAILURE_REASON_MAX - 3)}...` : message;
+
+			report.failedCategories.push({ store: storeName, key: storeKey, label: catLabel, reason });
 
 			// Keep it loud in logs, but do not fail the entire run.
 			logger.warn(`Category failed (continuing): ${storeName} | ${catLabel}\n${formatErr(e)}`);

@@ -1,44 +1,41 @@
 "use strict";
-const { createBarnetAdapter } = require("../platforms/barnet_network");
+const { createWooStoreApiAdapter } = require("../platforms/woocommerce_store_api");
 
-const HOST = "shop.silverspringsls.com";
+// Silver Springs Liquor Store (Calgary, AB). Moved off Barnet (shop.silverspringsls.com, API 404 since 2026-12-04) to
+// WooCommerce on silverspringsls.com; the Store API is open and `sku` is the same Alberta code the Barnet feed carried
+// (short ones unpadded, `984` → `000984` via the `id:` path). Categories are addressed by slug.
+// Prices: the Store API gives only the shown tax-in price (Alberta Premium $27.95 vs Barnet net_price $26.52), so per the
+// price rule the shown number is recorded; the 2026-12 switch is a one-time ~5% step.
+// startUrls keep the Barnet-era values on purpose: the DB filename hashes them, so the existing files and their
+// history carry over and merge's sku rematch migrates each listing to its new url.
+const HOST = "silverspringsls.com";
+const OLD_HOST = "shop.silverspringsls.com";
 
-// Silver Springs Liquor Store (Calgary, AB) — Barnet network shop, same API shape as ARC /
-// High Point / New District / Vintage: /api/shop/<shopId>/products?category=&sub_category=.
-// Every listing carries a real cspcid, so SKUs link cross-store for free.
-//
-// There is NO umbrella "WHISKEY" sub_category here (it returns 0) — the whiskies are split
-// across six regional sub-categories, so each is scraped separately. Measured 2026-09-04:
-// scotch 178, US 54, Canadian 43, Irish 15, world 14, Japanese 7, rum 46, gin 33.
-//
-// sortBy is name_asc, NOT the adapter's price_desc default. Barnet pages via LIMIT/OFFSET and
-// re-runs its ORDER BY per request, so rows tied on the sort key swap between pages: one gets
-// served twice and its partner not at all, which reads as a phantom sellout. Measured under
-// price_desc: SCOTCH WHISKY returned 174/178 (4 duplicate rows) and US WHISKEY 52/54 (2). Under
-// name_asc every sub-category returns exactly items_count with zero duplicates. See
-// src/CLAUDE.md "ARC amendment" for the full diagnosis.
 function createStore(defaultUa) {
-	const scan = (subCategory) => createBarnetAdapter({ category: "SPIRITS", subCategory, sortBy: "name_asc" });
-	const start = (sub) => `https://${HOST}/?category=SPIRITS&sub_category=${encodeURIComponent(sub)}`;
-	const cat = (key, label, sub) => ({ key, label, startUrl: start(sub), _scan: scan(sub) });
+	const start = (sub) => `https://${OLD_HOST}/?category=SPIRITS&sub_category=${encodeURIComponent(sub)}`;
+	const cat = (key, label, sub, slug) => ({
+		key,
+		label,
+		startUrl: start(sub),
+		_scan: createWooStoreApiAdapter({ categorySlug: slug, skuFromPostId: false }),
+	});
 
 	return {
 		key: "silversprings",
 		region: "AB",
 		name: "Silver Springs Liquor",
 		host: HOST,
-		shopId: "574-242",
 		ua: defaultUa,
 		scanCategory: (ctx, prev, rep) => ctx.cat._scan(ctx, prev, rep),
 		categories: [
-			cat("scotch-whisky", "Scotch Whisky", "SCOTCH WHISKY"),
-			cat("us-whiskey", "US Whiskey", "US WHISKEY"),
-			cat("canadian-whiskey", "Canadian Whiskey", "CANADIAN WHISKEY"),
-			cat("irish-whiskey", "Irish Whiskey", "IRISH WHISKEY"),
-			cat("world-whisky", "World Whisky", "WORLD WHISKY"),
-			cat("japanese-whisky", "Japanese Whisky", "JAPANESE WHISKY"),
-			cat("rum", "Rum", "RUM"),
-			cat("gin", "Gin", "GIN"),
+			cat("scotch-whisky", "Scotch Whisky", "SCOTCH WHISKY", "scotch-whisky"),
+			cat("us-whiskey", "US Whiskey", "US WHISKEY", "us-whiskey"),
+			cat("canadian-whiskey", "Canadian Whiskey", "CANADIAN WHISKEY", "canadian-whiskey"),
+			cat("irish-whiskey", "Irish Whiskey", "IRISH WHISKEY", "irish-whiskey"),
+			cat("world-whisky", "World Whisky", "WORLD WHISKY", "world-whisky"),
+			cat("japanese-whisky", "Japanese Whisky", "JAPANESE WHISKY", "japanese-whisky"),
+			cat("rum", "Rum", "RUM", "rum"),
+			cat("gin", "Gin", "GIN", "gin"),
 		],
 	};
 }

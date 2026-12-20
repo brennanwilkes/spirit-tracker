@@ -93,4 +93,13 @@ export function sameStoreSet(a, b) {
 	return serializeStoreSet(a) === serializeStoreSet(b);
 }
 
+export function storeSearchKey(store) {
+	return [store.label, ...store.cities.map(cityLabel)].join(" ").toLowerCase();
+}
+
+export function storeMatchesQuery(key, query) {
+	const q = String(query || "").trim().toLowerCase();
+	return !q || key.includes(q);
+}
+
 export { STORES };

@@ -22,16 +22,13 @@ function isHiddenListing(set, storeId, sku) {
 
 function loadHiddenSet(dataDir) {
 	const file = path.join(dataDir || path.join(process.cwd(), "data"), "sku_hidden.json");
+	const obj = JSON.parse(fs.readFileSync(file, "utf8"));
+	if (!Array.isArray(obj?.hidden)) throw new Error(`${file}: "hidden" is not an array`);
 	const set = new Set();
-	try {
-		const raw = fs.readFileSync(file, "utf8");
-		const obj = JSON.parse(raw);
-		const entries = Array.isArray(obj?.hidden) ? obj.hidden : [];
-		for (const e of entries) {
-			const k = listingKey(e?.storeId, e?.sku);
-			if (k) set.add(k);
-		}
-	} catch {}
+	for (const e of obj.hidden) {
+		const k = listingKey(e?.storeId, e?.sku);
+		if (k) set.add(k);
+	}
 	return set;
 }
 

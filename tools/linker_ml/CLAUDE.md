@@ -16,7 +16,7 @@ Artist's Blend`, `LINDORES MCDXCIV` ↔ `Lindores 1494`). Those equivalences liv
 our labels, so the fix is a transformer encoder **fine-tuned contrastively on
 `data/sku_links.json`**. See `../linker_eval/CLASSIFIER_PLAN.md` for the original roadmap.
 
-## ★ 2026-10-24 — new-listing error analysis + group TITLE features (IN CODE; model `out/ship-2026-10-24/`, ship pending)
+## ★ 2026-10-24 — new-listing error analysis + group TITLE features (SHIPPED 2026-10-24: main `eb22ba491f`, data `6ba34ad333`; model `out/ship-2026-10-24/`)
 
 Final campaign retrain = `out/campaign/round-5` (labels 6,311 links / 69,189 ignores). Tooling (no tokens), all in
 `audit/oracle-2026-10-14/scripts/`: `new_view_misses.mjs` (new-view OOF misses, counterfactual attribution, pattern miss

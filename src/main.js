@@ -142,9 +142,29 @@ async function main() {
 		logger.info(`Stores filter: ${storesToRun.map((s) => s.key).join(", ")}`);
 	}
 
+	// A store may tighten the minimum request interval of its own host(s) via `hostIntervalMs`. The interval
+	// is per host for the whole process, so two stores on one host must agree.
+	const hostIntervals = new Map();
+	for (const store of storesToRun) {
+		if (store.hostIntervalMs === undefined) continue;
+		if (!Number.isFinite(store.hostIntervalMs) || store.hostIntervalMs <= 0) {
+			throw new Error(`${store.key}: hostIntervalMs must be a positive number, got ${store.hostIntervalMs}`);
+		}
+		const hosts = [store.host];
+		for (const loc of store.locations || []) hosts.push(loc.host);
+		for (const host of hosts) {
+			const seen = hostIntervals.get(host);
+			if (seen !== undefined && seen.ms !== store.hostIntervalMs) {
+				throw new Error(`hostIntervalMs conflict on ${host}: ${seen.key}=${seen.ms} vs ${store.key}=${store.hostIntervalMs}`);
+			}
+			hostIntervals.set(host, { key: store.key, ms: store.hostIntervalMs });
+			http.setHostInterval(host, store.hostIntervalMs);
+		}
+	}
+
 	const report = await runAllStores(storesToRun, { config, logger, http });
 
-	const orphanResult = detectAndFlipOrphanDbs({ stores: storesToRun, report, config, logger });
+	const orphanResult = detectAndFlipOrphanDbs({ stores: storesToRun, allStores: stores, report, config, logger });
 	if (orphanResult.orphans > 0) {
 		logger.ok(
 			`Orphan DB sweep: flipped ${orphanResult.flippedItems} items across ${orphanResult.orphans} orphan db file(s)`,
@@ -185,12 +205,15 @@ async function main() {
 	// runs). FAILED-CATEGORIES → human-readable "Store | Label" list for the commit
 	// first line. FAILED-STORES → unique store KEYS for a one-shot retry (run_daily
 	// surfaces these to CI so a fresh runner re-scrapes just the failed stores on a
-	// new egress IP). Both empty after the marker when nothing failed.
+	// new egress IP). Both empty after the marker when nothing failed. FAILED-REASON →
+	// one line per failure ("Store | Label: reason"), none when nothing failed;
+	// run_daily writes them into the commit body.
 	const failed = report.failedCategories || [];
 	const failedList = failed.map((f) => `${f.store} | ${f.label}`).join("; ");
 	const failedStoreKeys = [...new Set(failed.map((f) => f.key).filter(Boolean))].join(",");
 	console.log(`[[FAILED-CATEGORIES]] ${failedList}`);
 	console.log(`[[FAILED-STORES]] ${failedStoreKeys}`);
+	for (const f of failed) console.log(`[[FAILED-REASON]] ${f.store} | ${f.label}: ${f.reason}`);
 
 	// GUARDED-CATEGORIES → categories where the mass-removal guard preserved the DB.
 	// Not a failure (the data is intact and the run continues), but it means a

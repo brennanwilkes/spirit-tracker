@@ -26,7 +26,7 @@ function createReport() {
 		removedItems: [],
 		restoredItems: [],
 		skuUpgrades: [], // { fromSku, toSku, url, ts, dbFile } per in-place SKU upgrade detected this run
-		failedCategories: [], // { store, label } per category whose scan threw (run_all.js catch)
+		failedCategories: [], // { store, key, label, reason } per category whose scan threw (run_all.js catch); reason is one line, <=200 chars
 		massRemovalGuards: [], // { store, label, key, discovered, previous, reason } per avoidMassRemoval trip
 	};
 }
@@ -109,7 +109,7 @@ function renderFinalReport(report, { dbDir, splits, colorize = Boolean(process.s
 	const failed = Array.isArray(report.failedCategories) ? report.failedCategories : [];
 	if (failed.length) {
 		ln(paint(`FAILED CATEGORIES (${failed.length})`, C.bold + C.red));
-		for (const f of failed) ln(paint(`  ✗ ${f.store} | ${f.label}`, C.red));
+		for (const f of failed) ln(paint(`  ✗ ${f.store} | ${f.label}: ${f.reason}`, C.red));
 		ln("");
 	}
 

@@ -77,14 +77,33 @@ function formatWooStorePrice(prices) {
 	return `${prefix}${value}${suffix}`;
 }
 
+function handTypedUpcSku(raw) {
+	const digits = /^\d{11}$/.test(raw) ? `0${raw}` : raw;
+	if (/^\d{6}$/.test(raw)) return raw;
+	if (/^\d{1,5}$/.test(raw)) return `id:${raw}`;
+	if (!/^\d{12,14}$/.test(digits)) return "";
+	let sum = 0;
+	for (let i = 0; i < digits.length; i++) sum += Number(digits[digits.length - 1 - i]) * (i % 2 === 1 ? 3 : 1);
+	return sum % 10 === 0 ? `upc:${digits}` : "";
+}
+
 /**
  * Parse a WC Store API JSON product array (text payload) into tracked items.
  * Respects ctx.cat.allowUrl if defined.
+ *
+ * A product with an empty sku is keyed by its Woo post id (`id:<post id>`) by default. Post ids of up to
+ * 6 digits zero-pad into CSPC-shaped keys that can group the product with an unrelated bottle at another
+ * store, and live Sierra Springs rows already carry such keys, so the default is kept for them.
+ * `skuFromPostId: false` sends such a product to the `u:` url-hash key instead.
  */
-function parseWooStoreProductsJson(payload, ctx) {
+function parseWooStoreProductsJson(payload, ctx, { skuFromPostId = true, handTypedUpc = false } = {}) {
 	const items = [];
 	let data = null;
-	try { data = JSON.parse(payload); } catch (_) { return items; }
+	try {
+		data = JSON.parse(payload);
+	} catch (e) {
+		throw new Error(`Woo Store API JSON parse failed (${ctx && ctx.catPrefixOut ? ctx.catPrefixOut : ""}): ${String(payload).slice(0, 200)}`);
+	}
 	if (!Array.isArray(data)) return items;
 
 	for (const p of data) {
@@ -101,9 +120,9 @@ function parseWooStoreProductsJson(payload, ctx) {
 
 		const price = formatWooStorePrice(p.prices);
 
-		const rawSku =
-			typeof p?.sku === "string" && p.sku.trim() ? p.sku.trim() : p && (p.id ?? p.id === 0) ? String(p.id) : "";
-		const taggedSku = /^\d{1,11}$/.test(rawSku) ? `id:${rawSku}` : rawSku;
+		const ownSku = typeof p?.sku === "string" ? p.sku.trim() : "";
+		const rawSku = ownSku || (skuFromPostId && p && (p.id ?? p.id === 0) ? String(p.id) : "");
+		const taggedSku = handTypedUpc ? handTypedUpcSku(rawSku) : /^\d{1,11}$/.test(rawSku) ? `id:${rawSku}` : rawSku;
 		const sku = normalizeSkuKey(taggedSku, { storeLabel: ctx?.store?.name, url });
 
 		const img =

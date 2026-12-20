@@ -150,7 +150,7 @@ jobs:
         id: plan
         shell: bash
         env:
-          STORES_SMALL_DEFAULT: "sierra_springs,craft_cellars,colordevino,liquorama,zyn,highlander"
+          STORES_SMALL_DEFAULT: "sierra_springs,craft_cellars,colordevino,liquorama,zyn,highlander,whiskydrop,maltsandgrains"
           INPUT_MODE: ${{ inputs.mode }}
           INPUT_STORES: ${{ inputs.stores }}
           INPUT_VPN: ${{ inputs.vpn }}

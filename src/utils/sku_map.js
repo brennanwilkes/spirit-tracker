@@ -10,13 +10,8 @@ const {
 
 /* ---------------- File discovery ---------------- */
 
-function tryReadJson(file) {
-	try {
-		const txt = fs.readFileSync(file, "utf8");
-		return JSON.parse(txt);
-	} catch {
-		return null;
-	}
+function readJson(file) {
+	return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
 function defaultSkuLinksCandidates(dbDir, filename) {
@@ -66,10 +61,18 @@ function buildSkuMapFromLinksArray(links) {
 	return { canonicalSku, _canonBySku: canonBySku };
 }
 
-function readLinksFromFile(file) {
-	if (!file) return [];
-	const obj = tryReadJson(file);
-	return Array.isArray(obj?.links) ? obj.links : [];
+// findFile() returns "" when no candidate exists. That is legitimate only for the auto file, which the
+// tracker creates on its first in-place sku upgrade; a missing manual file means the data dir is wrong
+// and an empty map would silently un-link every product. A file that exists but cannot be read or
+// parsed always throws.
+function readLinksFromFile(file, { optional }) {
+	if (!file) {
+		if (optional) return [];
+		throw new Error("sku_links.json not found (checked SPIRIT_TRACKER_SKU_LINKS, <dbDir>/../, ./data/, ./.worktrees/data/data/)");
+	}
+	const obj = readJson(file);
+	if (!obj || !Array.isArray(obj.links)) throw new Error(`${file}: expected {links:[]}`);
+	return obj.links;
 }
 
 // Loads BOTH manually curated (data/sku_links.json) and auto-generated
@@ -79,8 +82,8 @@ function loadSkuMap({ dbDir, mappingFile } = {}) {
 	const manualFile = findSkuLinksFile({ dbDir, mappingFile });
 	const autoFile = findSkuLinksAutoFile({ dbDir });
 
-	const manualLinks = readLinksFromFile(manualFile);
-	const autoLinks = readLinksFromFile(autoFile);
+	const manualLinks = readLinksFromFile(manualFile, { optional: false });
+	const autoLinks = readLinksFromFile(autoFile, { optional: true });
 
 	return buildSkuMapFromLinksArray([...manualLinks, ...autoLinks]);
 }

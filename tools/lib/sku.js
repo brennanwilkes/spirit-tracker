@@ -29,7 +29,8 @@ function normalizeImplicitSkuKey(k) {
 function priceToNumber(v) {
 	const s = String(v ?? "").replace(/[^0-9.]/g, "");
 	const n = Number(s);
-	return Number.isFinite(n) ? n : null;
+	// Number("") is 0: a blank scraped price must not become a $0 price.
+	return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 function dateOnly(iso) {
