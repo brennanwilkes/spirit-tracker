@@ -137,8 +137,10 @@ async function main() {
 
 	const storesFilterRaw = getFlagValue(argv, "--stores") || String(process.env.STORES || "").trim();
 
-	const storesToRun = filterStoresOrThrow(stores, storesFilterRaw);
-	if (storesFilterRaw) {
+	const storesExcludeRaw = getFlagValue(argv, "--exclude-stores") || String(process.env.STORES_EXCLUDE || "").trim();
+	const excludedKeys = new Set(storesExcludeRaw ? filterStoresOrThrow(stores, storesExcludeRaw).map((s) => s.key) : []);
+	const storesToRun = filterStoresOrThrow(stores, storesFilterRaw).filter((s) => !excludedKeys.has(s.key));
+	if (storesFilterRaw || excludedKeys.size) {
 		logger.info(`Stores filter: ${storesToRun.map((s) => s.key).join(", ")}`);
 	}
 
