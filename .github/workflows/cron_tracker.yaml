@@ -145,7 +145,9 @@ jobs:
           git branch -f data origin/data
 
       # The Worker dispatches smalls with vpn=true (they carry the Cloudflare-blocked highlander +
-      # colordevino) and bigs with vpn=false; the retry flips whichever was used.
+      # colordevino) and bigs with vpn=false; the retry flips whichever was used. A scheduled direct
+      # big run skips VPN_FIRST_STORES (challenged on every runner IP; all 13 failed direct and passed
+      # on the VPN at the 2026-12 launch) and hands them to the retry run, which goes through the VPN.
       - name: Decide big vs small
         id: plan
         shell: bash
@@ -154,6 +156,8 @@ jobs:
           INPUT_MODE: ${{ inputs.mode }}
           INPUT_STORES: ${{ inputs.stores }}
           INPUT_VPN: ${{ inputs.vpn }}
+          INPUT_IS_RETRY: ${{ inputs.is_retry }}
+          VPN_FIRST_STORES: "elbowliquor,colordevino,gull,highlander,thecrowncellars,everywinespirits,kwm,silversprings,wowliquor,crestwood,hintonliquor,alwaysliquor,sierrasprings"
         run: |
           set -euo pipefail
 
@@ -167,9 +171,15 @@ jobs:
             stores="$STORES_SMALL_DEFAULT"
           fi
 
+          exclude=""
+          if [[ "$mode" == "big" && -z "$stores" && "$vpn" == "false" && "$INPUT_IS_RETRY" != "true" ]]; then
+            exclude="$VPN_FIRST_STORES"
+          fi
+
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "stores=$stores" >> "$GITHUB_OUTPUT"
           echo "vpn=$vpn" >> "$GITHUB_OUTPUT"
+          echo "exclude=$exclude" >> "$GITHUB_OUTPUT"
 
       - name: Capture data SHA before
         id: before
@@ -201,6 +211,7 @@ jobs:
           MAIN_BRANCH: main
           DATA_BRANCH: data
           STORES: ${{ steps.plan.outputs.stores }}
+          STORES_EXCLUDE: ${{ steps.plan.outputs.exclude }}
           # big vs small — drives common_listings report commit gating (big only) in run_daily.sh.
           MODE: ${{ steps.plan.outputs.mode }}
           # Point encode.py at the Release-asset checkpoint restored above (absolute path).
@@ -248,16 +259,18 @@ jobs:
       # stores on a fresh runner with the OPPOSITE egress (direct <-> VPN). Guarded by is_retry
       # so the retry can never spawn another retry, and gated on a non-empty failed list.
       # Concurrency (group: tracker-cron, cancel-in-progress: false) makes the new run queue
-      # until this one fully completes.
+      # until this one fully completes. The stores a direct big run skipped (plan.exclude) ride along.
       - name: Retry failed stores once with the other egress
-        if: ${{ github.event.inputs.is_retry != 'true' && steps.daily.outputs.failed_stores != '' }}
+        if: ${{ github.event.inputs.is_retry != 'true' && (steps.daily.outputs.failed_stores != '' || steps.plan.outputs.exclude != '') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           FAILED_STORES: ${{ steps.daily.outputs.failed_stores }}
+          SKIPPED_STORES: ${{ steps.plan.outputs.exclude }}
           RETRY_VPN: ${{ steps.plan.outputs.vpn == 'true' && 'false' || 'true' }}
         run: |
           set -euo pipefail
-          echo "Retrying failed stores (vpn=${RETRY_VPN}): ${FAILED_STORES}"
+          stores="$(printf '%s\n' "$FAILED_STORES" "$SKIPPED_STORES" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)"
+          echo "Retrying failed + VPN-first stores (vpn=${RETRY_VPN}): ${stores}"
           gh workflow run "Tracker cron (updates data branch)" --ref main \
-            -f mode=big -f is_retry=true -f vpn="${RETRY_VPN}" -f stores="${FAILED_STORES}"
+            -f mode=big -f is_retry=true -f vpn="${RETRY_VPN}" -f stores="${stores}"

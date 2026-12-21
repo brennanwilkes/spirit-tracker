@@ -164,42 +164,22 @@ Detail and how to write a store/chain: `docs/writing-store-scrapers.md` §2c. Fa
 - **The ARC re-sweep now runs for every platform store.** It fires on real data under `name_asc` as well (Mid Island: 3 of 5 shops short by 1-5 rows, all recovered by the `price_asc` re-sweep).
 - `category` is the shop's `group_name`, case-sensitive and exact; taxonomies differ per shop (see the doc). Parksville (398) and Departure Bay (402) of Mid Island collapsed from 4744 / 1442 rows (2026-10-09) to 171 / 1 (2026-10-17): a chain location can go empty without any error, and only the merged total is guarded.
 
-## Elbow Liquor → vinox.ca, and why only `per case of 1` (2026-09-04)
+## Elbow Liquor: single-bottle listings only (site rebuilt 2026-12)
 
-Elbow Liquor rebranded to **vinox.ca**; `elbowliquor.ca/products/spirits/*` 301s to
-`https://vinox.ca/shop` and none of the old ASP.NET markup survived, so all three categories had
-been failing every run (249 category failures in 35 days). The store id/label stay
-`elbowliquor` / "Elbow Liquor" — same business, and vinox's own `<title>` is still
-"Shop | Elbow Liquor".
+Elbow Liquor moved to vinox.ca in 2026-09, then in 2026-12 to a new site back on **elbowliquor.ca**
+(`/catalog/whisky?page=N`, 24 cards a page, `/product/<slug>`); vinox.ca redirects there and every old url 404s.
+It is still a **case-sale** shop: most product pages say "Sold By Case Only · Units Per Case: N" beside a
+per-unit price nobody can pay for one bottle (publishing it would hand Elbow fake best-price badges, false
+price-drop alerts and skewed medians). Only single-bottle listings are tracked, and they are the rare ones.
 
-**vinox is a case-sale wholesaler.** Every listing has a "Sold by case" badge and TWO prices: a
-per-unit price and a case total. `data-product-price` holds the **case** price — never use it; the
-per-unit figure is the bold `.text-primary` value. Measured across all 1468 spirits listings, case
-sizes were 1,2,3,4,5,6,8,9,10,12,18,20,24,44,48,60,96,120 (1090 of them case-of-6).
-
-The adapter tracks **only `per case of 1`**, because:
-- A case-of-6 unit price is not payable for one bottle, so publishing it would hand Elbow bogus
-  "cheapest"/best-price badges, fire false price-drop alerts and skew the market-median stats.
-- ~94% of the catalogue duplicates products other stores already carry (measured by name match
-  after HTML-entity decoding), so filtering loses almost nothing.
-- The case-of-1 rows are exactly the rare/collectible bottles, and 100% of them are EXCLUSIVE to
-  this store (verified against every other store's SKUs).
-
-Measured first run: whisky 1074 listings → 30 kept, rum 244 → 1, gin 212 → 0; **31 items,
-31/31 real 6-digit CSPCs, 31/31 exclusive** (Private Collection Milton 1949 $47,602, Glen Grant
-Platinum Jubilee 1952 $18,370, Macallan M 2022, Mortlach 1969, Macallan Sherry Oak 30 …).
-A few are 3 L format bottles (Bacardi, Canadian Club, Wiser's, Jack Daniel's) — legitimately
-single-bottle, just large format.
-
-SKUs are not in the listing (only a 4-digit internal `data-product-id`), so new items get a
-budgeted detail fetch that reads the CSPC out of the product page's JSON-LD (`"sku": "125973"`).
-The tracked set is tiny, so one run hydrates everything. Note the local
-`needsCspcHydration` deliberately treats an `id:` seed as still needing hydration —
-`utils/sku.js::needsSkuDetail` does NOT (it only flags empty/`u:`).
-
-If vinox moves an item to single-bottle sale it starts being tracked automatically; if it moves to
-a multipack it retires. Re-check the mix with: count `per case of (\d+)` across
-`/shop/spirits/{whisky,rum,gin}?Page=N`.
+- Cards carry no case size and no code, so the adapter reads the product page of every card at **$150+ per
+  unit** (`MIN_PRICE`): no "Sold By Case Only" = single bottle; JSON-LD `"sku"` = the real AGLC code. Measured
+  2026-12-21 on all 1,557 whisky cards: below $150 the single-bottle listings were only 3-4.5 L party bottles;
+  at $150+ 52 of 282 were single-bottle (Bowmore 30/40/50, Glen Grant archive casks, Port Askaig 45, Milton 1949).
+- **Whisky only**: rum and gin have no category (they sit unlabelled in the 21K-row `/catalog`).
+- `hostIntervalMs: 500`: at the default 2.5 s the ~350 requests took 15.5 min; now ~4 min.
+- The vinox-era codes were not AGLC codes (`008608` for Ardbeg 25, now `840031`), so the switch retired the
+  31 old listings and added 52 new ones (no links existed; all exclusive).
 
 ## Category Scan Flow (`src/tracker/`)
 
@@ -325,6 +305,7 @@ All optional. CLI flags take precedence over env vars.
 | Variable | Default | Notes |
 |----------|---------|-------|
 | `STORES` | (all) | Comma-separated; same as `--stores` |
+| `STORES_EXCLUDE` | (none) | Comma-separated stores to skip; same as `--exclude-stores` (CI uses it for the VPN-first stores) |
 | `CONCURRENCY` | `6` | Global request worker pool (1–64) |
 | `STAGGER_MS` | `150` | Delay between requests (0–5000 ms) |
 | `MAX_RETRIES` | `6` | Per-request retries (0–20) |
@@ -352,7 +333,7 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `clbspirits` | CLB Spirits | AB | Shopify HTML | Whisky, Rum, Gin |
 | `colordevino` | Color de Vino | AB | WooCommerce | Whisky/Whiskey, Whisky SC SM, Rum, Gin |
 | `coop` | Co-op World of Whisky | AB | Instacart GraphQL (World of Whisky storefront); `other-whisky` = whisky collection minus the 4 whisky subjects' ids | Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Other Whisky (Irish / Japanese / Rye / unsubjected), Rum, Gin |
-| `elbowliquor` | Elbow Liquor | AB | **vinox.ca** Bootstrap grid (`?Page=N`, 24/page) + budgeted detail fetch for the CSPC. Tracks ONLY `per case of 1` listings — see §"Elbow Liquor → vinox.ca" | Whisky, Rum, Gin |
+| `elbowliquor` | Elbow Liquor | AB | elbowliquor.ca catalog pages + a product-page read for every card at $150+; tracks ONLY single-bottle listings (see §"Elbow Liquor") | Whisky |
 | `craftcellars` | Craft Cellars | AB | Shopify `/products.json` + HTML fallback | Whisky, Rum, Gin |
 | `gull` | Gull Liquor | BC | WooCommerce HTML (12 s throttle) | Whisky, Rum, Gin |
 | `highlander` | Highlander Wine & Spirits | AB | WooCommerce | Whiskey, Rum, Gin |
