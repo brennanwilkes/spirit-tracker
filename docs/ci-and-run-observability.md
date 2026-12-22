@@ -9,7 +9,7 @@ in `~/spirit-tracker-api` (`src/tracker_schedule.ts`, `wrangler.toml` `crons = [
 which matches on Pacific wall time (DST-proof) and POSTs one `workflow_dispatch` per slot using
 the Worker secret `GH_DISPATCH_TOKEN` (fine-grained PAT, Actions r/w on this repo). No KV, no retries.
 - **Big** (all stores, direct): dispatched 23:25 / 11:25 PT (run ~30 min → email ~00:00 / 12:00 PT)
-- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander, whiskydrop, maltsandgrains; VPN): dispatched
+- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander, whiskydrop, maltsandgrains, canadianliquor, bsw, thecrowncellars, liquorano, wowliquor, alwaysliquor, mixtale; VPN): dispatched
   :48 before 03/06/09/15/18/21 PT (run ~10 min → email ~on the hour). 02:48 does not exist on the
   spring-forward day, so that one run is skipped once a year.
 
