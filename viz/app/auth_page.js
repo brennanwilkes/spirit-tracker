@@ -48,7 +48,7 @@ function goAfterLogin() {
 	location.hash = last;
 }
 
-function renderAuth($app, { mode, flash = {} }) {
+function renderAuth($app, { mode, flash = {}, afterLogin = goAfterLogin }) {
 	const isLogin = mode === "login";
 	const isSignup = mode === "signup";
 
@@ -146,6 +146,7 @@ function renderAuth($app, { mode, flash = {} }) {
 			"neutral",
 		);
 	else if (flash?.reset === "1") setStatus($statusRow, "Password updated. Please log in.", "good");
+	else if (flash?.prompt) setStatus($statusRow, flash.prompt, "neutral");
 
 	async function doLogin() {
 		setStatus($statusRow, "");
@@ -153,7 +154,7 @@ function renderAuth($app, { mode, flash = {} }) {
 		try {
 			await login(String($email.value || "").trim(), String($pw.value || ""));
 			setStatus($statusRow, "Success. Redirecting…", "good");
-			goAfterLogin();
+			afterLogin();
 		} catch (e) {
 			const msg = String(e?.message || "");
 			if (/email not verified/i.test(msg)) {
@@ -181,7 +182,7 @@ function renderAuth($app, { mode, flash = {} }) {
 				return;
 			}
 			setStatus($statusRow, "Success. Redirecting…", "good");
-			goAfterLogin();
+			afterLogin();
 		} catch (e) {
 			setStatus($statusRow, safeMsg(e), "bad");
 		} finally {
@@ -380,7 +381,7 @@ export function renderReset($app, { token }) {
 }
 
 export function renderLogin($app, opts = {}) {
-	return renderAuth($app, { mode: "login", flash: opts.flash || {} });
+	return renderAuth($app, { mode: "login", flash: opts.flash || {}, afterLogin: opts.afterLogin });
 }
 
 export function renderSignup($app, opts = {}) {
