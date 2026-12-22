@@ -138,6 +138,8 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith(SHARE_PREFIX)) return;
 
   if (req.mode === 'navigate') {
+    // A data file opened in a tab (the public API's README.md) is not an app page either.
+    if (url.pathname.startsWith(DATA_PREFIX)) return;
     e.respondWith((async () => {
       /* THE CACHED SHELL WINS. Modules are served cache-first from `shell-<BUILD>`, so a
        * network-first navigation would hand the browser a FRESH index.html alongside the
