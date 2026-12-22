@@ -160,6 +160,11 @@ jobs:
       - name: Build item share pages
         run: node tools/build_share_pages.mjs viz "${{ steps.pages.outputs.base_url }}"
 
+      # Public data files under data/api/v1/ (docs/public-api.md); the spirit-tracker-api worker's
+      # /v1/ routes read them too. Fails the deploy on bad data, which keeps the last good files live.
+      - name: Build public API files
+        run: node tools/build_public_api.mjs viz data/db
+
       # Fills sw.js's BUILD + precache list and index.html's st-build meta. BUILD hashes the
       # shell files, not the commit, so the ~8 data-only deploys a day leave installed apps'
       # cached shell alone. An unstamped site still works; it just never registers the worker.

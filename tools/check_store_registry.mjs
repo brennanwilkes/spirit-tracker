@@ -42,6 +42,7 @@ for (const s of STORES) {
 		if (prev !== undefined && prev !== s.id) errors.push(`alias "${raw}" belongs to both ${prev} and ${s.id}`);
 		owner.set(norm, s.id);
 	}
+	if (s.priceBasis !== undefined && s.priceBasis !== "pre-tax" && s.priceBasis !== "tax-in") errors.push(`${s.id}: priceBasis "${s.priceBasis}" is not pre-tax or tax-in`);
 	if (!adapterKeys.has(s.id)) notes.push(`${s.id}: stores.js entry with no adapter`);
 	if (s.logo.startsWith("./")) {
 		if (!fs.existsSync(path.join(root, "viz", s.logo))) errors.push(`${s.id}: logo ${s.logo} missing`);
