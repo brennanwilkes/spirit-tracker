@@ -123,7 +123,7 @@ export async function renderShortlist($app, accountUuidRaw) {
                 <div style="display:flex; align-items:center; gap:10px; margin-left:10px; min-width:0;">
                     <div id="slTitle" class="h1" style="margin:0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Shortlist</div>
                 </div>
-                <a class="btn" href="#/shortlists" style="margin-left:auto; flex:0 0 auto; text-decoration:none; display:inline-flex; align-items:center; gap:8px;" aria-label="Public shortlists">
+                <a class="tabDup btn" href="#/shortlists" style="margin-left:auto; flex:0 0 auto; text-decoration:none; display:inline-flex; align-items:center; gap:8px;" aria-label="Public shortlists">
                     <i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Public</span>
                 </a>
             </div>

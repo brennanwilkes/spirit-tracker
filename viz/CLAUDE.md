@@ -32,7 +32,7 @@ Hash-based SPA routing in `app/main.js`:
 | `#/store/<store>` | `store_page.js` | Single-store inventory |
 | `#/stores` | `stores_page.js` | All-stores directory |
 | `#/stats` | `stats_page.js` | Aggregate analytics dashboard |
-| `#/shortlist/<uuid>` | `shortlist_page.js` | User shortlist |
+| `#/shortlist/<uuid>` | `shortlist_page.js` | User shortlist (`#/shortlist` = own, or the login form in place) |
 | `#/shortlists` | `public_shortlists_page.js` | Public shortlists directory |
 | `#/login` `#/signup` `#/forgot` `#/reset` `#/oauth` | `auth_page.js` | Authentication flows |
 | `#/settings` | `settings_page.js` | User settings + email alert rules |
@@ -235,7 +235,8 @@ vocab-boosted (only `recommendSimilar`). Constants live in `vocab.js`
 80% of usage is phones, iPads are first-class. Key invariants:
 
 - **Bottom tab bar** (`app/components/bottom_nav.js`, styles `style.css` §12) — Search / Stores /
-  Stats / Shortlist / Settings. Rendered by `main.js::route()` as a `<nav id="bottomNav">` sibling
+  Stats / Shortlist (own; login form at `#/shortlist` when signed out) / Lists (public, `#/shortlists`; also lit on anyone
+  else's shortlist) / Settings. Rendered by `main.js::route()` as a `<nav id="bottomNav">` sibling
   of `#app` (survives page re-renders; active tab + auth-dependent shortlist target refresh per
   route). **Visibility is CSS-only** via the condition `@media (max-width: 1023px), (pointer: coarse)`
   (`style.css` §14) — iPads ALWAYS report `pointer: coarse` (even with trackpad), so all iPads +
@@ -459,6 +460,15 @@ since `--nav-space` already includes it.
   `.spiritFilterTrigger` is a fixed-`120px` `<button>` that shrink-wraps. Pages used to override
   these individually, so the one that was forgotten (shortlist) rendered half-width controls. The
   same rule resets `flex: 1 1 0` values that mean HEIGHT once the row becomes a column.
+- **Theme blocks outrank state classes.** `html[data-theme="…"] .pillBtn` (0,2,1) beats `.pillBtn.isOn` (0,2,0), so a
+  selected chip lost its fill only when a theme was picked in Settings (auto mode was fine). State rules need an
+  `html[data-theme]` twin; test explicit light/dark, not just emulated `prefers-color-scheme`.
+- **"Selected" green = `--good` / `--good-bg` / `--good-border`** (themed; light value matches `.badgeGood`). Never a literal
+  green: the bright dark-theme one is unreadable on light.
+- **Store logos sit on a white plate in light and near-white in dark**, so white/pale artwork vanishes. Bake a dark rounded
+  square into the PNG (as `alwaysliquor.png`, `cheersliquor.png`); no artwork = initials tile.
+- **The phone store-set panel's `max-height` subtracts `--chrome-space` + 240px** (its top on Search with filters open), or
+  its footer sits under the tab bar.
 
 ## Price filter row (`style.css` §17)
 

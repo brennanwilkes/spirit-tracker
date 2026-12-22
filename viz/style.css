@@ -12,6 +12,10 @@
   --muted: #9aa6b2;
   --border: #242c35;
   --accent: #7dd3fc;
+  /* "On" / selected green (chips, Sampled pill). Themed: re-declared in every light/dark block below. */
+  --good: rgba(90, 200, 120, 0.95);
+  --good-bg: rgba(90, 200, 120, 0.10);
+  --good-border: rgba(90, 200, 120, 0.35);
 
   /* Bottom tab bar surface (translucent; pairs with backdrop blur) */
   --nav-bg: rgba(11, 13, 16, 0.86);
@@ -742,6 +746,11 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
     padding-right: 28px;
   }
   .storeSetPresets::-webkit-scrollbar { display: none; }
+  /* 240px = the panel's top on Search with the filters open: keeps the footer above the tab bar. */
+  .storeSetPanel {
+    max-height: max(260px, min(70vh, calc(100vh - var(--chrome-space) - 240px)));
+    max-height: max(260px, min(70svh, calc(100svh - var(--chrome-space) - 240px)));
+  }
   .storeSetPreset { flex: 0 0 auto; white-space: nowrap; }
 }
 
@@ -930,12 +939,14 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
 .pillMarkOn { display: none; }
 .pillMarkOff { display: inline-flex; opacity: 0.65; }
 
-.pillBtn.isOn {
-  color: rgba(90, 200, 120, 0.95);
-  border-color: rgba(90, 200, 120, 0.35);
-  background: rgba(90, 200, 120, 0.10);
+/* The html[data-theme] form is needed to outrank `html[data-theme=…] .pillBtn` in the theme blocks. */
+.pillBtn.isOn,
+html[data-theme] .pillBtn.isOn {
+  color: var(--good);
+  border-color: var(--good-border);
+  background: var(--good-bg);
 }
-.pillBtn.isOn .pillMark { border-color: rgba(90, 200, 120, 0.45); color: rgba(90, 200, 120, 0.95); }
+.pillBtn.isOn .pillMark { border-color: var(--good-border); color: var(--good); }
 .pillBtn.isOn .pillMarkOn { display: inline-flex; }
 .pillBtn.isOn .pillMarkOff { display: none; }
 
@@ -1278,6 +1289,9 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
     --muted:  #64748b;
     --border: #d1d8e0;
     --accent: #1565c0;
+    --good: #146e28;
+    --good-bg: rgba(20, 110, 40, 0.10);
+    --good-border: rgba(20, 110, 40, 0.35);
 
     /* ── Surface tier (edit these to retheme light mode) ── */
     --lt-surface:     #eef2f6;            /* item / row backgrounds */
@@ -1438,6 +1452,9 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
   --muted:  #64748b;
   --border: #d1d8e0;
   --accent: #1565c0;
+  --good: #146e28;
+  --good-bg: rgba(20, 110, 40, 0.10);
+  --good-border: rgba(20, 110, 40, 0.35);
 
   /* Light-mode rarity tier overrides. Darker slate for staple legibility;
    * deeper purple + warmer (amber) gold diamond so the lattice reads against
@@ -1555,6 +1572,9 @@ html[data-theme="light"] .storeSetTrigger:focus { border-color: #3d7fa8; outline
   --muted: #9aa6b2;
   --border: #242c35;
   --accent: #7dd3fc;
+  --good: rgba(90, 200, 120, 0.95);
+  --good-bg: rgba(90, 200, 120, 0.10);
+  --good-border: rgba(90, 200, 120, 0.35);
 
   --nav-bg: rgba(11, 13, 16, 0.86);
   --statusbar-bg: rgba(11, 13, 16, 0.86);

@@ -14,13 +14,14 @@ export function renderBottomNav() {
 	const auth = getAuthStatus();
 	const shortlistHref = auth.ok
 		? `#/shortlist/${encodeURIComponent(auth.userId)}`
-		: "#/shortlists";
+		: "#/shortlist"; // signed out: main.js shows the login form there
 
 	const tabs = [
 		{ key: "search", href: "#/", icon: "fa-magnifying-glass", label: "Search" },
 		{ key: "stores", href: "#/stores", icon: "fa-store", label: "Stores" },
 		{ key: "stats", href: "#/stats", icon: "fa-chart-line", label: "Stats", disabled: true },
 		{ key: "shortlist", href: shortlistHref, icon: "fa-list-check", label: "Shortlist" },
+		{ key: "public", href: "#/shortlists", icon: "fa-people-group", label: "Lists", ariaLabel: "Public shortlists" },
 		{ key: "settings", href: "#/settings", icon: "fa-gear", label: "Settings" },
 	];
 
@@ -66,7 +67,7 @@ export function renderBottomNav() {
 		document.body.appendChild($nav);
 	}
 
-	const active = activeTabKey();
+	const active = activeTabKey(auth);
 	$nav.innerHTML = tabs
 		.map(
 			(t) => t.disabled ? `
@@ -74,7 +75,7 @@ export function renderBottomNav() {
 			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
 			<span>${esc(t.label)}</span>
 		</span>` : `
-		<a class="bottomNavItem${t.key === active ? " isActive" : ""}" href="${esc(t.href)}"${t.key === active ? ` aria-current="page"` : ""}>
+		<a class="bottomNavItem${t.key === active ? " isActive" : ""}" href="${esc(t.href)}"${t.ariaLabel ? ` aria-label="${esc(t.ariaLabel)}"` : ""}${t.key === active ? ` aria-current="page"` : ""}>
 			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
 			<span>${esc(t.label)}</span>
 		</a>`,
@@ -82,13 +83,14 @@ export function renderBottomNav() {
 		.join("");
 }
 
-function activeTabKey() {
+function activeTabKey(auth) {
 	const frag = String(window.location.hash || "#/").slice(1);
-	const first = frag.replace(/^\/+/, "").split(/[/?#]/)[0] || "";
+	const [first = "", id = ""] = frag.replace(/^\/+/, "").split(/[/?#]/);
 	if (first === "" || first === "item") return "search";
 	if (first === "store" || first === "stores") return "stores";
 	if (first === "stats") return "stats";
-	if (first === "shortlist" || first === "shortlists") return "shortlist";
+	if (first === "shortlists") return "public";
+	if (first === "shortlist") return id === "" || (auth.ok && decodeURIComponent(id) === auth.userId) ? "shortlist" : "public";
 	if (["settings", "login", "signup", "forgot", "reset", "oauth"].includes(first)) return "settings";
 	return "";
 }
