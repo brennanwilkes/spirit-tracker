@@ -83,6 +83,16 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 - `pages.yaml` stages `data/sku_hidden.json → viz/data/`.
 - Policy: off-category listings (tequila, mezcal, wine, cognac / brandy, liqueur incl. cream and rum liqueurs (but flavoured gins and gin liqueurs stay visible: "flavoured gin is still gin", owner 2026-12-20), RTDs and cocktail kits, soju, shochu, makgeolli, sake, baijiu (owner 2026-12-19), non-alcoholic, non-products) and **multi-dram sets** (advent calendars, tasting/sampler sets, Drinks by the Dram, SMWS outturn kits) are hidden at EVERY store carrying the sku — but check each store's row by name, the same sku can be a different product elsewhere. Brand gift packs of minis and packs of real bottles (incl. mixed-expression packs: Appleton 3×200, JW Family Collection 4×200) stay tracked. Flavoured whiskies (Fireball, Crown Royal Peach, Skrewball…) stay visible (owner 2026-10-16: no strong policy wanted). Moonshine (flavoured or not) and vodka are off-category: hidden (owner 2026-10-30). Manual; no name-pattern rule. KWM `PE …` listings are paid tasting events (non-products, hidden); nameless placeholder titles that only produce undecidable pairs are hidden on owner say-so (2026-10-23). Store price typos (Liquor Ex Outlet $0.45 Suntory AO, Horseman $8,100 Jameson) and case-of-N rows filed under the single bottle's code are hidden too; un-hide when the store fixes them. Count 1,555 after the 2026-12 launch (949 before).
 
+## Public API
+
+`docs/public-api.md` = the contract for outside callers (Bar 532 is one), published as `data/api/v1/README.md` on the site: keep it caller-facing. `tools/build_public_api.mjs` runs in `pages.yaml` and writes `viz/data/api/v1/`; `spirit-tracker-api/src/public_api.ts` serves `/v1/` by filtering the `lookup/` files and byte-range reading the product files. Reasons and measurements: `docs/public-api-plan.md`.
+
+- v1 fields are add-only. After any change run `scripts/check_public_api.mjs` in the API repo.
+- Free plan: 10 ms CPU and 50 subrequests per request, and one daily request cap shared with logins, email and the scrape clock.
+- Range reads must send `Accept-Encoding: identity`: GitHub Pages otherwise answers with ranges of the gzip stream.
+- Every deploy replaces the whole site, so "write nothing and the old file stays" does not work; failing the deploy does.
+- A new store category key must be added to `CATEGORY_TO_TYPES` in `viz/app/spirit_types.js` (single source for the site, email pack and API), or its listings drop out of type filters.
+
 ## Rarity Scoring
 
 `src/utils/rarity.js` (CJS) and `viz/app/rarity.js` (ESM) define `scoreSku()` (five smooth signals → 0..1). `tools/build_viz_rarity.js` runs once per `run_daily.sh` (AFTER `auto_link_classify.mjs`) and writes `viz/data/rarity.json` keyed by canonical SKU; consumers canonicalize first. Details, the 2026-10-12 review, and rejected ideas: `docs/rarity-scoring.md`.
@@ -227,6 +237,7 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | `build_viz_stats_series.js` | `#/stats` bundles; run AFTER `build_viz_commits.js`; `--force` rebuilds; Release asset |
 | `build_common_listings.js` | Top-N product lists by region (all/bc/ab) and size (50/250/1000) |
 | `build_email_event_pack.js` | Package email event bundles |
+| `build_public_api.mjs` | **Deploy-time** (`pages.yaml`): public data files + search lookups (§"Public API") |
 | `auto_link_classify.mjs` | CI auto-linker (§"Auto-Link Classification") |
 | `apply_audit_proposal.js` | **Hand-run, write-only** proposal applier; shares `src/utils/sku_links_file.js` (dedupe + single-line serialization) with `viz/serve.js` |
 | `audit_classical_pairs.mjs` | **Hand-run** page-parity classical similarity (retired `#/link-rapid` scoring) over every store-name variant; ~100 s; input to `audit_undecided_pairs.js --classical` |

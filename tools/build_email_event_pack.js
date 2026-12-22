@@ -200,67 +200,8 @@ function categoryFromDbPath(p) {
   return (parts[1] || "").trim();
 }
 
-const CATEGORY_TO_TYPES = {
-  "rum": ["rum"], "rum-cane-spirit": ["rum"], "spirits-rum": ["rum"],
-  "whisky": ["whisky"], "whisky-whiskey": ["whisky"], "spirits-whiskey": ["whisky"],
-  "american-whiskey": ["whisky"], "bourbon-whiskey": ["whisky"], "canadian-whisky": ["whisky"],
-  "canadian-whiskey": ["whisky"], "irish-whiskey": ["whisky"],
-  "world-whisky": ["whisky"], "scotch": ["whisky"], "scotch-whisky": ["whisky"],
-  "scotch-whisky-single-malt": ["whisky"],
-  "scotch-selections": ["whisky"], "scottish-blends": ["whisky"],
-  "scottish-single-malts": ["whisky"], "single-malt-whisky": ["whisky"],
-  "spirits-scotch": ["whisky"], "whiskey-scotch": ["whisky"],
-  "gin": ["gin"], "spirits-gin": ["gin"],
-  "spirits-liquor": ["rum", "whisky"],
-  "all-minus-gin-tequila-mezcal": ["rum", "whisky"],
-  "fine-rare": ["whisky"],
-  "other": ["whisky"],
-  // sierrasprings "spirits": unfiltered catch-all. Resolved per-item by URL
-  // slug in resolveItemSpiritTypes(); value here is unused.
-  "spirits": [],
-};
-
-function categoryToSpiritTypes(categoryKey) {
-  const k = String(categoryKey || "").toLowerCase().trim();
-  return CATEGORY_TO_TYPES[k] || null;
-}
-
-const _RUM_FINISH = /\b(rum|rhum)\b.{0,25}\b(cask|finish|fnsh|barrel|barrique)\b/i;
-const _RUM = /\b(rum|rhum)\b/i;
-const _WHISKY_CO = /\b(whisk(?:e)?y|scotch|single malt|blended malt|bourbon|rye|peated|islay|speyside|highland|lowland|campbeltown|irish|japanese)\b/i;
-const _RUM_BRANDS = /\b(appleton|mount gay|doorly'?s|foursquare|worthy park|hampden|long pond|river antoine|clairin|angostura|paranubes|el dorado|diplomatico|zacapa|plantation|planteray|velier|rum sponge)\b/i;
-
-function resolveItemSpiritTypes(categoryKey, url, name) {
-  const k = String(categoryKey || "").toLowerCase().trim();
-
-  if (k === "all-minus-gin-tequila-mezcal") {
-    const t = `${String(name || "")} ${String(url || "")}`.toLowerCase();
-    const hasRum      = _RUM.test(t) || _RUM_BRANDS.test(t);
-    const hasRumFinish = _RUM_FINISH.test(t);
-    const hasWhiskyCo  = _WHISKY_CO.test(t);
-    const rumFinishOnly = hasRum && hasRumFinish && hasWhiskyCo;
-    return (hasRum && !rumFinishOnly) ? ["rum"] : ["whisky"];
-  }
-  if (k === "spirits") {
-    const u = String(url || "").toLowerCase();
-    const m = u.match(/\/shop\/spirits\/([^/]+)\//);
-    const slug = m ? m[1] : "";
-    if (!slug) return null;
-    if (/^rum\b|^rum-/.test(slug)) return ["rum"];
-    if (/^gin\b|^gin-/.test(slug)) return ["gin"];
-    if (/whisky|whiskey|scotch/.test(slug)) return ["whisky"];
-    return null;
-  }
-  if (k === "spirits-liquor") {
-    const u = String(url || "").toLowerCase();
-    const hasRum    = /\brum\b/.test(u);
-    const hasWhisky = /\bwhisk/.test(u);
-    if (hasRum && !hasWhisky) return ["rum"];
-    if (hasWhisky && !hasRum) return ["whisky"];
-    return ["rum", "whisky"];
-  }
-  return categoryToSpiritTypes(k);
-}
+// The site's own classifier, set at the top of main(): it is an ES module, so it cannot be require()d.
+let resolveItemSpiritTypes;
 
 const TYPE_ORDER = ["rum", "whisky", "gin"];
 
@@ -442,7 +383,9 @@ function parseArgs(argv) {
   };
 }
 
-function main() {
+async function main() {
+  ({ resolveItemSpiritTypes } = await import("../viz/app/spirit_types.js"));
+
   const { positional, outFile, dbDirRel, skuLinksPath, pretty } = parseArgs(process.argv.slice(2));
 
   if (positional.length < 1) {

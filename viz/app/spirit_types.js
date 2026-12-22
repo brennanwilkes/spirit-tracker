@@ -41,6 +41,35 @@ const CATEGORY_TO_TYPES = {
 	"spirits-liquor":               ["rum", "whisky"], // sierrasprings: URL-filtered to rum|whiskey
 	"all-minus-gin-tequila-mezcal": ["rum", "whisky"], // maltsandgrains: specialist rum/whisky store
 
+	// ── 2026-12 launch stores. Bare country keys are "Whisky <country>" shelves. Their mixed shelves
+	// (mickeys, minis, island, premium, craft…) stay out: only the other listings of a group type those. ──
+	"whiskey":                      ["whisky"],
+	"whiskywhiskey":                ["whisky"],
+	"canadianwhisky":               ["whisky"],
+	"canadian":                     ["whisky"],
+	"canada":                       ["whisky"],
+	"canadaus":                     ["whisky"],
+	"rye":                          ["whisky"],
+	"bourbon":                      ["whisky"],
+	"usa":                          ["whisky"],
+	"us-whiskey":                   ["whisky"],
+	"irish":                        ["whisky"],
+	"ireland":                      ["whisky"],
+	"singlemalt":                   ["whisky"],
+	"japanese":                     ["whisky"],
+	"japanese-whisky":              ["whisky"],
+	"japan":                        ["whisky"],
+	"spiritjapan":                  ["whisky"],
+	"asia":                         ["whisky"],
+	"europe":                       ["whisky"],
+	"other-whisky":                 ["whisky"],
+	"chain-whisky":                 ["whisky"],
+	"rum-white":                    ["rum"],
+	"rum-light":                    ["rum"],
+	"rum-dark":                     ["rum"],
+	"rum-flavoured":                ["rum"],
+	"chain-rum":                    ["rum"],
+
 	// ── Whisky-only catch-all DBs (confirmed by scraper filters or content) ──
 	"fine-rare":                    ["whisky"], // sierrasprings fine & rare = premium whisky
 	"other":                        ["whisky"], // sierrasprings other = whisky rescue by allowUrl
