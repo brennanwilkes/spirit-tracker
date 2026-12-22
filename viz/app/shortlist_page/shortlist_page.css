@@ -13,6 +13,12 @@
   transform: none;
 }
 
+/* A long shortlist name must ellipsize, not squeeze "← Back" onto two lines. */
+.shortlistPage .topbar > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 /* Collapse wrapper (components/filter_collapse.js). It became the single flex
    child in place of the grid + price row, so it has to re-supply the gap those
    two used to get from the card's own flex column. */
@@ -22,7 +28,8 @@
   gap: 10px;
 }
 
-/* Filter grid: 2x2 on mobile (Store / Sort / Availability / Type), one row of 4 on desktop */
+/* Filter grid: Store on its own full row; Sort / Availability / Type share the next one from 641px
+   (3 columns: a 4th would sit empty and clip the selects on an iPad) */
 .shortlistPage .slFilterGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -31,15 +38,7 @@
 }
 @media (min-width: 641px) {
   .shortlistPage .slFilterGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  /* Desktop: Store is just one of four equal cells again (undo the mobile
-     full-row span); the trigger itself becomes the panel's positioning context. */
-  .shortlistPage .slStoreCell {
-    grid-column: auto;
-  }
-  .shortlistPage .slFilterCell .storeSet {
-    position: relative;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -52,7 +51,7 @@
   min-width: 0;
 }
 
-/* Mobile: the Store cell spans the full grid row so the (absolutely-positioned)
+/* The Store cell spans the full grid row so the (absolutely-positioned)
    panel has a full-width positioning context and anchors right below the trigger.
    Without position:relative here, the panel escapes to a distant ancestor and
    renders ~a screen down. Mirrors the search page's .searchControl pattern. */
@@ -70,7 +69,7 @@
   font-size: var(--text-md);
 }
 
-/* Mobile: panel spans the full row (anchored to .slStoreCell), not just the trigger */
+/* Panel is anchored to the full row (.slStoreCell), not just the trigger */
 .shortlistPage .slFilterCell .storeSet {
   position: static;
 }

@@ -72,7 +72,7 @@ export async function renderPublicShortlists($app) {
 			e.preventDefault();
 			const uuid = String(row.getAttribute("data-uuid") || "");
 			if (!uuid) return;
-			goTo(uuid);
+			goTo(e, uuid);
 		}
 	});
 }

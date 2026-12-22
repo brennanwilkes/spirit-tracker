@@ -9,7 +9,9 @@
  *   #/forgot          password reset request
  *   #/reset?token=... password reset confirm
  *   #/settings        settings
- *   #/shortlists       public shortlists directory
+ *   #/shortlist       my shortlist (login form when signed out)
+ *   #/shortlist/<id>  one account's shortlist
+ *   #/shortlists      public shortlists directory
  *   #/stores          stores directory
  */
 
@@ -209,9 +211,11 @@ function renderRoute($app) {
 			return;
 		}
 
-		// Not authed -> login
-		location.hash = "#/login";
-		return;
+		// Not a redirect to #/login: Back would land here again and bounce forward.
+		return renderLogin($app, {
+			flash: { ...params, prompt: "Log in or sign up to see your shortlist." },
+			afterLogin: () => location.replace(`#/shortlist/${encodeURIComponent(getAuthStatus().userId)}`),
+		});
 	}
 
 	return renderSearch($app);

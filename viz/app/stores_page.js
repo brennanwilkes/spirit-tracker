@@ -130,14 +130,15 @@ export function renderStores($app) {
 		for (const region of $app.querySelectorAll(".storesRegion")) {
 			let anyGroup = false;
 			for (const group of region.querySelectorAll(".storesGroup")) {
-				let anyRow = false;
+				let shown = 0;
 				for (const row of group.querySelectorAll(".row")) {
 					const show = storeMatchesQuery(row.dataset.search, $search.value);
 					row.hidden = !show;
-					anyRow = anyRow || show;
+					if (show) shown++;
 				}
-				group.hidden = !anyRow;
-				anyGroup = anyGroup || anyRow;
+				group.querySelector(".storesGroupCount").textContent = String(shown);
+				group.hidden = shown === 0;
+				anyGroup = anyGroup || shown > 0;
 			}
 			region.hidden = !anyGroup;
 			anyRegion = anyRegion || anyGroup;
