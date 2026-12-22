@@ -390,7 +390,7 @@ Modelled on `~/meowmap`'s PWA, then hardened by an adversarial review. Files: `m
   The redirect is **relative** (`../../#/item/…`): Pages reports an `http://` base while "Enforce HTTPS"
   is off, and http is a different origin from the https app. Key = sku with `:` → `-`;
   `item_page.js`'s share button builds the same URL on deployed builds (hash URL when unstamped).
-  `stamp_pwa.js` skips `i/` and `sw.js` lets `i/` navigations hit the network — serving the shell
+  `stamp_pwa.js` skips `i/` and `sw.js` lets `i/` (and `data/`, e.g. the API's README.md) navigations hit the network — serving the shell
   there would load index.html at `/i/<sku>/` and break every relative URL. ~7.7k pages, ~10 MB.
   A plain `#/…` link can never preview per item (the fragment never reaches the server); it gets
   `index.html`'s site-wide OG tags + `icons/og.png` (1200×630, rendered from scratch HTML in headless

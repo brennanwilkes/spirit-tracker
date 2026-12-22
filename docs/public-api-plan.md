@@ -103,6 +103,7 @@ that scores or ranks for Bar 532.
 ## Result
 - Both parts are built. The search matches a plain filter over the full files on 384 queries over live data.
 - Whisky's lookup is the main CPU cost: about 3 ms of a 4-5 ms request on a dev machine, paid only when a worker
-  instance starts or its 5-minute copy expires. **Still to confirm on Cloudflare after the deploy.** If it exceeds the
-  10 ms limit there, store the lookup's columns as binary (no parsing) before splitting the file.
+  instance starts or its 5-minute copy expires. Live on 2026-12-22: 330 whisky searches
+  (up to 25 at once) all returned 200, averaging 0.1-0.3 s. The CPU time itself was not read from Cloudflare. If CPU-limit
+  errors (1102) ever appear, store the lookup's columns as binary (no parsing) before splitting the file.
 - Email alerts now use the site's own spirit-type code (`viz/app/spirit_types.js`), so the two cannot drift.
