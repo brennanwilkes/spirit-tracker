@@ -21,11 +21,24 @@ if (!res.ok) throw new Error(body.error);
 console.log(body.total, body.products);
 ```
 
-More examples:
-- New rum in Alberta this month: `/v1/products?type=rum&region=ab&newSince=2026-12-01&sort=-firstSeenAt`
-- Recent whisky price drops at two stores: `/v1/products?type=whisky&store=gull,strath&priceDropSince=2026-12-15`
-- Hard-to-find whisky under $150: `/v1/products?type=whisky&minRarity=0.7&maxPrice=150&sort=-rarity`
-- Gin that just sold out: `/v1/products?type=gin&stock=out&soldOutSince=2026-12-15`
+## Examples
+
+Open any of these in a browser. Change the dates to suit.
+
+- [Springbank, cheapest first](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=whisky&q=springbank&sort=price)
+- [Who has Roku gin, and for how much](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=gin&q=roku&sort=price)
+- [Gin in BC under $60](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=gin&region=bc&maxPrice=60&sort=price)
+- [Whisky under $150 at two stores, rarest first](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=whisky&store=gull,strath&maxPrice=150&sort=-rarity)
+- [New whisky at one store, newest first](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=whisky&store=kwm&newSince=2026-12-15&sort=-firstSeenAt)
+- [Recent whisky price drops](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=whisky&priceDropSince=2026-12-15&sort=price)
+- [Rum back in stock in Vancouver](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=rum&city=vancouver&restockedSince=2026-12-15)
+- [Whisky that just sold out, rarest first](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products?type=whisky&stock=out&soldOutSince=2026-12-15&sort=-rarity)
+- [One bottle](https://spirit-tracker-api.brennan-a53.workers.dev/v1/products/156528?type=whisky)
+- [All stores, with their ids](https://spirit-tracker-api.brennan-a53.workers.dev/v1/stores)
+- Whole files: [file list](https://spirit.codexwilkes.com/data/api/v1/index.json), [all in-stock gin](https://spirit.codexwilkes.com/data/api/v1/gin.json)
+
+Sorting by price puts miniatures first. `&minSizeMl=500&unknownSize=include` drops listings that state a smaller size
+and keeps those that state none. For the next page, add `&offset=25`.
 
 ## Search
 
