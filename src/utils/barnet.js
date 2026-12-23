@@ -1,5 +1,6 @@
 "use strict";
 
+const { setTimeout: sleep } = require("timers/promises");
 const { cleanText } = require("./html");
 const { normalizeSkuKey } = require("./sku");
 const { normalizeAbsUrl } = require("./url");
@@ -105,4 +106,27 @@ function buildBarnetApiUrl(host, shopId, category, subCategory, page, sortBy = "
 	return u.toString();
 }
 
-module.exports = { barnetPickBestPrice, barnetIsNonProduct, barnetIsInStock, barnetNormalizeImgUrl, barnetItemToTracked, buildBarnetApiUrl };
+// Barnet's API intermittently answers a page with placeholder stock: every row `on_hand: 100` and
+// `available_for_sale: true`, sold-out rows included (Sherbrooke 753, 2026-12-22: 28 of 145 pages, a third of
+// those rows really at 0). The rows look valid, so they would read as restocks. Re-request the page; if it
+// stays that way throw an error marked `fillerPage`, which callers must let fail the category (an aborted
+// sweep that keeps going can drop up to 40% of the listings, see avoidMassRemoval).
+const FILLER_MIN_ROWS = 3;
+const FILLER_RETRY_DELAYS_MS = [1500, 4000, 10000];
+
+async function fetchBarnetPage(ctx, url, tag, opts) {
+	for (let attempt = 0; ; attempt++) {
+		const r = await ctx.http.fetchJsonWithRetry(url, tag, ctx.store.ua, opts);
+		const rows = Array.isArray(r?.json?.items) ? r.json.items : [];
+		if (rows.length < FILLER_MIN_ROWS || !rows.every((p) => Number(p.on_hand) === 100)) return r;
+		if (attempt === FILLER_RETRY_DELAYS_MS.length) {
+			const err = new Error(`Barnet placeholder stock: all ${rows.length} rows at on_hand 100 after ${attempt} re-requests (${tag})`);
+			err.fillerPage = true;
+			throw err;
+		}
+		ctx.logger.warn(`${ctx.catPrefixOut} | Barnet placeholder stock (all ${rows.length} rows at 100) on ${tag}; re-requesting.`);
+		await sleep(FILLER_RETRY_DELAYS_MS[attempt]);
+	}
+}
+
+module.exports = { fetchBarnetPage, barnetPickBestPrice, barnetIsNonProduct, barnetIsInStock, barnetNormalizeImgUrl, barnetItemToTracked, buildBarnetApiUrl };

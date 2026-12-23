@@ -2,7 +2,7 @@
 
 const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr, pctStr } = require("../utils/format");
-const { barnetItemToTracked, buildBarnetApiUrl } = require("../utils/barnet");
+const { barnetItemToTracked, buildBarnetApiUrl, fetchBarnetPage } = require("../utils/barnet");
 
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
@@ -17,7 +17,7 @@ async function fetchVintagePage(ctx, page) {
 		page,
 		"desc",
 	);
-	return await ctx.http.fetchJsonWithRetry(url, `vintage:api:${ctx.cat.key}:p${page}`, ctx.store.ua, {
+	return await fetchBarnetPage(ctx, url, `vintage:api:${ctx.cat.key}:p${page}`, {
 		method: "GET",
 		headers: {
 			Accept: "*/*",
