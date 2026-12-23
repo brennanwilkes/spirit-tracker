@@ -4,7 +4,7 @@ Settled by the owner on 2026-12-22 after eleven mockup rounds. **Stages 1-4 buil
 after launch).
 
 **Design reference:** [`stats-rework-mockup-11.html`](stats-rework-mockup-11.html), one responsive page on real data to 21 Dec 2026. Where
-this text and the mockup disagree on looks, the mockup wins. Earlier mockups and `stats-index-workshop.html` are superseded.
+this text and the mockup disagree, the mockup wins, except for the changes after launch day's build: no store picker, no rare landing calendar, more Rare lines, smoothed lines. Earlier mockups and `stats-index-workshop.html` are superseded.
 
 ## Summary
 
@@ -35,9 +35,9 @@ this text and the mockup disagree on looks, the mockup wins. Earlier mockups and
 | **BC vs AB** | Bars: how much cheaper the same bottles are in Alberta. Brighter = more of the bottles agree | Indexes; Brands (these go both ways) |
 | **Cost** | One row per index: BC prices above the line, Alberta below, typical price marked and labelled, small price notches | None |
 | **Brands** | Tile map: size and % = share of shelf spots, colour = typical price against the group's own middle | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
-| **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index; add or remove highlighted stores |
+| **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
-| **Rare** | Switch: share still on the shelf 0-90 days after arriving, or a calendar of when rare bottles land | Scotch, Bourbon, Bottlers |
+| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 8 names plus "All others" | Scotch, Bourbon, World, Bottlers |
 
 Series shown:
 
@@ -45,11 +45,11 @@ Series shown:
   Highland Park, Arran, Compass Box. **Rum:** Appleton, El Dorado, Worthy Park, Bira.
 - **BC vs AB brands:** those 16 plus Old Pulteney, Glen Scotia, Kavalan and Craigellachie. Craigellachie has 2 matched bottles, so no bar until it
   has 3. Kilkerran was wanted, but no Kilkerran bottle was sold in both provinces in the past year.
-- **Sell-out, Scotch:** Springbank, Kilkerran, Longrow, Laphroaig Cairdeas, Octomore. **Bourbon:** Elijah Craig Barrel Proof, E.H. Taylor, Blanton's,
-  Weller, Larceny Barrel Proof. **Bottlers:** SMWS, Signatory, Cadenhead, Gordon & MacPhail, Adelphi. Each tab adds a grey "All others" line (all
-  whisky that is not indie).
-- **Default highlighted stores:** the site's `FAVOURITE_STORE_IDS`, plus BSW, Craft Cellars, Co-op World of Whisky, Liberty, Sierra Springs, Vintage
-  Spirits, ARC Liquor and Whisky Drop. A user's own favourites replace them when they have any.
+- **Sell-out:** the names in `SELL_OUT` (`src/utils/stats_index.js`), most wanted first. The first 8 with enough arrivals are drawn, so Michter's 10,
+  Traigh Bhan or Hakushu appear by themselves once they have 15. "All others" is all whisky that is not indie.
+- **Lines on Prices and Rare are lightly smoothed when drawn** (`charts.js`); both ends stay exact, so printed figures are the real ones.
+- **Named stores on the scatter (fixed, no picker):** the site's `FAVOURITE_STORE_IDS`, plus BSW, Craft Cellars, Co-op World of Whisky, Liberty, Sierra Springs, Vintage
+  Spirits, ARC Liquor and Whisky Drop.
 
 Tried and rejected, do not bring back: headline findings, an overview tab, bottom tables, province / spirit toggles, dropdowns for picking a line,
 index contents, single-bottle charts (they belong on the item page), store price rankings, side-by-side store grids, new-and-gone bars, numbers in
@@ -102,9 +102,7 @@ Each rule fixes an error found while testing.
    This moved "All others" from 65% to 58% left after 90 days, and Booker's from 59% to 73%.
 10. **Sell-out curves** count each arrival at each store, including restocks, at least 14 days after that store was first tracked. Bottles still on the shelf are
     handled as unfinished, not as survivors. A name needs 15+ arrivals at 5+ stores.
-11. **Rare calendar:** names with 8+ arrivals, 55% or less left after 30 days, and 3+ weeks to draw. Today: Springbank, Kilkerran, Michter's 10, E.H. Taylor, Eagle
-    Rare, Weller, Elijah Craig Barrel Proof, Traigh Bhan. Blanton's just misses (58%). Uses the 16 stores tracked since February until more
-    stores have a year behind them.
+11. (Rare landing calendar: removed 2026-12-22.)
 12. **Site-wide rules still apply:** hidden listings, collision splits, canonical SKUs, changes of 2 days or less ignored, no data is `null` and never zero.
 
 **How far to trust the lines** (13 Apr to 21 Dec 2026, so eight months, not a year):
@@ -144,7 +142,7 @@ maps, each including loading the history. More stores and years will slow it, bu
 | Brand maps | 12 KB |
 | Index lines, price curves, gaps | 10 KB |
 | Brand lines and gaps | 8 KB |
-| Everything else (sales, rare, sell-out, dates) | 10 KB |
+| Everything else (sales, sell-out, dates) | 10 KB |
 
 Only the weekly lines grow with time, by roughly 15 KB raw a year. Loading is one request, and switching tabs needs no more.
 

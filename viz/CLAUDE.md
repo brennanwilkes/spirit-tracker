@@ -50,7 +50,7 @@ rate-limited GitHub API) to support historical price lookups at specific commits
 
 **`#/stats`** makes one request, `data/stats.json` (root `CLAUDE.md` §"`#/stats`"). `stats_page.js` holds the tabs, choices and
 URL state; `stats_page/charts.js` draws each chart as an SVG string at the real pixel width; `calendar.js` + `year.js` draw and
-fold the Sales / Rare calendars. No Chart.js. Rules: phone first, nothing important behind hover or a tap, BC blue / Alberta
+fold the Sales calendar. No Chart.js. Rules: phone first, nothing important behind hover or a tap, BC blue / Alberta
 orange, ages always with "yr" or "year", no en/em dashes.
 
 ### 2. Cloudflare Workers backend (`app/cloud.js`)

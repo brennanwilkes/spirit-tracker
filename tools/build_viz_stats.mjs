@@ -17,7 +17,7 @@ import { smwsDistilleryName } from "../viz/app/smws.js";
 import { loadHistory, median, mean } from "./lib/stats_history.mjs";
 
 const require = createRequire(import.meta.url);
-const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, RARE } = require("../src/utils/stats_index");
+const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, SELL_LINES } = require("../src/utils/stats_index");
 const { SCOTCH_BRANDS } = require("../src/utils/brands");
 const { share, BOTTLERS } = require("../src/utils/stats_classify");
 
@@ -240,43 +240,26 @@ export function shelfCurve(stays, n) {
 	return out;
 }
 
+/** Under this a sell-out curve is noise. */
+export const enoughStays = (v) => v.length >= 15 && new Set(v.map((x) => x.store)).size >= 5;
+
 const nameMatch = (re, wantIndie) => (it) => !it.odd && (wantIndie || !it.indie) && share(it.names, re) >= 0.5;
 
 function sellOut(items, ctx) {
 	const stays = (f) => arrivals(items.filter(f), ctx.days, ctx.firstDay, ctx.down);
 	const others = stays((it) => it.kind === "whisky" && !it.indie && !it.odd);
 	const out = {};
+	const waiting = [];
 	for (const [tab, names] of Object.entries(SELL_OUT)) {
 		out[tab] = [];
 		for (const { label, match } of names) {
 			const v = stays(nameMatch(match, tab === "Bottlers"));
-			if (v.length < 15 || new Set(v.map((x) => x.store)).size < 5) {
-				ctx.warn(`sell-out: ${label} has too few arrivals (${v.length}) and is left out`);
-				continue;
-			}
-			out[tab].push({ label, left: shelfCurve(v, 90), n: v.length });
+			if (!enoughStays(v)) waiting.push(`${label} ${v.length}`);
+			else if (out[tab].length < SELL_LINES) out[tab].push({ label, left: shelfCurve(v, 90), n: v.length });
 		}
 		out[tab].push({ label: "All others", left: shelfCurve(others, 90), n: others.length });
 	}
-	return out;
-}
-
-/** Weeks a rare bottle landed, at the stores watched long enough to tell a rare landing from a new store. */
-function rareLandings(items, ctx) {
-	const long = new Set(Object.keys(ctx.firstDay).filter((s) => ctx.firstDay[s] <= FOUNDER_DAY || ctx.firstDay[s] <= ctx.days - 365));
-	const out = [];
-	for (const { label, match } of RARE) {
-		const v = arrivals(items.filter(nameMatch(match, false)), ctx.days, ctx.firstDay, ctx.down);
-		if (v.length < 8 || shelfCurve(v, 30)[6] > 55) continue;
-		const weeks = new Map();
-		for (const x of v) {
-			if (!long.has(x.store) || x.days > 30) continue;
-			const w = Math.floor(x.start / 7);
-			if (!weeks.has(w)) weeks.set(w, { day: x.start, stores: new Set() });
-			weeks.get(w).stores.add(x.store);
-		}
-		if (weeks.size >= 3) out.push({ label, weeks: [...weeks.values()].map((w) => [ctx.dates[w.day], [...w.stores]]) });
-	}
+	console.log(`sell-out names without enough arrivals yet: ${waiting.join(", ") || "none"}`);
 	return out;
 }
 
@@ -430,7 +413,7 @@ export function buildStats({ items, days, dates, firstDay, canon, warn }) {
 	const line = (m) => priceLine(m, points, firstDay);
 	const indexes = resolveIndexes(items, canon);
 	const brandItems = (b) => items.filter((it) => it.brand === b && !it.indie && !it.odd && it.live.length >= 2);
-	const ctx = { days, dates, firstDay, warn, down: outages(items, days, firstDay) };
+	const ctx = { days, firstDay, down: outages(items, days, firstDay) };
 
 	const levels = storeLevels(items, indexes);
 	const liveStores = Object.keys(levels);
@@ -457,7 +440,6 @@ export function buildStats({ items, days, dates, firstDay, canon, warn }) {
 			stores: Object.fromEntries(Object.entries(levels).map(([s, v]) => [s, { ...v, since: dates[firstDay[s]] }])),
 			sales,
 			pending,
-			rare: rareLandings(items, ctx),
 			sell: sellOut(items, ctx),
 			maps,
 		},

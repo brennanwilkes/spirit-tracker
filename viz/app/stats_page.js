@@ -6,8 +6,7 @@
 
 import { esc } from "./dom.js";
 import { fetchJson } from "./api.js";
-import { getAuthStatus, getMyStores } from "./cloud.js";
-import { STORES, storeById, FAVOURITE_STORE_IDS } from "./stores.js";
+import { storeById, FAVOURITE_STORE_IDS } from "./stores.js";
 import { goBack, peekBack } from "./nav.js";
 import { MONTHS, num, lineChart, percentTick, percentEnd, provinceBars, costCurves, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
@@ -24,7 +23,8 @@ const SHORT = { a10: "10 yr", a12: "12 yr", a15: "15/16 yr", a18: "18 yr", a21: 
 const MAPS = ["whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs", "ib", "smws"];
 const COST_ROWS = ["gin", "rum", "nas", "a10", "a12", "cs", "a15", "a18", "a21"];
 const STORE_TYPES = ["all", "whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs"];
-const DEFAULT_STORES = [...FAVOURITE_STORE_IDS, "bsw", "craftcellars", "coop", "liberty", "sierrasprings", "vintage", "arc", "whiskydrop"];
+// the stores named on the scatter; the rest are dots
+const NAMED_STORES = new Set([...FAVOURITE_STORE_IDS, "bsw", "craftcellars", "coop", "liberty", "sierrasprings", "vintage", "arc", "whiskydrop"]);
 
 // every choice and its allowed values, first = default
 const CHOICES = {
@@ -33,11 +33,10 @@ const CHOICES = {
 	by: ["index", "brand"],
 	map: ["a12", ...MAPS.filter((m) => m !== "a12")],
 	type: STORE_TYPES,
-	rare: ["sell", "land"],
-	sell: ["Scotch", "Bourbon", "Bottlers"],
+	sell: ["Scotch", "Bourbon", "World", "Bottlers"],
 };
 // which choices each tab puts in the URL
-const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["rare", "sell"] };
+const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["sell"] };
 
 let teardown = null;
 export function destroyStats() {
@@ -109,7 +108,6 @@ export async function renderStats($app) {
 	const series = (id) => index.get(id) ?? brand.get(id);
 	const label = (id) => index.get(id)?.label ?? id;
 	const short = (id) => SHORT[id] ?? label(id);
-	let picked = DEFAULT_STORES.filter((id) => D.stores[id] !== undefined);
 
 	const narrow = () => window.matchMedia("(max-width: 540px)").matches;
 	const width = () => $body.clientWidth - 26; // card padding and border
@@ -153,10 +151,8 @@ export async function renderStats($app) {
 			const fixed = !["all", "whisky", "gin", "rum"].includes(s.type);
 			const rows = Object.entries(D.stores)
 				.filter(([, v]) => v.type[s.type] !== undefined && v.type[s.type][1] !== null && v.type[s.type][0] >= (fixed ? 3 : 5))
-				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: picked.includes(id) }));
-			const others = STORES.filter((x) => D.stores[x.id] !== undefined && !picked.includes(x.id)).sort((a, b) => a.label.localeCompare(b.label));
-			const chips = `<div class="statsChips"><select id="statsAdd" aria-label="Highlight a store"><option value="">+ Add</option>${others.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join("")}</select>${picked.map((id) => `<button type="button" class="btn" data-drop="${esc(id)}" aria-label="Remove ${esc(storeById(id).label)}">${esc(storeById(id).label)}<span aria-hidden="true">×</span></button>`).join("")}</div>`;
-			return chips + card(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key(true) + storeScatter(width(), 640, rows));
+				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: NAMED_STORES.has(id) }));
+			return card(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key(true) + storeScatter(width(), 640, rows));
 		},
 		sales() {
 			// % off x share of the store: 12% off everything, or more, is full colour
@@ -171,16 +167,6 @@ export async function renderStats($app) {
 			return card(calendar(width(), { rows, asof: D.asof, ends: ["Small sale", "Big sale"], faint: 0.15 }));
 		},
 		rare() {
-			const which = picker("rare", [["sell", "How fast they sell"], ["land", "When they land"]]);
-			if (s.rare === "land") {
-				const rows = D.rare.map((r) => ({
-					label: r.label,
-					pending: [],
-					first: "2026-02-24",
-					events: r.weeks.map(([d, stores]) => ({ from: d, to: d, strength: [0.4, 0.7, 1][Math.min(3, stores.length) - 1], tip: `${span(d, d)}<br>${stores.map((id) => esc(storeById(id).label)).join(", ")}` })),
-				}));
-				return which + card(calendar(width(), { rows, asof: D.asof, ends: ["One store", "Three or more"], faint: 0.4 }));
-			}
 			const rows = D.sell[s.sell];
 			const low = Math.min(...rows.flatMap((r) => r.left));
 			const chart = lineChart(width(), narrow() ? 400 : 420, {
@@ -191,7 +177,7 @@ export async function renderStats($app) {
 				tickFormat: (t) => `${t}%`,
 				range: [Math.max(0, Math.floor((low - 3) / 10) * 10), 100],
 			});
-			return which + card(picker("sell", CHOICES.sell.map((x) => [x, x])) + chart);
+			return card(picker("sell", Object.keys(D.sell).map((x) => [x, x])) + chart);
 		},
 	};
 
@@ -218,12 +204,6 @@ export async function renderStats($app) {
 			draw();
 			return;
 		}
-		const $drop = e.target.closest("[data-drop]");
-		if ($drop !== null) {
-			if (picked.length > 1) picked = picked.filter((id) => id !== $drop.dataset.drop);
-			draw();
-			return;
-		}
 		let $hit = e.target.closest("[data-tip]");
 		const $scatter = e.target.closest(".statsScatter");
 		if ($hit === null && $scatter !== null) {
@@ -241,11 +221,6 @@ export async function renderStats($app) {
 		if ($hit !== null) showTip(e, $hit.dataset.tip);
 		else hideTip();
 	});
-	$page.addEventListener("change", (e) => {
-		if (e.target.id !== "statsAdd" || e.target.value === "") return;
-		picked = [...picked, e.target.value];
-		draw();
-	});
 	window.addEventListener("scroll", hideTip, { passive: true, signal });
 	let drawnAt = window.innerWidth;
 	window.addEventListener("resize", () => {
@@ -255,15 +230,4 @@ export async function renderStats($app) {
 	}, { signal });
 
 	draw();
-
-	const auth = getAuthStatus();
-	if (!auth.ok) return;
-	try {
-		const mine = (await getMyStores()).filter((id) => D.stores[id] !== undefined);
-		if (signal.aborted || mine.length === 0) return;
-		picked = mine;
-		if (s.tab === "stores") draw();
-	} catch (e) {
-		console.warn("stats: could not load My Stores, showing the default ones", e);
-	}
 }

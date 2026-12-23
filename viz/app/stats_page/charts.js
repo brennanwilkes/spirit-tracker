@@ -32,6 +32,32 @@ function ticks(lo, hi, most = 5) {
 	return out;
 }
 
+/** Light 1-2-1 average, twice. Both ends stay exact, so the printed figure is always the real one. */
+function smooth(values) {
+	let v = values;
+	for (let pass = 0; pass < 2; pass++) v = v.map((q, i) => (i === 0 || i === v.length - 1 ? q : (v[i - 1] + 2 * q + v[i + 1]) / 4));
+	return v;
+}
+
+/** SVG path through the points as a curve that never overshoots them (monotone cubic). */
+function curvePath(pts) {
+	const slope = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / (p[0] - pts[i][0]));
+	const tangent = pts.map((_, i) => {
+		if (i === 0) return slope[0];
+		if (i === pts.length - 1) return slope[i - 1];
+		const [a, b] = [slope[i - 1], slope[i]];
+		return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+	});
+	let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+	for (let i = 1; i < pts.length; i++) {
+		const [x0, y0] = pts[i - 1];
+		const [x1, y1] = pts[i];
+		const third = (x1 - x0) / 3;
+		d += `C${(x0 + third).toFixed(1)} ${(y0 + third * tangent[i - 1]).toFixed(1)} ${(x1 - third).toFixed(1)} ${(y1 - third * tangent[i]).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+	}
+	return d;
+}
+
 /** series: [{ label, color, values }], xs: position of each value from 0 to 1, xTicks: [[position, text]]. */
 export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null }) {
 	const last = xs.length - 1;
@@ -69,7 +95,7 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		floor = ends[i].at - 16;
 	}
 	for (const s of series) {
-		const d = s.values.map((v, i) => `${i ? "L" : "M"}${x(xs[i]).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+		const d = curvePath(smooth(s.values).map((v, i) => [x(xs[i]), y(v)]));
 		g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
 	}
 	for (const { s, at } of ends) {

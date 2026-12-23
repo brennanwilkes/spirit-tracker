@@ -508,21 +508,51 @@ const GAP_BRANDS = [...PRICE_BRANDS, "Old Pulteney", "Glen Scotia", "Kavalan", "
 
 const byName = (rows) => rows.map(([label, match]) => ({ label, match }));
 
-/** Sell-out curves, by tab. A name needs 15+ arrivals at 5+ stores. */
+/**
+ * Sell-out curves, by tab, most wanted first. The build draws the first SELL_LINES names that have enough arrivals, so a name listed
+ * early appears by itself once it does. Matched on names: a new release joins its line without an edit.
+ */
+const SELL_LINES = 8;
 const SELL_OUT = {
 	Scotch: byName([
 		["Springbank", /springbank/i],
 		["Kilkerran", /kilkerran/i],
+		["Hazelburn", /hazelburn/i],
 		["Longrow", /longrow/i],
+		["Traigh Bhan", /traigh bhan/i],
 		["Cairdeas", /cairdeas/i],
 		["Octomore", /octomore/i],
+		["Macallan 18", /macallan.*\b18\b/i],
+		["Benromach casks", /benromach.*(cask|vintage|contrasts|20\d\d)/i],
+		["Kilchoman casks", /kilchoman.*(loch gorm|100% islay|single cask|cask strength|sauternes|port|madeira|fino|px|casado)/i],
+		["Ardnamurchan", /ardnamurchan/i],
 	]),
 	Bourbon: byName([
 		["Elijah Craig BP", /elijah craig.*barrel/i],
 		["E.H. Taylor", /e\.? ?h\.? ?taylor/i],
 		["Blanton's", /blanton/i],
 		["Weller", /weller/i],
+		["Eagle Rare", /eagle rare/i],
+		["Michter's 10", /michter.*\b10/i],
+		["Michter's Toasted", /michter.*toasted/i],
+		["Stagg", /\bstagg\b/i],
+		["Van Winkle", /van winkle/i],
+		["Blood Oath", /blood oath/i],
 		["Larceny BP", /larceny.*barrel proof/i],
+		["Old Forester 1910+", /old forester.*(1910|1920|1924)/i],
+		["Booker's", /booker/i],
+	]),
+	World: byName([
+		["Chichibu", /chichibu/i],
+		["Ichiro's Malt", /^(?!.*chichibu).*ichiro/i],
+		["Yamazaki", /^(?!.*legent).*yamazaki/i],
+		["Hakushu", /hakushu/i],
+		["Hibiki", /hibiki/i],
+		["Miyagikyo", /miyagikyo/i],
+		["Yoichi", /yoichi/i],
+		["Midleton", /midleton/i],
+		["Redbreast", /redbreast/i],
+		["Kavalan", /kavalan/i],
 	]),
 	Bottlers: byName([
 		["SMWS", /smws|scotch malt whisky society/i],
@@ -530,26 +560,12 @@ const SELL_OUT = {
 		["Cadenhead", /cadenhead/i],
 		["G&MacPhail", /gordon (&|and) macphail|\bg&m\b/i],
 		["Adelphi", /adelphi/i],
+		["North Star", /north star/i],
+		["Decadent Drinks", /decadent dr(inks|ams)|equinox (&|and) solstice|whisky ?sponge/i],
+		["Cooper's Choice", /cooper'?s choice/i],
+		["Carn Mor", /carn mor/i],
+		["Single Cask Nation", /single cask nation/i],
 	]),
 };
 
-/** Candidates for the rare calendar; only those that do sell out fast are drawn (rule 11 of the plan). */
-const RARE = byName([
-	["Springbank", /springbank/i],
-	["Hazelburn", /hazelburn/i],
-	["Longrow 100 Proof", /longrow.*100 ?proof/i],
-	["Kilkerran", /kilkerran/i],
-	["Michter's 10", /michter.*\b10/i],
-	["Michter's Toasted", /michter.*toasted/i],
-	["E.H. Taylor", /e\.? ?h\.? ?taylor/i],
-	["Eagle Rare", /eagle rare/i],
-	["Weller", /weller/i],
-	["Blanton's", /blanton/i],
-	["Elijah Craig BP", /elijah craig.*barrel/i],
-	["Old Forester 1924", /old forester.*1924/i],
-	["Jack Daniel's 10+", /jack daniel.*\b1[024]\b ?-?y/i],
-	["Blood Oath", /blood oath/i],
-	["Traigh Bhan", /traigh bhan/i],
-]);
-
-module.exports = { INDEXES, NOT_IN_INDEX, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, RARE };
+module.exports = { INDEXES, NOT_IN_INDEX, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, SELL_LINES };

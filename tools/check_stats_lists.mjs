@@ -11,9 +11,10 @@
 import path from "node:path";
 import { createRequire } from "node:module";
 import { loadHistory } from "./lib/stats_history.mjs";
+import { outages, arrivals, shelfCurve, enoughStays } from "./build_viz_stats.mjs";
 
 const require = createRequire(import.meta.url);
-const { INDEXES, NOT_IN_INDEX } = require("../src/utils/stats_index");
+const { INDEXES, NOT_IN_INDEX, SELL_OUT } = require("../src/utils/stats_index");
 const { BRANDS } = require("../src/utils/brands");
 
 const PATTERNS = {
@@ -224,7 +225,7 @@ const PATTERNS = {
 const i = process.argv.indexOf("--root");
 const root = path.resolve(i < 0 ? process.cwd() : process.argv[i + 1]);
 const n = process.argv.indexOf("--now");
-const { items, days, canon } = loadHistory({ root, now: n < 0 ? Date.now() : Date.parse(process.argv[n + 1]), warn: console.error });
+const { items, days, canon, firstDay } = loadHistory({ root, now: n < 0 ? Date.now() : Date.parse(process.argv[n + 1]), warn: console.error });
 for (const it of items) it.stores = [...it.st.values()].filter((a) => a[days - 1] > 0).length;
 const shortest = (it) => [...it.names].sort((a, b) => Number(a === a.toUpperCase()) - Number(b === b.toUpperCase()) || a.length - b.length).find((x) => x.length > 10) ?? it.names[0];
 
@@ -287,3 +288,14 @@ for (const kind of ["whisky", "gin", "rum"]) {
 }
 const used = new Set(items.map((it) => it.brand));
 console.log("brands matching nothing:", BRANDS.map((b) => b[0]).filter((b) => !used.has(b)).join(", ") || "none");
+
+const down = outages(items, days, firstDay);
+const onRare = Object.values(SELL_OUT).flat();
+const fast = [...used]
+	.filter((b) => b !== null && !onRare.some((x) => x.match.test(b)))
+	.map((b) => [b, arrivals(items.filter((it) => it.brand === b && it.kind === "whisky" && !it.odd && !it.indie), days, firstDay, down)])
+	.filter(([, v]) => enoughStays(v))
+	.map(([b, v]) => [b, shelfCurve(v, 90).at(-1), v.length])
+	.filter(([, left]) => left <= 40)
+	.sort((a, b) => a[1] - b[1]);
+console.log(`sells out fast, no line on the Rare tab (% left after 90 days, arrivals): ${fast.map(([b, left, n]) => `${b} ${Math.round(left)}% of ${n}`).join(", ") || "none"}`);

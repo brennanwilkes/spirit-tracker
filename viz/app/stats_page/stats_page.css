@@ -9,6 +9,8 @@
   --line-3: #d28e05;
   --line-4: #e24d8b;
   --line-5: #0aac23;
+  --line-6: #9a6cf0;
+  --line-7: #c94a3a;
   --map-low: #08745d;
   --map-mid: #46525f;
   --map-high: #b8403a;
@@ -26,6 +28,8 @@
     --line-3: #f2a600;
     --line-4: #ee7fac;
     --line-5: #008a17;
+    --line-6: #7a55d8;
+    --line-7: #c93a32;
     --map-low: #0a7d64;
     --map-mid: #6b7889;
     --map-high: #c0413a;
@@ -41,6 +45,8 @@
   --line-3: #f2a600;
   --line-4: #ee7fac;
   --line-5: #008a17;
+  --line-6: #7a55d8;
+  --line-7: #c93a32;
   --map-low: #0a7d64;
   --map-mid: #6b7889;
   --map-high: #c0413a;
@@ -112,20 +118,6 @@
 .statsRamp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
 .statsRamp i { flex: 0 0 90px; height: 8px; border-radius: 4px; }
 .statsRamp .end { margin-left: auto; }
-
-.statsChips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.statsChips::-webkit-scrollbar { display: none; }
-.statsChips > * { flex: none; min-height: 42px; }
-.statsChips .btn span { margin-left: 8px; color: var(--muted); }
-.statsChips select {
-  width: 92px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  color: var(--text);
-  font-size: var(--text-lg); /* below 16px iOS zooms on focus */
-}
 
 .statsCal { position: relative; display: grid; gap: 2px; }
 .statsCal > span { aspect-ratio: 1; border-radius: 3px; background: var(--cell); }

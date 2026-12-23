@@ -1,6 +1,6 @@
 // viz/app/stats_page/year.js
 //
-// Folds every tracked year onto one January to December of 52 weekly slots, for the Sales and Rare calendars.
+// Folds every tracked year onto one January to December of 52 weekly slots, for the Sales calendar.
 // Pure functions; tested by tools/check_stats.mjs.
 
 export const DAY = 864e5;

@@ -1,6 +1,6 @@
 // viz/app/stats_page/calendar.js
 //
-// January to December heat calendar: one line per store or bottle, one square per week. Phones get it turned on its side.
+// January to December heat calendar: one line per store, one square per week. Phones get it turned on its side.
 
 import { esc } from "../dom.js";
 import { MONTHS, cut } from "./charts.js";
