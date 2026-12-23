@@ -161,10 +161,9 @@ without a brand. Built: 0-5% in the age maps, whisky 10%, rum 11%,
 indie 11%, gin 18%. What is left is a long tail too small to show on the map. `tools/check_stats_lists.mjs` checks the lists and brands; `tools/check_stats.mjs` tests the
 rules in §4.
 
-**Retiring the old pipeline (two clean weeks after launch).** Remove from `run_daily.sh`: the nine `build_common_listings.js` calls,
-`build_viz_stats_series.js`, and its Release restore and upload. Remove the matching `pages.yaml` step and the `common_listings` part of
-`build_viz_commits.js`. Keep `build_common_listings.js` as a hand-run tool, because `tools/rank_discrepency.js` reads its output. Past reports stay in git.
-This saves about 13 MB of repo growth a month at the pre-launch rate.
+**The old pipeline was removed 2026-12-23**, ahead of the planned two weeks, on the owner's word: the nine `common_listings` reports, their commit
+list, `build_viz_stats_series.js` and the Release `stats-series-latest`. `build_common_listings.js` stays as a hand-run tool, because
+`tools/rank_discrepency.js` reads its output. Past reports stay in git. They added 25 MiB to the repo in the 30 days before.
 
 ## 6. Build order
 
@@ -174,7 +173,7 @@ This saves about 13 MB of repo growth a month at the pre-launch rate.
 | 2. Data | `build_viz_stats.mjs`, monthly record | Figures match the mockup within rounding on the same data. Tests prove: doubling every new store's prices moves no line, a store first seen mid-sale moves no line, one store repricing cannot move whisky by more than its cap, a basis change is ignored, an outage is not a sell-out, the 8 calendar cases |
 | 3. Page | Replace `stats_page.js` and its folder. Plain SVG and CSS as in the mockup, no Chart.js. Tab and picker in the URL | Checked headless at 390, 820 and 1280 px in both themes, every tab and choice; no sideways scroll; missing file shows an error, no fallback |
 | 4. Launch | `run_daily.sh` and `pages.yaml`; re-enable the nav tab and search-page button | One real big run produces the file and the live page reads it |
-| 5. Clean-up | Retire the old pipeline; update both `CLAUDE.md` files and `stats-series-bundles.md` | Two weeks after stage 4 |
+| 5. Clean-up | Retire the old pipeline; update `CLAUDE.md` and `stats-series-bundles.md` | Done 2026-12-23 |
 
 It can start any time. In stage 4, the data file has to be on the Release before the page goes live, and page code only goes live after the next tracker run.
 

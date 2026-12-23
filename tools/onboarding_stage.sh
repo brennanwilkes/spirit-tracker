@@ -335,7 +335,7 @@ Tool flags differ, so a bare run silently reads .worktrees/data:
   node tools/validate_proposal_skus.js --root $STAGE --proposal <file>
   node tools/apply_audit_proposal.js --root $SRC_REAL --proposal <file>   # L4 only: the REAL worktree, dry-run first
 Never export GIT_DIR / GIT_WORK_TREE. Not staged (need real git history, run against the real worktree if ever
-needed): build_viz_commits, build_viz_recent, build_viz_stats_series, build_email_event_pack, diff_report,
+needed): build_viz_commits, build_viz_recent, build_email_event_pack, diff_report,
 build_viz_sku_cache --full-reindex.
 The data worktree is copied as it is on disk (uncommitted links/collisions/hidden edits included, untracked
 data/db files excluded). If it is behind CI (the cross-check WARN), the owner should \`git pull\` it and re-stage.

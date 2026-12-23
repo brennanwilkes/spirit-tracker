@@ -35,10 +35,8 @@ DATA_BRANCH="${DATA_BRANCH:-data}"
 WORKTREE_DIR="${DATA_WORKTREE_DIR:-$REPO_ROOT/.worktrees/data}"
 
 # Run mode: big (full catalog) vs small (subset). Set by cron_tracker.yaml from the plan step.
-# Defaults to big (a local run behaves like a full run). Common-listings reports are committed
-# ONLY on big runs — the stats/manifest consumers are day-granular and every UTC day has a big
-# run, so small-run commits are pure churn (~34 MiB/mo). Key on MODE, NOT on empty STORES: the
-# one-shot retry dispatch passes mode=big with a stores override.
+# Defaults to big (a local run behaves like a full run). Big runs also keep the monthly #/stats copy.
+# Key on MODE, NOT on empty STORES: the one-shot retry dispatch passes mode=big with a stores override.
 MODE="${MODE:-big}"
 
 NODE_BIN="${NODE_BIN:-}"
@@ -134,16 +132,6 @@ if [[ $rc -ne 0 ]]; then
   exit $rc
 fi
 
-# Build common listings reports FIRST (so commits manifest can see them)
-for group in all bc ab; do
-  for top in 50 250 1000; do
-    "$NODE_BIN" tools/build_common_listings.js \
-      --group "$group" \
-      --top "$top" \
-      --out "reports/common_listings_${group}_top${top}.json"
-  done
-done
-
 # Build viz artifacts on the data branch
 "$NODE_BIN" tools/build_viz_index.js
 "$NODE_BIN" tools/build_viz_commits.js
@@ -154,8 +142,7 @@ done
 # state against the LAST event in the on-disk cache, so a fresh CI worktree (which no longer
 # receives skus from a checkout) must FIRST restore the previous cache from the Release — otherwise
 # the incremental build sees an empty cache and treats the whole catalog as brand-new, collapsing
-# all history into a single "current state" event. The stats bundles below follow the same
-# restore-before-build pattern.
+# all history into a single "current state" event.
 #
 # If gh is missing, the Release has no asset yet (first run), or the download fails, restore is
 # skipped and we fall back to --full-reindex (rebuild every SKU from data/db/** git history, which
@@ -178,34 +165,6 @@ else
   "$NODE_BIN" tools/build_viz_sku_cache.js --full-reindex
 fi
 # build_viz_rarity.js runs AFTER auto_link_classify.mjs below, not here.
-
-# --- #/stats series bundles ---
-# Restore the PREVIOUS bundles from the Release first. They are Release assets, not committed, so
-# a fresh CI worktree has none — and without a prior copy the incremental resume can never engage
-# and every run full-rebuilds all 9 bundles from git history (~44s, and growing with history:
-# build_viz_commits.js keeps up to MAX_DAYS_PER_FILE=600 days). With them restored the build only
-# replays the days appended since the last run. Best-effort: a miss (first run, deleted release)
-# just means a full rebuild, which is exactly the old behaviour.
-if command -v gh >/dev/null 2>&1; then
-  mkdir -p "$WORKTREE_DIR/viz/data/stats"
-  if gh release download stats-series-latest --dir "$WORKTREE_DIR/viz/data/stats" \
-       --pattern '*.json' --clobber 2>/dev/null; then
-    echo "INFO: restored previous stats bundles for incremental build" >&2
-  else
-    echo "INFO: no previous stats bundles to restore (first run / release missing); full rebuild" >&2
-  fi
-fi
-# Collapses the whole common-listings history into one change-point bundle per (group, size), so
-# the stats page makes ONE request instead of re-fetching the report at all ~214 commits (~103 MB
-# of JSON parsed for top250, ~374 MB for top1000 — the entire reason that page took tens of
-# seconds). Needs the commits manifest, so it must run after build_viz_commits.js. Incremental:
-# only commits appended since the last build are re-read. Best-effort — the page falls back to the
-# per-commit walk if the bundles are missing, so a failure here must never abort the scrape.
-set +e
-"$NODE_BIN" tools/build_viz_stats_series.js
-stats_rc=$?
-set -e
-[[ $stats_rc -ne 0 ]] && echo "WARN: stats series build failed (rc=$stats_rc); #/stats will use the slow per-commit path" >&2
 
 # --- Re-encode SKU embeddings with the FIXED fine-tuned encoder (linker page) ---
 # Cheap per-scrape vector refresh so newly-scraped SKUs get embeddings WITHOUT retraining weights
@@ -277,23 +236,6 @@ if [[ -s "$WORKTREE_DIR/viz/data/sku_embeddings.json" && -s "$REPO_ROOT/tools/li
       console.log(`embeddings fresh: all ${want.length} encoder inputs have vectors`);
     }
   ' "$REPO_ROOT/tools/linker_ml/out/sku_texts.jsonl" "$WORKTREE_DIR/viz/data/sku_embeddings.json" || true
-fi
-
-# The #/stats bundles are NOT committed either. Measured: ~455 KB of pack growth per run even
-# after an aggressive repack (thousands of scattered change-point insertions delta badly) —
-# ~106 MB/month on top of the data branch's existing ~180 MB/month. Same fix as the embeddings:
-# a fixed Release tag, overwritten each scrape. The worktree copies stay for local dev and are
-# excluded from the commit below. Best-effort; never aborts the scrape.
-if command -v gh >/dev/null 2>&1 && compgen -G "$WORKTREE_DIR/viz/data/stats/*.json" >/dev/null; then
-  set +e
-  gh release create stats-series-latest --title "Latest #/stats series bundles" \
-    --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
-  gh release upload stats-series-latest "$WORKTREE_DIR"/viz/data/stats/*.json --clobber 2>/dev/null
-  st_rc=$?
-  set -e
-  [[ $st_rc -ne 0 ]] && echo "WARN: stats series Release upload failed (rc=$st_rc); #/stats will use the previous asset" >&2
-else
-  echo "INFO: skipping stats series Release upload (no gh CLI or no bundles)" >&2
 fi
 
 # viz/data/index.json is NOT committed either — it is the largest single source of data-branch
@@ -410,11 +352,8 @@ fi
 # (--ignore-unmatch is a no-op once it's untracked). The ':(exclude)' pathspec below then keeps
 # the (still-on-disk, for local consumers) worktree copy from being re-staged.
 git rm --cached --quiet --ignore-unmatch viz/data/sku_embeddings.json 2>/dev/null || true
-# Same treatment for the #/stats series bundles (Release assets, see the upload step above).
 # The data branch's .gitignore ignores the Release-only viz/data paths, so the staging command
 # below lists only the small committed viz artifacts instead of adding the whole viz/data dir.
-# This line makes it self-healing if a bundle ever did get committed. Idempotent.
-git rm -r --cached --quiet --ignore-unmatch viz/data/stats 2>/dev/null || true
 # Same treatment for viz/data/index.json (Release asset on index-latest, see the upload step
 # above — the largest single source of data-branch growth at ~85 MiB/mo). Idempotent.
 git rm --cached --quiet --ignore-unmatch viz/data/index.json 2>/dev/null || true
@@ -423,23 +362,16 @@ git rm --cached --quiet --ignore-unmatch viz/data/index.json 2>/dev/null || true
 git rm --cached --quiet --ignore-unmatch viz/data/recent.json 2>/dev/null || true
 git rm -r --cached --quiet --ignore-unmatch viz/data/skus 2>/dev/null || true
 
-# Common listings reports are committed ONLY on big runs (see the MODE note at the top). Keep the
-# exclude pathspec conditional so small runs still stage the per-run .txt scrape report (used by
-# the commit body + observability) but not the common_listings_*.json files.
-GIT_ADD_EXCLUDES=()
-if [[ "$MODE" != "big" ]]; then
-  GIT_ADD_EXCLUDES+=(':(exclude)reports/common_listings_*.json')
-fi
+# The old #/stats inputs, retired 2026-12-23. Their history stays in git; a no-op once they are gone.
+git rm -f --quiet --ignore-unmatch 'reports/common_listings_*.json' viz/data/common_listings_commits.json
 
 # Stage only data/report/viz outputs. Release-only artifacts are intentionally ignored by the
 # data branch's .gitignore, so do not pass the whole viz/data directory to git add.
 git add -A \
   data/db \
   reports \
-  viz/data/common_listings_commits.json \
   viz/data/db_commits.json \
-  viz/data/rarity.json \
-  "${GIT_ADD_EXCLUDES[@]}"
+  viz/data/rarity.json
 # Monthly #/stats copies (absent until the first one is written).
 git add -A -- data/stats_history 2>/dev/null || true
 # Auto-generated SKU links (written by the tracker when pickBetterSku upgrades a record's SKU).

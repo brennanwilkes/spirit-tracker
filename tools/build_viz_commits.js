@@ -7,19 +7,6 @@ const { runGit } = require("./lib/git");
 const { listDbFiles } = require("./lib/db");
 const { dateOnly } = require("./lib/sku");
 
-function listCommonListingReportFiles(reportsDir) {
-	try {
-		return fs
-			.readdirSync(reportsDir, { withFileTypes: true })
-			.filter((e) => e.isFile() && e.name.endsWith(".json"))
-			.map((e) => e.name)
-			.filter((name) => /^common_listings_.*_top\d+\.json$/i.test(name))
-			.map((name) => path.join(reportsDir, name));
-	} catch {
-		return [];
-	}
-}
-
 function buildCommitPayloadForFiles({ repoRoot, relFiles, maxRawPerFile, maxDaysPerFile }) {
 	const payload = {
 		generatedAt: new Date().toISOString(),
@@ -73,12 +60,10 @@ function buildCommitPayloadForFiles({ repoRoot, relFiles, maxRawPerFile, maxDays
 function main() {
 	const repoRoot = process.cwd();
 	const dbDir = path.join(repoRoot, "data", "db");
-	const reportsDir = path.join(repoRoot, "reports");
 	const outDir = path.join(repoRoot, "viz", "data");
 
 	fs.mkdirSync(outDir, { recursive: true });
 
-	// ---- Existing output (UNCHANGED): db_commits.json ----
 	const outFileDb = path.join(outDir, "db_commits.json");
 
 	const dbFiles = listDbFiles(dbDir).map((abs) => path.posix.join("data/db", path.basename(abs)));
@@ -100,22 +85,6 @@ function main() {
 
 	fs.writeFileSync(outFileDb, JSON.stringify(payloadDb, null, 2) + "\n", "utf8");
 	process.stdout.write(`Wrote ${outFileDb} (${Object.keys(payloadDb.files).length} files)\n`);
-
-	// ---- New output: common listings report commits ----
-	const outFileCommon = path.join(outDir, "common_listings_commits.json");
-
-	const reportFilesAbs = listCommonListingReportFiles(reportsDir);
-	const reportFilesRel = reportFilesAbs.map((abs) => path.posix.join("reports", path.basename(abs)));
-
-	const payloadCommon = buildCommitPayloadForFiles({
-		repoRoot,
-		relFiles: reportFilesRel,
-		maxRawPerFile: MAX_RAW_PER_FILE,
-		maxDaysPerFile: MAX_DAYS_PER_FILE,
-	});
-
-	fs.writeFileSync(outFileCommon, JSON.stringify(payloadCommon, null, 2) + "\n", "utf8");
-	process.stdout.write(`Wrote ${outFileCommon} (${Object.keys(payloadCommon.files).length} files)\n`);
 }
 
 main();
