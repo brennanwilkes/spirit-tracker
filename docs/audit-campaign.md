@@ -54,6 +54,8 @@ gh release view embeddings-latest --json assets --jq '.assets[] | "\(.name) \(.u
 curl -sfL -o $W/index.json https://github.com/brennanwilkes/spirit-tracker/releases/download/index-latest/index.json
 curl -sfL -o $W/sku_embeddings.json https://github.com/brennanwilkes/spirit-tracker/releases/download/embeddings-latest/sku_embeddings.json
 curl -sfL https://github.com/brennanwilkes/spirit-tracker/releases/download/skus-latest/skus.tar.gz | tar xz -C $W
+curl -sfL -o $W/rarity.json https://github.com/brennanwilkes/spirit-tracker/releases/download/rarity-latest/rarity.json
+(cd .worktrees/data && node tools/build_viz_commits.js)
 rm -f audit/.cache/history_surface.json
 ```
 

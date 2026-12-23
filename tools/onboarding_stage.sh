@@ -96,7 +96,7 @@ rsync -a --delete --stats \
   --exclude-from="$UNTRACKED_LIST" \
   "$SRC_REAL/" "$STAGE/" | grep -E '^(Number of files|Total file size)' | sed 's/^/    /'
 [[ ! -e "$STAGE/.git" ]] || die "stage has a .git"
-for f in data/sku_links.json data/sku_collisions.json viz/data/gbt_model.json viz/data/db_commits.json; do
+for f in data/sku_links.json data/sku_collisions.json viz/data/gbt_model.json; do
   [[ -s "$STAGE/$f" ]] || die "stage is missing $f"
 done
 [[ "$(head -c1 "$STAGE/viz/data/gbt_model.json")" == "{" ]] || die "gbt_model.json is not JSON (LFS pointer?)"
@@ -194,6 +194,7 @@ done
 for p in tools/build_viz_index.js tools/build_viz_sku_cache.js tools/build_viz_rarity.js; do
   rsync -ac --itemize-changes "$REPO_ROOT/$p" "$STAGE/$p" | grep '^>f' | sed "s#^#    overlay from main: #" || true
 done
+GIT_DIR="$GITDIR" GIT_OPTIONAL_LOCKS=0 bash -c "cd '$STAGE' && node tools/build_viz_commits.js"
 if [[ "${FULL_HISTORY_INDEX:-0}" == "1" ]]; then
   log "index: full git-history first-seen walk, as production (~15 min)"
   GIT_DIR="$GITDIR" GIT_OPTIONAL_LOCKS=0 bash -c "cd '$STAGE' && node tools/build_viz_index.js"

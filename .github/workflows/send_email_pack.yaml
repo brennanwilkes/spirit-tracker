@@ -62,6 +62,18 @@ jobs:
             exit 1
           fi
 
+      # Rarity only styles the emails, so a failed download warns instead of dropping the alerts.
+      - name: Restore rarity scores (rarity-latest Release)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download rarity-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'rarity.json' --output viz/data/rarity.json --clobber \
+            || echo "::warning::no rarity-latest asset; this email pack has no rarity styling"
+
       - name: Build email pack (JSON)
         shell: bash
         run: |

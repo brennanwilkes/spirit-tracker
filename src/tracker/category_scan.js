@@ -7,7 +7,7 @@ const { kbStr, secStr, pageStr, pctStr } = require("../utils/format");
 const { normalizeBaseUrl, makePageUrlForCtx } = require("../utils/url");
 const { parallelMapStaggered } = require("../utils/async");
 
-const { ensureDir, dbFileForCategory, readDb, writeJsonAtomic, buildDbObject } = require("./db");
+const { ensureDir, dbFileForCategory, readDb, writeDbIfChanged, buildDbObject } = require("./db");
 const { mergeDiscoveredIntoDb, guardLargeCategoryOnly } = require("./merge");
 const { addCategoryResultToReport } = require("./report");
 
@@ -359,7 +359,7 @@ const { merged, newItems, updatedItems, removedItems, restoredItems, metaChanged
 		mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel: ctx.store.name });
 
 	const dbObj = buildDbObject(ctx, merged, report);
-	writeJsonAtomic(ctx.dbFile, dbObj);
+	writeDbIfChanged(ctx.dbFile, dbObj);
 
 	if (skuUpgrades && skuUpgrades.length && report?.skuUpgrades) {
 		const ts = dbObj.updatedAt;

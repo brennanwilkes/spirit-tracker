@@ -102,6 +102,17 @@ jobs:
             echo "WARN: skus-latest asset not found; item pages will render without price history charts" >&2
           fi
 
+      # Rarity scores (Release asset, not committed). Fails the deploy like index.json: the public API build needs them.
+      - name: Stage rarity.json into site artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download rarity-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'rarity.json' --output viz/data/rarity.json --clobber
+
       # Make sku_links.json + sku_links_auto.json available to the static site
       # without committing second copies. Both are pulled by viz/app/api.js.
       - name: Stage sku_links*.json into site artifact

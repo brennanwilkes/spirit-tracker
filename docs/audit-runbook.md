@@ -93,7 +93,7 @@ Yield: these passes produce mostly ignores (2026-10-16 recent-exclusive pass: 6 
 ## Pipeline (stages + apply + convergence)
 
 ```
-SETUP   restore index.json + sku_embeddings.json (Releases), confirm db_commits.json fresh
+SETUP   restore index.json + sku_embeddings.json (Releases), rebuild db_commits.json
    |
 STAGE 1  generate the rich "all the data" file            (scripts/audit_new_listings.js)
    |        every listing, fully scored, full features, clusters, funnels, triage
@@ -167,7 +167,11 @@ All commands run from the repo root unless noted.
   curl -sfL https://github.com/brennanwilkes/spirit-tracker/releases/download/skus-latest/skus.tar.gz \
     | tar xz -C .worktrees/data/viz/data
   ```
-- `gbt_model.json` + `db_commits.json` ARE committed on the data branch — nothing to fetch.
+- `gbt_model.json` IS committed on the data branch — nothing to fetch.
+- `rarity.json` is a Release asset (`rarity-latest`), needed for the `rar` tiers:
+  `gh release download rarity-latest --pattern rarity.json --dir .worktrees/data/viz/data --clobber`
+- `db_commits.json` is not committed. Rebuild it after every pull (~1 min):
+  `(cd .worktrees/data && node tools/build_viz_commits.js)`. `audit_search` throws if it is missing.
   `db_commits.json` drives the **delisted-history cache** (`audit/.cache/history_surface.json`,
   keyed to its `generatedAt`). If the worktree is stale, delete the cache so it rebuilds:
   `rm -f audit/.cache/history_surface.json`.

@@ -72,6 +72,9 @@ function lfsPointer(out) {
 
 async function recoverDelisted({ worktree, currentNormKeys, cacheFile }) {
 	const dbCommitsPath = path.join(worktree, "viz", "data", "db_commits.json");
+	if (!fs.existsSync(dbCommitsPath)) {
+		throw new Error(`${dbCommitsPath} is missing, so delisted skus cannot be searched: run \`node tools/build_viz_commits.js\` in ${worktree}`);
+	}
 	let generatedAt = "";
 	try {
 		const dbCommits = JSON.parse(fs.readFileSync(dbCommitsPath, "utf8"));

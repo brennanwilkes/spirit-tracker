@@ -65,6 +65,17 @@ function writeJsonAtomic(file, obj) {
 	fs.renameSync(tmp, file);
 }
 
+// Every push uploads a full copy of each touched file, so a scan that changed nothing must leave its file alone.
+// The time of the last scan is in db_last_scraped.json; `updatedAt` is the time of the last change.
+function writeDbIfChanged(file, obj) {
+	const withoutUpdatedAt = (txt) => txt.replace(/^  "updatedAt": .*\n/m, "");
+	if (fs.existsSync(file)) {
+		const next = JSON.stringify(obj, null, 2) + "\n";
+		if (withoutUpdatedAt(fs.readFileSync(file, "utf8")) === withoutUpdatedAt(next)) return;
+	}
+	writeJsonAtomic(file, obj);
+}
+
 function buildDbObject(ctx, merged, report) {
 	const storeLabel = ctx?.store?.name || ctx?.store?.host || "";
 	const guarded = report.massRemovalGuards.some((g) => g.dbFile === ctx.dbFile);
@@ -176,6 +187,7 @@ module.exports = {
 	dbFileForCategory,
 	readDb,
 	writeJsonAtomic,
+	writeDbIfChanged,
 	buildDbObject,
 	listDbFiles,
 	buildCheapestSkuIndexFromAllDbs,

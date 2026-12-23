@@ -40,13 +40,13 @@ fi
 cd "$WORKTREE_DIR"
 
 # Ensure viz artifacts exist (helpful if you haven't run daily yet)
-if [[ ! -f "viz/data/index.json" ]]; then
-  echo "viz/data/index.json missing; building..." >&2
-  "$NODE_BIN" tools/build_viz_index.js
-fi
 if [[ ! -f "viz/data/db_commits.json" ]]; then
   echo "viz/data/db_commits.json missing; building..." >&2
   "$NODE_BIN" tools/build_viz_commits.js
+fi
+if [[ ! -f "viz/data/index.json" ]]; then
+  echo "viz/data/index.json missing; building..." >&2
+  "$NODE_BIN" tools/build_viz_index.js
 fi
 if [[ ! -f "viz/data/recent.json" ]]; then
   echo "viz/data/recent.json missing; building..." >&2
@@ -64,6 +64,11 @@ if ! [[ -d "viz/data/skus" ]] && command -v gh >/dev/null 2>&1; then
     echo "WARN: could not restore skus cache from skus-latest; item charts will be missing until a run_daily.sh" >&2
   fi
   rm -f /tmp/spirit-tracker-skus.tar.gz
+fi
+
+if [[ ! -f "viz/data/rarity.json" ]]; then
+  echo "viz/data/rarity.json missing; building..." >&2
+  "$NODE_BIN" tools/build_viz_rarity.js
 fi
 
 exec "$NODE_BIN" viz/serve.js
