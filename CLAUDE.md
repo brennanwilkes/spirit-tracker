@@ -19,8 +19,8 @@ Remote branches `stviz/issue-*` are leftovers of the retired GitHub-issue link-e
 Full history (LFS removal, growth measurements, forecasts, limits, rollout check-lists): `docs/data-branch-growth-mitigation.md` (archive section at the end).
 
 - **No Git LFS** (removed 2026-06-11: LFS *bandwidth* blew the free budget). All workflow checkouts are `lfs: false`; `run_daily.sh` exports `GIT_LFS_SKIP_SMUDGE=1`. Locally `.git/lfs` holds ~2.5 GB orphaned objects (`git lfs prune` reclaims).
-- **The `data` branch is NOT squashable.** `data/db/*.json` holds only CURRENT state (`name`, `price`, `sku`, `url`, `img`, `removed`); the price history IS the git commit history of `data/db/**` (what `build_viz_sku_cache.js --full-reindex` walks). `reports/common_listings_*` history is also read at historical shas (stats-bundle rebuild input / `#/stats` fallback).
-- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`gh release upload --clobber`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `#/stats` bundles (`stats-series-latest`). `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
+- **The `data` branch is NOT squashable.** `data/db/*.json` holds only CURRENT state (`name`, `price`, `sku`, `url`, `img`, `removed`); the price history IS the git commit history of `data/db/**` (what `build_viz_sku_cache.js --full-reindex` walks). `reports/common_listings_*` history is only an input to the old stats bundles.
+- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`gh release upload --clobber`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `#/stats` data (`stats-latest`; old bundles `stats-series-latest`). `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
 - **Uploads MUST happen before the push in the same run**, or the deploy and email pack use stale assets. A `WARN: … Release upload failed` in run output means the next deploy is broken/stale.
 - `reports/common_listings_*.json` are committed only on big runs. Rollout verification steps: `docs/recent-skus-release-and-common-listings-gating.md`.
 - Size (2026-10-10): 682 MiB GitHub-reported, growing ~37 MiB/mo (≈ July 2027 to the 1 GB *recommendation*; ~Feb–Apr 2027 if the store count doubles). There is NO automated email at 1 GB and NO push block at 5 GB; hard limits are 100 MiB/file and 2 GB/push. Real cost of size is CI clone time (`fetch-depth: 0`). Reserve lever: one-time `git filter-repo` dropping derived-artifact history (~500 MiB back; must preserve `data/db/**`). Re-measure with `gh api repos/brennanwilkes/spirit-tracker --jq '.size/1024'`.
@@ -116,9 +116,14 @@ Before "fixing" apparent flip-flops, read that doc: three scraper root causes we
 - Tudor's `?variant=` flow mutates `it.url` in place; the `merge.js` `!discovered.has(hit.url)` guard relies on that.
 - NOT bugs: Liberty's mass drops (hides OOS products), Liquorama's toggles, Malts & Grains onboarding.
 
-## `#/stats` series bundles
+## `#/stats`
 
-**Unlinked since the 2026-12-20 launch:** the bottom-nav tab and the search-page button are greyed out (`bottom_nav.js` `disabled`, `STATS_DISABLED_TITLE` tooltip) until the page is reworked for 100+ stores; `#/stats` still works by direct address. `tools/build_viz_stats_series.js` collapses each `reports/common_listings_<group>_top<size>.json` history into one change-point bundle (`viz/data/stats/`, only the 9 `<all|bc|ab>_top<50|250|1000>` combos); `viz/app/stats_page.js::expandStatsBundle()` rebuilds the per-day report shape. Ships as Release asset `stats-series-latest` (page tries `./data/stats/<name>` first). Old per-commit walk `loadRawSeriesFromCommits` is the fallback. Run AFTER `build_viz_commits.js`. Absence must stay explicit (`null`), never forward-filled. A price ≤ 0 in a committed report means a blank scraped price (`Number("")` was 0 in `tools/lib/sku.js::priceToNumber` until 2026-12-18; all of High Point's prices in the 2026-11-23 19:48 run). History is not rewritten, so `stats_page.js` treats any price ≤ 0 as absent. Incremental resume keys off the longest common sha prefix. Detail + measurements: `docs/stats-series-bundles.md`.
+Seven tabs, one chart each, from one file: `viz/data/stats.json` (Release `stats-latest`), rebuilt from scratch on big runs by `tools/build_viz_stats.mjs` from the per-SKU history. Design, rules and measurements: `docs/stats-rework-plan.md`; look: `docs/stats-rework-mockup-11.html`. Built 2026-12-22.
+
+- **When an adapter's price basis changes (tax, member price, another price field), add a row to `RESTATE` or `STEP` in `tools/lib/stats_history.mjs`.** Older prices are restated onto today's basis; without it the change reads as a market move or a storewide sale. A safety net catches big ones with a WARN. The recent feed and alert emails have no such protection: the 2026-12-22 GST switch showed there as ~1,060 price drops.
+- Lists are hand-picked: `src/utils/stats_index.js` (indexes, price brands, rare names), `src/utils/brands.js`, name parsing in `stats_classify.js`. New bottles join by themselves where matching is by name or rule (Rare lines, brand maps, overall whisky, brand prices); the fixed indexes, new brands and new indie bottlers need a hand edit, about once a year. `tools/check_stats_lists.mjs` lists what is missing, incl. fast sellers with no Rare line; after a rule change run `tools/check_stats.mjs`.
+- `data/stats_history/YYYY-MM.json` on the data branch is the first big run's copy each month: never overwritten.
+- The old pipeline (`common_listings` reports, `build_viz_stats_series.js`, Release `stats-series-latest`, `docs/stats-series-bundles.md`) still runs but nothing on the site reads it. Retire it two clean weeks after launch (plan §5); `tools/rank_discrepency.js` still reads the reports.
 
 ## Datacenter-IP Blocking / VPN egress
 
@@ -143,7 +148,7 @@ Research closed 2026-10-10. Decision document: **`STORE_HUNT_HANDOFF.md`** (repo
 
 ## Search matching + brand aliases
 
-Search (`viz/app/sku.js` `normSearchText`/`tokenizeQuery`/`matchesAllTokens`) matches every token as a SUBSTRING of a group's `searchText` (sku, name, url, store label). A one-character token must be a whole word. Brand aliases (`viz/app/search_aliases.js`, G&M only so far) detect on RAW text; after any edit run `node tools/check_search_aliases.mjs`. The LINKER has its own curated alias list (`viz/app/linker_page/brand_aliases.js`, rebrands + bottler abbreviations; owner 2026-10-24: these may feed linking). Owner principle: prefer a broader match. `stats_page.js` has its own tokenizer. Detail + next bottlers: `docs/gm-search-aliasing.md`.
+Search (`viz/app/sku.js` `normSearchText`/`tokenizeQuery`/`matchesAllTokens`) matches every token as a SUBSTRING of a group's `searchText` (sku, name, url, store label). A one-character token must be a whole word. Brand aliases (`viz/app/search_aliases.js`, G&M only so far) detect on RAW text; after any edit run `node tools/check_search_aliases.mjs`. The LINKER has its own curated alias list (`viz/app/linker_page/brand_aliases.js`, rebrands + bottler abbreviations; owner 2026-10-24: these may feed linking). Owner principle: prefer a broader match. Detail + next bottlers: `docs/gm-search-aliasing.md`.
 
 ## Tech Stack
 
@@ -236,7 +241,9 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | `build_viz_recent.js` | Build `viz/data/recent.json` (Release asset) |
 | `build_viz_sku_cache.js` | Per-SKU price event files `viz/data/skus/{sku}.json`. Incremental; `--full-reindex` walks full git history. Run from `.worktrees/data/`. Ships as the `skus-latest` tarball |
 | `build_viz_rarity.js` | `viz/data/rarity.json` |
-| `build_viz_stats_series.js` | `#/stats` bundles; run AFTER `build_viz_commits.js`; `--force` rebuilds; Release asset |
+| `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); big runs, AFTER `auto_link_classify.mjs`; `--record` keeps the monthly copy |
+| `check_stats.mjs` / `check_stats_lists.mjs` | **Hand-run** tests of the stats rules / checks of the index and brand lists |
+| `build_viz_stats_series.js` | OLD `#/stats` bundles, unused by the site, to be retired |
 | `build_common_listings.js` | Top-N product lists by region (all/bc/ab) and size (50/250/1000) |
 | `build_email_event_pack.js` | Package email event bundles |
 | `build_public_api.mjs` | **Deploy-time** (`pages.yaml`): public data files + search lookups (§"Public API") |

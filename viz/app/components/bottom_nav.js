@@ -7,9 +7,6 @@ import { getAuthStatus } from "../cloud.js";
  * page re-renders never destroy it; call on every route() to refresh the
  * active tab and the auth-dependent shortlist target.
  */
-// #/stats is unlinked until its rework for 100+ stores (owner 2026-12-20); the route itself still works.
-export const STATS_DISABLED_TITLE = "Stats are being reworked for 100+ stores";
-
 export function renderBottomNav() {
 	const auth = getAuthStatus();
 	const shortlistHref = auth.ok
@@ -19,7 +16,7 @@ export function renderBottomNav() {
 	const tabs = [
 		{ key: "search", href: "#/", icon: "fa-magnifying-glass", label: "Search" },
 		{ key: "stores", href: "#/stores", icon: "fa-store", label: "Stores" },
-		{ key: "stats", href: "#/stats", icon: "fa-chart-line", label: "Stats", disabled: true },
+		{ key: "stats", href: "#/stats", icon: "fa-chart-line", label: "Stats" },
 		{ key: "shortlist", href: shortlistHref, icon: "fa-list-check", label: "Shortlist" },
 		{ key: "public", href: "#/shortlists", icon: "fa-people-group", label: "Lists", ariaLabel: "Public shortlists" },
 		{ key: "settings", href: "#/settings", icon: "fa-gear", label: "Settings" },
@@ -70,11 +67,7 @@ export function renderBottomNav() {
 	const active = activeTabKey(auth);
 	$nav.innerHTML = tabs
 		.map(
-			(t) => t.disabled ? `
-		<span class="bottomNavItem isDisabled" aria-disabled="true" title="${esc(STATS_DISABLED_TITLE)}">
-			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
-			<span>${esc(t.label)}</span>
-		</span>` : `
+			(t) => `
 		<a class="bottomNavItem${t.key === active ? " isActive" : ""}" href="${esc(t.href)}"${t.ariaLabel ? ` aria-label="${esc(t.ariaLabel)}"` : ""}${t.key === active ? ` aria-current="page"` : ""}>
 			<i class="fa-solid ${esc(t.icon)}" aria-hidden="true"></i>
 			<span>${esc(t.label)}</span>

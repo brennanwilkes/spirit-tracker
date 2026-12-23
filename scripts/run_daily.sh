@@ -380,6 +380,22 @@ set -e
 # fresh one-store group, and the email pack's byCanon lookup gave it a neutral or missing tier.
 "$NODE_BIN" tools/build_viz_rarity.js
 
+# #/stats data (docs/stats-rework-plan.md): one file, recomputed from the per-SKU history on big runs, so it must
+# follow the skus cache, index.json and this run's auto-links. Release asset like the others: MUST upload before the
+# push, never committed. The small monthly copy in data/stats_history/ is committed. Small runs keep the last asset.
+# Best-effort: on any failure the site keeps serving the previous file.
+if [[ "$MODE" == "big" ]] || ! gh release view stats-latest >/dev/null 2>&1; then
+  if "$NODE_BIN" tools/build_viz_stats.mjs --record; then
+    gh release upload stats-latest "$WORKTREE_DIR/viz/data/stats.json" --clobber 2>/dev/null \
+      || gh release create stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
+           --title "Latest #/stats data" \
+           --notes "Auto-uploaded by run_daily.sh on big runs. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+      || echo "WARN: stats Release upload failed; #/stats keeps the previous data" >&2
+  else
+    echo "WARN: stats build failed; #/stats keeps the previous data" >&2
+  fi
+fi
+
 # Drop sku_embeddings.json from version control — it now lives as a Release asset (uploaded
 # above), not in git. One-time on the first post-migration run; idempotent thereafter
 # (--ignore-unmatch is a no-op once it's untracked). The ':(exclude)' pathspec below then keeps
@@ -415,6 +431,8 @@ git add -A \
   viz/data/db_commits.json \
   viz/data/rarity.json \
   "${GIT_ADD_EXCLUDES[@]}"
+# Monthly #/stats copies (absent until the first one is written).
+git add -A -- data/stats_history 2>/dev/null || true
 # Auto-generated SKU links (written by the tracker when pickBetterSku upgrades a record's SKU).
 # May not exist on first run; -- pathspec avoids erroring out in that case.
 git add -A -- data/sku_links_auto.json 2>/dev/null || true

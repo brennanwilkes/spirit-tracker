@@ -174,6 +174,13 @@ const DIST = DISTILLERIES.map((d) => ({
 	nameNorm: normSearchText(d.name),
 }));
 
+const NAME_BY_CODE = new Map(DISTILLERIES.map((d) => [String(d.code), d.name]));
+
+/** Distillery name for an SMWS code number ("35"), or null. */
+export function smwsDistilleryName(code) {
+	return NAME_BY_CODE.get(String(code)) ?? null;
+}
+
 const SMWS_WORD_RE = /\bsmws\b/i;
 const SMWS_CODE_RE = /\b(\d{1,3})\.(\d{1,4})\b/;
 
