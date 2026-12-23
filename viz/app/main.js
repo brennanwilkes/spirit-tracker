@@ -20,7 +20,7 @@ import { destroyChart } from "./item_page.js";
 import { renderSearch } from "./search_page.js";
 import { renderItem } from "./item_page.js";
 import { renderStore } from "./store_page.js";
-import { renderStats, destroyStatsChart } from "./stats_page.js";
+import { renderStats, destroyStats } from "./stats_page.js";
 import { renderLogin, renderSignup, renderOauth, renderForgot, renderReset } from "./auth_page.js";
 import { renderShortlist } from "./shortlist_page.js";
 import { getAuthStatus, getMyDetails, refreshTokenIfStale } from "./cloud.js";
@@ -117,7 +117,7 @@ function route() {
 
 	// always clean up chart when navigating
 	destroyChart();
-	destroyStatsChart();
+	destroyStats();
 
 	renderBottomNav();
 

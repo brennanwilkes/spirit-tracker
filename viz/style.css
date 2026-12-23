@@ -2181,12 +2181,3 @@ html[data-theme="dark"] .filterToggleChevron { background: rgba(255, 255, 255, 0
   white-space: nowrap;
   opacity: 0.9;
 }
-
-/* #/stats links greyed out until the 100+ store rework (owner 2026-12-20). */
-.bottomNavItem.isDisabled,
-.btn.isDisabled {
-	opacity: 0.35;
-	cursor: default;
-	pointer-events: auto;
-}
-.btn.isDisabled:hover { background: inherit; }

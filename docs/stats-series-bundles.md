@@ -1,5 +1,7 @@
 # `#/stats` series bundles
 
+> **Superseded 2026-12-22.** The page now reads `viz/data/stats.json` (`docs/stats-rework-plan.md`). This pipeline still runs until it is retired.
+
 > Moved verbatim from the root `CLAUDE.md` on 2026-10-14 to keep that file small. CLAUDE.md keeps a condensed summary and a pointer here. Section cross-references (§"…") refer to the old CLAUDE.md layout; most of those sections now live in docs/ files named in CLAUDE.md.
 
 ## `#/stats` series bundles (2026-09-04)

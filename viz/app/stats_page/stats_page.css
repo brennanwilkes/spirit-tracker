@@ -1,215 +1,164 @@
-/* ── Stats page layout ─────────────────────────────────────────────────── */
+/* #/stats. Colours are chosen per theme; BC / Alberta reuse --chart-bc / --chart-ab from style.css. */
+.statsPage {
+  max-width: 980px;
+  margin: 0 auto;
 
-.statsHeaderLeft {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+  --line-0: #338ced;
+  --line-1: #e76624;
+  --line-2: #00a888;
+  --line-3: #d28e05;
+  --line-4: #e24d8b;
+  --line-5: #0aac23;
+  --map-low: #08745d;
+  --map-mid: #46525f;
+  --map-high: #b8403a;
+  --dot: #5b6773;
+  --heat: 51, 140, 237;
+  --cell: #1a2027;
 }
 
-/* .headerRow1 is a wrapping space-between flex row, so an unstyled .headerRight
-   shrinks to its content and the filter grid inside stops short of the right
-   edge. (style.css only stretches .headerRight when it also carries
-   .headerButtons, which the stats header doesn't.) Claim the full row on
-   mobile only — on desktop the filters share row 1 with the title. */
-@media (max-width: 640px) {
-  .statsHeaderRight { width: 100%; }
-}
-
-/* Filter row: 2x2 grid on mobile, inline flex on desktop */
-.statsFilters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-  align-items: stretch;
-}
-
-.statsFilterField {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.statsFilterField .selectSmall {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.statsFilterLabel {
-  white-space: nowrap;
-  opacity: 0.85;
-}
-
-/* Switch-styled filter fields override the label slot but keep grid sizing */
-.statsFilters > .switch.mini.statsFilterField {
-  justify-content: space-between;
-}
-
-@media (min-width: 641px) {
-  .statsFilters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    width: auto;
-    justify-content: flex-end;
-    align-items: center;
-  }
-  .statsFilterField {
-    width: auto;
-  }
-
-  /* Lock to the viewport so the dashboard fits exactly (no slight scroll);
-     the flex chart shrinks to absorb any rounding. --nav-space is 0 where the
-     tab bar is hidden and its real footprint where it isn't. */
-  .containerFull {
-    height: 100vh;
-    height: calc(100dvh - var(--chrome-space));
-    overflow: hidden;
-  }
-}
-
-.statsTitleStack {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-/* Prevent long status text from forcing header wrap */
-#statsStatus {
-  max-width: 52ch;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Stats page: make chart fill remaining viewport height */
-.containerFull {
-  min-height: 100vh;
-  min-height: calc(100svh - var(--chrome-space));
-  display: flex;
-  flex-direction: column;
-}
-
-.cardFill {
-  flex: 1 1 auto;
-  min-height: 320px;
-  display: flex;
-  flex-direction: column;
-}
-
-.chartFill {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-/* Off-canvas legend sits below the chart inside the fill card. */
-.cardFill .chartLegend {
-  flex: 0 0 auto;
-  margin-top: 10px;
-}
-
-.chartFill canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-/* ── Stats dual range slider: custom track + fill ──────────────────────── */
-
-.rangeDual {
-  position: relative;
-  flex: 1 1 auto;
-  width: 100%;
-  height: 18px;
-}
-
-.rangeDual .rangeTrack,
-.rangeDual .rangeFill {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 6px;
-  border-radius: var(--radius-pill);
-}
-
-.rangeDual .rangeTrack {
-  left: 0;
-  right: 0;
-  background: var(--border);
-}
-
-.rangeDual .rangeFill {
-  left: 0;
-  right: 0;
-  background: #37566b;
-}
-
-.rangeDual input[type="range"] {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  background: transparent;
-  pointer-events: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.rangeDual input[type="range"]::-webkit-slider-runnable-track { background: transparent; }
-.rangeDual input[type="range"]::-webkit-slider-thumb {
-  pointer-events: all;
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--bg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-}
-
-.rangeDual input[type="range"]::-moz-range-track { background: transparent; }
-.rangeDual input[type="range"]::-moz-range-progress { background: transparent; }
-.rangeDual input[type="range"]::-moz-range-thumb {
-  pointer-events: all;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--bg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-}
-
-@media (pointer: coarse) {
-  .rangeDual,
-  .rangeDual input[type="range"] { height: 26px; }
-  .rangeDual input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
-  .rangeDual input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; }
-}
-
+/* Light values twice: OS-follow and manual override (same pattern as style.css §9 / §10). */
 @media (prefers-color-scheme: light) {
-  .rangeDual .rangeFill { background: #3d7fa8; }
+  :root:not([data-theme]) .statsPage {
+    --line-0: #257de0;
+    --line-1: #f47230;
+    --line-2: #00b894;
+    --line-3: #f2a600;
+    --line-4: #ee7fac;
+    --line-5: #008a17;
+    --map-low: #0a7d64;
+    --map-mid: #6b7889;
+    --map-high: #c0413a;
+    --dot: #9aa7b6;
+    --heat: 37, 125, 224;
+    --cell: #edf1f5;
+  }
+}
+:root[data-theme="light"] .statsPage {
+  --line-0: #257de0;
+  --line-1: #f47230;
+  --line-2: #00b894;
+  --line-3: #f2a600;
+  --line-4: #ee7fac;
+  --line-5: #008a17;
+  --map-low: #0a7d64;
+  --map-mid: #6b7889;
+  --map-high: #c0413a;
+  --dot: #9aa7b6;
+  --heat: 37, 125, 224;
+  --cell: #edf1f5;
 }
 
-html[data-theme="light"] .rangeDual .rangeFill { background: #3d7fa8; }
-html[data-theme="dark"] .rangeDual .rangeFill { background: #37566b; }
+.statsPage .topbar .h1 { margin: 0; }
+.statsPage .card { padding: 12px; margin-top: 10px; min-width: 0; }
+.statsPage h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.statsNote { margin: 12px 2px; }
 
-.statsCapRow {
+/* Tabs and pickers look like .storeTabs / .storeTab (store_page.css) but wrap, so every option is visible. */
+.statsTabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: var(--text-sm);
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
 }
-.statsCapRow[hidden] { display: none; }
+.statsTabs button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 9px 8px;
+  margin: 0 -1px -1px 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.statsTabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.statsMain { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-bottom: 10px; }
+.statsMain button { grid-column: span 3; padding: 9px 2px; }
+.statsMain button:nth-child(n + 5) { grid-column: span 4; }
+#statsBody > .statsTabs { margin-bottom: 0; }
+
+.statsPage svg { display: block; width: 100%; overflow: visible; }
+.statsPage svg text { fill: var(--muted); font-size: 11px; }
+.statsPage svg .m { font-size: 13px; }
+.statsPage svg .v { fill: var(--text); font-size: 12px; }
+.statsPage svg .l { font-size: 14.5px; }
+.statsPage svg .b { font-weight: 600; }
+.statsPage svg .t { fill: #fff; }
+.statsPage svg .halo { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; pointer-events: none; }
+
+.statsStock { display: flex; gap: 2px; }
+.statsStock div { min-width: 76px; }
+.statsStock i { display: block; height: 8px; margin-bottom: 10px; }
+.statsStock div:first-child i { border-radius: 4px 0 0 4px; }
+.statsStock div:last-child i { border-radius: 0 4px 4px 0; }
+.statsStock b { display: block; font-size: 24px; font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; }
+.statsStock span { color: var(--muted); font-size: var(--text-md); }
+
+.statsKey { display: flex; gap: 14px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
+.statsKey i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.statsKey i.round { border-radius: 50%; }
+.statsRamp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
+.statsRamp i { flex: 0 0 90px; height: 8px; border-radius: 4px; }
+.statsRamp .end { margin-left: auto; }
+
+.statsChips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.statsChips::-webkit-scrollbar { display: none; }
+.statsChips > * { flex: none; min-height: 42px; }
+.statsChips .btn span { margin-left: 8px; color: var(--muted); }
+.statsChips select {
+  width: 92px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-lg); /* below 16px iOS zooms on focus */
+}
+
+.statsCal { position: relative; display: grid; gap: 2px; }
+.statsCal > span { aspect-ratio: 1; border-radius: 3px; background: var(--cell); }
+.statsCal > .none { background: none; }
+.statsCal > .l, .statsCal > .m, .statsCal > .h, .statsCal > .now { aspect-ratio: auto; background: none; }
+.statsCal .l { align-self: center; overflow: hidden; padding-right: 6px; font-size: 14px; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
+.statsCal .m { align-self: center; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.statsCal .now { position: absolute; z-index: 1; border-radius: 0; background: var(--text); pointer-events: none; }
+.statsCal .now b { position: absolute; padding: 0 4px; border-radius: 3px; background: var(--text); color: var(--panel); font-size: 11px; font-weight: 600; line-height: 15px; }
+.statsCal.wide { grid-auto-rows: minmax(25px, auto); align-items: center; margin-bottom: 20px; }
+.statsCal.wide .m { width: 0; }
+.statsCal.wide .now { top: 16px; bottom: -4px; width: 2px; }
+.statsCal.wide .now b { top: 100%; left: 50%; transform: translateX(-50%); }
+.statsCal.tall { column-gap: 0; justify-content: space-between; }
+.statsCal .h { position: relative; }
+.statsCal .h em { position: absolute; bottom: 4px; left: 50%; font-size: 14px; font-style: normal; white-space: nowrap; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); }
+.statsCal.tall .now { right: 0; left: 0; height: 2px; }
+.statsCal.tall .now b { top: -7px; left: -4px; }
+
+.statsTip {
+  position: fixed;
+  z-index: 60;
+  max-width: 240px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+@media (min-width: 700px) {
+  .statsMain { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .statsMain button, .statsMain button:nth-child(n + 5) { grid-column: auto; }
+}

@@ -154,6 +154,18 @@ jobs:
             echo "WARN: no stats bundles on the release tag; #/stats falls back to the slow per-commit path" >&2
           fi
 
+      # #/stats data, built on big runs. Warn only: the page shows an error without it, the rest of the site is fine.
+      - name: "Stage #/stats data into site artifact"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download stats-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'stats.json' --output viz/data/stats.json --clobber \
+            || echo "::warning::no stats-latest asset; #/stats will show an error until the next big run"
+
       # One static page per item (viz/i/<sku>/) carrying that listing's Open Graph title +
       # image, so shared item links preview as the bottle, not the site. Needs index.json and
       # the sku_*.json files staged above. Fails the deploy on bad data, like the index step.

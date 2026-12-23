@@ -22,7 +22,6 @@ import { decorateRarity } from "./rarity_decorate.js";
 import { effectiveRarity } from "./rarity.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { storeSetSelectorHtml, installStoreSetSelector } from "./components/store_set_selector.js";
-import { STATS_DISABLED_TITLE } from "./components/bottom_nav.js";
 import { parseStoreSet, serializeStoreSet, resolveStoreSet } from "./store_set.js";
 
 
@@ -48,10 +47,10 @@ export function renderSearch($app) {
           </div>
 
           <div class="headerRight headerButtons">
-			<span class="tabDup btn btnIcon isDisabled" aria-disabled="true" title="${STATS_DISABLED_TITLE}" style="display:inline-flex; align-items:center; gap:8px;">
+			<a class="tabDup btn btnIcon" href="#/stats" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;" aria-label="Statistics">
 				<i class="fa-solid fa-chart-line" aria-hidden="true"></i>
 				<span class="srOnly">Statistics</span>
-			</span>
+			</a>
 			<a id="storesBtn" class="tabDup btn btnIcon" href="#/stores" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;" aria-label="Stores">
 				<i class="fa-solid fa-store" aria-hidden="true"></i>
 				<span class="srOnly">Stores</span>
