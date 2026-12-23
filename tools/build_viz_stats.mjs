@@ -429,7 +429,7 @@ export function buildStats({ items, days, dates, firstDay, canon, warn }) {
 			indexes: indexes.map((x) => ({
 				id: x.id,
 				label: x.label,
-				...(x.age ? { fair: Math.round((FAIR_PER_YEAR * (x.age[0] + x.age[1])) / 2) } : {}),
+				...(x.age ? { fair: FAIR_PER_YEAR * x.age[1] } : {}),
 				...(x.groups === null ? {} : { line: line(x.items), ...provinceGap(x.items, mean) }),
 				...(x.cost ? { cost: costRow(x.items) } : {}),
 			})),
