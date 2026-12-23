@@ -30,7 +30,7 @@ Measured 2026-12-22 on the live index.
 
 Plus a small lookup file per type that only the endpoint uses (see Part 2).
 
-- **Store:** id, label, aliases, region, cities, favourite, priceBasis, trackedSince, lastScrapedAt, offerCount.
+- **Store:** id, label, aliases, region, cities, favourite, trackedSince, lastScrapedAt, offerCount.
 - **Product** (one linked group): id, aliases, name, type, image, rarity, firstSeenAt, firstSeenAtTrackingStart, offers.
 - **Offer** (one store listing): store, sku, name, price, sizeMl, pack, url, firstSeenAt, inStockSince,
   lastOutOfStockAt, previousPrice, priceChangedAt.
@@ -41,7 +41,8 @@ Plus a small lookup file per type that only the endpoint uses (see Part 2).
 - Price and stock changes that revert within 48 h are ignored, as elsewhere on the site.
 - Hidden listings are excluded. Full price history stays available at `data/skus/<sku>.json`, already public.
 - A failed build fails the deploy, so the last good site and feed stay live (same as the share pages step).
-- Fields are only ever added in `v1`. Removing or changing one means `v2`.
+- Fields are only ever added in `v1`. Removing or changing one means `v2`. One exception: the owner had `priceBasis`
+  removed on 2026-12-22, the launch day, because every price is recorded pre-tax.
 
 ## Part 2: query endpoint (`spirit-tracker-api`)
 Reads the Part 1 files and filters them. No database, no KV, no second copy of the data.
@@ -49,7 +50,7 @@ Reads the Part 1 files and filters them. No database, no KV, no second copy of t
 - `GET /v1/products?type=gin|rum|whisky|untyped` (required), with:
   - `stock=in` (default) or `out`
   - `store`, `region`, `city`, `favourite`, `q`, `minPrice`, `maxPrice`, `minSizeMl`, `maxSizeMl`, `pack`,
-    `priceBasis`, `minRarity`, `maxRarity`, `newSince`, `priceDropSince`, `restockedSince`
+    `minRarity`, `maxRarity`, `newSince`, `priceDropSince`, `restockedSince`
   - `sort`, `limit` (default 25, max 50), `offset`; the reply includes the total match count
 - `GET /v1/products/<sku>?type=...`: one product, by its id or any alias
 - `GET /v1/stores`
@@ -84,7 +85,6 @@ routed first, so an error in it cannot reach the account code.
 | No bottle size in the listing | 27,601 offers (58%) | `null`. For 23,123 of them another store on the same product states a size, so a caller can infer it from the reply |
 | No spirit type | 635 products, now 28 | Add the launch stores' category names to the site's list. An agent audit is not needed for 28; judge them by hand |
 | Stores disagree on type | 73 products | Majority vote; the sample looks right |
-| No tax basis | 36 live stores, 18,746 offers (39%) | `null` until checked in a cart |
 
 The type gap also affects the site today: its type filters miss those products or show them under every type. Email
 alerts keep their own copy of the list with the same gap.

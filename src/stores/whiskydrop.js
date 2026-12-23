@@ -5,6 +5,7 @@ function createStore(defaultUa) {
 	const scan = (handle) => createShopifyCollectionAdapter({
 		collectionHandle: handle,
 		skuFallback: "none",
+		gstIncluded: true, // the cart states "Tax included"
 	});
 	return {
 		key: "whiskydrop",

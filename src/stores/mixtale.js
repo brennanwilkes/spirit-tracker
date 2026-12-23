@@ -6,12 +6,13 @@ const { createWixAdapter } = require("../platforms/wix");
 // Whisky 68 in stock, Gin 21, Rum 18 (+ Cellar Collection 9 whisky also filed under Whisky). Collections are
 // incomplete: ~47 more whiskies / rums / gins (Glenlivet 18, Woodford Reserve, Alberta Reserve ...) sit in no
 // collection but "All Products", so those are name-classified. Hide candidates: Molson Canadian (read as whisky),
-// Kanonkop Cape Blend Magnum, Fireball 6-pack. Price basis ambiguous (see the platform header): shown number.
+// Kanonkop Cape Blend Magnum, Fireball 6-pack. Prices show GST in (checkout
+// 2026-12-11: GST $0), so the 5% is taken off.
 const HOST = "www.mixtaleliquor.com";
 const CLASSIFY = ["", "Cellar Collection"];
 
 function scan(kind, direct) {
-	return createWixAdapter({ host: HOST, kind, direct, classify: CLASSIFY, allowName: (n) => !isNonSpiritName(n) });
+	return createWixAdapter({ host: HOST, kind, direct, classify: CLASSIFY, allowName: (n) => !isNonSpiritName(n), gstIncluded: true });
 }
 
 function createStore(defaultUa) {

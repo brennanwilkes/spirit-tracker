@@ -348,7 +348,7 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `marquis` | Marquis Wine Cellars | BC | Shopify GraphQL | Whisky, Rum, Gin |
 | `newdistrict` | New District | BC | Barnet network API | Whiskey, Rum, Gin |
 | `rmwsb` | Rocky Mountain Wine Spirits Beer | AB | Custom PHP site (2026-12-12, was Woo): POST `ajax_request?action=render_product_only` per category, stock from `ajax_request.php?action=quick_product` for EVERY listed product (listing includes sold-out; JSON-LD says InStock regardless), code from product-page JSON-LD only for urls without a known sku. ~11 min/run. Prices pre-tax as shown | Whiskey (American), Scotch Whisky, World Whisky, Rum, Gin |
-| `silversprings` | Silver Springs Liquor | AB | WooCommerce Store API by slug (moved off Barnet 2026-12; startUrls keep the old Barnet values so DB files persist; prices tax-in as shown) | Scotch / US / Canadian / Irish / World / Japanese whisky, Rum, Gin |
+| `silversprings` | Silver Springs Liquor | AB | WooCommerce Store API by slug (moved off Barnet 2026-12; startUrls keep the old Barnet values so DB files persist; shown prices include GST, recorded without it: `gstIncluded`) | Scotch / US / Canadian / Irish / World / Japanese whisky, Rum, Gin |
 | `sierrasprings` | Sierra Springs | AB | WooCommerce Store API + HTML TMB blocks | Scotch/Single Malt, Canadian, Irish, American, World Whisky, Spirits, Gin |
 | `strath` | Strath Liquor | BC | Divi Ajax Filter + WooCommerce Store API | Whisky, Spirits - Rum, Gin |
 | `tudor` | Tudor House | BC | Shopify GraphQL Storefront (cursor paging, budgeted detail fetches) | Rum, Whiskey/Scotch, Scotch Selections, Gin |

@@ -1,5 +1,6 @@
 "use strict";
 const { sanitizeName } = require("../utils/text");
+const { removeGst } = require("../utils/price");
 const { normalizeCspc, normalizeSkuKey } = require("../utils/sku");
 const { barnetSpiritKind } = require("../utils/barnet_spirits");
 const { finalizeCategoryScan } = require("../tracker/finalize");
@@ -9,8 +10,8 @@ const { finalizeCategoryScan } = require("../tracker/finalize");
 // category ("Spirits - Single Malt Scotch $91.99 (700mL)"). Whisky = the whisky categories plus the six plain
 // `Spirits` rows judged by name; rum = `Spirits - Rum`, gin = `Spirits - Gin` (cachaca, liqueurs, sake, brandy are
 // skipped). Stock / price need one detail GET per product (`/products/<id>`, ~60 per run, one shared fetch per id):
-// `inStock`, `webPrice` (cents). Price is the SHOWN number: the FAQ says prices include GST but the owner ruled
-// (2026-11-06) never to divide by an assumed rate. Sku = `cspc` (13 are 4-digit, 11 5-digit, 36 7-digit: `id:`).
+// `inStock`, `webPrice` (cents). The FAQ says prices include
+// GST, so the 5% is taken off. Sku = `cspc` (13 are 4-digit, 11 5-digit, 36 7-digit: `id:`).
 // The product page is `/products/?productId=<id>`; the name is LineOne minus its trailing "(Region, Country)" + `bottleSize` (`cartDisplayName` is null or generic: "Craigellachie null").
 const HOST = "devinewines.ca";
 const WHISKY_CAT = /^Spirits - (?:Single Malt Scotch|Whisky - |Whiskey - |Bourbon)/;
@@ -64,7 +65,7 @@ function scan(kind) {
 			const sku = cspc ? cspc : /^\d{1,11}$/.test(raw) ? `id:${raw}` : normalizeSkuKey("", { storeLabel: ctx.store.name, url });
 			discovered.set(url, {
 				name: sanitizeName(`${row.displayNameLineOne.replace(/ \([^()]*\)$/, "")} ${d.bottleSize}`),
-				price: `$${(Number(d.webPrice) / 100).toFixed(2)}`,
+				price: removeGst(`$${(Number(d.webPrice) / 100).toFixed(2)}`),
 				url,
 				sku,
 				img: d.hasImage ? `https://${HOST}/${d.image}` : "",

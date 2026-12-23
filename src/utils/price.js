@@ -20,6 +20,15 @@ function salePctOff(oldPriceStr, newPriceStr) {
 	return Math.round(((oldN - newN) / oldN) * 100);
 }
 
+// Shown price -> pre-tax price for an Alberta store that shows prices with the 5% GST included. Call it only on a
+// price just read from the store: a price reused from the DB is already pre-tax.
+function removeGst(price) {
+	if (price === "") return "";
+	const n = priceToNumber(price);
+	if (!(n > 0)) throw new Error(`removeGst: unusable price ${JSON.stringify(price)}`);
+	return `$${(Math.round((n * 100) / 1.05) / 100).toFixed(2)}`;
+}
+
 // Extract the first "$X.XX" or "$X,XXX.XX" from a string (strips whitespace/commas).
 function extractPrice(str) {
 	const s = String(str || "");
@@ -29,4 +38,4 @@ function extractPrice(str) {
 	return raw.replace(/,/g, "");
 }
 
-module.exports = { normPrice, priceToNumber, salePctOff, extractPrice };
+module.exports = { normPrice, priceToNumber, salePctOff, extractPrice, removeGst };

@@ -9,6 +9,7 @@ const {
 	parseWooStoreProductsJson,
 	extractPriceFromTmbBlock,
 } = require("../utils/woocommerce");
+const { removeGst } = require("../utils/price");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 class WooStoreApiUnavailable extends Error {
@@ -92,6 +93,7 @@ function extractOgMetaSku(html) {
  *      zero-pads (<= 6 digits) into a CSPC-lookalike that can group it with an unrelated bottle. false keys it
  *      `u:<url hash>` instead. The default only exists to keep live Sierra Springs / tracked keys stable: pass
  *      false for every new store.
+ *  - gstIncluded: boolean (default false) — the store shows prices with the 5% GST in; record them without it.
  */
 function createWooStoreApiAdapter(opts) {
 	const {
@@ -105,6 +107,7 @@ function createWooStoreApiAdapter(opts) {
 		ogMetaFallback = false,
 		skuFromPostId = true,
 		handTypedUpc = false,
+		gstIncluded = false,
 	} = opts || {};
 
 	if (!categoryUrl && !Number.isFinite(wooCategoryId) && !categorySlug) {
@@ -158,6 +161,7 @@ function createWooStoreApiAdapter(opts) {
 
 			for (const it of items) {
 				if (typeof allowProduct === "function" && !allowProduct(it)) continue;
+				if (gstIncluded) it.price = removeGst(it.price);
 				discovered.set(it.url, it);
 			}
 
@@ -195,6 +199,7 @@ function createWooStoreApiAdapter(opts) {
 
 			for (const it of items) {
 				if (typeof allowProduct === "function" && !allowProduct(it)) continue;
+				if (gstIncluded) it.price = removeGst(it.price);
 				discovered.set(it.url, it);
 			}
 			page++;

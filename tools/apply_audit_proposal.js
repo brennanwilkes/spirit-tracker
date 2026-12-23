@@ -370,8 +370,9 @@ function main() {
 	}
 
 	const groupedBefore = groupedIgnores(withAuto(cur.links), cur.ignores);
+	const groupedAfter = groupedIgnores(withAuto(final.links), final.ignores);
 	const newlyGroupedIgnores = final.ignores
-		.filter((ig) => !groupedBefore.has(npairKey(ig.skuA, ig.skuB)) && groupedIgnores(withAuto(final.links), [ig]).size)
+		.filter((ig) => !groupedBefore.has(npairKey(ig.skuA, ig.skuB)) && groupedAfter.has(npairKey(ig.skuA, ig.skuB)))
 		.map((ig) => ({ skuA: ig.skuA, skuB: ig.skuB }));
 
 	// ---- structured diff (pair-keyed) -------------------------------------

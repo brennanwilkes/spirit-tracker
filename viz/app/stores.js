@@ -5,8 +5,9 @@
  * priceBasis: tax basis of the price we RECORD ("pre-tax" | "tax-in"), which at some Barnet shops is not the
  * number the store's page shows. Left out when not known: never guess it. The evidence is in the adapter's header
  * comment, except for these, read off the store's cart page on 2026-12-21: craftcellars, canadianliquor,
- * clbspirits, liquorwarehouse, zyn, willowpark ("taxes calculated at checkout"); whiskydrop ("Tax included");
- * maltsandgrains ("All prices are inclusive taxes").
+ * clbspirits, liquorwarehouse, zyn, willowpark ("taxes calculated at checkout"); and bcl, gull, strath, marquis,
+ * kegncork, kwm, liquorama, sierrasprings, checked 2026-12-22. Five Alberta stores show GST-in prices and record them
+ * with the 5% taken off (`gstIncluded` / `removeGst`): silversprings, maltsandgrains, whiskydrop, mixtale, devine.
  */
 
 export const STORES = [
@@ -33,6 +34,7 @@ export const STORES = [
 	{
 		id: "bcl",
 		label: "BCL",
+		priceBasis: "pre-tax",
 		region: "bc",
 		color: "#1F77B4",
 		logo: "./img/stores/bcl.svg",
@@ -42,6 +44,7 @@ export const STORES = [
 	{
 		id: "gull",
 		label: "Gull Liquor",
+		priceBasis: "pre-tax",
 		region: "bc",
 		color: "#6B0F1A",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIJA_whsBa8iTXQ-wFxacDBxQxbmXInxkl7Q&s",
@@ -61,6 +64,7 @@ export const STORES = [
 	{
 		id: "strath",
 		label: "Strath Liquor",
+		priceBasis: "pre-tax",
 		region: "bc",
 		color: "#76B7FF",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRa7HEM5Ah79hCwEd2nTExFAaab7unm792RBg&s",
@@ -138,7 +142,7 @@ export const STORES = [
 		id: "silversprings",
 		label: "Silver Springs Liquor",
 		region: "ab",
-		priceBasis: "tax-in",
+		priceBasis: "pre-tax",
 		// Pale lime green, per the store's own SS badge. The yellow-green band is crowded —
 		// Highlander is #B5CF6B and Lime Liquor #7FBF3F, both also AB — so this is the most
 		// distant pale lime available (RGB distance 42.9), brighter and more saturated than
@@ -151,6 +155,7 @@ export const STORES = [
 	{
 		id: "marquis",
 		label: "Marquis Wine Cellars",
+		priceBasis: "pre-tax",
 		region: "bc",
 		color: "#CE6DBD",
 		logo: "./img/stores/marquis.jpeg",
@@ -630,6 +635,7 @@ export const STORES = [
 	{
 		id: "kegncork",
 		label: "Keg N Cork",
+		priceBasis: "pre-tax",
 		region: "ab",
 		color: "#111111",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZIVLtvsg1BP0UWMTe76Qfq4rtRtjBuIxo9w&s",
@@ -639,6 +645,7 @@ export const STORES = [
 	{
 		id: "kwm",
 		label: "Kensington Wine Market",
+		priceBasis: "pre-tax",
 		region: "ab",
 		color: "#F2C200",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAJn_7veeZW6RD-DDusNtJVkBTAaskYBzh5g&s",
@@ -649,7 +656,7 @@ export const STORES = [
 		id: "maltsandgrains",
 		label: "Malts & Grains",
 		region: "ab",
-		priceBasis: "tax-in",
+		priceBasis: "pre-tax",
 		color: "#A67C52",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0q4mKBOfetGovXMiZDXgEPMhubsCzpa1ZuQ&s",
 		url: "",
@@ -658,6 +665,7 @@ export const STORES = [
 	{
 		id: "sierrasprings",
 		label: "Sierra Springs",
+		priceBasis: "pre-tax",
 		region: "ab",
 		color: "#17BECF",
 		logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNrN3pa3sPOTjKjkpjVcqOrQyRaoF7eIl7Xg&s",
@@ -688,7 +696,7 @@ export const STORES = [
 		id: "whiskydrop",
 		label: "Whisky Drop",
 		region: "ab",
-		priceBasis: "tax-in",
+		priceBasis: "pre-tax",
 		color: "#E377C2",
 		logo: "./img/stores/whiskydrop.jpeg",
 		url: "",
@@ -781,6 +789,7 @@ export const STORES = [
 	{
 		id: "liquorama",
 		label: "Liquorama",
+		priceBasis: "pre-tax",
 		region: "ab",
 		color: "#A55194",
 		logo: "./img/stores/liquorama.png",
@@ -1050,7 +1059,7 @@ export const STORES = [
 			id: "mixtale",
 			label: "Mixtale Liquor",
 			region: "ab",
-			priceBasis: "tax-in",
+			priceBasis: "pre-tax",
 			color: "#956332",
 			logo: "./img/stores/mixtale.png",
 			url: "https://www.mixtaleliquor.com/",
@@ -1086,6 +1095,7 @@ export const STORES = [
 		{
 			id: "devine",
 			label: "deVine Wines",
+			priceBasis: "pre-tax",
 			region: "ab",
 			color: "#6C9532",
 			logo: "./img/stores/devine.png",
