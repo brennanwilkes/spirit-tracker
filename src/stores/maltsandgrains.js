@@ -63,6 +63,7 @@ function createStore(defaultUa) {
 		useGlobalProductsJson: true,
 		classify: classifyMaltsProduct,
 		skuFallback: "none",
+		gstIncluded: true, // the site states "All prices are inclusive taxes"
 	});
 
 	return {

@@ -2,6 +2,7 @@
 const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey } = require("../utils/sku");
 const { barnetSpiritKind } = require("../utils/barnet_spirits");
+const { removeGst } = require("../utils/price");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Wix Stores storefronts. Every Wix site hands out a public app token at GET /_api/v1/access-tokens
@@ -23,7 +24,7 @@ const { finalizeCategoryScan } = require("../tracker/finalize");
 //
 // Price = `price.discountedPrice` (== `price.price` when not on sale). Wix exposes no tax-included flag per product;
 // the product page carries `taxOnProduct:false` and a `showTaxDisclaimer` toggle whose meaning is not documented, so
-// the basis is ambiguous and the shown number is recorded.
+// the basis is the caller's call: `gstIncluded` when the store's checkout adds no GST (the 5% is then taken off).
 // Sku = the `sku` field typed in the store's admin: 6 digits = CSPC, 12-14 digits = UPC (`upc:`), 1-5 digits = a CSPC
 // that lost its leading zeros (`id:`), anything else or empty = the synthetic `u:` url key.
 const TOKEN_APP = "1380b703-ce81-ff05-f115-39571d94dfcd";
@@ -79,7 +80,7 @@ function skuFor(ctx, raw, url) {
 	return normalizeSkuKey("", { storeLabel: ctx.store.name, url });
 }
 
-function createWixAdapter({ host, kind, direct, classify, allowName = null }) {
+function createWixAdapter({ host, kind, direct, classify, allowName = null, gstIncluded = false }) {
 	return async function scanCategory(ctx, prevDb, report) {
 		const t0 = Date.now();
 		if (!ctx.store._wixCatalog) ctx.store._wixCatalog = fetchCatalog(ctx, host);
@@ -120,9 +121,10 @@ function createWixAdapter({ host, kind, direct, classify, allowName = null }) {
 			}
 			const url = `${p.productPageUrl.base}${p.productPageUrl.path}`;
 			const img = p.media && p.media.mainMedia && p.media.mainMedia.image ? p.media.mainMedia.image.url : "";
+			const shown = `$${p.price.discountedPrice.toFixed(2)}`;
 			discovered.set(url, {
 				name: sanitizeName(p.name),
-				price: `$${p.price.discountedPrice.toFixed(2)}`,
+				price: gstIncluded ? removeGst(shown) : shown,
 				url,
 				sku: skuFor(ctx, p.sku, url),
 				img,

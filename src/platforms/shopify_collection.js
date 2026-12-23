@@ -11,6 +11,7 @@ const {
 	extractShopifySkuFromImgPath,
 	pickShopifyInStockVariant,
 } = require("../utils/shopify");
+const { removeGst } = require("../utils/price");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Per-host caches shared across categories of the same store within one run.
@@ -196,6 +197,7 @@ function resolveShopifyProductSku(p, variant, url, ctx) {
  *  - ageGate: boolean (default false) — currently advisory; not yet enforced via cookies.
  *  - perPageDelayMs: number (default 0)
  *  - jsonPageLimit: number (default 250)
+ *  - gstIncluded: boolean (default false) — the store shows prices with the 5% GST in; record them without it.
  */
 function createShopifyCollectionAdapter(opts) {
 	const {
@@ -208,6 +210,7 @@ function createShopifyCollectionAdapter(opts) {
 		perPageDelayMs = 0,
 		jsonPageLimit = 250,
 		allowProduct = null,
+		gstIncluded = false,
 	} = opts || {};
 
 	void ageGate; // reserved; some Shopify stores may need cookie handshake in future
@@ -280,6 +283,7 @@ function createShopifyCollectionAdapter(opts) {
 			let price = "";
 			if (typeof priceRaw === "number") price = shopifyPriceFromCents(priceRaw);
 			else if (priceRaw) price = priceFromShopifyDollarsStr(priceRaw);
+			if (gstIncluded) price = removeGst(price);
 
 			const prev = prevDb?.byUrl?.get(url) || null;
 			let sku = resolveShopifyProductSku(p, variant, url, ctx);
