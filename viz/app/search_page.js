@@ -8,7 +8,7 @@ import {
 	parsePriceToNumber,
 } from "./sku.js";
 import { loadIndex, loadRecent, loadRarity, loadSavedQuery, saveQuery } from "./state.js";
-import { aggregateBySku } from "./catalog.js";
+import { aggregateBySkuPaced, pacer } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
 import { loadHiddenSet, isHiddenListing } from "./hidden.js";
 import { normalizeStoreId } from "./stores.js";
@@ -28,8 +28,141 @@ import { parseStoreSet, serializeStoreSet, resolveStoreSet } from "./store_set.j
 /* The catalog-wide maps below depend only on index.json, the link rules and the hidden set,
  * which are cached for the session, but cost ~350 ms of main thread to build (aggregateBySku
  * alone ~260 ms). Rebuilding them on every visit made the Search tab lag on each tap. They
- * are read-only after being built; renderAggregates sorts a copy. */
-let DERIVED = null;
+ * are read-only after being built; renderAggregates sorts a copy.
+ * `maps` is a promise: the build pauses often (1.8 s in one go on a phone at 112 stores, with every
+ * tap waiting), so a second visit during it must join it, not start another. */
+let DERIVED = null; // { idx, rules, hiddenSet, maps }
+
+function normStoreKey(s) {
+	return String(s || "")
+		.trim()
+		.toLowerCase();
+}
+
+async function buildUrlMap(listings, canonicalSkuFn) {
+	const pause = pacer();
+	const out = new Map();
+	for (let i = 0; i < listings.length; i++) {
+		if (i % 500 === 0) await pause();
+		const r = listings[i];
+		if (!r || r.removed) continue;
+
+		const skuKey = String(keySkuForRow(r) || "").trim();
+		if (!skuKey) continue;
+
+		const sku = String(canonicalSkuFn ? canonicalSkuFn(skuKey) : skuKey);
+		if (!sku) continue;
+
+		const storeLabel = String(r.storeLabel || r.store || "").trim();
+		const url = String(r.url || "").trim();
+		if (!storeLabel || !url) continue;
+
+		let m = out.get(sku);
+		if (!m) out.set(sku, (m = new Map()));
+		if (!m.has(storeLabel)) m.set(storeLabel, url);
+	}
+	return out;
+}
+
+async function deriveCatalog(idx, rules, hiddenSet) {
+	const rawListings = Array.isArray(idx.items) ? idx.items : [];
+	const pause = pacer();
+	const listings = [];
+	for (let i = 0; i < rawListings.length; i++) {
+		const r = rawListings[i];
+		if (!isHiddenListing(hiddenSet, normalizeStoreId(r?.storeLabel || r?.store || ""), keySkuForRow(r))) listings.push(r);
+		if (i % 500 === 0) await pause();
+	}
+
+	const liveStoresBySku = new Map();
+	const everStoresBySku = new Map();
+	const storeNormToStoreId = new Map();
+	const storeDisplayByNorm = new Map();
+	const liveMinPriceBySkuStore = new Map();
+	const lastKnownMinPriceBySku = new Map();
+	const firstSeenMsBySku = new Map();
+
+	for (let i = 0; i < listings.length; i++) {
+		if (i % 500 === 0) await pause();
+		const r = listings[i];
+		if (!r) continue;
+
+		// --- KEY FIX FOR "NEWEST" ---
+		// Compute sku + firstSeenAt even if storeLabel is missing (common on removed/out-of-stock rows)
+		const skuKeyRaw = String(r?.sku || keySkuForRow(r) || "").trim();
+		if (!skuKeyRaw) continue;
+
+		const sku = String(rules.canonicalSku(skuKeyRaw) || skuKeyRaw);
+		if (!sku) continue;
+
+		{
+			const t = String(r?.firstSeenAt || "").trim();
+			const ms = t ? Date.parse(t) : NaN;
+			if (Number.isFinite(ms)) {
+				const prev = firstSeenMsBySku.get(sku);
+				if (prev === undefined || ms < prev) firstSeenMsBySku.set(sku, ms);
+			}
+		}
+
+		// Everything below needs a store label
+		const storeLabel = String(r.storeLabel || r.store || "").trim();
+		const stNorm = normStoreKey(storeLabel);
+		if (!stNorm) continue;
+
+		// ever stores includes removed
+		{
+			let ss = everStoresBySku.get(sku);
+			if (!ss) everStoresBySku.set(sku, (ss = new Set()));
+			ss.add(stNorm);
+		}
+
+		if (r.removed) {
+			// Capture the last-known price so out-of-stock items remain sortable
+			// (and showable) by price.
+			const rp = parsePriceToNumber(r.price);
+			if (rp !== null) {
+				const prev = lastKnownMinPriceBySku.get(sku);
+				if (prev === undefined || rp < prev) lastKnownMinPriceBySku.set(sku, rp);
+			}
+			continue;
+		}
+
+		// display label for store
+		if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, storeLabel);
+
+		// live stores
+		{
+			let ss = liveStoresBySku.get(sku);
+			if (!ss) liveStoresBySku.set(sku, (ss = new Set()));
+			ss.add(stNorm);
+		}
+
+		// norm -> canonical storeId, for resolving the selected store set to norms
+		{
+			const storeId = normalizeStoreId(storeLabel);
+			if (storeId && !storeNormToStoreId.has(stNorm)) storeNormToStoreId.set(stNorm, storeId);
+		}
+
+		// per-store live min price
+		const p = parsePriceToNumber(r.price);
+		if (p !== null) {
+			let m = liveMinPriceBySkuStore.get(sku);
+			if (!m) liveMinPriceBySkuStore.set(sku, (m = new Map()));
+			const prev = m.get(stNorm);
+			if (prev === undefined || p < prev) m.set(stNorm, p);
+		}
+	}
+
+	const allAgg = await aggregateBySkuPaced(listings, rules.canonicalSku);
+	const missing = allAgg
+		.map((it) => String(it?.sku || ""))
+		.filter((sku) => sku && !firstSeenMsBySku.has(sku));
+
+	if (missing.length) console.warn("Missing firstSeenAt for SKUs:", missing.slice(0, 50));
+	const aggBySku = new Map(allAgg.map((x) => [String(x.sku || ""), x]));
+	const URL_BY_SKU_STORE = await buildUrlMap(listings, rules.canonicalSku);
+	return { liveStoresBySku, everStoresBySku, storeNormToStoreId, storeDisplayByNorm, liveMinPriceBySkuStore, lastKnownMinPriceBySku, firstSeenMsBySku, allAgg, aggBySku, URL_BY_SKU_STORE };
+}
 
 export function renderSearch($app) {
 	const auth = getAuthStatus();
@@ -147,6 +280,10 @@ export function renderSearch($app) {
 		$sort.value = String(localStorage.getItem(LS_SORT) || "newest");
 	if ($avail && localStorage.getItem(LS_AVAIL))
 		$avail.value = String(localStorage.getItem(LS_AVAIL) || "all");
+	// #/?find=<words>: a search handed over by another page (a #/stats brand). In stock at any store and of any type, for this
+	// view only: the saved search and filters stay as they are.
+	const linkedQuery = new URLSearchParams(location.hash.split("?")[1] ?? "").get("find");
+	if (linkedQuery !== null) $avail.value = "in";
 
 	const $spiritFilter  = document.getElementById("spiritFilter");
 	const $spiritTrigger = document.getElementById("spiritFilterTrigger");
@@ -156,7 +293,7 @@ export function renderSearch($app) {
 	let selectedTypeSet = new Set();
 	try {
 		const saved = JSON.parse(localStorage.getItem(LS_TYPE) || "[]");
-		if (Array.isArray(saved)) selectedTypeSet = new Set(saved);
+		if (Array.isArray(saved) && linkedQuery === null) selectedTypeSet = new Set(saved);
 	} catch {}
 
 	// Store-set filter: a shared spec (presets / ad-hoc). Seed from the URL hash
@@ -168,7 +305,7 @@ export function renderSearch($app) {
 		return new URLSearchParams(h.slice(qi + 1)).get("stores");
 	}
 	const urlStoreSet = readStoreSetFromUrl();
-	let storeSetSpec = parseStoreSet(urlStoreSet != null ? urlStoreSet : localStorage.getItem(LS_STORESET) || "");
+	let storeSetSpec = parseStoreSet(urlStoreSet != null ? urlStoreSet : linkedQuery !== null ? "" : localStorage.getItem(LS_STORESET) || "");
 	// The signed-in user's saved "My Stores" ids (loaded with page data; null until known).
 	let myStoresRef = null;
 	// Set<storeId> | null (null = all stores, no filter).
@@ -185,7 +322,7 @@ export function renderSearch($app) {
 		if (!el) return;
 		const sku = el.getAttribute("data-sku") || "";
 		if (!sku) return;
-		saveQuery($q.value);
+		if (linkedQuery === null) saveQuery($q.value);
 		openOrNavigateTo(e, `#/item/${encodeURIComponent(sku)}`);
 	});
 
@@ -207,7 +344,7 @@ export function renderSearch($app) {
 		$shortlistBtn.addEventListener("click", () => saveCurrentRoute());
 	}
 
-	$q.value = loadSavedQuery();
+	$q.value = linkedQuery ?? loadSavedQuery();
 
 	let aggBySku = new Map();
 	let allAgg = [];
@@ -243,38 +380,10 @@ export function renderSearch($app) {
 	// live price, so this is what price-sort + the card fall back to for them.
 	let lastKnownMinPriceBySku = new Map();
 
-	function buildUrlMap(listings, canonicalSkuFn) {
-		const out = new Map();
-		for (const r of Array.isArray(listings) ? listings : []) {
-			if (!r || r.removed) continue;
-
-			const skuKey = String(keySkuForRow(r) || "").trim();
-			if (!skuKey) continue;
-
-			const sku = String(canonicalSkuFn ? canonicalSkuFn(skuKey) : skuKey);
-			if (!sku) continue;
-
-			const storeLabel = String(r.storeLabel || r.store || "").trim();
-			const url = String(r.url || "").trim();
-			if (!storeLabel || !url) continue;
-
-			let m = out.get(sku);
-			if (!m) out.set(sku, (m = new Map()));
-			if (!m.has(storeLabel)) m.set(storeLabel, url);
-		}
-		return out;
-	}
-
 	function urlForAgg(it, storeLabel) {
 		const sku = String(it?.sku || "");
 		const s = String(storeLabel || "");
 		return URL_BY_SKU_STORE.get(sku)?.get(s) || "";
-	}
-
-	function normStoreKey(s) {
-		return String(s || "")
-			.trim()
-			.toLowerCase();
 	}
 
 	function stockMetaForSku(sku) {
@@ -1077,7 +1186,7 @@ export function renderSearch($app) {
 		const typeFiltered = selectedTypeSet.size ? allAgg.filter(passesType) : allAgg;
 		const matches = typeFiltered.filter((it) => matchesAllTokens(it.searchText, tokens));
 
-		const wantCodes = new Set(smwsDistilleryCodesForQueryPrefix($q.value));
+		const wantCodes = new Set(smwsDistilleryCodesForQueryPrefix($q.value.replace(/^\s*smws\s+/i, "")));
 		if (!wantCodes.size) {
 			renderAggregates(matches);
 			return;
@@ -1110,7 +1219,7 @@ export function renderSearch($app) {
 		loadHiddenSet().catch(() => new Set()),
 		authed ? getMyStores().catch(() => []) : Promise.resolve([]),
 	])
-		.then(([idx, rules, fav, recent, rarity, hiddenSet, myStores]) => {
+		.then(async ([idx, rules, fav, recent, rarity, hiddenSet, myStores]) => {
 			rulesRef = rules;
 			recentCache = recent;
 			rarityRef = rarity;
@@ -1124,102 +1233,10 @@ export function renderSearch($app) {
 				favSet.add(String(rules.canonicalSku(raw) || raw));
 			}
 
-			const memo = DERIVED;
-			if (memo !== null && memo.idx === idx && memo.rules === rules && memo.hiddenSet === hiddenSet) {
-				({ liveStoresBySku, everStoresBySku, storeNormToStoreId, storeDisplayByNorm, liveMinPriceBySkuStore, lastKnownMinPriceBySku, firstSeenMsBySku, allAgg, aggBySku, URL_BY_SKU_STORE } = memo);
-			} else {
-				const rawListings = Array.isArray(idx.items) ? idx.items : [];
-				const listings = hiddenSet && hiddenSet.size > 0
-					? rawListings.filter((r) => !isHiddenListing(hiddenSet, normalizeStoreId(r?.storeLabel || r?.store || ""), keySkuForRow(r)))
-					: rawListings;
-
-				liveStoresBySku = new Map();
-				everStoresBySku = new Map();
-				storeNormToStoreId = new Map();
-				storeDisplayByNorm = new Map();
-				liveMinPriceBySkuStore = new Map();
-				lastKnownMinPriceBySku = new Map();
-				firstSeenMsBySku = new Map();
-
-				for (const r of listings) {
-					if (!r) continue;
-
-					// --- KEY FIX FOR "NEWEST" ---
-					// Compute sku + firstSeenAt even if storeLabel is missing (common on removed/out-of-stock rows)
-					const skuKeyRaw = String(r?.sku || keySkuForRow(r) || "").trim();
-					if (!skuKeyRaw) continue;
-
-					const sku = String(rules.canonicalSku(skuKeyRaw) || skuKeyRaw);
-					if (!sku) continue;
-
-					{
-						const t = String(r?.firstSeenAt || "").trim();
-						const ms = t ? Date.parse(t) : NaN;
-						if (Number.isFinite(ms)) {
-							const prev = firstSeenMsBySku.get(sku);
-							if (prev === undefined || ms < prev) firstSeenMsBySku.set(sku, ms);
-						}
-					}
-
-					// Everything below needs a store label
-					const storeLabel = String(r.storeLabel || r.store || "").trim();
-					const stNorm = normStoreKey(storeLabel);
-					if (!stNorm) continue;
-
-					// ever stores includes removed
-					{
-						let ss = everStoresBySku.get(sku);
-						if (!ss) everStoresBySku.set(sku, (ss = new Set()));
-						ss.add(stNorm);
-					}
-
-					if (r.removed) {
-						// Capture the last-known price so out-of-stock items remain sortable
-						// (and showable) by price.
-						const rp = parsePriceToNumber(r.price);
-						if (rp !== null) {
-							const prev = lastKnownMinPriceBySku.get(sku);
-							if (prev === undefined || rp < prev) lastKnownMinPriceBySku.set(sku, rp);
-						}
-						continue;
-					}
-
-					// display label for store
-					if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, storeLabel);
-
-					// live stores
-					{
-						let ss = liveStoresBySku.get(sku);
-						if (!ss) liveStoresBySku.set(sku, (ss = new Set()));
-						ss.add(stNorm);
-					}
-
-					// norm -> canonical storeId, for resolving the selected store set to norms
-					{
-						const storeId = normalizeStoreId(storeLabel);
-						if (storeId && !storeNormToStoreId.has(stNorm)) storeNormToStoreId.set(stNorm, storeId);
-					}
-
-					// per-store live min price
-					const p = parsePriceToNumber(r.price);
-					if (p !== null) {
-						let m = liveMinPriceBySkuStore.get(sku);
-						if (!m) liveMinPriceBySkuStore.set(sku, (m = new Map()));
-						const prev = m.get(stNorm);
-						if (prev === undefined || p < prev) m.set(stNorm, p);
-					}
-				}
-
-				allAgg = aggregateBySku(listings, rules.canonicalSku);
-				const missing = allAgg
-					.map((it) => String(it?.sku || ""))
-					.filter((sku) => sku && !firstSeenMsBySku.has(sku));
-
-				if (missing.length) console.warn("Missing firstSeenAt for SKUs:", missing.slice(0, 50));
-				aggBySku = new Map(allAgg.map((x) => [String(x.sku || ""), x]));
-				URL_BY_SKU_STORE = buildUrlMap(listings, rules.canonicalSku);
-				DERIVED = { idx, rules, hiddenSet, liveStoresBySku, everStoresBySku, storeNormToStoreId, storeDisplayByNorm, liveMinPriceBySkuStore, lastKnownMinPriceBySku, firstSeenMsBySku, allAgg, aggBySku, URL_BY_SKU_STORE };
+			if (DERIVED === null || DERIVED.idx !== idx || DERIVED.rules !== rules || DERIVED.hiddenSet !== hiddenSet) {
+				DERIVED = { idx, rules, hiddenSet, maps: deriveCatalog(idx, rules, hiddenSet) };
 			}
+			({ liveStoresBySku, everStoresBySku, storeNormToStoreId, storeDisplayByNorm, liveMinPriceBySkuStore, lastKnownMinPriceBySku, firstSeenMsBySku, allAgg, aggBySku, URL_BY_SKU_STORE } = await DERIVED.maps);
 			resolvedStoreNorms = computeResolvedStoreNorms();
 
 			indexReady = true;
@@ -1228,7 +1245,7 @@ export function renderSearch($app) {
 			if (recentCache) rebuildRecentMeta(recentCache, rules.canonicalSku);
 			renderCurrent();
 
-			const $storeSet = document.querySelector(".searchControl .storeSet");
+			const $storeSet = $results.closest(".container").querySelector(".searchControl .storeSet"); // this page's, even if left meanwhile
 			if ($storeSet) {
 				installStoreSetSelector({
 					$container: $storeSet,

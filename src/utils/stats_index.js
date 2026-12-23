@@ -1,5 +1,7 @@
 "use strict";
 
+const { BOTTLERS } = require("./stats_classify");
+
 /**
  * What #/stats tracks. The lists are curated by hand: any SKU of a bottle will do, links fold it to its group.
  * `node tools/check_stats_lists.mjs` (from the data worktree) reports new bottles worth adding; refresh about once a year.
@@ -503,14 +505,23 @@ const INDEXES = [
 ];
 
 /** Brand names as in brands.js: lines on the Prices tab, bars on BC vs AB. */
-const PRICE_BRANDS = ["Bowmore", "Laphroaig", "Ardbeg", "Bruichladdich", "Kilchoman", "Bunnahabhain", "Benromach", "Glenfarclas", "GlenAllachie", "Highland Park", "Arran", "Compass Box", "Appleton", "El Dorado", "Worthy Park", "Bira"];
-const GAP_BRANDS = [...PRICE_BRANDS, "Old Pulteney", "Glen Scotia", "Kavalan", "Craigellachie"];
+const PRICE_BRANDS = [
+	...["Bowmore", "Laphroaig", "Ardbeg", "Bruichladdich", "Kilchoman", "Bunnahabhain"],
+	...["Macallan", "Benromach", "Glenfarclas", "GlenAllachie", "Highland Park", "Arran", "Compass Box"],
+	...["Appleton", "El Dorado", "Worthy Park", "Bira", "Planteray", "Mount Gay", "Black Tot"],
+	...["Tanqueray", "Bombay", "Hendrick's", "Botanist", "Roku", "Empress", "Sheringham"],
+];
+const GAP_BRANDS = [
+	...["Bowmore", "Laphroaig", "Ardbeg", "Bruichladdich", "Kilchoman", "Bunnahabhain", "Macallan", "Benromach", "Glenfarclas", "GlenAllachie"],
+	...["Highland Park", "Arran", "Compass Box", "Appleton", "El Dorado", "Worthy Park", "Bira", "Old Pulteney", "Glen Scotia", "Kavalan", "Craigellachie"],
+];
 
 const byName = (rows) => rows.map(([label, match]) => ({ label, match }));
 
 /**
- * Sell-out curves, by tab, most wanted first. The build draws the first SELL_LINES names that have enough arrivals, so a name listed
- * early appears by itself once it does. Matched on names: a new release joins its line without an edit.
+ * Sell-out curves, by tab: bottles that are released in small numbers, never a whole ordinary brand. The build draws the SELL_LINES
+ * names that sell out fastest among those with enough arrivals, so order here does not matter and a name appears by itself once it
+ * qualifies. Matched on names: a new release joins its line without an edit.
  */
 const SELL_LINES = 8;
 const SELL_OUT = {
@@ -522,24 +533,31 @@ const SELL_OUT = {
 		["Traigh Bhan", /traigh bhan/i],
 		["Cairdeas", /cairdeas/i],
 		["Octomore", /octomore/i],
-		["Macallan 18", /macallan.*\b18\b/i],
-		["Benromach casks", /benromach.*(cask|vintage|contrasts|20\d\d)/i],
-		["Kilchoman casks", /kilchoman.*(loch gorm|100% islay|single cask|cask strength|sauternes|port|madeira|fino|px|casado)/i],
+		["GlenAllachie Sinteis", /sinteis/i],
+		["Glenfarclas Family", /glenfarclas.*family cask/i],
+		["Bunnahabhain 12 CS", /bunnahabhain.*cask strength/i],
+		["Laphroaig 10 CS", /laphroaig.*cask strength/i],
+		["Lagavulin Offerman", /lagavulin.*offerman/i],
+		["Benromach CS", /benromach.*cask strength/i],
+		["Loch Gorm", /loch gorm/i],
 		["Ardnamurchan", /ardnamurchan/i],
 	]),
 	Bourbon: byName([
-		["Elijah Craig BP", /elijah craig.*barrel/i],
+		["Jack Daniel's BP/10 yr", /jack daniel.*(barrel proof|-bp|barrel strength|133|heritage barrel|coy hill|special release|\b1[024] ?y)/i],
+		["Elijah Craig BP", /elijah craig.*barrel proof/i],
 		["E.H. Taylor", /e\.? ?h\.? ?taylor/i],
 		["Blanton's", /blanton/i],
 		["Weller", /weller/i],
 		["Eagle Rare", /eagle rare/i],
 		["Michter's 10", /michter.*\b10/i],
 		["Michter's Toasted", /michter.*toasted/i],
+		["Michter's Barrel", /michter.*barrel strength/i],
 		["Stagg", /\bstagg\b/i],
 		["Van Winkle", /van winkle/i],
 		["Blood Oath", /blood oath/i],
-		["Larceny BP", /larceny.*barrel proof/i],
-		["Old Forester 1910+", /old forester.*(1910|1920|1924)/i],
+		["Larceny BP", /larceny.*barrel/i],
+		["Bernheim BP", /bernheim.*barrel/i],
+		["Old Forester 1924", /old forester.*1924/i],
 		["Booker's", /booker/i],
 	]),
 	World: byName([
@@ -552,19 +570,21 @@ const SELL_OUT = {
 		["Yoichi", /yoichi/i],
 		["Midleton", /midleton/i],
 		["Redbreast", /redbreast/i],
-		["Kavalan", /kavalan/i],
+		["Kavalan Solist", /solist/i],
+		["Sons of Vancouver", /sons of vancouver/i],
+		["Two Brewers", /two brewers/i],
+		["Alberta Premium CS", /alberta premium.*cask strength/i],
 	]),
+	// chosen, not ranked: Berry Bros, Carn Mor and Port Askaig arrive too rarely; the Laings, Elixir, Rattray and Boutique-y sell slowly
 	Bottlers: byName([
 		["SMWS", /smws|scotch malt whisky society/i],
 		["Signatory", /signatory/i],
 		["Cadenhead", /cadenhead/i],
 		["G&MacPhail", /gordon (&|and) macphail|\bg&m\b/i],
-		["Adelphi", /adelphi/i],
 		["North Star", /north star/i],
-		["Decadent Drinks", /decadent dr(inks|ams)|equinox (&|and) solstice|whisky ?sponge/i],
-		["Cooper's Choice", /cooper'?s choice/i],
-		["Carn Mor", /carn mor/i],
-		["Single Cask Nation", /single cask nation/i],
+		["Decadent Drinks", BOTTLERS.find(([name]) => name === "Decadent Drinks")[1]],
+		["Living Souls", /living souls/i],
+		["Bedford Park", /bedford park/i],
 	]),
 };
 

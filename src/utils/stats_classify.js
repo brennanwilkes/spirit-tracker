@@ -49,7 +49,7 @@ function ageOf(names) {
 }
 
 const SMWS = /smws|scotch malt whisky society/i;
-const INDIE = /signatory|gordon (&|and) macphail|\bg&m\b|cadenhead|duncan taylor|douglas laing|old particular|old malt cask|hunter laing|boutique-?y|berry bro|adelphi|single malts of scotland|elixir dist|north star|blackadder|murray mcdavid|wemyss|carn mor|chieftain|provenance|first editions|connoisseurs choice|james eadie|claxton|thompson bros|whisky ?sponge|maltbarn|samaroli|wilson (&|and) morgan|rattray|cooper'?s choice|dram mor|valinch|watt whisky|little brown dog|living souls|lagmore|decadent d|equinox (&|and) solstice|teuchter|old orkney|single cask nation|moonbroch|brave new spirits|hepburn'?s|master of malt|the\s+agency|fruitful spirits|sansibar|whiske?y blues|the blues|\bfable\b|wormtub|seaweed (&|and) aeons|aerolite|liquid treasures|dramfools|cut point|tri carragh|macbeth act|bedford park|rare find|smos |\bxop\b|xtra old particular|port askaig|violets|la maison du|mac talla|house of hazelwood|black bull|jack o barrel|ferg (&|and) harris/i;
+const INDIE = /signatory|gordon (&|and) macphail|\bg&m\b|cadenhead|duncan taylor|douglas laing|old particular|old malt cask|hunter laing|boutique-?y|berry bro|adelphi|single malts of scotland|elixir dist|north star|blackadder|murray mcdavid|wemyss|carn mor|chieftain|provenance|first editions|connoisseurs choice|james eadie|claxton|thompson bros|(whisky|westie|rum|islay|orkney) ?sponge|whiskyland|maltbarn|samaroli|wilson (&|and) morgan|rattray|cooper'?s choice|dram mor|valinch|watt whisky|little brown dog|living souls|lagmore|decadent d|equinox (&|and) solstice|teuchter|old orkney|single cask nation|moonbroch|brave new spirits|hepburn'?s|master of malt|the\s+agency|fruitful spirits|sansibar|whiske?y blues|the blues|\bfable\b|wormtub|seaweed (&|and) aeons|aerolite|liquid treasures|dramfools|cut point|tri carragh|macbeth act|bedford park|rare find|smos |\bxop\b|xtra old particular|port askaig|violets|la maison du|mac talla|house of hazelwood|black bull|jack o barrel|ferg (&|and) harris/i;
 const BLEND = /johnnie walker|chivas|ballantine|royal salute|dewar|grant'?s|famous grouse|blended|whyte|islay mist|lismore|j&b|cutty|catto|old parr|buchanan|hankey|deluxe|bell'?s|scarabus|label/i;
 const NOT_SCOTCH = /gibson|crown royal|high west|crn57|irish|bourbon|rye|canad|japan|kavalan|amrut|paul john|welsh|penderyn|bushmills|redbreast|teeling|jameson|india|taiwan|australia|starward|midleton|rum\b|knappogue|writers|tullamore|kentucky|american|glen breton|shelter point|two brewers|lohin|macaloney|yamazaki|hakushu|hibiki|nikka|stalk|sweden|mackmyra|english|gold cock|armorik|kornog|breton|nomad outland|shinobu|masahiro|millstone|bimber|wiser|alberta|great plains|century reserve|whistle ?pig|barrell craft|knob creek|pike creek|el dorado|grace o|temple bar|dutch/i;
 const OTHER_COUNTRY = /bourbon|tennessee|jack daniel|jim beam|maker'?s mark|buffalo trace|kentucky|american|bulleit|woodford|whistle ?pig|wild turkey|knob creek|straight rye|michter|weller|blanton|evan williams|elijah craig|canad|crown royal|wiser|forty creek|alberta|lot (no\.? ?)?40|gibson|black velvet|seagram|pendleton|shelter point|macaloney|two brewers|bearface|irish|jameson|bushmills|redbreast|tullamore|teeling|midleton|powers|(green|yellow|red|blue) spot|proper (no|twelve)|japan|suntory|nikka|yamazaki|hakushu|hibiki|chichibu|ichiro|toki|yoichi|miyagikyo|mars |akashi/i;
@@ -95,7 +95,7 @@ const BOTTLERS = [
 	["Murray McDavid", /murray mcdavid/i],
 	["Rattray", /rattray/i],
 	["Chieftain", /chieftain/i],
-	["Decadent Drinks", /decadent d|equinox (&|and) solstice|old orkney|teuchter/i],
+	["Decadent Drinks", /decadent dr|(whisky|westie|rum|islay|orkney) ?sponge|whiskyland|equinox (&|and) solsti|old orkney|teuchter|candlekitty/i],
 	["Single Cask Nation", /single cask nation/i],
 	["Living Souls", /living souls/i],
 	["Moonbroch", /moonbroch/i],
@@ -105,6 +105,7 @@ const BOTTLERS = [
 	["Hepburn", /hepburn/i],
 	["Port Askaig", /port askaig/i],
 	["Wemyss", /wemyss/i],
+	["Bedford Park", /bedford park/i],
 ];
 
 module.exports = { fold, share, classify, SMWS, BOTTLERS };

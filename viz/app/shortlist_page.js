@@ -339,16 +339,23 @@ export async function renderShortlist($app, accountUuidRaw) {
 	);
 
 	const rawListingsAll = Array.isArray(idx?.items) ? idx.items : [];
-	const listingsAll = hiddenSet && hiddenSet.size > 0
-		? rawListingsAll.filter((r) => !isHiddenListing(hiddenSet, normalizeStoreId(r?.storeLabel || r?.store || ""), keySkuForRow(r)))
-		: rawListingsAll;
-	const liveAll = listingsAll.filter((r) => r && !r.removed);
+	const storeDisplayByNorm = new Map(); // storeNorm -> display label, for the store selector: every live store
+	// Everything below is about the favourites only. Building it for the whole catalog took over a second on a phone at 112 stores.
+	const listingsAll = rawListingsAll.filter((r) => {
+		if (!r) return false;
+		const skuKey = String(keySkuForRow(r) || "").trim();
+		const storeLabel = String(r.storeLabel || r.store || "").trim();
+		if (!r.removed && storeLabel) {
+			const stNorm = normStoreLabel(storeLabel);
+			if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, storeLabel);
+		}
+		return favSet.has(String(rules.canonicalSku(skuKey) || skuKey)) && !isHiddenListing(hiddenSet, normalizeStoreId(storeLabel), skuKey);
+	});
 
 	// URL map for store badge links
 	const URL_BY_SKU_STORE = buildUrlMap(listingsAll, rules.canonicalSku);
 
-	// Store display labels for dropdown + sku store presence
-	const storeDisplayByNorm = new Map(); // storeNorm -> display label
+	// Store presence and prices per sku
 	const liveStoresBySku = new Map(); // sku -> Set(storeNorm)
 	const everStoresBySku = new Map(); // sku -> Set(storeNorm)
 	const liveMinPriceBySkuStore = new Map(); // sku -> Map(storeNorm -> minPrice)
@@ -384,9 +391,6 @@ export async function renderShortlist($app, accountUuidRaw) {
 		}
 
 		if (r.removed) continue;
-
-		// display map
-		if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, storeLabel);
 
 		// live store presence
 		{

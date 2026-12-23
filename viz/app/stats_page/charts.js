@@ -58,14 +58,49 @@ function curvePath(pts) {
 	return d;
 }
 
-/** series: [{ label, color, values }], xs: position of each value from 0 to 1, xTicks: [[position, text]]. */
+/**
+ * Places the line labels on the plot, each just above or below its own line and as near its right end as fits.
+ * lines: [{ text, at: x -> y }]. Returns [{ x, y }] for left-aligned text.
+ */
+function floatLabels(lines, { left, right, top, bottom, size }) {
+	const H = size + 3;
+	const choices = lines.map((line, i) => {
+		const tw = textWidth(line.text, size, true) + 11; // with its colour dot
+		const out = [{ x: left, x2: left + tw, y: top, cost: 1e6 }]; // only when nothing fits
+		for (let x2 = right; x2 - tw >= left; x2 -= 10) {
+			const xs = Array.from({ length: Math.ceil(tw / 6) + 1 }, (_, k) => Math.min(x2, x2 - tw + k * 6));
+			const own = xs.map(line.at);
+			const [hi, lo] = [Math.min(...own), Math.max(...own)];
+			// touching the line, or up to two labels further out when others sit there
+			for (const [y, far] of [0, 1, 2].flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
+				if (y < top || y + H > bottom) continue;
+				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * 9;
+				for (const [j, other] of lines.entries()) {
+					if (j !== i) cost += 7 * xs.filter((x) => other.at(x) > y - 2 && other.at(x) < y + H + 2).length;
+				}
+				out.push({ x: x2 - tw, x2, y, cost });
+			}
+		}
+		return out;
+	});
+	const picked = choices.map((c) => c[0]);
+	const clash = (a, b) => a.x < b.x2 + 6 && a.x2 + 6 > b.x && a.y < b.y + H && a.y + H > b.y;
+	for (let round = 0; round < 6; round++) {
+		choices.forEach((c, i) => {
+			const total = (q) => q.cost + 400 * picked.filter((p, j) => j !== i && (j < i || round > 0) && clash(p, q)).length;
+			picked[i] = c.reduce((a, b) => (total(b) < total(a) ? b : a));
+		});
+	}
+	return picked.map((p) => ({ x: p.x, y: p.y + size }));
+}
+
+/** series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]]. */
 export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null }) {
 	const last = xs.length - 1;
 	const endLabel = (s) => `${format(s.values[last])} ${s.label}`;
-	const L = 38;
-	const R = Math.ceil(Math.max(...series.map((s) => textWidth(endLabel(s), 12)))) + 14;
 	const T = 10;
 	const B = 22;
+	const R = 5;
 	const all = series.flatMap((s) => s.values);
 	let [lo, hi] = range ?? [Math.min(0, ...all), Math.max(0, ...all)];
 	if (range === null) {
@@ -73,35 +108,42 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 			lo -= 0.15;
 			hi += 0.15;
 		}
-		const pad = (hi - lo) * 0.08;
+		const pad = (hi - lo) * 0.1;
 		lo -= pad;
 		hi += pad;
 	}
-	const x = (p) => L + p * (w - L - R);
-	const y = (v) => T + ((hi - v) * (h - T - B)) / (hi - lo);
 	const yTicks = ticks(lo, hi);
 	const decimals = yTicks.some((t) => t % 1) ? 1 : 0;
+	const L = Math.ceil(Math.max(...yTicks.map((t) => textWidth(tickFormat(t, decimals), 11)))) + 7;
+	const x = (p) => L + p * (w - L - R);
+	const y = (v) => T + ((hi - v) * (h - T - B)) / (hi - lo);
 	let g = yTicks
-		.map((t) => `<line x1="${L}" x2="${w - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`)
+		.map((t) => `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`)
 		.join("");
-	g += xTicks.map(([p, text]) => `<text x="${x(p)}" y="${h - 4}" text-anchor="middle">${text}</text>`).join("");
+	g += xTicks
+		.map(([p, text]) => {
+			const half = textWidth(text, 11) / 2;
+			const anchor = x(p) + half > w ? "end" : "middle";
+			return `<text x="${anchor === "end" ? w : x(p)}" y="${h - 4}" text-anchor="${anchor}">${text}</text>`;
+		})
+		.join("");
 
-	// labels at the line ends, pushed apart to 16px
-	const ends = series.map((s) => ({ s, at: y(s.values[last]) })).sort((a, b) => a.at - b.at);
-	for (let i = 1; i < ends.length; i++) ends[i].at = Math.max(ends[i].at, ends[i - 1].at + 16);
-	let floor = h - B;
-	for (let i = ends.length - 1; i >= 0; i--) {
-		ends[i].at = Math.min(ends[i].at, floor);
-		floor = ends[i].at - 16;
-	}
-	for (const s of series) {
-		const d = curvePath(smooth(s.values).map((v, i) => [x(xs[i]), y(v)]));
-		g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
-	}
-	for (const { s, at } of ends) {
-		const end = y(s.values[last]);
-		g += `<path d="M${x(1)} ${end}L${w - R + 7} ${at}" stroke="${s.color}" stroke-width="1.25" fill="none"/><circle cx="${x(1)}" cy="${end}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/><text class="v" x="${w - R + 10}" y="${at + 4}">${esc(endLabel(s))}</text>`;
-	}
+	const lines = series.map((s) => {
+		const pts = smooth(s.values).map((v, i) => [x(xs[i]), y(v)]);
+		const at = (px) => {
+			const i = Math.max(1, pts.findIndex((p) => p[0] >= px - 1e-6));
+			const [a, b] = [pts[i - 1], pts[i]];
+			return a[1] + ((b[1] - a[1]) * Math.max(0, px - a[0])) / (b[0] - a[0]);
+		};
+		return { pts, at, text: endLabel(s) };
+	});
+	series.forEach((s, i) => {
+		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
+	});
+	const size = 12.5;
+	floatLabels(lines, { left: L, right: x(1), top: 0, bottom: h - B, size }).forEach((p, i) => {
+		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${series[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(series[i]))}</text>`;
+	});
 	return svg(w, h, g, series.map(endLabel).join(", "));
 }
 
@@ -109,12 +151,13 @@ export const percentTick = (t, d) => signed(t, d);
 export const percentEnd = (v) => signed(v, 1);
 
 /** rows: [{ label, gap: BC over Alberta %, agree: % of bottles that agree }]. Brighter = more of them agree. */
-export function provinceBars(w, rows, twoSided) {
+export function provinceBars(w, room, rows, twoSided) {
 	const r = rows
 		.map((x) => ({ ...x, cheaper: x.gap >= 0 ? 100 * (1 - 1 / (1 + x.gap / 100)) : x.gap }))
 		.sort((a, b) => b.cheaper - a.cheaper);
 	const top = 24;
-	const rowH = 36;
+	const rowH = Math.max(22, Math.min(42, (room - top) / r.length));
+	const gap = rowH < 32 ? 6 : 12;
 	const h = r.length * rowH + top;
 	const lo = Math.min(0, ...r.map((x) => x.cheaper));
 	const hi = Math.max(...r.map((x) => x.cheaper));
@@ -124,51 +167,65 @@ export function provinceBars(w, rows, twoSided) {
 	let g = twoSided ? `<text x="${x0 - 6}" y="13" class="m" text-anchor="end">BC cheaper</text>` : "";
 	g += `<text x="${x0 + (twoSided ? 6 : 0)}" y="13" class="m">Alberta cheaper</text><line x1="${x0}" x2="${x0}" y1="${top}" y2="${h}" stroke="var(--dot)" stroke-width="1.5"/>`;
 	r.forEach((q, i) => {
-		const y = top + i * rowH + 4;
+		const y = top + i * rowH + gap / 3;
+		const text = y + (rowH - gap) / 2 + 5;
 		const len = Math.max(2, Math.abs(q.cheaper) * k);
 		const bc = q.cheaper < 0;
 		const strength = Math.round(30 + 70 * Math.max(0, Math.min(1, (q.agree - 50) / 50)));
-		g += `<text class="v l" x="0" y="${y + 17}">${esc(q.label)}</text><rect x="${bc ? x0 - len : x0}" y="${y}" width="${len}" height="${rowH - 12}" rx="4" fill="color-mix(in srgb,var(--${bc ? "chart-bc" : "chart-ab"}) ${strength}%,var(--panel))"/><text class="v l b" x="${bc ? x0 - len - 5 : x0 + len + 6}" y="${y + 17}" text-anchor="${bc ? "end" : "start"}">${Math.abs(Math.round(q.cheaper))}%</text>`;
+		g += `<text class="v l" x="0" y="${text}">${esc(q.label)}</text><rect x="${bc ? x0 - len : x0}" y="${y}" width="${len}" height="${rowH - gap}" rx="4" fill="color-mix(in srgb,var(--${bc ? "chart-bc" : "chart-ab"}) ${strength}%,var(--panel))"/><text class="v l b" x="${bc ? x0 - len - 5 : x0 + len + 6}" y="${text}" text-anchor="${bc ? "end" : "start"}">${Math.abs(Math.round(q.cheaper))}%</text>`;
 	});
 	return svg(w, h, g, r.map((q) => `${q.label} ${Math.abs(Math.round(q.cheaper))}% cheaper in ${q.cheaper < 0 ? "BC" : "Alberta"}`).join(", "));
 }
 
-/** rows: [{ label, cost: { bc, ab, midBc, midAb } }]; curves run over a log price scale from $25 to $1,600. */
-export function costCurves(w, rows) {
-	const narrow = w < 500;
-	const size = narrow ? 14 : 15;
-	const L = Math.max(narrow ? 104 : 150, Math.ceil(Math.max(...rows.map((r) => textWidth(r.label, size, true)))) + 8);
-	const R = 6;
-	const amp = narrow ? 21 : 26;
-	const rowH = 2 * amp + 44;
-	const h = rows.length * rowH + 22;
-	const A = Math.log(25);
-	const span = Math.log(1600) - A;
-	const n = rows[0].cost.bc.length;
-	const x = (price) => L + ((Math.log(price) - A) / span) * (w - L - R);
-	const xi = (i) => L + ((i + 0.5) / n) * (w - L - R);
-	let g = [30, 100, 300, 1000]
-		.map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h - 20}" stroke="var(--border)"/><text class="m" x="${x(v)}" y="${h - 4}" text-anchor="middle">$${num(v)}</text>`)
-		.join("");
-	const notches = [];
-	for (let v = 50; v <= 1000; v += v < 200 ? 25 : v < 500 ? 50 : 100) notches.push(v);
+/**
+ * rows: [{ label, cost: { bc, ab, midBc, midAb } }]. Per row a BC strip over an Alberta strip on one log price scale: the brighter,
+ * the more bottles sell at that price; the white mark is the typical price, also printed on the right.
+ */
+export function costStrips(w, room, rows) {
+	const narrow = w < 560;
+	const top = 24;
+	const axis = 24;
+	const rowH = Math.max(narrow ? 44 : 38, Math.min(narrow ? 66 : 58, (room - top - axis) / rows.length));
+	const h = top + rows.length * rowH + axis;
+	const bins = rows[0].cost.bc.length;
+	const step = Math.log(1600 / 25) / bins;
+	// the scale stops where the strips fade out
+	const seen = Array.from({ length: bins }, (_, i) => rows.some(({ cost }) => Math.max(cost.bc[i], cost.ab[i]) > 0.05 * Math.max(...cost.bc, ...cost.ab)));
+	const from = seen.indexOf(true);
+	const to = seen.lastIndexOf(true) + 1;
+	const colW = 54;
+	const L = narrow ? 0 : Math.ceil(Math.max(...rows.map((r) => textWidth(r.label, 15, true)))) + 18;
+	const right = narrow ? w : w - 2 * colW - 14;
+	const x = (price) => L + ((Math.log(price / 25) / step - from) / (to - from)) * (right - L);
+	const cols = [["bc", "BC", w - colW], ["ab", "AB", w]];
+	let g = cols.map(([k, name, cx]) => `<text class="v b" x="${cx}" y="12" text-anchor="end">${name}</text><circle cx="${cx - textWidth(name, 12, true) - 9}" cy="8" r="4.5" fill="var(--chart-${k})"/>`).join("");
+	g += '<text class="m" x="0" y="12">Typical price</text>';
+	const defs = [];
+	const strip = 0.5 * (rowH - (narrow ? 30 : 16));
+	for (const v of [30, 50, 100, 200, 500, 1000]) {
+		if (x(v) < L + 8 || x(v) > right - 8) continue;
+		g += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - axis + 4}" stroke="var(--border)"/><text class="m" x="${x(v)}" y="${h - 5}" text-anchor="middle">$${num(v)}</text>`;
+	}
 	rows.forEach(({ label, cost }, j) => {
-		const y = j * rowH + 22 + amp;
-		const peak = Math.max(...cost.ab, ...cost.bc);
-		const area = (k, dir) => `M${xi(0)} ${y}${k.map((v, i) => `L${xi(i).toFixed(1)} ${(y - ((dir * v) / peak) * amp).toFixed(1)}`).join("")}L${xi(n - 1)} ${y}Z`;
-		g += `<text class="v b" x="0" y="${y + 5}" style="font-size:${size}px">${esc(label)}</text><line x1="${Math.min(textWidth(label, size, true) + 10, L)}" x2="${w - R}" y1="${y}" y2="${y}" stroke="var(--dot)" stroke-opacity=".7"/><path d="${area(cost.bc, 1)}" fill="var(--chart-bc)" fill-opacity=".6"/><path d="${area(cost.ab, -1)}" fill="var(--chart-ab)" fill-opacity=".6"/>`;
-		for (const v of notches) {
-			const i = Math.floor(((Math.log(v) - A) / span) * n);
-			if (Math.max(cost.ab[i], cost.bc[i]) <= peak * 0.03) continue;
-			const q = v % 100 ? 3 : 6;
-			g += `<line x1="${x(v).toFixed(1)}" x2="${x(v).toFixed(1)}" y1="${y - q}" y2="${y + q}" stroke="var(--text)" stroke-opacity="${v % 100 ? 0.55 : 0.85}"/>`;
-		}
-		for (const [v, color, up] of [[cost.midBc, "chart-bc", true], [cost.midAb, "chart-ab", false]]) {
-			g += `<line x1="${x(v)}" x2="${x(v)}" y1="${y}" y2="${up ? y - amp - 2 : y + amp + 2}" stroke="var(--${color})" stroke-width="3"/><text class="v b halo" x="${x(v)}" y="${up ? y - amp - 6 : y + amp + 15}" text-anchor="middle" style="font-size:15px">${nearPrice(v)}</text>`;
+		const y = top + j * rowH;
+		const bars = y + (narrow ? 22 : 7);
+		const text = narrow ? y + 16 : bars + strip + 6;
+		g += `<text class="v b halo" x="0" y="${text}" style="font-size:15px">${esc(label)}</text>`;
+		for (const [n, [k, , cx]] of cols.entries()) {
+			const mid = k === "bc" ? cost.midBc : cost.midAb;
+			const peak = Math.max(...cost[k]);
+			const stops = cost[k].slice(from, to).map((v, i, a) => `<stop offset="${(i / (a.length - 1)).toFixed(3)}" stop-opacity="${((v / peak) ** 0.8).toFixed(2)}"/>`);
+			defs.push(`<linearGradient id="cost-${k}-${j}" class="${k}">${stops.join("")}</linearGradient>`);
+			const by = bars + n * (strip + 2);
+			g += `<rect x="${L}" y="${by}" width="${right - L}" height="${strip}" rx="2" fill="url(#cost-${k}-${j})"/><rect x="${x(mid) - 1.5}" y="${by}" width="3" height="${strip}" fill="#fff" stroke="#10151b" stroke-width="1"/>`;
+			g += `<text class="v b halo" x="${cx}" y="${text}" text-anchor="end" style="font-size:15px">${nearPrice(mid)}</text>`;
 		}
 	});
-	return svg(w, h, g, rows.map((r) => `${r.label}: BC ${nearPrice(r.cost.midBc)}, Alberta ${nearPrice(r.cost.midAb)}`).join("; "));
+	return svg(w, h, `<defs>${defs.join("")}</defs>${g}`, rows.map((r) => `${r.label}: BC ${nearPrice(r.cost.midBc)}, Alberta ${nearPrice(r.cost.midAb)}`).join("; "));
 }
+
+// SMWS tiles that are a kind of cask, not a distillery the search could look up
+const SMWS_KINDS = new Set(["Grain", "Bourbon", "Rum", "Rye", "Corn", "Gin"]);
 
 /** Squarified treemap: [{ v, ... }] -> the same rows with x, y, w, h. */
 function treemap(items, x, y, w, h) {
@@ -206,22 +263,25 @@ function treemap(items, x, y, w, h) {
 	return out;
 }
 
-/** rows: [name, size, bottles, typical price, % of shelf]. Green is cheap for this group, red pricey. */
-export function brandMap(w, rows, byBottles) {
+/**
+ * rows: [name, size, bottles, typical price, % of shelf, price per year of age]. Green is cheap, red pricey: against $10 per year of
+ * age in the age groups, against the group's middle price elsewhere. A tile carries data-find for the search page.
+ */
+export function brandMap(w, h, rows, byBottles) {
 	const narrow = w < 500;
 	const tiles = rows.slice(0, byBottles ? (narrow ? 40 : 60) : narrow ? 18 : 32);
-	const h = byBottles ? 600 : narrow ? 420 : 500;
-	const prices = rows.map((r) => r[3]).sort((a, b) => a - b);
-	const lo = prices[Math.floor(prices.length * 0.1)];
-	const hi = prices[Math.floor(prices.length * 0.9)];
-	const mid = prices[prices.length >> 1];
+	const aged = rows.length > 0 && rows[0].length > 5;
+	const value = (r) => (aged ? r[5] : r[3]);
+	const sorted = tiles.map(value).sort((a, b) => a - b);
+	const mid = aged ? 10 : sorted[sorted.length >> 1];
+	const lo = Math.min(mid * 0.75, sorted[Math.floor(sorted.length * 0.1)]);
+	const hi = Math.max(mid * 1.33, sorted[Math.floor(sorted.length * 0.9)]);
 	const shade = (p) => {
-		const edge = p < mid ? lo : hi;
-		const t = edge === mid ? 0 : Math.min(1, Math.log(p / mid) / Math.log(edge / mid));
+		const t = Math.min(1, Math.log(p / mid) / Math.log((p < mid ? lo : hi) / mid));
 		return `color-mix(in oklab,var(--map-${p < mid ? "low" : "high"}) ${Math.round(t * 100)}%,var(--map-mid))`;
 	};
 	let g = "";
-	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: r[3], share: r[4] })), 0, 0, w, h)) {
+	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: value(r), share: r[4] })), 0, 0, w, h)) {
 		const cw = Math.max(0, c.w - 2);
 		const ch = Math.max(0, c.h - 2);
 		const words = c.name.split(" ");
@@ -237,28 +297,35 @@ export function brandMap(w, rows, byBottles) {
 		}
 		const room = Math.floor((ch - 6) / (size * 1.15));
 		const shown = Math.min(lines.length, Math.max(1, room - 1));
-		const value = byBottles ? String(c.share) : `${c.share < 10 ? c.share.toFixed(1) : Math.round(c.share)}%`;
+		const figure = byBottles ? String(c.share) : `${c.share < 10 ? c.share.toFixed(1) : Math.round(c.share)}%`;
 		const at = (i) => c.y + 4 + size * (1 + i * 1.15);
-		g += `<rect x="${c.x}" y="${c.y}" width="${cw}" height="${ch}" rx="3" fill="${shade(c.price)}"/>`;
-		if (chars < 4 || room < 1) continue;
+		g += `<g class="find" data-find="${esc(byBottles ? (SMWS_KINDS.has(c.name) ? "SMWS" : `SMWS ${c.name}`) : c.name)}"><rect x="${c.x}" y="${c.y}" width="${cw}" height="${ch}" rx="3" fill="${shade(c.price)}"/>`;
+		if (chars < 4 || room < 1) {
+			g += "</g>";
+			continue;
+		}
 		g += lines.slice(0, shown).map((q, i) => `<text class="t" x="${c.x + 6}" y="${at(i)}" style="font-size:${size}px;font-weight:${size > 13 ? 600 : 400}">${esc(cut(q, chars))}</text>`).join("");
-		if (room > shown) g += `<text class="t" x="${c.x + 6}" y="${at(shown)}" style="fill-opacity:.85;font-size:${Math.max(11, size * 0.85)}px">${value}</text>`;
+		if (room > shown) g += `<text class="t" x="${c.x + 6}" y="${at(shown)}" style="fill-opacity:.85;font-size:${Math.max(11, size * 0.85)}px">${figure}</text>`;
+		g += "</g>";
 	}
-	const ramp = `<div class="statsRamp">${nearPrice(lo)}<i style="background:linear-gradient(90deg,var(--map-low),var(--map-mid),var(--map-high))"></i>${nearPrice(hi)}${byBottles ? '<span class="end">Bottles in stock</span>' : ""}</div>`;
+	const price = (v) => (aged ? `$${Math.round(v)}` : nearPrice(v));
+	const ramp = `<div class="statsRamp">${price(lo)}<i style="background:linear-gradient(90deg,var(--map-low),var(--map-mid))"></i>${price(mid)}<i style="background:linear-gradient(90deg,var(--map-mid),var(--map-high))"></i>${price(hi)}${aged ? " a year" : ""}${byBottles ? '<span class="end">Bottles</span>' : ""}</div>`;
 	return ramp + svg(w, h, g, tiles.slice(0, 12).map((r) => `${r[0]} ${r[4]}${byBottles ? "" : "%"}`).join(", "));
 }
 
 /** rows: [{ id, label, region, bottles, price: % against average, only: bottles sold nowhere else, picked }]. */
 export function storeScatter(w, h, rows) {
 	const narrow = w < 500;
-	const L = 44;
-	const R = 6;
-	const T = 26;
-	const B = 44;
-	const reach = Math.min(22, Math.max(...rows.map((r) => Math.abs(r.price))) + 3);
+	const L = 0;
+	const R = 0;
+	const T = 24;
+	const B = 40;
+	// the scale covers most stores; the few beyond it sit on the edge
+	const far = rows.map((r) => Math.abs(r.price)).sort((a, b) => a - b);
+	const reach = Math.max(5, Math.ceil(far[Math.floor((far.length - 1) * (narrow ? 0.82 : 0.95))]));
 	const counts = rows.map((r) => r.bottles).sort((a, b) => a - b);
-	const y0 = Math.log(counts[0] * 0.8);
-	const y1 = Math.log(counts[counts.length - 1] * 1.25);
+	const y0 = Math.log(counts[Math.floor(counts.length * 0.04)] * 0.8);
+	const y1 = Math.log(counts[Math.ceil((counts.length - 1) * 0.98)] * 1.25);
 	const X = (v) => L + ((reach - Math.max(-reach, Math.min(reach, v))) / (2 * reach)) * (w - L - R);
 	const Y = (v) => T + ((y1 - Math.log(v)) / (y1 - y0)) * (h - T - B);
 	const cx = X(0);
@@ -271,23 +338,24 @@ export function storeScatter(w, h, rows) {
 	for (const [text, x, y, anchor] of [["Pricey, big selection", L, T - 9, "start"], ["Cheap, big selection", right, T - 9, "end"], ["Pricey, small selection", L, low + 16, "start"], ["Cheap, small selection", right, low + 16, "end"]]) {
 		g += `<text class="v b" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
 	}
-	for (const t of (narrow ? [-10, 10] : [-20, -10, 10, 20]).filter((v) => Math.abs(v) < reach - 1)) {
-		g += `<line x1="${X(t)}" x2="${X(t)}" y1="${low}" y2="${low - 5}" stroke="var(--dot)"/><text x="${X(t)}" y="${low + 34}" text-anchor="middle">${Math.abs(t)}% ${t < 0 ? "cheaper" : "pricier"}</text>`;
-	}
-	g += `<text x="${cx}" y="${low + 34}" text-anchor="middle">average</text><text x="0" y="${T + 4}">Bottles</text>`;
-	for (const t of [3, 5, 10, 20, 30, 100, 300, 1000, 3000]) {
+	for (const [x, anchor, text] of [[L, "start", `${reach}%+ pricier`], [cx, "middle", "average price"], [right, "end", `${reach}%+ cheaper`]]) g += `<text x="${x}" y="${low + 33}" text-anchor="${anchor}">${text}</text>`;
+	const marks = [];
+	const taken = [];
+	for (const t of [3000, 1000, 300, 100, 30, 20, 10, 5, 3]) {
 		if ((t === 5 || t === 20) && y1 >= 4.5) continue;
 		if (Math.log(t) <= y0 || Math.log(t) >= y1 || Y(t) < T + 16) continue;
-		g += `<text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${num(t)}</text>`;
+		marks.push(t);
+		g += `<line x1="${L}" x2="${right}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--dot)" stroke-opacity=".25"/><text x="${L + 22}" y="${Y(t) - 4}" class="halo">${num(t)}${marks.length === 1 ? " bottles" : ""}</text>`;
+		taken.push([L + 20, Y(t) - 15, L + (marks.length === 1 ? 92 : 48), Y(t) - 2]);
 	}
 
 	const radius = (r) => 3 + Math.sqrt(r.only) * (narrow ? 0.6 : 0.85);
-	const taken = [];
+	const within = (v, a, b) => Math.max(a, Math.min(b, v));
+	const spot = (r) => [within(X(r.price), L + radius(r), right - radius(r)), within(Y(r.bottles), T + radius(r), low - radius(r))];
 	const dots = [];
 	for (const r of [...rows].sort((a, b) => radius(b) - radius(a))) {
 		const q = radius(r);
-		const x = X(r.price);
-		const y = Y(r.bottles);
+		const [x, y] = spot(r);
 		g += `<circle cx="${x}" cy="${y}" r="${q.toFixed(1)}" fill="var(--chart-${r.region})" fill-opacity="${r.picked ? 1 : 0.38}" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(`<b>${esc(r.label)}</b><br>${num(r.bottles)} bottles<br>${againstAverage(r.price)}<br>${num(r.only)} sold nowhere else`)}"/>`;
 		const area = [x - q, y - q, x + q, y + q];
 		dots.push([r.id, ...area]);
@@ -298,11 +366,11 @@ export function storeScatter(w, h, rows) {
 	const by = (f) => [...rows].sort((a, b) => f(b) - f(a));
 	const extremes = new Set([...by((r) => -r.price).slice(0, 3), ...by((r) => r.price).slice(0, 2), ...by((r) => r.bottles).slice(0, 3), ...by((r) => r.only).slice(0, 3)].map((r) => r.id));
 	const labelled = by((r) => r.bottles).filter((r) => r.picked).concat(by((r) => r.bottles).filter((r) => !r.picked && extremes.has(r.id)));
+	let names = ""; // over every leader line
 	for (const r of labelled) {
 		const text = cut(r.label, 22);
 		const tw = textWidth(text, r.picked ? 12 : 11, r.picked) + 2;
-		const x = X(r.price);
-		const y = Y(r.bottles);
+		const [x, y] = spot(r);
 		const q = radius(r) + 4;
 		const tries = [[x + q, "start", 0], [x - q, "end", 0]];
 		for (const d of [q + 6, q + 12, q + 20, q + 28, q + 36, q + 46, q + 58, q + 70, q + 84, q + 100]) {
@@ -310,14 +378,14 @@ export function storeScatter(w, h, rows) {
 		}
 		for (const [px, anchor, dy] of tries.slice(0, r.picked ? tries.length : 8)) {
 			const a = anchor === "start" ? [px, y + dy - 7, px + tw, y + dy + 7] : [px - tw, y + dy - 7, px, y + dy + 7];
-			if (a[0] < L || a[2] > w + 2 || a[1] < T || a[3] > low) continue;
+			if (a[0] < L || a[2] > w || a[1] < T || a[3] > low) continue;
 			if (taken.some((z) => a[0] < z[2] && a[2] > z[0] && a[1] < z[3] && a[3] > z[1])) continue;
 			if (!r.picked && dots.some((z) => z[0] !== r.id && a[0] < z[3] && a[2] > z[1] && a[1] + 3 < z[4] && a[3] - 3 > z[2])) continue;
 			taken.push(a);
 			if (Math.abs(dy) > q + 4) g += `<line x1="${x}" y1="${y}" x2="${px}" y2="${y + dy + (dy < 0 ? 5 : -5)}" stroke="var(--text)" stroke-opacity=".6"/>`;
-			g += `<text class="halo${r.picked ? " v b picked" : ""}" x="${px}" y="${y + dy + 4}" text-anchor="${anchor}">${esc(text)}</text>`;
+			names += `<text class="halo${r.picked ? " v b picked" : ""}" x="${px}" y="${y + dy + 4}" text-anchor="${anchor}">${esc(text)}</text>`;
 			break;
 		}
 	}
-	return `<div class="statsScatter">${svg(w, h, g, "Stores by price against average and number of bottles")}</div>`;
+	return `<div class="statsScatter">${svg(w, h, g + names, "Stores by price against average and number of bottles")}</div>`;
 }

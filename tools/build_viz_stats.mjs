@@ -241,7 +241,7 @@ export function shelfCurve(stays, n) {
 }
 
 /** Under this a sell-out curve is noise. */
-export const enoughStays = (v) => v.length >= 15 && new Set(v.map((x) => x.store)).size >= 5;
+export const enoughStays = (v) => v.length >= 10 && new Set(v.map((x) => x.store)).size >= 3;
 
 const nameMatch = (re, wantIndie) => (it) => !it.odd && (wantIndie || !it.indie) && share(it.names, re) >= 0.5;
 
@@ -251,12 +251,13 @@ function sellOut(items, ctx) {
 	const out = {};
 	const waiting = [];
 	for (const [tab, names] of Object.entries(SELL_OUT)) {
-		out[tab] = [];
+		const rows = [];
 		for (const { label, match } of names) {
 			const v = stays(nameMatch(match, tab === "Bottlers"));
 			if (!enoughStays(v)) waiting.push(`${label} ${v.length}`);
-			else if (out[tab].length < SELL_LINES) out[tab].push({ label, left: shelfCurve(v, 90), n: v.length });
+			else rows.push({ label, left: shelfCurve(v, 90), n: v.length });
 		}
+		out[tab] = rows.sort((a, b) => mean(a.left) - mean(b.left)).slice(0, SELL_LINES);
 		out[tab].push({ label: "All others", left: shelfCurve(others, 90), n: others.length });
 	}
 	console.log(`sell-out names without enough arrivals yet: ${waiting.join(", ") || "none"}`);
@@ -331,8 +332,8 @@ export function findSales(items, { days, dates, firstDay, live }) {
 	return { sales, pending };
 }
 
-/** [name, size, bottles, typical price, % of shelf spots], biggest first. */
-function brandMap(items, nameOf) {
+/** [name, size, bottles, typical price, % of shelf spots, typical price per year of age (age groups only)], biggest first. */
+function brandMap(items, nameOf, aged) {
 	const by = new Map();
 	let spots = 0;
 	let unnamed = 0;
@@ -343,13 +344,14 @@ function brandMap(items, nameOf) {
 			unnamed += it.live.length;
 			continue;
 		}
-		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [] });
+		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [], perYear: [] });
 		const b = by.get(k);
 		b.spots += it.live.length;
 		b.n++;
 		b.logs.push(Math.log(it.mid));
+		if (aged) b.perYear.push(it.mid / it.age);
 	}
-	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1)]);
+	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1), ...(aged ? [round(geomean(b.perYear), 2)] : [])]);
 	return { rows: rows.sort((x, y) => y[1] - x[1]).slice(0, 40), unnamed: spots === 0 ? 0 : unnamed / spots };
 }
 
@@ -370,14 +372,14 @@ function brandMaps(live) {
 	const bottler = (it) => BOTTLERS.find(([, re]) => it.names.some((n) => re.test(n)))?.[0] ?? null;
 	const maps = {};
 	const unnamed = {};
-	const add = (id, f, nameOf) => {
-		const m = brandMap(live.filter(f), nameOf);
+	const add = (id, f, nameOf, aged = false) => {
+		const m = brandMap(live.filter(f), nameOf, aged);
 		maps[id] = m.rows;
 		unnamed[id] = m.unnamed;
 	};
 	for (const k of KINDS) add(k, (it) => it.kind === k && !it.odd, byBrand);
 	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd, byBrand);
-	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand);
+	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand, true);
 	add("cs", (it) => it.scotch && it.caskStrength && !it.odd, byBrand);
 	add("ib", (it) => it.indie && !it.smws && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000, bottler);
 	// one tile per distillery, sized by bottles: an SMWS bottle is a single cask, sold at one or two stores
