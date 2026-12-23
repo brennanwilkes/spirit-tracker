@@ -115,9 +115,12 @@ export async function renderShortlist($app, accountUuidRaw) {
 		return;
 	}
 
+	// your own list is a tab; anyone else's is not, so it keeps Back and the owner's name
+	const auth = getAuthStatus();
+	const own = auth.ok && auth.userId === accountUuid;
 	$app.innerHTML = `
         <div class="container shortlistPage">
-            <div class="topbar">
+            <div class="topbar${own ? " tabDup" : ""}">
                 <a id="back" class="btn" href="${peekBack()}"><span class="backArrow">← </span>Back</a>
 
                 <div style="display:flex; align-items:center; gap:10px; margin-left:10px; min-width:0;">

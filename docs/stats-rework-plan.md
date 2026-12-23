@@ -33,8 +33,8 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 |---|---|---|
 | **Prices** | Bottles in stock for whisky, rum, gin. Below: percent price change since April, named by floating labels | Spirits; Whisky by age (10, 12, 15/16, 18, 21 - 24, 25 - 30); Islay; Other Scotch; Rum; Gin |
 | **BC vs AB** | Bars: how much cheaper the same bottles are in Alberta. Brighter = more of the bottles agree | Indexes; Brands (these go both ways) |
-| **Cost** | One row per index: a BC strip over an Alberta strip, brighter where more bottles sell, white mark = typical price, printed on the right | None |
-| **Brands** | Tile map: size and % = share of shelf spots, colour = price: against $10 per year of age for the age groups, else against the group's middle. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
+| **Cost** | One row per index: every bottle a dot, BC over Alberta, stacked slightly where they pile up; a line through each side carries a tag with the typical price (picked 2026-12-23 after four rounds of prototypes) | None |
+| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price, one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups, else the group's middle price. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
 | **Rare** | Lines: share still on the shelf 0-90 days after arriving, the 8 fastest names plus a dashed "All others" | Scotch, Bourbon, World, Bottlers |
@@ -56,7 +56,7 @@ Series shown:
 
 Tried and rejected, do not bring back: headline findings, an overview tab, bottom tables, province / spirit toggles, dropdowns for picking a line,
 index contents, single-bottle charts (they belong on the item page), store price rankings, side-by-side store grids, new-and-gone bars, numbers in
-calendar squares, a list under the scatter, pink or blue tiles on the brand map, several columns on Cost, mirrored curves on Cost, a sideways calendar on phones.
+calendar squares, a list under the scatter, pink or blue tiles on the brand map, several columns on Cost, mirrored curves on Cost, gradient strips or solid range bars on Cost, a sideways calendar on phones.
 
 **Phone layout:** lines, gridlines and axes run the full width with labels floating over them. Each chart takes the height the screen has left, so
 pages do not scroll. The Stores scale covers about 80% of stores on a phone; the rest sit on its edge.

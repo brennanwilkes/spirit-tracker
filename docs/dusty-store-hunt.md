@@ -11,7 +11,16 @@ Goal: find stores we do NOT track whose shelves hold old, discontinued or rare b
 
 ## Current position (2026-12-22, round 6 IN PROGRESS: see the Round 6 log)
 
-**2026-12-23: Aligra (West Edmonton Mall) is the first store with truly unique dusties on a readable page. It ends the hunt only if its list is confirmed current; until then keep searching.**
+**2026-12-23: Aligra (West Edmonton Mall) is out: its rare list has not been touched since 2024-11-08. No golden store yet; keep searching.**
+
+**RESUME HERE (2026-12-23 08:05). Owner rulings: ONLINE PROOF ONLY, never suggest phoning or visiting; add-to-cart tests are allowed (WooCommerce `?add-to-cart=<id>`,
+Shopify `/cart/<variant>:1`); set a timer when blocked; use subagents for page reading (owner, 2026-12-23).** Everything on the 07:05 plan is done: Aligra dropped (list frozen
+2024-11-08), International Liquor abandoned, second stock lists found for LCH Group only, importers' stockist pages read, hidden shops searched (round 7 log). Open now:
+1. **Country Garden, Camrose (see its section below): golden shelf, no list we can read yet.** Pointy archive timer `r6/cg/wb_pointy.txt`, wholesale lookup `r6/cg/lc0.json`, `lc1.json`. Run `r6/tracked.py` on every new name.
+2. Shopify shops that answered 429: `r6/hl/wg.log` (Wiseguys "Whisky Library", Liquor Lodge, Buzz Buddy, Cascadia, My Liquor).
+3. Older Reddit posts, once the Arctic Shift archive answers (still 500 at 08:00): `rd/wait.sh`, `rd/q.py`.
+4. Nine GoDaddy-hosted shops: `r6/gd/log.txt`, low odds.
+5. Second reads to prove stock moves: Liquor Lane, Highlands, Ucluelet (`low/snap-1223/`), All-Star, Econo, from about 2026-12-30.
 
 **The hunt is NOT finished (owner, 2026-12-22).** The 21 stores below are welcome, but none has a truly unique dusty or rare bottle, which was the
 goal. Keep searching after the compact, with subagents and new or combined approaches. **No scrapers yet**, for any store.
@@ -45,7 +54,7 @@ Steps 1-3 and 7 inline; 4-6 suit one bounded agent each. Read the usage meters f
 **Target (owner):** dusties, allocated or rare bottles, store picks, cask-strength independent bottlings. Benchmarks: Liberty,
 Sierra Springs, John B.
 
-**Add list (24: these plus All-Star Liquor, Airdrie, in the round 6 log), all untracked with a readable catalog.** Round 5 added the first eight:
+**Add list (26: these plus All-Star Liquor, Airdrie, in the round 6 log; on 2026-12-23 Aligra went out, Ucluelet, Liquor Lane and Highlands came in), all untracked with a readable catalog.** Round 5 added the first eight:
 
 | Store | Catalog | Qualifying bottles (2026-12-22) | Stock proven to move? |
 |---|---|---|---|
@@ -70,7 +79,9 @@ Sierra Springs, John B.
 | Cougar Ridge, Calgary AB | https://www.cougarridgeliquor.com/ | Blanton's Original $105 | Probably (in-stock whisky 111 -> 55) |
 | The Wine Shop / J. Webb, Calgary AB | https://thewineshopyyc.cornervine.com/home/wine/listwines/?available_only=1&search=1&product_category_id=36 | Kilkerran 12, Longrow | One crawl only |
 | Jimmy's, Grande Prairie AB | https://www.jimmysliquor.ca/product-page/canadian-club-41-years-old | Canadian Club 41 $250; nothing else old | Weak: a few edits since October, no quantities (Wix) |
-| **Aligra Wine & Spirits, West Edmonton Mall AB** (added 2026-12-23, round 6; best dusty shelf of any untracked store) | https://aligrawineandspirits.com/Rare-Items | Priced and not marked sold: Springbank 10 Local Barley $750, 14 Bourbon Wood $1,300, 15 Rumwood $950, 17 Madeira $1,500, 21 $1,700; Crown Royal Texas Mesquite $250 (by name, only the Local Barley was ever at a tracked store: Sierra Springs, a 16-year-old, gone); Crown Royal Monarch 75th $399 (John B lists "CROWN ROYAL 75TH ANN" live at $73.04, probably the same bottle); Bladnoch 30 $2,200, Laphroaig 27 $1,507, G&M Macallan 20 and 21 $750. ~24 whiskies priced and unsold, 6 with no price (three 1980s Bell's decanters, Mortlach 25), 10 marked sold | **Unproven**: SOLD marks exist on each bottle's page, but nothing changed since about mid-2025. Ask the store (780-483-1083) before building |
+| **Ucluelet Liquor Store, Ucluelet BC** (added 2026-12-23, round 7) | https://uclueletliquorstore.ca/shop/spirits/ (all rows in `/lch-assets/data.js`: `window.CATALOG=[[slug,name,size,type,origin,isBC,style,price,?,low,sku,img,dept]]`) | **Caperdonich 25 $444.55** (code 98506, closed distillery; page https://uclueletliquorstore.ca/product/caperdonich-speyside-single-malt-scotch-whiskey-750-ml/), Bowmore 15 Sherry Oak, Karukera Reserve Speciale, Burrowing Owl 2010-2011 wines; 158 W/R/G | File rebuilt daily (2026-12-23 11:50 GMT), page says "Price and stock updated December 23, 2026". One read |
+| **Liquor Lane, Canmore AB** (AGLC 785366; added 2026-12-23, round 7) | https://liquorlane.ca/shop/ (WooCommerce Store API open; answered 403 in October) | Blanton's Gold $360, Blanton's Special $255, Blanton's $119, Weller Antique 107 $250, E.H. Taylor Single Barrel $200, Angel's Envy 10 Cask $235, Eagle Rare $150, Aberfeldy 21 $140; 297 W/R/G in stock | Products edited 2026-12-22 and 38 low-stock counts; one read only |
+| **Highlands Liquor, Edmonton AB** (added 2026-12-23, round 7) | https://highlands-liquor.shoplightspeed.com/spirits/ (Lightspeed: add `?format=json&limit=100` to any category page; one product's `?format=json` gives `stock.level`, EAN and code). A second, larger shop of the same store: https://store145122535.company.site/ (Ecwid, 1,972 addresses, no Kilkerran) | Kilkerran 12 $83 (3 left), Brave New Spirits Craigellachie 14 $170 (2), Michter's Sour Mash $88.50 (4); about 45 W/R/G | Real counts; one read only. October: host dead, own shop empty |
 | Econo Liquor, Edmonton AB (two branches, separate catalogs; added 2026-12-22, round 6) | https://north.econoliquorshop.com/ and https://west.econoliquorshop.com/ (WooCommerce Store API open) | North: Bowmore 25 $595, Bowmore 15, Angel's Envy 10 Cask. West: Canadian Club 42 $350, McClelland's Islay (discontinued), Bruichladdich Classic Laddie. ~415 whisky / rum / gin each | **Doubtful**: both catalogs were imported in October 2026 and nothing was edited after 2026-10-28; everything shows "in stock". Re-read before onboarding |
 
 **On hold:** Imperial King (below). **Weak maybe:** Metrotown (Barnet 778): Glenlivet 21 with a delisted code, Masahiro 12.
@@ -155,6 +166,63 @@ sold out now, is a win for the add list. When a source blocks us, set a timer an
 | Older crawls finished 2026-12-23: 2026-21, 2025-05, 2024-10, 2023-06, 2022-33, 2021-31, 2021-04, 2020-40, 2020-10, 2019-35 (2018-43: no data returned), plus shop platforms (myshopify, square.site, company.site, wixsite) in the 2020-2023 crawls (`r6/ccx/plat_*.json`) | Beyond the shops logged above, no new BC / AB store: blogs, Ontario / Saskatchewan delivery services and US shops | No |
 | **Older crawls, `.ca` part** (`r6/ccx/deep.py`) | 2025-38 done: HotShot (= South Park), Harvest Liquor Calgary (Bowmore Sherry Oak 18, Armorik in archived pages; live site answers 403), Booze Bros Olds (site dead). 2024-33 and 2023-40 done: Grey Tiger is Toronto; spkliquor.ca (Blanton's Gold) is a frozen Shopify shop (402); liquoronline.ca (Balvenie Forty) answers 403. Others running | Finish the list in `after.sh` |
 
+## Best lead: Country Garden Liquor Store, Camrose AB (owner's tip, 2026-12-23)
+
+AGLC 760773 (892185 Alberta Ltd.), 3911 48 Ave. https://countrygardenliquor.ca/rum/ says "over 360 varieties of rum" (cgliquor.ca forwards there).
+- **The shelf is the best rum find of the hunt.** The owner holds a list the store emailed on 2023-12-04 (`~/Downloads/Rumlist.xls`: 522 rows; code, name, country, size, strength; **no prices, no
+  quantities**). Of 402 full-size, unflavoured rums, 134 codes never appeared at a tracked store, among them Dictador Best of 1979 Extremo, Samaroli Fiji 25, Cadenhead Uitvlugt MPM 1993 / Grenada GMWE 20 /
+  Mauritius 9 / Belize Travellers MBT 2007, Plantation Grenada 2003 / Nicaragua 2001, Appleton Joy 25, Kill Devil Hampden and Belize 15, Holmes Cay 2004 Fiji and 2007 Long Pond, Single Cask Nation Foursquare 11.
+  By code only: some may be the same rum under a newer code.
+- **No list we can read.** The site is a 2021 brochure on WordPress (WooCommerce installed, no shop; last page edit 2022-11; 64 media files, all photos). No shop, order or stock subdomain on either domain.
+- **It has a live stock feed, on Google.** The store uses Pointy (pointy.com/shops/canada/alberta/camrose/country-garden-liquor-store): the till's scans go to Google's "See what's in store" panel. The Pointy pages
+  now forward to a Google search, which bots cannot read.
+- Liquor Connect recorded it for 31 of 2,308 rare codes in October, 10 of them on the 2023 list.
+- **Wholesale check of the list, 2026-12-23** (`r6/cg/lc.py`, 399 codes): 256 codes have no store anywhere in Alberta (delisted), including every rare one, so this source cannot say whether the old bottles
+  are still there; if they are, they are true dusties. The store is recorded for 51 current rums, all but one (a cream) also seen at a tracked store.
+- Pointy item pages kept by web search show only Rumsons Spiced, Bumbu, Captain Morgan, Black Fox gin and soju. `r6/cg/wb_pointy.txt` = archive retry.
+- **What would make it trackable:** a web shop, or a stock list with prices published anywhere. Re-check the site with the other brochure stores every month or two.
+
+## Round 7 log (2026-12-23): online proof only
+
+| Approach | Result | Repeat? |
+|---|---|---|
+| Date a brochure site's list from its page stamps (JSON-LD `dateModified`, `r6/ali/dates.py`) | Aligra's rare list is frozen at 2024-11-08: dropped | Use on any static list before believing it |
+| Second catalogs of the stores that hide their last bottles | **LCH Group** (Whistler, Alberni, Ucluelet; lchgroup.ca) now runs its own sites with the whole catalog in one script file. **Ucluelet is new to us** (was DataDome): see the add list. Same data as Barnet for the other two: flag `low` = 3-4 left, bottles at 1-2 are left out there too, so no low flag means 5 or more | Monthly |
+| Caperdonich at Ucluelet, is it unique? | No: same code as Vintage Spirits (`098506`, Caperdonich 25, $478 live) and Strath ($471 live). A real closed-distillery bottle in a live feed, but it does not pass the gem test. "5 or more" of a $445 bottle is unproven | - |
+| Riverside (Penticton), Sidney, Four Seasons (that one is Regina) | No site of their own with a list (riversideliquorstore.ca now forwards to Angry Otter) | No |
+| Firefly, Cambie St (best dead feed, 31 never-seen bottles) | Domain now an unrelated blog: closed or renamed | No |
+| ARC Kelowna 632 (dead feed, 28 never-seen bottles) against the six current ARC lists | One of 28 still there (SMWS A7.1, Harvey, tracked): sold through | No |
+| **Gap found:** `r6/inner/go.py` stripped scripts, never opened data files and skipped walled stores, so it could not have seen Ucluelet. Re-run as `r6/js/go2.py` (917 sites, scripts + same-site data files + embeds) and `go3.py` (473 liquor sites, 28 pages deep) | Ucluelet is the only site with old bottles in a data file. Embeds gave no new shop | Yearly |
+| Importers' where-to-buy pages: 50 guessed importer domains in the archive (`r6/imp3/cdx.py`), and the live pages of 45 bottlers and distilleries (`r6/stk/go.py`) | Nothing new. SMWS Canada's exclusive stores are all tracked (KWM, Keg n Cork, Legacy, Strath, ARC Harvey; Edgemont in 2013). TS Global (Duncan Taylor), Icon, Gold Medal, Pacific and Secret Spirits name no stores; Scottish bottlers list only their importer | No |
+| Aligra's other list: **Staff Picks** (https://aligrawineandspirits.com/About-Us/Staff-Picks) | Live and dated every month to 2026-12 (Springbank 15 in 2026-11, Angel's Envy 10 Cask 2025, Ardbeg 25 $1,558 in 2025-07), but ~7 items a month, no stock. The store is good; the site is not a catalog | Watch for a real shop page |
+| Edgemont, North Vancouver (633 whisky / rum / gin, 87 rare) | Still frozen: last edit of any product 2024-12-02 | Monthly, one request: `wp/v2/product?orderby=modified` |
+| Barnet sitemaps, for the bottles hidden by the low-stock cut-off | Each lists only two landing pages | No |
+| StoreRav: Liquor Xpress, Team Liquor Lloydminster | Frozen imports (2026-03, 2025-12), mainstream | No |
+| Glacier Liquor (Denman, Kingswood, Parkway / UBC) | Shopify shop has 0 products; "Order online" goes to Uber Eats (walled) | No |
+| **Second try at every store that refused us or was down in October** (`r6/blk2/`, `blk3/`: 18 + 17 + 61 addresses, one request each) | **Liquor Lane, Canmore now answers: added.** Britannia (Calgary) and Lucky's (Nanaimo) answer but are brochures. Still 403: Harvest, Liquor Baron, Lansdowne, Partytime, Moose, Wine Cavern, Super Value, On The Rocks, Limitless, Kelowna Liquor, North Shore Liquor Shop | YES, every month or two: 3 of 20 blocked shops have opened since October |
+| Shopify shops skipped while Shopify answered 429 (`r6/shq3/`) | Read: luckys.ca (a comic shop), Quick Stop, Wine Warehouse, Bring Me A Drink, Fizz, Vine Styles: nothing. Shopify pauses this IP after ~20 catalog pages at 2 s each | Slower pace |
+| **Pointy** (Google's till-scanner stock pages, `pointy.com/shops/canada/...`: small shops with no website) | Live pages now forward to a Google search, so nothing to track. Archived addresses name the shop and the bottle: 9 liquor shops in the Wayback copy (`r6/pty/`), e.g. 7 Degrees, Edmonton (GlenDronach 21, now a brochure) and Vintage Wine & Spirits, Grande Prairie (Blanton's, site dead). Common Crawl copies: see `r6/pty/pq_*.json` | No after the crawl copies |
+| Archived pages of 24 GoDaddy-hosted stores (`r6/gd/w2/`) | All brochures except **GD Liquor (LRS 195194, Vancouver airport)**: it had an Ecwid shop, `gdliquorstore.company.site`, now "not available". October wrongly logged it as a brochure | Read its archived whisky page |
+| **Shops hosted on a builder's own address** (`r6/bld/`): 133,967 tenant host names pulled from the saved web graph (Square 105,635, Ecwid 14,445, BigCommerce 8,246, Lightspeed 1,292, plus Webflow, Netlify, Vercel, Bigcartel ...), matched to 32,352 licence names and 695 towns; 524 liquor-named ones fetched | No BC / AB shop beyond Metro Vino and Lucky's. Square pages list "CAD" everywhere: the real sign is `"country":"CA"`. Unread remainder is US school "spirit stores". Tenants with no liquor word in the name cannot be told apart | No |
+| **Re-probe of all 526 sites October logged as brochure / empty / no shop** (`r6/hl/re.py`, `woo.py`; one home page each, then the shop API) | **Highlands Liquor now has a shop: added.** Still nothing at Glenora (50 items, none whisky), Kings Way, Darby's, New Happy (no prices), Liquor 56, Buzz Buddy. Liquor Island (Eagle Rare 25, Weller Millennium) is in California. Shopify ones (Wiseguys "Whisky Library", Liquor Lodge, Cascadia, My Liquor) answered 429: `r6/hl/wg.sh` retries | YES, with the blocked stores, every month or two |
+| **Rocky Mountain Wine Spirits Beer looked like a find and is already tracked** (`rmwsb.js`) | Run `python3 -I audit/dusty-2026-12-22/r6/tracked.py <host>` before calling anything a find | n/a |
+| Pointy through web search (`allowed_domains: pointy.com`, 3 searches) | Works where the archives fail, but the pages are undated copies. Shops named: Baseline (tracked), KWM, Shop N Save, Country Garden (own section), Hammond Bay, Nanaimo (= Mid Island Co-op, 4700 Hammond Bay Rd, tracked chain) and Sparks Brothers, Grande Prairie (no site at the guessed addresses) | One search per rare name, at most |
+| GD Liquor's archived shop (2024-01, 60 whiskies) | Mainstream; shop closed | No |
+| **Connosr forum** (collectors' posts, 2009-2020), first pass: 10 threads incl. "The Great 2013 Dram Adventure" (a shop-by-shop Calgary trip) | Only known shops named: CSN (Glenfarclas Family Casks 1961-90s on display in 2013, none listed now), Crowfoot, Co-op, Willow Park, KWM. A Haiku agent is reading the rest (2026-12-23) | Not these 10 |
+| **Swigdex** (swigdex.ca, daily price index of 51 Canadian retailers): 657 whisky / rum / gin / bourbon pages read (`r6/br/sw_rows.json`) | 28 of the 51 retailers seen; every BC / AB one is tracked or already judged (Sip, Sandy Lane) except a bare "Market" (AB, one Captain Morgan row, not identified). Useful as a price cross-check, not for finding stores | No |
+| **`.ca` hosts with 3+ drink-category page addresses, whatever the host name** (Haiku agent, `r6/wdc/agent/`; Common Crawl 2026-51, all four `.ca` files) | 926 hosts, 457 new. No liquor store worth adding. The agent also dropped 338 hosts missing from the 2024 product data; read by name afterwards: Alberta Wine & Spirits, Calgary (albertaliquors.ca, 784082 / 785329: 115 mainstream products, every price $0) and WhistlerWine.ca (215 wines and beers, no spirits) | No, until a newer crawl |
+| **Flipp flyer search** (`backflipp.wishabi.com/flipp/items/search?locale=en-ca&postal_code=&q=`, plain GET, no key; `r6/src2/fl.py`: 16 BC / AB towns x 8 words) | Weekly sale items only, about 10 liquor merchants, all big chains, none in BC but Wine and Beyond. New name: Real Canadian Liquorstore (Blanton's $75), no catalog: dropped row | Good for sale prices, not for finding stores |
+| Other inventory services (Haiku agent, `r6/src2/`) | Locally.com and CellarTracker 403; Vivino lists wineries; NearSt, GloriaFood, Menufy, ChowNow, BeerBoard, Mobi2go: no BC / AB liquor retailer. Not tested: Toast, Clover, TouchBistro, Commerce7, Reebee, Instabuggy, DigitalPour, Untappd venues | Only the untested ones |
+| **Connosr, the rest** (Haiku agent plus my own read; 890 thread addresses from the archive's 2025 list, ~58 threads, all 78 pages of "Which bottle did you just buy", all of "Bars, pubs, whisky stores") | No new shop. Named: KWM, Co-op, Crowfoot, Willow Park, CSN, Andrew Hilton and Wine Cavern (Lethbridge), Liquor Depot, Real Canadian. "Vintage Cellars, Victoria" is most likely the Australian chain | No |
+| Wine-Searcher merchant pages, by web search only (the site blocks bots) | Names we track or know (Prestige, Highlands, Richmond Hill, deVine, KWM, BSW) | No |
+| Award lists (ABLE BC, ALSA) and small-town searches, 3 web searches | Only names we know. Hume Hotel Liquor Boutique, Nelson: good scotch claimed, no catalog | No |
+| Shopify shops never read because of 429 (`r6/shq2/`): 412 domains, checked through archived home pages for BC / AB addresses | All 38 `.ca` names and the 16 `.com` names that could be Canadian: distilleries, gift baskets, wineries, Glacier (empty shop), Spirits of Mt Seymour (= Liquor Valet, already ruled out). The rest are US names | No. Shopify answered this IP again at 07:30 |
+| **Old-price test** (`r6/oldprice.js` for 203 Barnet crawls, `oldprice2.py` for 148 other saved catalogs): in-stock bottles at 75% or less of today's median tracked price, i.e. never re-priced | The best dusty detector so far: with no hints it ranks Sierra Springs first (8). Untracked: Firefly 3 (closed), Edgemont 1 (frozen), International Liquor 6 (dead). No untracked live shop scores | YES, on every new catalog: it is free |
+| Same test on tracked stores (`r6/olddeal.js`) | **Liquor Ex Outlet, St. Albert (tracked): Highland Park 25 $352 (next cheapest $1,100), Octomore 6.1 $160, Sazerac 18 $181, Glenlivet 21 Archive $179, Midleton VR $180.** NOT proven: a cart takes 50 of the Highland Park, and none of 386 matched products went out of stock since October | Watch whether any of them sells |
+| International Liquor cart test (`r6/intl/r2/`) | The hidden shop forwards every cart link to internationaliquorstore.ca, now a parked page. Nobody can buy: abandoned | No |
+| LiquorOnline.ca (Alberta website builder, 403 live; archived copy) | Portfolio is template filler, no client list. Old client subdomain citycellars.liquoronline.ca is casino spam | No |
+| BuzzBasket store list (`sitemap-stores.xml`) | 4 liquor shops: Liquor On The Rocks and GP Liquor Warehouse (both on the add list), Beer Bros x2 (mainstream) | When new shops join |
+
 ## Round 5 (2026-12-22): new sources, new stores
 
 **Sherbrooke: RELAUNCH DECIDED (owner, 2026-12-22), through Barnet shops 714 + 753. Not built: the owner said no scrapers yet.**
@@ -164,6 +232,8 @@ sold out now, is a win for the add list. When a source blocks us, set a timer an
   outlier, Brinley Gold Spiced (744086, a third of the "October price"), is the known code clash with Yellow Spot; the existing collision split already covers `sherbrooke`.
 - **Gate before relaunch: see stock move.** 0 of 3,736 quantities changed between 20:45 and ~22:00 PT on 2026-12-22 (late evening in Alberta), while control shops changed 0.6-1.3% over the same window. Signs it is
   live: 61 negative quantities at 753, including -1 on a product added within days, and product ids next to the platform's newest. It may sync on a schedule. Re-run `r6/shb_read.py` in the daytime.
+- **Gate result 2026-12-23 07:56 PT: shop 714 is LIVE** (111 of 1,623 counts changed since the evening before, mostly +12 / +6 deliveries, 14 prices changed, 53 new rows). **Shop 753 (Ottewell) has not moved yet**
+  (0 of 2,166): read again in the daytime; if it stays frozen, relaunch on 714 alone.
 - **Build notes:** one chain, key `sherbrooke`, `locations` 714 and 753, group `SPIRITS` only (the name classifier lets in barrel-aged beers and glassware from other groups), lowest in-stock
   price (55 bottles are priced differently at the two shops), drop non-alcoholic and mini sets.
 

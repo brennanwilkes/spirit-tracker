@@ -1966,7 +1966,8 @@ html[data-theme] .pillInput:has(:focus-visible),
    that has to react to the nav does so through --nav-space, so per-page CSS
    never repeats the media query (it used to be mirrored in three files, which
    is how the viewport-filling pages ended up scrolling by exactly 64px).
-   .tabDup marks header buttons that duplicate a bottom-nav tab. */
+   .tabDup marks what duplicates a bottom-nav tab: header buttons, and the whole top bar
+   (Back + title) of every page that is itself a tab. */
 @media (max-width: 1023px), (pointer: coarse) {
   :root { --nav-space: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
   .bottomNav { display: flex; }

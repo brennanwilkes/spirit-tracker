@@ -242,6 +242,9 @@ vocab-boosted (only `recommendSimilar`). Constants live in `vocab.js`
   - Everything else that has to react to the nav does so via **`--nav-space`** (see below), NOT by
     repeating this media query. It used to be mirrored in three per-page files, which is exactly how
     the viewport-filling pages ended up scrolling by 64px.
+- **Pages that are tabs have no top bar on the tab-bar layout** (owner, 2026-12-23): Stores, Stats, your own Shortlist, Lists and
+  Settings mark the whole `.topbar` `.tabDup`. Someone else's shortlist is not a tab, so it keeps Back. Anything a page needs on a
+  phone must not live only in that bar.
 - **Touch feedback**: `style.css` §13 defines `:active` pressed states (scale/brightness),
   `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation`, `:focus-visible` rings,
   and `prefers-reduced-motion` support. **§13/§14 must stay at the END of style.css** — after the

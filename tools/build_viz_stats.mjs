@@ -126,22 +126,18 @@ export function provinceGap(items, average) {
 	return { gap: round(pct(g), 1), agree: Math.round((100 * m.filter((x) => (g >= 0 ? x > 0 : x < 0)).length) / m.length) };
 }
 
-export const CURVE = { n: 72, from: 25, to: 1600 };
-function priceCurve(prices) {
-	const a = Math.log(CURVE.from);
-	const step = (Math.log(CURVE.to) - a) / CURVE.n;
-	return Array.from({ length: CURVE.n }, (_, i) => {
-		const x = a + (i + 0.5) * step;
-		return round((100 * prices.reduce((q, p) => q + Math.exp(-0.5 * ((x - Math.log(p)) / 0.15) ** 2), 0)) / prices.length, 1);
-	});
-}
+/** Every bottle's middle price in each province, and the typical (geometric mean) one. */
 function costRow(items) {
 	const m = items.filter(inBoth);
 	if (m.length < 3) return null;
-	const bc = m.map((it) => median(it.bc));
-	const ab = m.map((it) => median(it.ab));
-	return { bc: priceCurve(bc), ab: priceCurve(ab), midBc: round(geomean(bc), 1), midAb: round(geomean(ab), 1) };
+	const side = (region) => {
+		const prices = m.map((it) => median(it[region])).sort((a, b) => a - b);
+		return { mid: round(geomean(prices), 1), prices: prices.map((p) => Math.round(p)) };
+	};
+	return { bc: side("bc"), ab: side("ab") };
 }
+
+const indieWhisky = (it) => it.indie && !it.smws && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000;
 
 /** Per store: bottles, % against each bottle's middle price, per kind and per fixed index; plus bottles sold nowhere else. */
 function storeLevels(items, indexes) {
@@ -168,6 +164,7 @@ function storeLevels(items, indexes) {
 	add("all", each(items), 5);
 	for (const k of KINDS) add(k, each(items.filter((it) => it.kind === k)), 5);
 	for (const x of indexes) if (x.fixed && !KINDS.includes(x.id)) add(x.id, x.groups, 3);
+	add("ib", each(items.filter(indieWhisky)), 3);
 	for (const it of items) if (it.live.length === 1) out[it.live[0][0]].only++;
 	return out;
 }
@@ -332,8 +329,10 @@ export function findSales(items, { days, dates, firstDay, live }) {
 	return { sales, pending };
 }
 
-/** [name, size, bottles, typical price, % of shelf spots, typical price per year of age (age groups only)], biggest first. */
-function brandMap(items, nameOf, aged) {
+// the price that is neither cheap nor pricey on the brand map of an age group (owner's rule of thumb)
+const FAIR_PER_YEAR = 10;
+/** [name, size, bottles, typical price, % of shelf spots], biggest first. */
+function brandMap(items, nameOf) {
 	const by = new Map();
 	let spots = 0;
 	let unnamed = 0;
@@ -344,14 +343,13 @@ function brandMap(items, nameOf, aged) {
 			unnamed += it.live.length;
 			continue;
 		}
-		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [], perYear: [] });
+		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [] });
 		const b = by.get(k);
 		b.spots += it.live.length;
 		b.n++;
 		b.logs.push(Math.log(it.mid));
-		if (aged) b.perYear.push(it.mid / it.age);
 	}
-	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1), ...(aged ? [round(geomean(b.perYear), 2)] : [])]);
+	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1)]);
 	return { rows: rows.sort((x, y) => y[1] - x[1]).slice(0, 40), unnamed: spots === 0 ? 0 : unnamed / spots };
 }
 
@@ -372,16 +370,16 @@ function brandMaps(live) {
 	const bottler = (it) => BOTTLERS.find(([, re]) => it.names.some((n) => re.test(n)))?.[0] ?? null;
 	const maps = {};
 	const unnamed = {};
-	const add = (id, f, nameOf, aged = false) => {
-		const m = brandMap(live.filter(f), nameOf, aged);
+	const add = (id, f, nameOf) => {
+		const m = brandMap(live.filter(f), nameOf);
 		maps[id] = m.rows;
 		unnamed[id] = m.unnamed;
 	};
 	for (const k of KINDS) add(k, (it) => it.kind === k && !it.odd, byBrand);
 	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd, byBrand);
-	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand, true);
+	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand);
 	add("cs", (it) => it.scotch && it.caskStrength && !it.odd, byBrand);
-	add("ib", (it) => it.indie && !it.smws && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000, bottler);
+	add("ib", indieWhisky, bottler);
 	// one tile per distillery, sized by bottles: an SMWS bottle is a single cask, sold at one or two stores
 	const smws = new Map();
 	for (const it of live.filter((x) => x.smws)) {
@@ -403,7 +401,7 @@ function resolveIndexes(items, canon) {
 		if (x.bottles) groups = x.bottles.map((b) => ({ items: [...new Set(b.skus.map(canon))].map((k) => byKey.get(k)).filter((it) => it !== undefined) })).filter((g) => g.items.length > 0);
 		else if (rules[x.id]) groups = items.filter(rules[x.id]).map((it) => ({ items: [it] }));
 		else groups = null; // brand map only
-		return { id: x.id, label: x.label, fixed: Boolean(x.bottles), cost: x.cost === true, groups, items: groups === null ? [] : [...new Set(groups.flatMap((g) => g.items))] };
+		return { id: x.id, label: x.label, age: x.age, fixed: Boolean(x.bottles), cost: x.cost === true, groups, items: groups === null ? [] : [...new Set(groups.flatMap((g) => g.items))] };
 	});
 }
 
@@ -431,6 +429,7 @@ export function buildStats({ items, days, dates, firstDay, canon, warn }) {
 			indexes: indexes.map((x) => ({
 				id: x.id,
 				label: x.label,
+				...(x.age ? { fair: Math.round((FAIR_PER_YEAR * (x.age[0] + x.age[1])) / 2) } : {}),
 				...(x.groups === null ? {} : { line: line(x.items), ...provinceGap(x.items, mean) }),
 				...(x.cost ? { cost: costRow(x.items) } : {}),
 			})),

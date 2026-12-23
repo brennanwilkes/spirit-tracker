@@ -108,9 +108,10 @@
 .statsPage svg .b { font-weight: 600; }
 .statsPage svg .t { fill: #fff; }
 .statsPage svg .find { cursor: pointer; }
-.statsPage svg linearGradient.bc { stop-color: var(--chart-bc); }
-.statsPage svg linearGradient.ab { stop-color: var(--chart-ab); }
-.statsPage svg stop { stop-color: inherit; }
+.statsPage svg .tag { fill: #0b0d10; font-size: 13px; font-weight: 700; }
+/* the light theme's BC blue is too dark for dark text */
+:root[data-theme="light"] .statsPage svg .tag.bc { fill: #fff; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .statsPage svg .tag.bc { fill: #fff; } }
 .statsPage svg .halo { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; pointer-events: none; }
 
 .statsStock { display: flex; gap: 2px; }
@@ -124,7 +125,7 @@
 .statsKey { display: flex; gap: 14px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
 .statsKey i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
 .statsRamp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
-.statsRamp i { flex: 0 0 90px; height: 8px; border-radius: 4px; }
+.statsRamp i { flex: 0 0 150px; height: 8px; border-radius: 4px; }
 .statsRamp .end { margin-left: auto; }
 
 .statsCal { position: relative; display: grid; gap: 2px; }

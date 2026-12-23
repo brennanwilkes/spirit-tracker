@@ -8,7 +8,7 @@ import { esc } from "./dom.js";
 import { fetchJson } from "./api.js";
 import { storeById, FAVOURITE_STORE_IDS } from "./stores.js";
 import { goBack, peekBack } from "./nav.js";
-import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costStrips, brandMap, storeScatter } from "./stats_page/charts.js";
+import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costDots, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
 
 const TABS = [["prices", "Prices"], ["gap", "BC vs AB"], ["cost", "Cost"], ["brands", "Brands"], ["stores", "Stores"], ["sales", "Sales"], ["rare", "Rare"]];
@@ -23,7 +23,7 @@ const LINES = {
 const SHORT = { a10: "10 yr", a12: "12 yr", a15: "15/16 yr", a18: "18 yr", a21: "21 - 24 yr", a25: "25 - 30 yr" };
 const MAPS = ["whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs", "ib", "smws"];
 const COST_ROWS = ["gin", "rum", "nas", "a10", "a12", "cs", "a15", "a18", "a21"];
-const STORE_TYPES = ["all", "whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs"];
+const STORE_TYPES = ["all", "whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs", "ib"];
 // the stores named on the scatter; the rest are dots
 const NAMED_STORES = new Set([...FAVOURITE_STORE_IDS, "bsw", "craftcellars", "coop", "liberty", "sierrasprings", "vintage", "arc", "whiskydrop"]);
 
@@ -69,7 +69,7 @@ export async function renderStats($app) {
 
 	$app.innerHTML = `
 		<div class="container statsPage">
-			<div class="topbar">
+			<div class="topbar tabDup">
 				<a id="back" class="btn" href="${peekBack()}"><span class="backArrow">← </span>Back</a>
 				<div class="h1">Stats</div>
 				<span class="statsAsof" id="statsAsof"></span>
@@ -159,8 +159,8 @@ export async function renderStats($app) {
 			const rows = (s.by === "index" ? D.indexes : D.brands).filter((x) => x.gap !== undefined).map((x) => ({ label: label(x.id), gap: x.gap, agree: x.agree }));
 			return view(picker("by", [["index", "Indexes"], ["brand", "Brands"]]), (w, h) => provinceBars(w, h, rows, rows.some((r) => r.gap < 0)));
 		},
-		cost: () => view("", (w, h) => costStrips(w, h, COST_ROWS.map((id) => index.get(id)).filter((x) => x.cost !== null))),
-		brands: () => view(picker("map", MAPS.map((id) => [id, short(id)])), (w, h) => brandMap(w, between(244, h - 26, 620), D.maps[s.map], s.map === "smws")),
+		cost: () => view("", (w, h) => costDots(w, h, COST_ROWS.map((id) => index.get(id)).filter((x) => x.cost !== null))),
+		brands: () => view(picker("map", MAPS.map((id) => [id, short(id)])), (w, h) => brandMap(w, between(244, h - 26, 620), D.maps[s.map], s.map === "smws", index.get(s.map)?.fair)),
 		stores() {
 			const fixed = !["all", "whisky", "gin", "rum"].includes(s.type);
 			const rows = Object.entries(D.stores)
