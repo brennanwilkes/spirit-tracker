@@ -51,9 +51,8 @@ and keeps those that state none. For the next page, add `&offset=25`.
 | `stock` | `in` (default) or `out`: see "Sold-out listings" |
 | `store`, `region`, `city` | Ids from `/v1/stores`; several values separated by commas, any may match |
 | `favourite` | `true` = only the stores Spirit Tracker recommends; `false` = only the others |
-| `priceBasis` | `pre-tax`, `tax-in`, or both. Stores with an unknown basis never match |
 | `q` | Words that must all appear in the product's names. Accents and case are ignored; part-words match |
-| `minPrice`, `maxPrice` | CAD, inclusive |
+| `minPrice`, `maxPrice` | CAD, before tax. Both ends included |
 | `minSizeMl`, `maxSizeMl` | Inclusive. Offers with no stated size are left out unless `unknownSize=include` |
 | `pack` | `true` = name says pack, set or `3 x 200`; `false` = the rest |
 | `minRarity`, `maxRarity` | 0 (everywhere) to 1 (hardest to find) |
@@ -65,7 +64,7 @@ and keeps those that state none. For the next page, add `&offset=25`.
 | `sort` | `name` (default), `price`, `-price`, `rarity`, `-rarity`, `-firstSeenAt` (newest). Price = the cheapest matching offer |
 | `limit`, `offset` | Page size 1-50 (default 25), and how many products to skip |
 
-Dates are `YYYY-MM-DD`, UTC. Store, price, size, pack, tax, drop, restock and sold-out filters must all hold for the
+Dates are `YYYY-MM-DD`, UTC. Store, price, size, pack, drop, restock and sold-out filters must all hold for the
 **same offer**. `q`, rarity and `newSince` apply to the product.
 
 ```json
@@ -96,7 +95,6 @@ stores. `lookup/` is internal to the search and can change at any time.
 A value we do not know is `null`. We do not guess.
 
 **Store:** `id`, `label`, `aliases`, `country`, `region` (`bc`, `ab`), `cities`, `favourite`,
-- `priceBasis`: whether our recorded prices are `pre-tax` or `tax-in`. Compare prices only within one basis.
 - `trackedSince`: when we began tracking it. Many stores were added on 2026-12-20.
 - `lastScrapedAt`: when we last read any of its categories. Old = its data is stale.
 - `offerCount`: listings in stock now. 0 = we no longer track it.
@@ -110,7 +108,7 @@ A value we do not know is `null`. We do not guess.
   shelf when we began tracking that store, so this is not an arrival date.
 - `offers`, cheapest first
 
-**Offer** (one store's listing): `store`, `sku`, `name`, `price` (CAD), `url`, `firstSeenAt`,
+**Offer** (one store's listing): `store`, `sku`, `name`, `price` (CAD, before tax), `url`, `firstSeenAt`,
 - `sizeMl`: only when the listing's own name or link states one size. More than half do not. Other offers of the same
   product often do.
 - `pack`: from the name only

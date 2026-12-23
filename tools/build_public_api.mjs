@@ -283,7 +283,6 @@ const stores = STORES.map((s) => {
 		region: s.region,
 		cities: s.cities ?? [],
 		favourite: FAVOURITE_STORE_IDS.has(s.id),
-		priceBasis: s.priceBasis ?? null,
 		trackedSince: facts.epochs.length > 0 ? utc(Math.min(...facts.epochs)) : null,
 		lastScrapedAt: facts.scraped.length > 0 ? utc(Math.max(...facts.scraped)) : null,
 		offerCount: facts.offerCount,
@@ -308,7 +307,7 @@ function lookupFor(list, offsets, bytes) {
 		version: 1,
 		generatedAt,
 		bytes,
-		stores: stores.map((s) => [s.id, s.region, s.cities, s.favourite, s.priceBasis]),
+		stores: stores.map((s) => [s.id, s.region, s.cities, s.favourite]),
 		// Per product. first: day first seen, negative when that is only our tracking start.
 		offsets,
 		offers: [],
