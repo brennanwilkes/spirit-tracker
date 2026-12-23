@@ -65,8 +65,9 @@ function writeJsonAtomic(file, obj) {
 	fs.renameSync(tmp, file);
 }
 
-function buildDbObject(ctx, merged) {
+function buildDbObject(ctx, merged, report) {
 	const storeLabel = ctx?.store?.name || ctx?.store?.host || "";
+	const guarded = report.massRemovalGuards.some((g) => g.dbFile === ctx.dbFile);
 
 	// Preserve createdAt across writes — it's the per-DB-file epoch used by
 	// rarity scoring to temper post-epoch sellouts. Each DB file represents a
@@ -74,13 +75,17 @@ function buildDbObject(ctx, merged) {
 	// items in a category added later (e.g. gin) should not be considered rare
 	// just because they sell out shortly after tracking began for THIS file.
 	let createdAt = null;
+	let guardedSince = null;
 	try {
 		const prev = JSON.parse(fs.readFileSync(ctx.dbFile, "utf8"));
 		if (prev && typeof prev.createdAt === "string") createdAt = prev.createdAt;
+		if (prev && typeof prev.guardedSince === "string") guardedSince = prev.guardedSince;
 	} catch {
 		// no prior file or unparseable — fall through to fresh timestamp
 	}
-	if (!createdAt) createdAt = new Date().toISOString();
+	const nowIso = new Date().toISOString();
+	if (!createdAt) createdAt = nowIso;
+	if (!guardedSince) guardedSince = nowIso;
 
 	return {
 		version: 6,
@@ -90,7 +95,9 @@ function buildDbObject(ctx, merged) {
 		categoryLabel: ctx.cat.label,
 		source: ctx.baseUrl,
 		createdAt,
-		updatedAt: new Date().toISOString(),
+		updatedAt: nowIso,
+		// Start of the current unbroken run of guarded scans; a clean scan drops the field (main.js warns on it).
+		...(guarded ? { guardedSince } : {}),
 		count: merged.size,
 		items: [...merged.values()]
 			.sort((a, b) => (a.name || "").localeCompare(b.name || ""))

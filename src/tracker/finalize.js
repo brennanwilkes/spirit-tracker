@@ -13,7 +13,7 @@ function finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPage
 	guardLargeCategoryOnly(prevDb, discovered, ctx, "central finalize guard", report);
 	const { merged, newItems, updatedItems, removedItems, restoredItems, metaChangedItems, skuUpgrades } =
 		mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel: ctx.store.name });
-	const dbObj = buildDbObject(ctx, merged);
+	const dbObj = buildDbObject(ctx, merged, report);
 	writeJsonAtomic(ctx.dbFile, dbObj);
 
 	if (skuUpgrades && skuUpgrades.length && report?.skuUpgrades) {

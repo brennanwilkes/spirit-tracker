@@ -116,6 +116,13 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   echo "failed_stores=${FAILED_STORES}" >> "$GITHUB_OUTPUT"
 fi
 
+# Categories the mass-removal guard has held for 20+ hours (src/main.js GUARD_STUCK_MS). The workflow
+# fails its last step on a non-empty value, after the push, deploy, emails and retry are all done.
+STUCK_LINE="$(grep -aoE '\[\[STUCK-CATEGORIES\]\].*' "$TRACKER_LOG" | tail -n1 | sed -E 's/^\[\[STUCK-CATEGORIES\]\] ?//')"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  echo "stuck_categories=${STUCK_LINE}" >> "$GITHUB_OUTPUT"
+fi
+
 if [[ $rc -eq 3 ]]; then
   echo "No meaningful changes; resetting worktree and skipping commit." >&2
   git reset --hard -q
@@ -490,6 +497,10 @@ fi
 if [[ -n "$GUARDED_LINE" ]]; then
   g="$(awk -F'; ' '{print NF}' <<<"$GUARDED_LINE")"
   FIRST_LINE="${FIRST_LINE} | GUARDED(${g}): ${GUARDED_LINE}"
+fi
+if [[ -n "$STUCK_LINE" ]]; then
+  s="$(awk -F'; ' '{print NF}' <<<"$STUCK_LINE")"
+  FIRST_LINE="${FIRST_LINE} | STUCK(${s}): ${STUCK_LINE}"
 fi
 
 # Runner egress IP + identity, so store blocks can be correlated to the IP over
