@@ -60,7 +60,7 @@ function curvePath(pts) {
 
 /**
  * Places the line labels on the plot, each just above or below its own line and as near its right end as fits.
- * lines: [{ text, at: x -> y }]. Returns [{ x, y }] for left-aligned text.
+ * lines: [{ text, at: x -> y, near: true = never further out }]. Returns [{ x, y }] for left-aligned text.
  */
 function floatLabels(lines, { left, right, top, bottom, size }) {
 	const H = size + 3;
@@ -72,7 +72,7 @@ function floatLabels(lines, { left, right, top, bottom, size }) {
 			const own = xs.map(line.at);
 			const [hi, lo] = [Math.min(...own), Math.max(...own)];
 			// touching the line, or up to two labels further out when others sit there
-			for (const [y, far] of [0, 1, 2].flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
+			for (const [y, far] of (line.near ? [0] : [0, 1, 2]).flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
 				if (y < top || y + H > bottom) continue;
 				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * 9;
 				for (const [j, other] of lines.entries()) {
@@ -94,11 +94,14 @@ function floatLabels(lines, { left, right, top, bottom, size }) {
 	return picked.map((p) => ({ x: p.x, y: p.y + size }));
 }
 
-/** series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]]. */
-export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null }) {
+/**
+ * series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
+ * zero: a name for the zero line. ceiling: the top gridline's label, written out above it in place of its tick.
+ */
+export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, zero = null, ceiling = null }) {
 	const last = xs.length - 1;
 	const endLabel = (s) => `${format(s.values[last])} ${s.label}`;
-	const T = 10;
+	const T = ceiling === null ? 10 : 22;
 	const B = 22;
 	const R = 5;
 	const all = series.flatMap((s) => s.values);
@@ -118,7 +121,7 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 	const x = (p) => L + p * (w - L - R);
 	const y = (v) => T + ((hi - v) * (h - T - B)) / (hi - lo);
 	let g = yTicks
-		.map((t) => `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`)
+		.map((t) => `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/>${ceiling !== null && t === hi ? `<text class="m" x="0" y="${y(t) - 7}">${ceiling}</text>` : `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`}`)
 		.join("");
 	g += xTicks
 		.map(([p, text]) => {
@@ -141,7 +144,12 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
 	});
 	const size = 12.5;
-	floatLabels(lines, { left: L, right: x(1), top: 0, bottom: h - B, size }).forEach((p, i) => {
+	const named = zero === null ? lines : [...lines, { text: zero, at: () => y(0), near: true }];
+	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size }).forEach((p, i) => {
+		if (i === lines.length) {
+			g += `<text class="m halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${zero}</text>`;
+			return;
+		}
 		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${series[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(series[i]))}</text>`;
 	});
 	return svg(w, h, g, series.map(endLabel).join(", "));
@@ -304,7 +312,7 @@ export function brandMap(w, h, rows, byBottles, fair) {
 		}
 		const room = Math.floor((ch - 6) / (size * 1.15));
 		const shown = Math.min(lines.length, Math.max(1, room - 1));
-		const figure = byBottles ? String(c.share) : `${c.share < 10 ? c.share.toFixed(1) : Math.round(c.share)}%`;
+		const figure = byBottles ? String(c.share) : `${c.share < 10 ? c.share.toFixed(1) : Math.round(c.share)}%${c.name === tiles[0][0] ? " of stock" : ""}`;
 		const at = (i) => c.y + 4 + size * (1 + i * 1.15);
 		g += `<g class="find" data-find="${esc(byBottles ? (SMWS_KINDS.has(c.name) ? "SMWS" : `SMWS ${c.name}`) : c.name)}"><rect x="${c.x}" y="${c.y}" width="${cw}" height="${ch}" rx="3" fill="${shade(c.price)}"/>`;
 		if (chars < 4 || room < 1) {

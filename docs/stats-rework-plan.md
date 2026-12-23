@@ -8,7 +8,7 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 
 ## Summary
 
-- Seven tabs, one chart per tab, almost no text: **Prices, BC vs AB, Cost, Brands, Stores, Sales, Rare**.
+- Seven tabs, one chart per tab, almost no text: **Price trends, BC vs AB, Cost, Brands, Stores, Sales, Sell-outs** (the first and last were Prices and Rare until 2026-12-23; the URLs still say `prices` and `rare`). A chart explains itself with a few words on its own marks, never a caption line.
 - Built from the per-bottle history we already keep (`viz/data/skus/**`), so 2026 is included and no git walk is needed.
 - One data file, 66 KB raw and 19 KB compressed. Today's page downloads a 1.3 MB bundle.
 - Rebuilt from scratch on every run in a few seconds, so a deploy never pairs new page code with an older file. Nothing derived is committed except one small file a month.
