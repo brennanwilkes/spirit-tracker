@@ -4,14 +4,14 @@ Settled by the owner on 2026-12-22 after eleven mockup rounds. **Stages 1-4 buil
 after launch).
 
 **Design reference:** [`stats-rework-mockup-11.html`](stats-rework-mockup-11.html), one responsive page on real data to 21 Dec 2026. Where
-this text and the mockup disagree, the mockup wins, except for the changes after launch day's build: no store picker, no rare landing calendar, more Rare lines, smoothed lines. Earlier mockups and `stats-index-workshop.html` are superseded.
+this text and the mockup disagree, the mockup wins, except for the changes made after launch, which §2 describes. Earlier mockups and `stats-index-workshop.html` are superseded.
 
 ## Summary
 
 - Seven tabs, one chart per tab, almost no text: **Prices, BC vs AB, Cost, Brands, Stores, Sales, Rare**.
 - Built from the per-bottle history we already keep (`viz/data/skus/**`), so 2026 is included and no git walk is needed.
 - One data file, 66 KB raw and 19 KB compressed. Today's page downloads a 1.3 MB bundle.
-- Rebuilt from scratch on each big run in a few seconds. Nothing derived is committed except one small file a month.
+- Rebuilt from scratch on every run in a few seconds, so a deploy never pairs new page code with an older file. Nothing derived is committed except one small file a month.
 - After two clean weeks, stop building and committing the old top-50/250/1000 reports.
 
 **Effort:** about three sessions. 2.3-2.9% of the weekly limit with Sonnet building and Opus directing, or 3.2-4.0% with Opus alone (§7).
@@ -31,29 +31,35 @@ this text and the mockup disagree, the mockup wins, except for the changes after
 
 | Tab | Chart | Choices |
 |---|---|---|
-| **Prices** | Bottles in stock for whisky, rum, gin. Below: percent price change since April, named at the line ends | Spirits; Whisky by age (10, 12, 15/16, 18, 21 - 24, 25 - 30); Islay; Other whisky; Rum |
+| **Prices** | Bottles in stock for whisky, rum, gin. Below: percent price change since April, named by floating labels | Spirits; Whisky by age (10, 12, 15/16, 18, 21 - 24, 25 - 30); Islay; Other Scotch; Rum; Gin |
 | **BC vs AB** | Bars: how much cheaper the same bottles are in Alberta. Brighter = more of the bottles agree | Indexes; Brands (these go both ways) |
-| **Cost** | One row per index: BC prices above the line, Alberta below, typical price marked and labelled, small price notches | None |
-| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price against the group's own middle | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
+| **Cost** | One row per index: a BC strip over an Alberta strip, brighter where more bottles sell, white mark = typical price, printed on the right | None |
+| **Brands** | Tile map: size and % = share of shelf spots, colour = price: against $10 per year of age for the age groups, else against the group's middle. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
-| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 8 names plus "All others" | Scotch, Bourbon, World, Bottlers |
+| **Rare** | Lines: share still on the shelf 0-90 days after arriving, the 8 fastest names plus a dashed "All others" | Scotch, Bourbon, World, Bottlers |
 
 Series shown:
 
-- **Islay:** Bowmore, Laphroaig, Ardbeg, Bruichladdich, Kilchoman, Bunnahabhain. **Other whisky:** Benromach, Glenfarclas, GlenAllachie,
-  Highland Park, Arran, Compass Box. **Rum:** Appleton, El Dorado, Worthy Park, Bira.
-- **BC vs AB brands:** those 16 plus Old Pulteney, Glen Scotia, Kavalan and Craigellachie. Craigellachie has 2 matched bottles, so no bar until it
+- **Islay:** Bowmore, Laphroaig, Ardbeg, Bruichladdich, Kilchoman, Bunnahabhain. **Other Scotch:** Macallan, Benromach, Glenfarclas, GlenAllachie,
+  Highland Park, Arran, Compass Box. **Rum:** Appleton, El Dorado, Worthy Park, Bira, Planteray, Mount Gay,
+  Black Tot. **Gin:** Tanqueray, Bombay, Hendrick's, Botanist, Roku, Empress, Sheringham.
+- **BC vs AB brands:** the Scotch ones, the first four rums, Old Pulteney, Glen Scotia, Kavalan and Craigellachie. Craigellachie has 2 matched bottles, so no bar until it
   has 3. Kilkerran was wanted, but no Kilkerran bottle was sold in both provinces in the past year.
-- **Sell-out:** the names in `SELL_OUT` (`src/utils/stats_index.js`), most wanted first. The first 8 with enough arrivals are drawn, so Michter's 10,
-  Traigh Bhan or Hakushu appear by themselves once they have 15. "All others" is all whisky that is not indie.
+- **Sell-out:** the names in `SELL_OUT` (`src/utils/stats_index.js`), limited releases only, never a whole ordinary brand (GlenAllachie as a
+  brand was wrong: even Glenlivet 12 leaves shelves). Of those with 10 arrivals at 3 stores, the 8 that sell out fastest are drawn. Bottlers are
+  a chosen eight; the Laings, Elixir, Rattray and Boutique-y sell slowly, Berry Bros and Carn Mor arrive too rarely. "All others" is all whisky that is not indie.
+  Single casks were tried for Kilchoman and Benromach and left out: about 66% remain after 90 days, no faster than ordinary whisky.
 - **Lines on Prices and Rare are lightly smoothed when drawn** (`charts.js`); both ends stay exact, so printed figures are the real ones.
 - **Named stores on the scatter (fixed, no picker):** the site's `FAVOURITE_STORE_IDS`, plus BSW, Craft Cellars, Co-op World of Whisky, Liberty, Sierra Springs, Vintage
   Spirits, ARC Liquor and Whisky Drop.
 
 Tried and rejected, do not bring back: headline findings, an overview tab, bottom tables, province / spirit toggles, dropdowns for picking a line,
 index contents, single-bottle charts (they belong on the item page), store price rankings, side-by-side store grids, new-and-gone bars, numbers in
-calendar squares, a list under the scatter, pink or blue tiles on the brand map, several columns on Cost.
+calendar squares, a list under the scatter, pink or blue tiles on the brand map, several columns on Cost, mirrored curves on Cost, a sideways calendar on phones.
+
+**Phone layout:** lines, gridlines and axes run the full width with labels floating over them. Each chart takes the height the screen has left, so
+pages do not scroll. The Stores scale covers about 80% of stores on a phone; the rest sit on its edge.
 
 ## 3. Indexes
 

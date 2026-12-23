@@ -59,17 +59,22 @@
 .statsPage .card { padding: 12px; margin-top: 10px; min-width: 0; }
 .statsPage h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .statsNote { margin: 12px 2px; }
+.statsPage .topbar .statsAsof { margin-left: auto; color: var(--muted); font-size: var(--text-sm); }
+/* short screens: the charts size themselves to what is left, so every fixed gap costs chart */
+.statsPage.container { padding-bottom: 10px; }
+.statsPage .topbar { margin-bottom: 8px; }
 
 /* Tabs and pickers look like .storeTabs / .storeTab (store_page.css) but wrap, so every option is visible. */
 .statsTabs {
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--panel);
 }
+.statsTabs > div { display: flex; flex: 1 0 100%; }
 .statsTabs button {
   flex: 1 1 auto;
   min-height: 42px;
@@ -102,6 +107,10 @@
 .statsPage svg .l { font-size: 14.5px; }
 .statsPage svg .b { font-weight: 600; }
 .statsPage svg .t { fill: #fff; }
+.statsPage svg .find { cursor: pointer; }
+.statsPage svg linearGradient.bc { stop-color: var(--chart-bc); }
+.statsPage svg linearGradient.ab { stop-color: var(--chart-ab); }
+.statsPage svg stop { stop-color: inherit; }
 .statsPage svg .halo { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; pointer-events: none; }
 
 .statsStock { display: flex; gap: 2px; }
@@ -113,8 +122,7 @@
 .statsStock span { color: var(--muted); font-size: var(--text-md); }
 
 .statsKey { display: flex; gap: 14px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
-.statsKey i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
-.statsKey i.round { border-radius: 50%; }
+.statsKey i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
 .statsRamp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
 .statsRamp i { flex: 0 0 90px; height: 8px; border-radius: 4px; }
 .statsRamp .end { margin-left: auto; }
@@ -131,11 +139,13 @@
 .statsCal.wide .m { width: 0; }
 .statsCal.wide .now { top: 16px; bottom: -4px; width: 2px; }
 .statsCal.wide .now b { top: 100%; left: 50%; transform: translateX(-50%); }
-.statsCal.tall { column-gap: 0; justify-content: space-between; }
-.statsCal .h { position: relative; }
-.statsCal .h em { position: absolute; bottom: 4px; left: 50%; font-size: 14px; font-style: normal; white-space: nowrap; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); }
-.statsCal.tall .now { right: 0; left: 0; height: 2px; }
-.statsCal.tall .now b { top: -7px; left: -4px; }
+.statsCal.slim { grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 1px; margin-bottom: 18px; }
+.statsCal.slim > span { aspect-ratio: auto; height: var(--cell-h); border-radius: 1.5px; }
+.statsCal.slim .m { width: 0; height: 15px; }
+.statsCal.slim .l { grid-column: 1 / -1; height: 18px; margin-top: 4px; font-size: 13.5px; line-height: 18px; }
+.statsCal.slim > .now { top: 16px; bottom: -3px; width: 2px; height: auto; }
+.statsCal.slim .now b { top: 100%; left: 50%; transform: translateX(-50%); }
+.statsCal.wide .now.late b, .statsCal.slim .now.late b { right: -1px; left: auto; transform: none; }
 
 .statsTip {
   position: fixed;

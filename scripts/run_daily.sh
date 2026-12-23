@@ -382,18 +382,19 @@ set -e
 
 # #/stats data (docs/stats-rework-plan.md): one file, recomputed from the per-SKU history on big runs, so it must
 # follow the skus cache, index.json and this run's auto-links. Release asset like the others: MUST upload before the
-# push, never committed. The small monthly copy in data/stats_history/ is committed. Small runs keep the last asset.
+# push, never committed. The small monthly copy in data/stats_history/ is committed. Every run rebuilds it (~6 s), so a
+# deploy never pairs new page code with an older file.
 # Best-effort: on any failure the site keeps serving the previous file.
-if [[ "$MODE" == "big" ]] || ! gh release view stats-latest >/dev/null 2>&1; then
-  if "$NODE_BIN" tools/build_viz_stats.mjs --record; then
-    gh release upload stats-latest "$WORKTREE_DIR/viz/data/stats.json" --clobber 2>/dev/null \
-      || gh release create stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
-           --title "Latest #/stats data" \
-           --notes "Auto-uploaded by run_daily.sh on big runs. Overwritten in place; only 'latest' is kept." 2>/dev/null \
-      || echo "WARN: stats Release upload failed; #/stats keeps the previous data" >&2
-  else
-    echo "WARN: stats build failed; #/stats keeps the previous data" >&2
-  fi
+STATS_ARGS=()
+if [[ "$MODE" == "big" ]]; then STATS_ARGS+=(--record); fi
+if "$NODE_BIN" tools/build_viz_stats.mjs "${STATS_ARGS[@]}"; then
+  gh release upload stats-latest "$WORKTREE_DIR/viz/data/stats.json" --clobber 2>/dev/null \
+    || gh release create stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
+         --title "Latest #/stats data" \
+         --notes "Auto-uploaded by run_daily.sh. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+    || echo "WARN: stats Release upload failed; #/stats keeps the previous data" >&2
+else
+  echo "WARN: stats build failed; #/stats keeps the previous data" >&2
 fi
 
 # Drop sku_embeddings.json from version control — it now lives as a Release asset (uploaded

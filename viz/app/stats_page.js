@@ -8,7 +8,7 @@ import { esc } from "./dom.js";
 import { fetchJson } from "./api.js";
 import { storeById, FAVOURITE_STORE_IDS } from "./stores.js";
 import { goBack, peekBack } from "./nav.js";
-import { MONTHS, num, lineChart, percentTick, percentEnd, provinceBars, costCurves, brandMap, storeScatter } from "./stats_page/charts.js";
+import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costStrips, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
 
 const TABS = [["prices", "Prices"], ["gap", "BC vs AB"], ["cost", "Cost"], ["brands", "Brands"], ["stores", "Stores"], ["sales", "Sales"], ["rare", "Rare"]];
@@ -16,8 +16,9 @@ const LINES = {
 	spirits: ["Spirits", ["whisky", "gin", "rum"]],
 	age: ["Whisky by age", ["a10", "a12", "a15", "a18", "a21", "a25"]],
 	islay: ["Islay", ["Bowmore", "Laphroaig", "Ardbeg", "Bruichladdich", "Kilchoman", "Bunnahabhain"]],
-	other: ["Other whisky", ["Benromach", "Glenfarclas", "GlenAllachie", "Highland Park", "Arran", "Compass Box"]],
-	rum: ["Rum", ["Appleton", "El Dorado", "Worthy Park", "Bira"]],
+	other: ["Other Scotch", ["Macallan", "Benromach", "Glenfarclas", "GlenAllachie", "Highland Park", "Arran", "Compass Box"]],
+	rum: ["Rum", ["Appleton", "El Dorado", "Worthy Park", "Bira", "Planteray", "Mount Gay", "Black Tot"]],
+	gin: ["Gin", ["Tanqueray", "Bombay", "Hendrick's", "Botanist", "Roku", "Empress", "Sheringham"]],
 };
 const SHORT = { a10: "10 yr", a12: "12 yr", a15: "15/16 yr", a18: "18 yr", a21: "21 - 24 yr", a25: "25 - 30 yr" };
 const MAPS = ["whisky", "gin", "rum", "nas", "a10", "a12", "a15", "a18", "a21", "a25", "cs", "ib", "smws"];
@@ -71,6 +72,7 @@ export async function renderStats($app) {
 			<div class="topbar">
 				<a id="back" class="btn" href="${peekBack()}"><span class="backArrow">← </span>Back</a>
 				<div class="h1">Stats</div>
+				<span class="statsAsof" id="statsAsof"></span>
 			</div>
 			<div class="statsTabs statsMain" id="statsTabs" role="group" aria-label="Charts"></div>
 			<div id="statsBody"><div class="small statsNote">Loading…</div></div>
@@ -87,7 +89,15 @@ export async function renderStats($app) {
 	const $tip = $page.querySelector("#statsTip");
 
 	const buttons = (k, options) => options.map(([v, label]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${s[k] === v}">${esc(label)}</button>`).join("");
-	const picker = (k, options) => `<div class="statsTabs">${buttons(k, options)}</div>`;
+	/** As few rows as fit, with the options spread evenly over them. */
+	const picker = (k, options) => {
+		const need = options.map(([, label]) => textWidth(label, 13, true) + 18);
+		for (let n = 1; ; n++) {
+			const rows = Array.from({ length: n }, (_, i) => [Math.round((i * options.length) / n), Math.round(((i + 1) * options.length) / n)]);
+			if (n < options.length && rows.some(([a, b]) => need.slice(a, b).reduce((x, y) => x + y, 0) > width())) continue;
+			return `<div class="statsTabs">${rows.map(([a, b]) => `<div>${buttons(k, options.slice(a, b))}</div>`).join("")}</div>`;
+		}
+	};
 	const drawTabs = () => {
 		$tabs.innerHTML = buttons("tab", TABS);
 	};
@@ -103,6 +113,7 @@ export async function renderStats($app) {
 	}
 	if (signal.aborted) return;
 
+	$page.querySelector("#statsAsof").textContent = `Updated ${day(D.asof)}`;
 	const index = new Map(D.indexes.map((x) => [x.id, x]));
 	const brand = new Map(D.brands.map((x) => [x.id, x]));
 	const series = (id) => index.get(id) ?? brand.get(id);
@@ -112,7 +123,10 @@ export async function renderStats($app) {
 	const narrow = () => window.matchMedia("(max-width: 540px)").matches;
 	const width = () => $body.clientWidth - 26; // card padding and border
 	const card = (html) => `<section class="card">${html}</section>`;
-	const key = (round) => `<div class="statsKey"><span><i class="${round ? "round" : ""}" style="background:var(--chart-bc)"></i>BC</span><span><i class="${round ? "round" : ""}" style="background:var(--chart-ab)"></i>Alberta</span></div>`;
+	// a view is its fixed part plus plot(width, height left on the screen)
+	const view = (before, plot, above = "") => ({ html: `${above}${card(`${before}<div class="statsPlot"></div>`)}`, plot });
+	const between = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+	const key = '<div class="statsKey"><span><i style="background:var(--chart-bc)"></i>BC</span><span><i style="background:var(--chart-ab)"></i>Alberta</span></div>';
 
 	const views = {
 		prices() {
@@ -129,30 +143,30 @@ export async function renderStats($app) {
 			}
 			const every = Math.ceil(months.length / (narrow() ? 4 : 9));
 			return (
-				card(stock) +
-				card(
-					`<h2>Price change</h2>${picker("line", Object.entries(LINES).map(([k, v]) => [k, v[0]]))}${lineChart(width(), narrow() ? 360 : 380, {
+				view(picker("line", Object.entries(LINES).map(([k, v]) => [k, v[0]])), (w, h) =>
+					lineChart(w, between(178, h, 480), {
 						series: LINES[s.line][1].map((id, i) => ({ label: short(id), color: color(i), values: series(id).line })),
 						xs: t.map(pos),
 						xTicks: months.filter((_, i) => i % every === 0),
 						format: percentEnd,
 						tickFormat: percentTick,
-					})}`,
+					}),
+					card(stock),
 				)
 			);
 		},
 		gap() {
 			const rows = (s.by === "index" ? D.indexes : D.brands).filter((x) => x.gap !== undefined).map((x) => ({ label: label(x.id), gap: x.gap, agree: x.agree }));
-			return card(picker("by", [["index", "Indexes"], ["brand", "Brands"]]) + provinceBars(width(), rows, rows.some((r) => r.gap < 0)));
+			return view(picker("by", [["index", "Indexes"], ["brand", "Brands"]]), (w, h) => provinceBars(w, h, rows, rows.some((r) => r.gap < 0)));
 		},
-		cost: () => card(key(false) + costCurves(width(), COST_ROWS.map((id) => index.get(id)).filter((x) => x.cost !== null))),
-		brands: () => card(picker("map", MAPS.map((id) => [id, short(id)])) + brandMap(width(), D.maps[s.map], s.map === "smws")),
+		cost: () => view("", (w, h) => costStrips(w, h, COST_ROWS.map((id) => index.get(id)).filter((x) => x.cost !== null))),
+		brands: () => view(picker("map", MAPS.map((id) => [id, short(id)])), (w, h) => brandMap(w, between(244, h - 26, 620), D.maps[s.map], s.map === "smws")),
 		stores() {
 			const fixed = !["all", "whisky", "gin", "rum"].includes(s.type);
 			const rows = Object.entries(D.stores)
 				.filter(([, v]) => v.type[s.type] !== undefined && v.type[s.type][1] !== null && v.type[s.type][0] >= (fixed ? 3 : 5))
 				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: NAMED_STORES.has(id) }));
-			return card(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key(true) + storeScatter(width(), 640, rows));
+			return view(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key, (w, h) => storeScatter(w, between(244, h, narrow() ? 1.2 * w : 640), rows));
 		},
 		sales() {
 			// % off x share of the store: 12% off everything, or more, is full colour
@@ -164,20 +178,23 @@ export async function renderStats($app) {
 			}
 			const weight = (events) => Math.max(...events.map((e) => e.strength)) + events.reduce((q, e) => q + e.strength, 0) / 10;
 			const rows = [...by].sort((a, b) => weight(b[1]) - weight(a[1])).map(([id, events]) => ({ label: storeById(id).label, events, pending: D.pending.filter((p) => p[0] === id).map((p) => p[1]), first: D.stores[id].since }));
-			return card(calendar(width(), { rows, asof: D.asof, ends: ["Small sale", "Big sale"], faint: 0.15 }));
+			return view("", (w, h) => calendar(w, h, { rows, asof: D.asof, ends: ["Small sale", "Big sale"], faint: 0.15 }));
 		},
 		rare() {
 			const rows = D.sell[s.sell];
 			const low = Math.min(...rows.flatMap((r) => r.left));
-			const chart = lineChart(width(), narrow() ? 400 : 420, {
-				series: rows.map((r, i) => ({ label: r.label, color: i === rows.length - 1 ? "var(--muted)" : color(i), values: r.left })),
+			const chart = (w, h) => lineChart(w, between(250, h, 520), {
+				series: rows.map((r, i) => {
+					const others = i === rows.length - 1;
+					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, dashed: others };
+				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
 				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "90"]],
 				format: (v) => `${Math.round(v)}%`,
 				tickFormat: (t) => `${t}%`,
 				range: [Math.max(0, Math.floor((low - 3) / 10) * 10), 100],
 			});
-			return card(picker("sell", Object.keys(D.sell).map((x) => [x, x])) + chart);
+			return view(picker("sell", Object.keys(D.sell).map((x) => [x, x])), chart);
 		},
 	};
 
@@ -193,7 +210,13 @@ export async function renderStats($app) {
 	const draw = () => {
 		hideTip();
 		drawTabs();
-		$body.innerHTML = `${views[s.tab]()}<p class="small statsNote">Updated ${day(D.asof)} ${D.asof.slice(0, 4)}</p>`;
+		const { html, plot } = views[s.tab]();
+		$body.innerHTML = html;
+		// the chart takes what the screen has left, so a page scrolls only when a chart cannot get that small
+		const $plot = $body.querySelector(".statsPlot");
+		const nav = parseFloat(getComputedStyle(document.body).paddingBottom);
+		const above = $plot.getBoundingClientRect().top + window.scrollY;
+		$plot.innerHTML = plot($plot.clientWidth, window.innerHeight - nav - above - 25);
 	};
 
 	$page.addEventListener("click", (e) => {
@@ -202,6 +225,11 @@ export async function renderStats($app) {
 			s[$b.dataset.k] = $b.dataset.v;
 			writeChoices(s);
 			draw();
+			return;
+		}
+		const $find = e.target.closest("[data-find]");
+		if ($find !== null) {
+			location.hash = `#/?${new URLSearchParams({ find: $find.dataset.find })}`;
 			return;
 		}
 		let $hit = e.target.closest("[data-tip]");

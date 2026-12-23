@@ -285,6 +285,10 @@ vocab-boosted (only `recommendSimilar`). Constants live in `vocab.js`
   cap, fired at 128px of finger) felt "crunchy" to the owner. Passive listeners; skipped when the
   touch starts in something with its own gesture (an inner scroller, canvas, range input, dialog,
   the fixed bars).
+- **Never walk the whole catalog in one go** (63K listings since the 2026-12 launch). One build held a phone for ~1.8 s after app start and every
+  tab tap waited, whichever page it opened. Search builds through `catalog.js::pacer` / `aggregateBySkuPaced` (same result, in slices); Shortlist
+  filters to the favourites BEFORE aggregating. Page listeners go on the page's own element, never on `#app`, which outlives it.
+- **`#/?find=<words>`** opens Search on those words, in stock, all stores and types, without touching the saved search or filters.
 - **Search's catalog-wide maps are memoized** (`search_page.js` `DERIVED`, keyed by the identity of
   the cached index / rules / hidden set): rebuilding them cost ~350 ms of main thread per visit.
 - **Search title + hint (`.searchTitle`) are desktop only**, hidden under the §14 tab-bar condition;

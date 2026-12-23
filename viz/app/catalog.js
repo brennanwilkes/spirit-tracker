@@ -164,6 +164,42 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 		delete it._searchParts;
 	}
 
-	out.sort((a, b) => (String(a.name) + a.sku).localeCompare(String(b.name) + b.sku));
+	out.sort(byNameThenSku);
 	return out;
+}
+
+const byNameThenSku = (a, b) => (String(a.name) + a.sku).localeCompare(String(b.name) + b.sku);
+
+/**
+ * Lets the browser handle a tap or a paint once the work since the last pause has held the thread for `ms`.
+ * Use one per job: `const pause = pacer(); for (...) { ...; await pause(); }`.
+ */
+export function pacer(ms = 10) {
+	let since = performance.now();
+	return async () => {
+		if (performance.now() - since < ms) return;
+		await new Promise((r) => setTimeout(r));
+		since = performance.now();
+	};
+}
+
+/** Same result as aggregateBySku, built a few groups at a time: in one go the full catalog holds a phone for over a second. */
+export async function aggregateBySkuPaced(listings, canonicalizeSkuFn) {
+	const PARTS = 128;
+	const pause = pacer();
+	const partOf = new Map();
+	const parts = Array.from({ length: PARTS }, () => []);
+	for (let i = 0; i < listings.length; i++) {
+		const sku = canonicalizeSkuFn(keySkuForRow(listings[i]));
+		let part = partOf.get(sku);
+		if (part === undefined) partOf.set(sku, (part = partOf.size % PARTS));
+		parts[part].push(listings[i]);
+		if (i % 500 === 0) await pause();
+	}
+	const out = [];
+	for (const rows of parts) {
+		out.push(...aggregateBySku(rows, canonicalizeSkuFn));
+		await pause();
+	}
+	return out.sort(byNameThenSku);
 }

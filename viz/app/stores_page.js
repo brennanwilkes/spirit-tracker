@@ -146,7 +146,9 @@ export function renderStores($app) {
 		$empty.hidden = anyRegion;
 	});
 
-	$app.addEventListener("click", (e) => {
+	// on the page, not on #app, which outlives it: each visit would add another listener
+	const $page = $app.querySelector(".storesPage");
+	$page.addEventListener("click", (e) => {
 		const row = e.target.closest(".row");
 		if (!row) return;
 		const label = row.getAttribute("data-label");
@@ -154,7 +156,7 @@ export function renderStores($app) {
 		goToStore(e, label);
 	});
 
-	$app.addEventListener("keydown", (e) => {
+	$page.addEventListener("keydown", (e) => {
 		const row = e.target.closest(".row");
 		if (!row) return;
 		if (e.key === "Enter" || e.key === " ") {

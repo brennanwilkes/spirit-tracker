@@ -118,7 +118,7 @@ Before "fixing" apparent flip-flops, read that doc: three scraper root causes we
 
 ## `#/stats`
 
-Seven tabs, one chart each, from one file: `viz/data/stats.json` (Release `stats-latest`), rebuilt from scratch on big runs by `tools/build_viz_stats.mjs` from the per-SKU history. Design, rules and measurements: `docs/stats-rework-plan.md`; look: `docs/stats-rework-mockup-11.html`. Built 2026-12-22.
+Seven tabs, one chart each, from one file: `viz/data/stats.json` (Release `stats-latest`), rebuilt from scratch on every run by `tools/build_viz_stats.mjs` from the per-SKU history. Design, rules and measurements: `docs/stats-rework-plan.md`; look: `docs/stats-rework-mockup-11.html`. Built 2026-12-22.
 
 - **When an adapter's price basis changes (tax, member price, another price field), add a row to `RESTATE` or `STEP` in `tools/lib/stats_history.mjs`.** Older prices are restated onto today's basis; without it the change reads as a market move or a storewide sale. A safety net catches big ones with a WARN. The recent feed and alert emails have no such protection: the 2026-12-22 GST switch showed there as ~1,060 price drops.
 - Lists are hand-picked: `src/utils/stats_index.js` (indexes, price brands, rare names), `src/utils/brands.js`, name parsing in `stats_classify.js`. New bottles join by themselves where matching is by name or rule (Rare lines, brand maps, overall whisky, brand prices); the fixed indexes, new brands and new indie bottlers need a hand edit, about once a year. `tools/check_stats_lists.mjs` lists what is missing, incl. fast sellers with no Rare line; after a rule change run `tools/check_stats.mjs`.
@@ -241,7 +241,7 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | `build_viz_recent.js` | Build `viz/data/recent.json` (Release asset) |
 | `build_viz_sku_cache.js` | Per-SKU price event files `viz/data/skus/{sku}.json`. Incremental; `--full-reindex` walks full git history. Run from `.worktrees/data/`. Ships as the `skus-latest` tarball |
 | `build_viz_rarity.js` | `viz/data/rarity.json` |
-| `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); big runs, AFTER `auto_link_classify.mjs`; `--record` keeps the monthly copy |
+| `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); every run, AFTER `auto_link_classify.mjs`; `--record` (big runs) keeps the monthly copy |
 | `check_stats.mjs` / `check_stats_lists.mjs` | **Hand-run** tests of the stats rules / checks of the index and brand lists |
 | `build_viz_stats_series.js` | OLD `#/stats` bundles, unused by the site, to be retired |
 | `build_common_listings.js` | Top-N product lists by region (all/bc/ab) and size (50/250/1000) |
