@@ -79,6 +79,7 @@ const { createStore: createCookStLiquor } = require("./cookstliquor");
 const { createStore: createSuttonPlace } = require("./suttonplace");
 const { createStore: createFoxAndHounds } = require("./foxandhounds");
 const { createStore: createArcVernonSquare } = require("./arcvernonsquare");
+const { createStore: createArcVernon58 } = require("./arcvernon58");
 const { createStore: createArcGuisachan } = require("./arcguisachan");
 const { createStore: createFiveVinesVicPark } = require("./fivevinesvicpark");
 const { createStore: createFiveVinesWildwood } = require("./fivevineswildwood");
@@ -209,6 +210,7 @@ function createStores({ defaultUa } = {}) {
 		createSuttonPlace(defaultUa),
 		createFoxAndHounds(defaultUa),
 		createArcVernonSquare(defaultUa),
+		createArcVernon58(defaultUa),
 		createArcGuisachan(defaultUa),
 		createFiveVinesVicPark(defaultUa),
 		createFiveVinesWildwood(defaultUa),

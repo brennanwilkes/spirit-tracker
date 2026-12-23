@@ -203,6 +203,16 @@ export const STORES = [
 		aliases: ["arcliquorvernonsquare"],
 	},
 	{
+		id: "arcvernon58",
+		label: "ARC Liquor Vernon 58th Ave",
+		region: "bc",
+		priceBasis: "pre-tax",
+		color: "#8A2E5B",
+		logo: "./img/stores/arcvernon58.png",
+		url: "https://vernon58ave.armstrong.coop/",
+		aliases: ["arcliquorvernon58thave"],
+	},
+	{
 		id: "beaconlanding",
 		label: "Beacon Landing Liquor",
 		region: "bc",

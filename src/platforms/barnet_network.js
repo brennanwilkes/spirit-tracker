@@ -12,7 +12,7 @@
 
 const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr } = require("../utils/format");
-const { barnetItemToTracked, buildBarnetApiUrl } = require("../utils/barnet");
+const { barnetItemToTracked, buildBarnetApiUrl, fetchBarnetPage } = require("../utils/barnet");
 const { avoidMassRemoval } = require("../tracker/merge");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
@@ -25,7 +25,7 @@ async function fetchAllBarnetItems(ctx, loc, group, subCategory, sortBy) {
 	const referer = loc.host === ctx.store.host ? ctx.cat.startUrl : `https://${loc.host}/products`;
 	const tag = `${ctx.store.key}:api:${ctx.cat.key}:${loc.shopId}`;
 	const fetchPage = function (page, sort, label) {
-		return ctx.http.fetchJsonWithRetry(buildBarnetApiUrl(loc.host, loc.shopId, group, subCategory, page, sort), `${tag}:${label}`, ctx.store.ua, {
+		return fetchBarnetPage(ctx, buildBarnetApiUrl(loc.host, loc.shopId, group, subCategory, page, sort), `${tag}:${label}`, {
 			method: "GET",
 			headers: { Accept: "application/json, */*", "X-Requested-With": "XMLHttpRequest", Referer: referer },
 		});
@@ -45,6 +45,7 @@ async function fetchAllBarnetItems(ctx, loc, group, subCategory, sortBy) {
 		try {
 			r = await fetchPage(page, sortBy, `p${page}`);
 		} catch (e) {
+			if (e.fillerPage) throw e;
 			ctx.logger.warn(`${ctx.catPrefixOut} | Barnet ${loc.shopId} API page ${page} failed: ${e?.message || e}`);
 			aborted = true;
 			break;
@@ -164,6 +165,9 @@ function mergeChain(locations, prevDb, candidatesBySku) {
  *      filters it; with subCategory the server narrows first and allowItem refines the rest.
  *  - sortBy: string (default "price_desc"; use "name_asc" on catalogs with price ties)
  *  - itemName: (name) => string. Rewrites each tracked name; single-shop stores only (Sapperton's trailing " skip").
+ *  - extraItems: async (ctx, webRows, prevDb) => ({ items, error }). Adds tracked items from a second source that
+ *      the web shop leaves out (utils/arc_finder.js). With `error` set the scan is saved, then the category fails.
+ *      Single-shop stores only; skipped under --maxPages, where the web rows are incomplete on purpose.
  *  - itemUrl: (url) => string. Rewrites each tracked url (a shop whose feed points at a dead own
  *      domain). Single-shop stores only: a chain's url pin is keyed to its locations' hosts.
  */
@@ -176,6 +180,7 @@ function createBarnetAdapter(opts) {
 		itemUrl = null,
 		onHandOnly = false,
 		itemName = null,
+		extraItems = null,
 	} = opts || {};
 
 	return async function scanCategory(ctx, prevDb, report) {
@@ -188,7 +193,9 @@ function createBarnetAdapter(opts) {
 		}
 
 		const locations = ctx.store.locations || [{ host: ctx.store.host, shopId: ctx.store.shopId }];
-		if ((itemUrl || itemName) && locations.length > 1) throw new Error(`${ctx.store.key}: itemUrl / itemName are for single-shop stores`);
+		if ((itemUrl || itemName || extraItems) && locations.length > 1) {
+			throw new Error(`${ctx.store.key}: itemUrl / itemName / extraItems are for single-shop stores`);
+		}
 		const raws = await Promise.all(
 			locations.map(async function (loc) {
 				const groups = [].concat(loc.category !== undefined ? loc.category : category).map((g) => String(g).trim());
@@ -222,6 +229,7 @@ function createBarnetAdapter(opts) {
 		const totalRaw = raws.reduce((n, r) => n + r.items.length, 0);
 		const aborted = raws.some((r) => r.aborted);
 		let discovered;
+		let extraError = null;
 
 		if (locations.length === 1) {
 			discovered = new Map();
@@ -232,6 +240,12 @@ function createBarnetAdapter(opts) {
 				if (itemUrl) it.url = itemUrl(it.url);
 				if (itemName) it.name = itemName(it.name);
 				discovered.set(it.url, it);
+			}
+			if (extraItems && ctx.config.maxPages === null) {
+				if (aborted) throw new Error(`${ctx.store.key}/${ctx.cat.key}: web shop sweep failed midway; cannot tell what it leaves out`);
+				const extra = await extraItems(ctx, raws[0].items, prevDb);
+				for (const it of extra.items) discovered.set(it.url, it);
+				extraError = extra.error;
 			}
 		} else {
 			if (aborted) {
@@ -284,6 +298,7 @@ function createBarnetAdapter(opts) {
 		});
 		ctx.logger.ok(`${ctx.catPrefixOut} | DB saved: ${ctx.logger.dim(ctx.dbFile)} (${merged.size} items)`);
 		report.totals.metaChangedCount += metaChangedItems.length;
+		if (extraError) throw extraError;
 	};
 }
 

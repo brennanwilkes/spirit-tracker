@@ -1,6 +1,6 @@
 # Spirit Tracker
 
-Automated price tracker for Canadian spirits (whisky, rum, gin) across ~110 BC and AB liquor retailers (112 adapters; 36 until the 2026-12 onboarding launch). Scrapes stores on a schedule, stores price history as JSON, and serves a browser-based visualization dashboard.
+Automated price tracker for Canadian spirits (whisky, rum, gin) across ~110 BC and AB liquor retailers (113 adapters; 36 until the 2026-12 onboarding launch). Scrapes stores on a schedule, stores price history as JSON, and serves a browser-based visualization dashboard.
 
 Long-form history, measurements and incident write-ups live in `docs/`; each section below points to its doc. Read the pointed doc before working in that area.
 

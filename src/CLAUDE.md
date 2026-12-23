@@ -141,6 +141,15 @@ skip is DETERMINISTIC, so re-sweeping the same sort order is useless. Verified l
 change: Rum 102/102, Scotch 227/227, Whiskey 160/160, Gin 83/83, `Removed=0` in all four and no
 re-sweep triggered. See root `CLAUDE.md` §"Three fake-flip-flop ROOT CAUSES fixed".
 
+**Low-stock cut-off (2026-12-23).** The web shops of ARC Guisachan, Revelstoke, Vernon Square and Vernon 58th
+hide every bottle with fewer than 3 left (no row at `on_hand` 1 or 2 in the whole feed), so "sold out" there meant "2 or
+fewer". `utils/arc_finder.js` adds the hidden bottles from ARC's own per-branch stock lists
+(`arcliquorstores.ca/arc-liquor-<branch>-product-finder`, `const PRODUCTS` JSON, dated "as at", refreshed by hand)
+through the Barnet adapter's `extraItems` hook. Rules: the web shop wins for a bottle it lists; a bottle with 3+ on the
+list that has left the web shop counts as sold down; a list older than 45 days is ignored; an unreadable page keeps the
+last list bottles, saves the web data, then fails the category. List bottles can be up to one export old. Other Barnet
+shops with the same cut-off: `docs/store-discovery-notes.md`.
+
 **`highpointbws`, `newdistrict` and `vintage` are also Barnet stores and still default to
 `price_desc`** (via `barnet_network.js`). **Audited 2026-09-04: all clean** — every one of their 10
 categories returned `unique === paginator.items_count` with zero duplicate rows under `price_desc`
@@ -155,6 +164,7 @@ Detail and how to write a store/chain: `docs/writing-store-scrapers.md` §2c. Fa
 - **API limits (measured 2026-10-20, Wave 1):** page size is fixed at 15 (~50 `limit`/`per_page`-style params ignored), `avail_for_sale=true` does not filter, and only three sorts exist (name, price_asc, price_desc; anything else falls back to name), so the re-sweep can't be avoided. Shops with no own domain (Angry Otter, Neighbourhood, Burrard, Northgate, six Wave 1b shops) go through `barnetnetwork.com/api/shop/<id>`, i.e. ONE host paced for all of them.
 - **`hostIntervalMs` store field** (`src/main.js`, after `filterStoresOrThrow`): calls `http.setHostInterval` for `host` and every `locations[].host`; throws on a non-positive value or on two stores asking for different intervals on one host. Angry Otter + Neighbourhood set 500 (605-request tolerance test, all 200): 771 pages ~38 min → 10.5 min. Other stores on that host inherit 0.5 s only when they run in the same process.
 - **Price = `net_price`, always (pre-tax rule, owner 2026-10-21).** `net_price` is the shop's pre-tax current price, sale included; `sale_price` / `regular_price` are tax-in at shops whose storefront shows tax-in (John B, Cheers, Hope, Select ×1.15 BC GST+PST; Silver Springs ×1.05 AB GST; the ratio follows each product's tax class), equal to net elsewhere. The storefront picks which one shoppers see via `SHOP_CONFIG.net_prices`. Before 2026-10-21 `barnetPickBestPrice` took `sale_price` on `is_sale` rows, so Silver Springs' sale items were recorded tax-in.
+- **Placeholder stock pages (2026-12-22):** Barnet intermittently answers a page with every row at `on_hand: 100` / `available_for_sale: true`, sold-out rows included. Every Barnet page request goes through `utils/barnet.js::fetchBarnetPage` (three re-requests, then an error marked `fillerPage` that fails the category); a new page loop must use it and rethrow that error.
 - Many shops return sold-out rows (9 of 13 Wave 1b shops); `barnetItemToTracked` drops them, so a first scrape has no `removed` rows.
 - Generic buckets list scotch by distillery name with no type word (BENROMACH 10YR): the type-word pass alone missed ~25% of whisky there, so `utils/barnet_spirits.js::barnetSpiritKind` has a second, stricter-gated pass of distillery / bottler / brand names and bare age statements for any category its category tests leave undecided. Its leaks (Malibu, SoCo, Yukon Jack) are hide candidates, never filters.
 - `.crs` is Federated Co-op's public brand TLD: `<loc>.<chain>.crs` hosts (Mid Island) resolve publicly and serve the shop; they are not internal names.

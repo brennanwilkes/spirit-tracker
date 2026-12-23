@@ -3,7 +3,7 @@
 
 const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr, pctStr } = require("../utils/format");
-const { barnetItemToTracked, buildBarnetApiUrl } = require("../utils/barnet");
+const { barnetItemToTracked, buildBarnetApiUrl, fetchBarnetPage } = require("../utils/barnet");
 
 const { avoidMassRemoval } = require("../tracker/merge");
 const { finalizeCategoryScan } = require("../tracker/finalize");
@@ -69,7 +69,7 @@ async function scanCategoryArcApi(ctx, prevDb, report) {
 
 		let r;
 		try {
-			r = await ctx.http.fetchJsonWithRetry(pageUrl, `arc:api:${ctx.cat.key}:p${page}`, ctx.store.ua, {
+			r = await fetchBarnetPage(ctx, pageUrl, `arc:api:${ctx.cat.key}:p${page}`, {
 				method: "GET",
 				headers: {
 					Accept: "application/json, */*",
@@ -78,6 +78,7 @@ async function scanCategoryArcApi(ctx, prevDb, report) {
 				},
 			});
 		} catch (e) {
+			if (e.fillerPage) throw e;
 			ctx.logger.warn(`${ctx.catPrefixOut} | ARC API page ${page} failed: ${e?.message || e}`);
 			aborted = true;
 			break;
@@ -188,10 +189,10 @@ async function scanCategoryArcApi(ctx, prevDb, report) {
 		);
 		for (let page = 1; page <= reCap && rawIds.size < apiItemsCount; page++) {
 			try {
-				const r = await ctx.http.fetchJsonWithRetry(
+				const r = await fetchBarnetPage(
+					ctx,
 					buildBarnetApiUrl(ctx.store.host, ctx.store.shopId, category, subCategory, page, RESWEEP_SORT),
 					`arc:api:${ctx.cat.key}:resweep:p${page}`,
-					ctx.store.ua,
 					{ method: "GET", headers: { Accept: "application/json, */*", "X-Requested-With": "XMLHttpRequest", Referer: ctx.cat.startUrl } },
 				);
 				for (const p of Array.isArray(r?.json?.items) ? r.json.items : []) {
