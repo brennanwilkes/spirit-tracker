@@ -8,7 +8,7 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 
 ## Summary
 
-- Seven tabs, one chart per tab, almost no text: **Prices, BC vs AB, Cost, Brands, Stores, Sales, Rare**.
+- Seven tabs, one chart per tab, almost no text: **Price trends, BC vs AB, Cost, Brands, Stores, Sales, Sell-outs** (the first and last were Prices and Rare until 2026-12-23; the URLs still say `prices` and `rare`). A chart explains itself with a few words on its own marks, never a caption line.
 - Built from the per-bottle history we already keep (`viz/data/skus/**`), so 2026 is included and no git walk is needed.
 - One data file, 66 KB raw and 19 KB compressed. Today's page downloads a 1.3 MB bundle.
 - Rebuilt from scratch on every run in a few seconds, so a deploy never pairs new page code with an older file. Nothing derived is committed except one small file a month.
@@ -34,7 +34,7 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 | **Prices** | Bottles in stock for whisky, rum, gin. Below: percent price change since April, named by floating labels | Spirits; Whisky by age (10, 12, 15/16, 18, 21 - 24, 25 - 30); Islay; Other Scotch; Rum; Gin |
 | **BC vs AB** | Bars: how much cheaper the same bottles are in Alberta. Brighter = more of the bottles agree | Indexes; Brands (these go both ways) |
 | **Cost** | One row per index: every bottle a dot, BC over Alberta, stacked slightly where they pile up; a line through each side carries a tag with the typical price (picked 2026-12-23 after four rounds of prototypes) | None |
-| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price, one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups, else the group's middle price. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
+| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price, one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups (the oldest age in the range), else the group's middle price. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
 | **Rare** | Lines: share still on the shelf 0-90 days after arriving, the 8 fastest names plus a dashed "All others" | Scotch, Bourbon, World, Bottlers |
@@ -161,10 +161,9 @@ without a brand. Built: 0-5% in the age maps, whisky 10%, rum 11%,
 indie 11%, gin 18%. What is left is a long tail too small to show on the map. `tools/check_stats_lists.mjs` checks the lists and brands; `tools/check_stats.mjs` tests the
 rules in §4.
 
-**Retiring the old pipeline (two clean weeks after launch).** Remove from `run_daily.sh`: the nine `build_common_listings.js` calls,
-`build_viz_stats_series.js`, and its Release restore and upload. Remove the matching `pages.yaml` step and the `common_listings` part of
-`build_viz_commits.js`. Keep `build_common_listings.js` as a hand-run tool, because `tools/rank_discrepency.js` reads its output. Past reports stay in git.
-This saves about 13 MB of repo growth a month at the pre-launch rate.
+**The old pipeline was removed 2026-12-23**, ahead of the planned two weeks, on the owner's word: the nine `common_listings` reports, their commit
+list, `build_viz_stats_series.js` and the Release `stats-series-latest`. `build_common_listings.js` stays as a hand-run tool, because
+`tools/rank_discrepency.js` reads its output. Past reports stay in git. They added 25 MiB to the repo in the 30 days before.
 
 ## 6. Build order
 
@@ -174,7 +173,7 @@ This saves about 13 MB of repo growth a month at the pre-launch rate.
 | 2. Data | `build_viz_stats.mjs`, monthly record | Figures match the mockup within rounding on the same data. Tests prove: doubling every new store's prices moves no line, a store first seen mid-sale moves no line, one store repricing cannot move whisky by more than its cap, a basis change is ignored, an outage is not a sell-out, the 8 calendar cases |
 | 3. Page | Replace `stats_page.js` and its folder. Plain SVG and CSS as in the mockup, no Chart.js. Tab and picker in the URL | Checked headless at 390, 820 and 1280 px in both themes, every tab and choice; no sideways scroll; missing file shows an error, no fallback |
 | 4. Launch | `run_daily.sh` and `pages.yaml`; re-enable the nav tab and search-page button | One real big run produces the file and the live page reads it |
-| 5. Clean-up | Retire the old pipeline; update both `CLAUDE.md` files and `stats-series-bundles.md` | Two weeks after stage 4 |
+| 5. Clean-up | Retire the old pipeline; update `CLAUDE.md` and `stats-series-bundles.md` | Done 2026-12-23 |
 
 It can start any time. In stage 4, the data file has to be on the Release before the page goes live, and page code only goes live after the next tracker run.
 

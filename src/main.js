@@ -14,10 +14,14 @@ const { createHttpClient } = require("./core/http");
 const { createStores, parseProductsSierra } = require("./stores");
 const { runAllStores } = require("./tracker/run_all");
 const { renderFinalReport } = require("./tracker/report");
-const { ensureDir } = require("./tracker/db");
+const { ensureDir, writeJsonAtomic } = require("./tracker/db");
 const { detectAndFlipOrphanDbs } = require("./tracker/orphan_dbs");
 const { mergeUpgradesIntoAutoLinks } = require("./tracker/sku_auto_links");
 const { loadCollisionSplits } = require("./utils/sku_collisions");
+
+// Big runs are 12 h apart, so 20 h without a clean scan means three guarded big runs in a row, with slack for
+// start-time drift. A run count would misfire: small runs, retries and hand-dispatched runs scan hours apart.
+const GUARD_STUCK_MS = 20 * 60 * 60 * 1000;
 
 const DEFAULT_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36";
 
@@ -224,6 +228,28 @@ async function main() {
 	const guarded = report.massRemovalGuards || [];
 	const guardedList = guarded.map((g) => `${g.store} | ${g.label} (${g.discovered}/${g.previous})`).join("; ");
 	console.log(`[[GUARDED-CATEGORIES]] ${guardedList}`);
+
+	// STUCK-CATEGORIES → guarded with no clean scan for GUARD_STUCK_MS: the store's catalog really changed or its
+	// scraper broke, and the site keeps showing the old listings as live. It stays in the
+	// commit subject on every run; ALARM-CATEGORIES holds only the ones not alarmed yet, so the owner hears once.
+	const stuck = [];
+	const alarms = [];
+	for (const g of guarded) {
+		const db = JSON.parse(fs.readFileSync(g.dbFile, "utf8"));
+		const { guardedSince } = db;
+		if (guardedSince === undefined) continue; // the scan threw after the guard, so it is in FAILED instead
+		const sinceMs = Date.parse(guardedSince);
+		if (!Number.isFinite(sinceMs)) throw new Error(`${g.dbFile}: bad guardedSince "${guardedSince}"`);
+		if (Date.now() - sinceMs < GUARD_STUCK_MS) continue;
+		const line = `${g.store} | ${g.label} (${g.discovered}/${g.previous} since ${guardedSince.slice(0, 10)})`;
+		stuck.push(line);
+		if (db.guardAlarmedAt !== undefined) continue;
+		alarms.push(line);
+		db.guardAlarmedAt = new Date().toISOString();
+		writeJsonAtomic(g.dbFile, db);
+	}
+	console.log(`[[STUCK-CATEGORIES]] ${stuck.join("; ")}`);
+	console.log(`[[ALARM-CATEGORIES]] ${alarms.join("; ")}`);
 
 	if (!meaningful) {
 		logger.ok("No meaningful changes; skipping report write.");

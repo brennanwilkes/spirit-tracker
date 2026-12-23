@@ -381,6 +381,8 @@ tar czf /tmp/model_ft.tar.gz -C tools/linker_ml/out/model_ft .
 gh release create "model-ft-$(cat tools/linker_ml/MODEL_VERSION)" /tmp/model_ft.tar.gz \
   --title "linker encoder $(cat tools/linker_ml/MODEL_VERSION)" --notes "fine-tuned all-MiniLM checkpoint"
 # git add tools/linker_ml/MODEL_VERSION && commit on main  → busts CI cache → CI pulls the new asset
+#  (d) CLEAN UP once a CI run has used the new checkpoint: delete all but the newest two model-ft-* Releases
+#      (§"Shipping the checkpoint").
 ```
 
 **The 13 group↔group features** (canonical-GROUP level, the dimension neither the token scorer
@@ -465,7 +467,13 @@ with the FIXED checkpoint so new SKUs get vectors WITHOUT retraining. Two facts 
 with the OLD weights while `gbt_model.json`/`blend_weights.js` expect the NEW space — a silent
 train/serve skew. The chain: bump `MODEL_VERSION` → `gh release create model-ft-<ver> model_ft.tar.gz`
 → commit the bump on `main` (busts the CI cache → CI downloads the new asset on its next run).
-`train_embed.py` prints this checklist at the end of every run. Keep `requirements.txt` (and the
+`train_embed.py` prints this checklist at the end of every run.
+
+**Then clean up the old checkpoints.** Keep two `model-ft-*` Releases: the live one and the one before it, for going back. Wait until a CI run on the
+new version logs `embeddings fresh`, then `gh release list`, and for each older one `gh release delete model-ft-<old> --cleanup-tag --yes`. This cannot be
+undone. On 2026-12-23 the two are `2026-09-24` (live) and `2026-06-06`, so the next retrain deletes `2026-06-06`.
+
+Keep `requirements.txt` (and the
 `torch==` pin in `cron_tracker.yaml`) matched to your local venv so CI vectors match the checkpoint.
 
 **Also after a retrain:** `make_blend_weights.mjs` rewrites `blend_weights.js` (commit on `main`); copy

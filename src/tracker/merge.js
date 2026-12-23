@@ -306,6 +306,7 @@ function avoidMassRemoval(prevDb, discovered, ctx, reason, report) {
 			store: ctx.store.name,
 			label: ctx.cat.label,
 			key: ctx.store.key,
+			dbFile: ctx.dbFile,
 			discovered: discSize,
 			previous: prevSize,
 			reason,

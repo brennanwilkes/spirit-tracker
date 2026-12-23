@@ -1,5 +1,7 @@
 # skus/recent → Release + common_listings commit-gating — design handoff — 2026-09-17
 
+> The `common_listings` half was removed 2026-12-23 with the old `#/stats` pipeline. The skus / recent half still applies.
+
 Two changes decided (in priority order) to cut data-branch growth from ~106 to ~50 MiB/mo.
 Both were verified against the live viz/email/build code paths this session. Do NOT hand-merge
 main into data — run_daily.sh self-merges; these land atomically inside a cron run (see

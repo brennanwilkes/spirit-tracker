@@ -11,7 +11,7 @@ import { goBack, peekBack } from "./nav.js";
 import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costDots, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
 
-const TABS = [["prices", "Prices"], ["gap", "BC vs AB"], ["cost", "Cost"], ["brands", "Brands"], ["stores", "Stores"], ["sales", "Sales"], ["rare", "Rare"]];
+const TABS = [["prices", "Price trends"], ["gap", "BC vs AB"], ["cost", "Cost"], ["brands", "Brands"], ["stores", "Stores"], ["sales", "Sales"], ["rare", "Sell-outs"]];
 const LINES = {
 	spirits: ["Spirits", ["whisky", "gin", "rum"]],
 	age: ["Whisky by age", ["a10", "a12", "a15", "a18", "a21", "a25"]],
@@ -141,6 +141,7 @@ export async function renderStats($app) {
 				if (d.getTime() > t[t.length - 1]) break;
 				months.push([pos(d.getTime()), MONTHS[d.getUTCMonth()] === "Jan" ? `${d.getUTCFullYear()}` : MONTHS[d.getUTCMonth()]]);
 			}
+			const start = new Date(t[0]).toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", ...(D.points[0].slice(0, 4) === D.asof.slice(0, 4) ? {} : { year: "numeric" }) });
 			const every = Math.ceil(months.length / (narrow() ? 4 : 9));
 			return (
 				view(picker("line", Object.entries(LINES).map(([k, v]) => [k, v[0]])), (w, h) =>
@@ -150,6 +151,7 @@ export async function renderStats($app) {
 						xTicks: months.filter((_, i) => i % every === 0),
 						format: percentEnd,
 						tickFormat: percentTick,
+						zero: `${start} prices`,
 					}),
 					card(stock),
 				)
@@ -189,9 +191,10 @@ export async function renderStats($app) {
 					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, dashed: others };
 				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
-				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "90"]],
+				xTicks: [[0, "Arrives"], [1 / 3, "30 days later"], [2 / 3, "60"], [1, "90"]],
 				format: (v) => `${Math.round(v)}%`,
 				tickFormat: (t) => `${t}%`,
+				ceiling: "100% still in stock",
 				range: [Math.max(0, Math.floor((low - 3) / 10) * 10), 100],
 			});
 			return view(picker("sell", Object.keys(D.sell).map((x) => [x, x])), chart);

@@ -27,7 +27,7 @@ function createReport() {
 		restoredItems: [],
 		skuUpgrades: [], // { fromSku, toSku, url, ts, dbFile } per in-place SKU upgrade detected this run
 		failedCategories: [], // { store, key, label, reason } per category whose scan threw (run_all.js catch); reason is one line, <=200 chars
-		massRemovalGuards: [], // { store, label, key, discovered, previous, reason } per avoidMassRemoval trip
+		massRemovalGuards: [], // { store, label, key, dbFile, discovered, previous, reason } per avoidMassRemoval trip
 	};
 }
 

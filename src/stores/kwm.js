@@ -355,7 +355,7 @@ async function scanCategoryKWM(ctx, prevDb, report) {
 			ctx.logger.warn(
 				`${ctx.catPrefixOut} | KWM page 1 did not look like a listing (age gate/session likely failed). Preserving DB.`,
 			);
-			const dbObj = buildDbObject(ctx, prevDb?.byUrl || new Map());
+			const dbObj = buildDbObject(ctx, prevDb?.byUrl || new Map(), report);
 			writeJsonAtomic(ctx.dbFile, dbObj);
 			return;
 		}

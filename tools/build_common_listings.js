@@ -2,6 +2,8 @@
 "use strict";
 
 /*
+  Hand-run only since 2026-12-23 (tools/rank_discrepency.js reads its output). Run from the data worktree.
+
   Build a report of canonical SKUs and how many STORES carry each one.
   - Store = storeKey (stable id derived from db filename).
   - Canonicalizes via sku_map.

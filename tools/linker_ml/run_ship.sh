@@ -41,7 +41,7 @@ node $ML/report_offenders.mjs $OUT/gbt_model.json > $OUT/s_off.log 2>&1; cat $OU
 echo -e "\nDONE — $R" | tee -a "$R"
 cat <<EOF
 
-================ SHIP CHECKLIST (do all three, or CI runs stale weights) ================
+================ SHIP CHECKLIST (a to c are required, or CI runs stale weights) ================
  (a) CODE on main:   git add viz/app/linker_page/blend_weights.js && commit
  (b) ARTIFACTS on data worktree (plain git now — NOT LFS), commit on data:
        cp $OUT/gbt_model.json  .worktrees/data/viz/data/gbt_model.json
@@ -54,6 +54,10 @@ cat <<EOF
        gh release create "model-ft-\$(cat tools/linker_ml/MODEL_VERSION)" /tmp/model_ft.tar.gz \\
          --title "linker encoder \$(cat tools/linker_ml/MODEL_VERSION)" --notes "fine-tuned all-MiniLM checkpoint"
        git add tools/linker_ml/MODEL_VERSION && commit on main   # busts CI cache → CI pulls new asset
+ (d) CLEAN UP, once a CI run on the new version logs "embeddings fresh": keep the newest two model-ft-*
+     Releases (live + one to go back to) and delete the older ones:
+       gh release list
+       gh release delete model-ft-<old version> --cleanup-tag --yes
  Full rationale: tools/linker_ml/CLAUDE.md §"Shipping the checkpoint".
 =========================================================================================
 EOF

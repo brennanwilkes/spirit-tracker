@@ -212,7 +212,7 @@ jobs:
           DATA_BRANCH: data
           STORES: ${{ steps.plan.outputs.stores }}
           STORES_EXCLUDE: ${{ steps.plan.outputs.exclude }}
-          # big vs small — drives common_listings report commit gating (big only) in run_daily.sh.
+          # big vs small: big runs also keep the monthly #/stats copy.
           MODE: ${{ steps.plan.outputs.mode }}
           # Point encode.py at the Release-asset checkpoint restored above (absolute path).
           LINKER_MODEL_DIR: ${{ github.workspace }}/tools/linker_ml/model_ft
@@ -274,3 +274,14 @@ jobs:
           echo "Retrying failed + VPN-first stores (vpn=${RETRY_VPN}): ${stores}"
           gh workflow run "Tracker cron (updates data branch)" --ref main \
             -f mode=big -f is_retry=true -f vpn="${RETRY_VPN}" -f stores="${stores}"
+
+      # Must stay the LAST step: it turns the run red so GitHub notifies the owner, and everything
+      # above has already shipped. Fires once per breakage (guardAlarmedAt in the category's DB file).
+      - name: Alarm on categories stuck behind the mass-removal guard
+        if: ${{ steps.daily.outputs.alarm_categories != '' }}
+        shell: bash
+        env:
+          STUCK: ${{ steps.daily.outputs.alarm_categories }}
+        run: |
+          echo "::error title=Stale store data::No clean scan for 20+ hours, so the site still shows old listings as live: ${STUCK}"
+          exit 1
