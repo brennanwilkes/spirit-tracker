@@ -177,51 +177,60 @@ export function provinceBars(w, room, rows, twoSided) {
 	return svg(w, h, g, r.map((q) => `${q.label} ${Math.abs(Math.round(q.cheaper))}% cheaper in ${q.cheaper < 0 ? "BC" : "Alberta"}`).join(", "));
 }
 
+/** How far each dot (sorted x) sits off its line: only as far as it takes to clear its neighbours, never past `room`. */
+function stackDots(xs, r, room) {
+	const near = 1.75 * r;
+	const steps = [0];
+	for (let o = 0.5; o <= room; o += 0.5) steps.push(-o, o);
+	const out = [];
+	for (const x of xs) {
+		const close = out.filter((q) => x - q.x < near);
+		const gap = (o) => Math.min(near, ...close.map((q) => Math.hypot(x - q.x, o - q.y)));
+		out.push({ x, y: steps.reduce((best, o) => (gap(o) > gap(best) + 0.01 ? o : best), 0) });
+	}
+	return out;
+}
+
 /**
- * rows: [{ label, cost: { bc, ab, midBc, midAb } }]. Per row a BC strip over an Alberta strip on one log price scale: the brighter,
- * the more bottles sell at that price; the white mark is the typical price, also printed on the right.
+ * rows: [{ label, cost: { bc: { mid, prices }, ab } }]. Per row every bottle is a dot on one log price scale, BC over Alberta;
+ * a line through each side's dots carries a tag with the typical price.
  */
-export function costStrips(w, room, rows) {
+export function costDots(w, room, rows) {
 	const narrow = w < 560;
 	const top = 24;
-	const axis = 24;
-	const rowH = Math.max(narrow ? 44 : 38, Math.min(narrow ? 66 : 58, (room - top - axis) / rows.length));
+	const axis = 22;
+	const rowH = Math.max(44, Math.min(76, (room - top - axis) / rows.length));
 	const h = top + rows.length * rowH + axis;
-	const bins = rows[0].cost.bc.length;
-	const step = Math.log(1600 / 25) / bins;
-	// the scale stops where the strips fade out
-	const seen = Array.from({ length: bins }, (_, i) => rows.some(({ cost }) => Math.max(cost.bc[i], cost.ab[i]) > 0.05 * Math.max(...cost.bc, ...cost.ab)));
-	const from = seen.indexOf(true);
-	const to = seen.lastIndexOf(true) + 1;
-	const colW = 54;
-	const L = narrow ? 0 : Math.ceil(Math.max(...rows.map((r) => textWidth(r.label, 15, true)))) + 18;
-	const right = narrow ? w : w - 2 * colW - 14;
-	const x = (price) => L + ((Math.log(price / 25) / step - from) / (to - from)) * (right - L);
-	const cols = [["bc", "BC", w - colW], ["ab", "AB", w]];
-	let g = cols.map(([k, name, cx]) => `<text class="v b" x="${cx}" y="12" text-anchor="end">${name}</text><circle cx="${cx - textWidth(name, 12, true) - 9}" cy="8" r="4.5" fill="var(--chart-${k})"/>`).join("");
-	g += '<text class="m" x="0" y="12">Typical price</text>';
-	const defs = [];
-	const strip = 0.5 * (rowH - (narrow ? 30 : 16));
-	for (const v of [30, 50, 100, 200, 500, 1000]) {
-		if (x(v) < L + 8 || x(v) > right - 8) continue;
-		g += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - axis + 4}" stroke="var(--border)"/><text class="m" x="${x(v)}" y="${h - 5}" text-anchor="middle">$${num(v)}</text>`;
+	const r = narrow ? 2.1 : 2.8;
+	const tagW = 42;
+	const tagH = rowH < 52 ? 14 : 16;
+	const half = Math.min(narrow ? 13 : 17, (rowH - 2 * tagH - 3) / 2); // height of one side's dots
+	const all = rows.flatMap(({ cost }) => [...cost.bc.prices, ...cost.ab.prices]);
+	const lo = Math.log(0.85 * Math.min(...all)); // room for the first row's name beside its tag
+	const hi = Math.log(Math.max(...all));
+	const x = (price) => r + ((Math.log(price) - lo) / (hi - lo)) * (w - 2 * r);
+	let g = '<circle cx="5" cy="8" r="4.5" fill="var(--chart-bc)"/><text class="v b" x="14" y="12">BC</text><circle cx="47" cy="8" r="4.5" fill="var(--chart-ab)"/><text class="v b" x="56" y="12">Alberta</text>';
+	for (const v of [50, 100, 200, 400, 800]) {
+		g += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - axis + 4}" stroke="var(--border)"/><text class="m" x="${x(v)}" y="${h - 4}" text-anchor="middle">$${num(v)}</text>`;
 	}
-	rows.forEach(({ label, cost }, j) => {
-		const y = top + j * rowH;
-		const bars = y + (narrow ? 22 : 7);
-		const text = narrow ? y + 16 : bars + strip + 6;
-		g += `<text class="v b halo" x="0" y="${text}" style="font-size:15px">${esc(label)}</text>`;
-		for (const [n, [k, , cx]] of cols.entries()) {
-			const mid = k === "bc" ? cost.midBc : cost.midAb;
-			const peak = Math.max(...cost[k]);
-			const stops = cost[k].slice(from, to).map((v, i, a) => `<stop offset="${(i / (a.length - 1)).toFixed(3)}" stop-opacity="${((v / peak) ** 0.8).toFixed(2)}"/>`);
-			defs.push(`<linearGradient id="cost-${k}-${j}" class="${k}">${stops.join("")}</linearGradient>`);
-			const by = bars + n * (strip + 2);
-			g += `<rect x="${L}" y="${by}" width="${right - L}" height="${strip}" rx="2" fill="url(#cost-${k}-${j})"/><rect x="${x(mid) - 1.5}" y="${by}" width="3" height="${strip}" fill="#fff" stroke="#10151b" stroke-width="1"/>`;
-			g += `<text class="v b halo" x="${cx}" y="${text}" text-anchor="end" style="font-size:15px">${nearPrice(mid)}</text>`;
+	rows.forEach(({ label, cost }, i) => {
+		const y = top + i * rowH;
+		const c = y + rowH / 2;
+		if (i > 0) g += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="var(--border)"/>`;
+		for (const [k, s] of [["bc", -1], ["ab", 1]]) {
+			const { mid, prices } = cost[k];
+			const line = c + s * (half / 2 + 0.5);
+			const end = c + s * (half + 1);
+			const px = x(mid);
+			const tag = Math.max(tagW / 2, Math.min(w - tagW / 2, px));
+			const tagY = s < 0 ? end - tagH : end;
+			const dots = stackDots(prices.map(x), r, half / 2 - r).map((q) => `<circle cx="${q.x.toFixed(1)}" cy="${(line + q.y).toFixed(1)}" r="${r}" opacity=".75"/>`);
+			g += `<g fill="var(--chart-${k})">${dots.join("")}<rect x="${px - 1.5}" y="${Math.min(c + s * 0.5, end)}" width="3" height="${half + 0.5}" stroke="var(--panel)" stroke-width="1.5" paint-order="stroke"/>`;
+			g += `<rect x="${tag - tagW / 2}" y="${tagY}" width="${tagW}" height="${tagH}" rx="4"/></g><text class="tag ${k}" x="${tag}" y="${tagY + tagH / 2 + 4.6}" text-anchor="middle">${nearPrice(mid)}</text>`;
 		}
+		g += `<text class="v b halo" x="0" y="${c - half - 4}" style="font-size:15px">${esc(label)}</text>`;
 	});
-	return svg(w, h, `<defs>${defs.join("")}</defs>${g}`, rows.map((r) => `${r.label}: BC ${nearPrice(r.cost.midBc)}, Alberta ${nearPrice(r.cost.midAb)}`).join("; "));
+	return svg(w, h, g, rows.map((q) => `${q.label}: BC ${nearPrice(q.cost.bc.mid)}, Alberta ${nearPrice(q.cost.ab.mid)}`).join("; "));
 }
 
 // SMWS tiles that are a kind of cask, not a distillery the search could look up
@@ -264,16 +273,14 @@ function treemap(items, x, y, w, h) {
 }
 
 /**
- * rows: [name, size, bottles, typical price, % of shelf, price per year of age]. Green is cheap, red pricey: against $10 per year of
- * age in the age groups, against the group's middle price elsewhere. A tile carries data-find for the search page.
+ * rows: [name, size, bottles, typical price, % of shelf]. Green is cheap, grey is `fair` ($10 per year of age in the age groups), or the
+ * group's middle price when there is none, and red is pricey. A tile carries data-find for the search page.
  */
-export function brandMap(w, h, rows, byBottles) {
+export function brandMap(w, h, rows, byBottles, fair) {
 	const narrow = w < 500;
 	const tiles = rows.slice(0, byBottles ? (narrow ? 40 : 60) : narrow ? 18 : 32);
-	const aged = rows.length > 0 && rows[0].length > 5;
-	const value = (r) => (aged ? r[5] : r[3]);
-	const sorted = tiles.map(value).sort((a, b) => a - b);
-	const mid = aged ? 10 : sorted[sorted.length >> 1];
+	const sorted = tiles.map((r) => r[3]).sort((a, b) => a - b);
+	const mid = fair === undefined ? sorted[sorted.length >> 1] : fair;
 	const lo = Math.min(mid * 0.75, sorted[Math.floor(sorted.length * 0.1)]);
 	const hi = Math.max(mid * 1.33, sorted[Math.floor(sorted.length * 0.9)]);
 	const shade = (p) => {
@@ -281,7 +288,7 @@ export function brandMap(w, h, rows, byBottles) {
 		return `color-mix(in oklab,var(--map-${p < mid ? "low" : "high"}) ${Math.round(t * 100)}%,var(--map-mid))`;
 	};
 	let g = "";
-	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: value(r), share: r[4] })), 0, 0, w, h)) {
+	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: r[3], share: r[4] })), 0, 0, w, h)) {
 		const cw = Math.max(0, c.w - 2);
 		const ch = Math.max(0, c.h - 2);
 		const words = c.name.split(" ");
@@ -308,8 +315,7 @@ export function brandMap(w, h, rows, byBottles) {
 		if (room > shown) g += `<text class="t" x="${c.x + 6}" y="${at(shown)}" style="fill-opacity:.85;font-size:${Math.max(11, size * 0.85)}px">${figure}</text>`;
 		g += "</g>";
 	}
-	const price = (v) => (aged ? `$${Math.round(v)}` : nearPrice(v));
-	const ramp = `<div class="statsRamp">${price(lo)}<i style="background:linear-gradient(90deg,var(--map-low),var(--map-mid))"></i>${price(mid)}<i style="background:linear-gradient(90deg,var(--map-mid),var(--map-high))"></i>${price(hi)}${aged ? " a year" : ""}${byBottles ? '<span class="end">Bottles</span>' : ""}</div>`;
+	const ramp = `<div class="statsRamp">${nearPrice(lo)}<i style="background:linear-gradient(90deg,var(--map-low),var(--map-mid),var(--map-high))"></i>${nearPrice(hi)}${byBottles ? '<span class="end">Bottles</span>' : ""}</div>`;
 	return ramp + svg(w, h, g, tiles.slice(0, 12).map((r) => `${r[0]} ${r[4]}${byBottles ? "" : "%"}`).join(", "));
 }
 
