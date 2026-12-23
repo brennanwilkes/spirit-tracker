@@ -71,8 +71,8 @@ visible at a glance in `git log` over time:
   broken store could stay guarded for weeks (Silver Springs, December). A guarded scan now stamps `guardedSince` into the category's DB
   file; the next clean scan drops it (`db.js::buildDbObject`). At 20+ hours (`src/main.js` `GUARD_STUCK_MS` = three big runs in a row)
   the tracker lists it in `[[STUCK-CATEGORIES]]`, `run_daily.sh` adds ` | STUCK(n): …` to the first line, and the workflow's LAST step
-  fails so GitHub notifies the owner. **A red tracker run whose only failed step is that alarm has shipped everything.** It repeats until the
-  scan is clean or the stale listings are marked removed. Hours, not a run count, because small, retry and hand-dispatched runs scan
+  fails so GitHub notifies the owner. **A red tracker run whose only failed step is that alarm has shipped everything.** It fires once per
+  breakage (`guardAlarmedAt` in the DB file, `[[ALARM-CATEGORIES]]`; owner wants no repeat emails); `STUCK(n)` stays in every subject. Hours, not a run count, because small, retry and hand-dispatched runs scan
   close together. Replayed over 594 runs from 2026-10-09: fires for Silver Springs and Horseman only.
 - **Limitation**: the `meaningful`-changes short-circuit means a run where *everything*
   fails (no data at all) writes no commit, so it leaves no record. Partial failures

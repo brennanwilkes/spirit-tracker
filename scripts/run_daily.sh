@@ -116,11 +116,12 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   echo "failed_stores=${FAILED_STORES}" >> "$GITHUB_OUTPUT"
 fi
 
-# Categories the mass-removal guard has held for 20+ hours (src/main.js GUARD_STUCK_MS). The workflow
-# fails its last step on a non-empty value, after the push, deploy, emails and retry are all done.
+# Categories the mass-removal guard has held for 20+ hours (src/main.js GUARD_STUCK_MS). ALARM_LINE has
+# only the newly stuck ones: the workflow fails its last step on it, after the push, deploy, emails and retry.
 STUCK_LINE="$(grep -aoE '\[\[STUCK-CATEGORIES\]\].*' "$TRACKER_LOG" | tail -n1 | sed -E 's/^\[\[STUCK-CATEGORIES\]\] ?//')"
+ALARM_LINE="$(grep -aoE '\[\[ALARM-CATEGORIES\]\].*' "$TRACKER_LOG" | tail -n1 | sed -E 's/^\[\[ALARM-CATEGORIES\]\] ?//')"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
-  echo "stuck_categories=${STUCK_LINE}" >> "$GITHUB_OUTPUT"
+  echo "alarm_categories=${ALARM_LINE}" >> "$GITHUB_OUTPUT"
 fi
 
 if [[ $rc -eq 3 ]]; then

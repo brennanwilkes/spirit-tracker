@@ -276,12 +276,12 @@ jobs:
             -f mode=big -f is_retry=true -f vpn="${RETRY_VPN}" -f stores="${stores}"
 
       # Must stay the LAST step: it turns the run red so GitHub notifies the owner, and everything
-      # above has already shipped. Repeats on every run that still finds the category stuck.
+      # above has already shipped. Fires once per breakage (guardAlarmedAt in the category's DB file).
       - name: Alarm on categories stuck behind the mass-removal guard
-        if: ${{ steps.daily.outputs.stuck_categories != '' }}
+        if: ${{ steps.daily.outputs.alarm_categories != '' }}
         shell: bash
         env:
-          STUCK: ${{ steps.daily.outputs.stuck_categories }}
+          STUCK: ${{ steps.daily.outputs.alarm_categories }}
         run: |
           echo "::error title=Stale store data::No clean scan for 20+ hours, so the site still shows old listings as live: ${STUCK}"
           exit 1

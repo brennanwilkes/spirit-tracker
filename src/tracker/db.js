@@ -76,10 +76,12 @@ function buildDbObject(ctx, merged, report) {
 	// just because they sell out shortly after tracking began for THIS file.
 	let createdAt = null;
 	let guardedSince = null;
+	let guardAlarmedAt = null;
 	try {
 		const prev = JSON.parse(fs.readFileSync(ctx.dbFile, "utf8"));
 		if (prev && typeof prev.createdAt === "string") createdAt = prev.createdAt;
 		if (prev && typeof prev.guardedSince === "string") guardedSince = prev.guardedSince;
+		if (prev && typeof prev.guardAlarmedAt === "string") guardAlarmedAt = prev.guardAlarmedAt;
 	} catch {
 		// no prior file or unparseable — fall through to fresh timestamp
 	}
@@ -96,8 +98,9 @@ function buildDbObject(ctx, merged, report) {
 		source: ctx.baseUrl,
 		createdAt,
 		updatedAt: nowIso,
-		// Start of the current unbroken run of guarded scans; a clean scan drops the field (main.js warns on it).
+		// Start of the current unbroken run of guarded scans; a clean scan drops both fields (main.js alarms once per run of them).
 		...(guarded ? { guardedSince } : {}),
+		...(guarded && guardAlarmedAt ? { guardAlarmedAt } : {}),
 		count: merged.size,
 		items: [...merged.values()]
 			.sort((a, b) => (a.name || "").localeCompare(b.name || ""))
