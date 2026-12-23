@@ -61,7 +61,7 @@ hand the owner `git add` commands; read the usage meters before any agent; headl
 > viewports, and screenshot each check. Report problems with screenshots and a proposed fix; fix only clear
 > CSS/layout bugs, and list the files changed. Close every browser you start before finishing.
 
-## 4. Link review and brand pass (after the weekly usage reset)
+## 4. Link review and brand pass (DONE 2026-12-22: `docs/deferred-link-review.md`)
 
 > Two link-quality passes for spirit-tracker after the 2026-12-20 store launch. Read root `CLAUDE.md` §"Link
 > audits" and `docs/audit-runbook.md` first; quote every agent plan in 5h % and weekly % before launching.

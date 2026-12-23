@@ -17,6 +17,20 @@ One row per pair: `a`, `b` (catalog skus), `kind`, `why` (judge's reason), `name
 Re-judging: feed the pairs back through `audit_undecided_pairs.js --union` (keys `a`/`b`) and the normal
 wave pipeline (`docs/audit-runbook.md`). Judged decisions supersede rows here; delete the file when empty.
 
+## Post-launch review (2026-12-22)
+
+409 whole groups (conflicting age / size / batch / price, or a CI link since 12-19) and 2,690 pairs judged: 33 links
+added, 7 removed, 2,250 ignores added, 2 removed, 12 collision splits, 45 hides. The pairs were the open rows of this file, the
+same-name pairs, and the brand pass over 667 unique in-stock launch listings (~410 of those had no match worth judging).
+The low-score band gave 0 links in 1,664 pairs: do not judge it again. The table above is the launch-time count; the
+jsonl now holds only what is still open and visible: 378 rows (201 undecidable, 149 low-score, 15 review, 13 mixed-group);
+~116 of them were not judged under those exact skus this time.
+- Judge ignores that rest on price, a bare title or an undisclosed distillery were dropped, not applied.
+- Haiku over-flags whole groups as mixed (72/133 and 87/155 in two batches): read every flag before fixing.
+- Left as is (owner: not fussed): Glasgow 1770 500 vs 700 mL, Ardbeg Traigh Bhan Batch 5 vs 6, Kilchoman Machir Bay CS
+  2021 vs 2025, E.T. 51 3x100 mL packs (visible). Codes that carry several yearly releases (Shenk's, Bomberger's,
+  Macallan 18 / 25, Midleton VR) stay one group.
+
 ## Mixed groups (2026-12-20 pass)
 
 Fixed on the stage by cutting the audit-made link that joined two products: Glenborrodale generic vs Batch 6,
