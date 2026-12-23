@@ -114,16 +114,22 @@ function offerHistory(states) {
 // ── Products ────────────────────────────────────────────────────────────────
 
 const groups = new Map();
+const seenLive = new Set();
 for (const row of index.items) {
 	const sku = keySkuForRow(row);
 	const store = normalizeStoreId(row.storeLabel);
 	if (storeById(store) === null) throw new Error(`unknown store label ${JSON.stringify(row.storeLabel)}`);
 	if (isHiddenListing(hiddenSet, store, sku)) continue;
+	// Some stores list one product page in two scraped categories (Sierra Springs gin + spirits). It is one
+	// offer, but both rows still vote on the product's type.
+	const key = JSON.stringify([store, sku, row.url]);
+	const duplicate = !row.removed && seenLive.has(key);
+	if (!row.removed) seenLive.add(key);
 	const id = canonical(sku);
 	let rows = groups.get(id);
 	if (rows === undefined) groups.set(id, (rows = []));
-	rows.push({ row, sku, store });
-	if (!row.removed) storeFacts.get(store).offerCount++;
+	rows.push({ row, sku, store, duplicate });
+	if (!row.removed && !duplicate) storeFacts.get(store).offerCount++;
 }
 
 const historyBySku = new Map();
@@ -254,7 +260,10 @@ for (const [id, rows] of groups) {
 			earliest !== null &&
 			storeFacts.get(earliest.store).epochs.some((e) => Math.abs(earliest.history.firstSeen - e) <= FLIP_FLOP_MS),
 	};
-	if (live.length > 0) inStock.push({ ...product, offers: live.map((l) => liveOffer(l, live)).sort(byPrice) });
+	if (live.length > 0) {
+		const distinct = live.filter((l) => !l.duplicate);
+		inStock.push({ ...product, offers: distinct.map((l) => liveOffer(l, distinct)).sort(byPrice) });
+	}
 	if (gone.size > 0) {
 		soldOut.push({ ...product, inStockElsewhere: live.length > 0, offers: [...gone.values()].sort(byPrice) });
 	}

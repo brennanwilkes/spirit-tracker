@@ -82,7 +82,7 @@ const _RUM_KEYWORDS = /\b(aguardiente|rhum agricole|agricole|solera|cachaca|cañ
 
 const _GIN_NAME      = /\bgin\b/i;
 const _GIN_AS_FINISH = /\bgin\b\s*(?:cask|finish|barrel)/i;
-const _WHISKY_NAME   = /\b(whisk(?:e)?y|scotch|single malt|bourbon|rye whisk|aqua vitae)\b/i;
+const _WHISKY_NAME   = /\b(whisk(?:e)?y|scotch|single malt|bourbon|rye whisk|aqua vitae|kilkerran)\b/i;
 const _RUM_NAME      = /\b(rum|rhum)\b/i;
 
 function applyNameOverride(types, name) {
