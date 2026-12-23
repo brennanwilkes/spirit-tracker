@@ -1,5 +1,8 @@
 # Data-branch growth: Findings & handoff — 2026-09-17
 
+> **2026-12-23:** the `common_listings` reports, their commit list and the `stats-series-latest` bundles were retired. Where this file says `#/stats` reads them, that
+> is history. Current plan and measurements: `docs/handoffs/repo-size.md`.
+
 Forecast + measurements for GitHub free-tier limit exposure on `brennanwilkes/spirit-tracker`
 (public repo). Every number below was re-verified against the `.worktrees/data` git store, the
 GitHub API, `gh`, and the viz source before writing. See root `CLAUDE.md` §"Data-branch growth"
@@ -229,7 +232,7 @@ Attribution over the last 30 days (deduped blobs per path):
 | Path | 30d growth | Notes |
 |------|-----------|-------|
 | `viz/data/index.json` | 84.9 MB | 15 MB file rewritten wholesale 8×/day; **history is dead weight** |
-| `reports/common_listings_*.json` | 45.1 MB | history IS load-bearing — `#/stats` reads it at historical shas |
+| `reports/common_listings_*.json` | 45.1 MB | retired 2026-12-23; nothing reads the history any more |
 | `data/db` | 36.0 MB | the actual source of truth; legitimate |
 | `viz/data/skus` | 11.8 MB | incremental, well-behaved |
 | `viz/data/recent.json` | 6.5 MB | fine |
