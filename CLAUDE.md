@@ -20,9 +20,10 @@ Full history (LFS removal, growth measurements, forecasts, limits, rollout check
 
 - **No Git LFS** (removed 2026-06-11: LFS *bandwidth* blew the free budget). All workflow checkouts are `lfs: false`; `run_daily.sh` exports `GIT_LFS_SKIP_SMUDGE=1`. Locally `.git/lfs` holds ~2.5 GB orphaned objects (`git lfs prune` reclaims).
 - **The `data` branch is NOT squashable.** `data/db/*.json` holds only CURRENT state (`name`, `price`, `sku`, `url`, `img`, `removed`); the price history IS the git commit history of `data/db/**` (what `build_viz_sku_cache.js --full-reindex` walks). `reports/common_listings_*` (retired 2026-12-23) survives only as history nothing reads.
-- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`gh release upload --clobber`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `#/stats` data (`stats-latest`). `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
+- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`gh release upload --clobber`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `rarity.json` (`rarity-latest`), `#/stats` data (`stats-latest`). `db_commits.json` is neither: `run_daily.sh` rebuilds it from git history each run, BEFORE `build_viz_index.js`, which needs it for first-seen dates. `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
 - **Uploads MUST happen before the push in the same run**, or the deploy and email pack use stale assets. A `WARN: … Release upload failed` in run output means the next deploy is broken/stale.
 - Size (2026-10-10): 682 MiB GitHub-reported, growing ~37 MiB/mo (≈ July 2027 to the 1 GB *recommendation*; ~Feb–Apr 2027 if the store count doubles). There is NO automated email at 1 GB and NO push block at 5 GB; hard limits are 100 MiB/file and 2 GB/push. Real cost of size is CI clone time (`fetch-depth: 0`). Reserve lever: one-time `git filter-repo` dropping derived-artifact history (~500 MiB back; must preserve `data/db/**`). Re-measure with `gh api repos/brennanwilkes/spirit-tracker --jq '.size/1024'`.
+- **A `data/db` file is written only when a listing (or guard field) changed** (`db.js::writeDbIfChanged`, 2026-12-23). So `updatedAt` = last change; the last clean scan of each file is in `data/db_last_scraped.json` (`src/tracker/last_scraped.js`; failed and guarded categories keep their old time), which feeds the API's `lastScrapedAt`. Reason: the push uses `--no-thin`, so every push uploads a full compressed copy of each touched file, even for a one-line change. Before adding a committed file that is rewritten every run, count its full size per run, not its diff.
 - Free-tier limits depend on the repo staying **public** (Actions minutes would exhaust a private bucket in ~10 days).
 
 ## SKU Identity & Canonical Mapping
@@ -236,10 +237,10 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | Tool | Purpose |
 |------|---------|
 | `build_viz_index.js` | Generate `viz/data/index.json` (Release asset) |
-| `build_viz_commits.js` | Build commit history manifest |
+| `build_viz_commits.js` | Commit manifest `db_commits.json` (not committed; must run before `build_viz_index.js`) |
 | `build_viz_recent.js` | Build `viz/data/recent.json` (Release asset) |
 | `build_viz_sku_cache.js` | Per-SKU price event files `viz/data/skus/{sku}.json`. Incremental; `--full-reindex` walks full git history. Run from `.worktrees/data/`. Ships as the `skus-latest` tarball |
-| `build_viz_rarity.js` | `viz/data/rarity.json` |
+| `build_viz_rarity.js` | `viz/data/rarity.json` (Release asset) |
 | `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); every run, AFTER `auto_link_classify.mjs`; `--record` (big runs) keeps the monthly copy |
 | `check_stats.mjs` / `check_stats_lists.mjs` | **Hand-run** tests of the stats rules / checks of the index and brand lists |
 | `build_common_listings.js` | **Hand-run**: top-N product lists by region (all/bc/ab); input to `rank_discrepency.js` |

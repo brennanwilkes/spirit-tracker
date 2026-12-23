@@ -342,7 +342,7 @@ async function scanCategoryKWM(ctx, prevDb, report) {
 		Referer: makePageUrlKWM(ctx.cat.startUrl, 1),
 	};
 
-	// sanity: page 1 should look like a listing; if not, preserve DB
+	// sanity: page 1 should look like a listing; if not, fail the category (DB untouched, retried)
 	{
 		const r1 = await ctx.http.fetchTextWithRetry(
 			makePageUrlKWM(ctx.cat.startUrl, 1),
@@ -352,12 +352,7 @@ async function scanCategoryKWM(ctx, prevDb, report) {
 		);
 
 		if (!kwmLooksLikeListingHtml(r1.text || "")) {
-			ctx.logger.warn(
-				`${ctx.catPrefixOut} | KWM page 1 did not look like a listing (age gate/session likely failed). Preserving DB.`,
-			);
-			const dbObj = buildDbObject(ctx, prevDb?.byUrl || new Map(), report);
-			writeJsonAtomic(ctx.dbFile, dbObj);
-			return;
+			throw new Error("page 1 did not look like a listing (age gate or session likely failed)");
 		}
 	}
 

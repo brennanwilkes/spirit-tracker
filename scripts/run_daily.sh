@@ -125,7 +125,7 @@ fi
 if [[ $rc -eq 3 ]]; then
   echo "No meaningful changes; resetting worktree and skipping commit." >&2
   git reset --hard -q
-  git clean -fdq -- reports data/db viz/data
+  git clean -fdq -- reports data/db data/db_last_scraped.json viz/data
   exit 0
 fi
 if [[ $rc -ne 0 ]]; then
@@ -133,8 +133,10 @@ if [[ $rc -ne 0 ]]; then
 fi
 
 # Build viz artifacts on the data branch
-"$NODE_BIN" tools/build_viz_index.js
+# db_commits.json is not committed, and build_viz_index.js reads it (without it every listing looks first seen today),
+# so it is built first.
 "$NODE_BIN" tools/build_viz_commits.js
+"$NODE_BIN" tools/build_viz_index.js
 "$NODE_BIN" tools/build_viz_recent.js
 # viz/data/skus/** is NOT committed — it ships as a Release asset (tag skus-latest, see the upload
 # step below): ~11.8 MiB/mo of git growth for a HEAD-only artifact the SPA fetches once per item
@@ -330,6 +332,14 @@ set -e
 # fresh one-store group, and the email pack's byCanon lookup gave it a neutral or missing tier.
 "$NODE_BIN" tools/build_viz_rarity.js
 
+# Release asset like index.json: rewritten whole every run and only the latest copy is used. MUST upload before the push;
+# pages.yaml and send_email_pack.yaml download it.
+gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2>/dev/null \
+  || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
+       --title "Latest rarity scores" \
+       --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+  || echo "WARN: rarity Release upload failed; the site and emails keep the previous scores" >&2
+
 # #/stats data (docs/stats-rework-plan.md): one file, recomputed from the per-SKU history on big runs, so it must
 # follow the skus cache, index.json and this run's auto-links. Release asset like the others: MUST upload before the
 # push, never committed. The small monthly copy in data/stats_history/ is committed. Every run rebuilds it (~6 s), so a
@@ -352,8 +362,7 @@ fi
 # (--ignore-unmatch is a no-op once it's untracked). The ':(exclude)' pathspec below then keeps
 # the (still-on-disk, for local consumers) worktree copy from being re-staged.
 git rm --cached --quiet --ignore-unmatch viz/data/sku_embeddings.json 2>/dev/null || true
-# The data branch's .gitignore ignores the Release-only viz/data paths, so the staging command
-# below lists only the small committed viz artifacts instead of adding the whole viz/data dir.
+# The staging command below never adds viz/data, so nothing removed here comes back.
 # Same treatment for viz/data/index.json (Release asset on index-latest, see the upload step
 # above — the largest single source of data-branch growth at ~85 MiB/mo). Idempotent.
 git rm --cached --quiet --ignore-unmatch viz/data/index.json 2>/dev/null || true
@@ -361,17 +370,17 @@ git rm --cached --quiet --ignore-unmatch viz/data/index.json 2>/dev/null || true
 # skus-latest, see the upload steps above). Idempotent.
 git rm --cached --quiet --ignore-unmatch viz/data/recent.json 2>/dev/null || true
 git rm -r --cached --quiet --ignore-unmatch viz/data/skus 2>/dev/null || true
+# rarity.json is a Release asset (rarity-latest); db_commits.json is rebuilt from git history every run.
+git rm --cached --quiet --ignore-unmatch viz/data/rarity.json viz/data/db_commits.json
 
 # The old #/stats inputs, retired 2026-12-23. Their history stays in git; a no-op once they are gone.
 git rm -f --quiet --ignore-unmatch 'reports/common_listings_*.json' viz/data/common_listings_commits.json
 
-# Stage only data/report/viz outputs. Release-only artifacts are intentionally ignored by the
-# data branch's .gitignore, so do not pass the whole viz/data directory to git add.
+# Stage only data and report outputs, never viz/data: its big files are Release assets or rebuilt every run.
 git add -A \
   data/db \
-  reports \
-  viz/data/db_commits.json \
-  viz/data/rarity.json
+  data/db_last_scraped.json \
+  reports
 # Monthly #/stats copies (absent until the first one is written).
 git add -A -- data/stats_history 2>/dev/null || true
 # Auto-generated SKU links (written by the tracker when pickBetterSku upgrades a record's SKU).

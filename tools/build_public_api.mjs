@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Public data files, documented in docs/public-api.md. Run by .github/workflows/pages.yaml on the
  * site artifact, after index.json, skus/, rarity.json, sku_links*.json and sku_hidden.json are in
- * <site-dir>/data.
+ * <site-dir>/data. <db-dir>/../db_last_scraped.json gives each store's lastScrapedAt.
  *
  *   node tools/build_public_api.mjs <site-dir> <db-dir>
  *
@@ -53,6 +53,7 @@ const hiddenSet = new Set(hidden.hidden.map((e) => listingKey(normalizeStoreId(e
 
 if (!fs.existsSync(path.join(root, "data", "skus"))) throw new Error("data/skus is missing: every offer would lose its history");
 
+const lastScraped = JSON.parse(fs.readFileSync(path.join(dbDir, "..", "db_last_scraped.json"), "utf8"));
 const storeFacts = new Map(STORES.map((s) => [s.id, { epochs: [], scraped: [], offerCount: 0 }]));
 for (const file of fs.readdirSync(dbDir)) {
 	if (!file.endsWith(".json")) continue;
@@ -60,7 +61,7 @@ for (const file of fs.readdirSync(dbDir)) {
 	if (facts === undefined) throw new Error(`${file}: no store in viz/app/stores.js`);
 	const db = JSON.parse(fs.readFileSync(path.join(dbDir, file), "utf8"));
 	facts.epochs.push(parseTime(db.createdAt));
-	facts.scraped.push(parseTime(db.updatedAt));
+	facts.scraped.push(parseTime(lastScraped[file]));
 }
 
 // ── Offer history ───────────────────────────────────────────────────────────

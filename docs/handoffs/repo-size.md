@@ -1,6 +1,6 @@
 # Repo size: most of the growth is avoidable
 
-Written 2026-12-22, checked against the code 2026-12-23. **Status: step 3 is done; steps 1 and 2 are ready to build. No open questions.** Background:
+Written 2026-12-22, checked against the code 2026-12-23. **Status: steps 1 to 3 are built (1 and 2 on 2026-12-23, plus `db_commits.json`). Left: the checks under "Done when".** Background:
 `docs/data-branch-growth-mitigation.md`.
 
 ## Where we are
@@ -8,6 +8,28 @@ Written 2026-12-22, checked against the code 2026-12-23. **Status: step 3 is don
 GitHub reports **about 820 MiB** (823 on 12-22, 817 on 12-23), up from 682 on 2026-10-10: roughly 58 MiB a month, where the docs say 37. At that rate the 1 GB
 recommendation arrives around **April 2027**, not July. The December launch roughly tripled the store count, so it could come sooner. 1 GB is a
 recommendation, not a block. The real cost today is CI clone time (56 to 79 s per run).
+
+## Built 2026-12-23, and what this doc had wrong
+
+Every push is self-contained (`--no-thin`), so it uploads a full compressed copy of each touched file. GitHub repacks later, so the lasting cost lies between
+the two columns. The 32 runs from 12-21 to 12-23 (repacked figures cover a slightly longer window):
+
+| Path | Uploaded | Fully repacked | Now |
+|---|--:|--:|---|
+| `data/db` | 33.7 MiB | 0.4 MiB | 11.3 MiB uploaded: only files with a real change |
+| `db_commits.json` | 22.5 MiB | 0.1 MiB | Not committed; rebuilt each run, before `build_viz_index.js` |
+| `reports/` (nearly all `common_listings`) | 18.1 MiB | 1.2 MiB | Retired (step 3) |
+| `sku_links.json` | 7.1 MiB | under 0.1 MiB | Left as is |
+| `rarity.json` | 1.9 MiB | 0.7 MiB | Release `rarity-latest` |
+
+- The table below calls `db_commits.json` small. By upload it was the second largest item.
+- "About 100 of 120 MiB avoided" is probably too high for lasting growth. Trust the two-week re-measurement, not that figure.
+- `kwm.js` was not a third writer: its call crashed (functions never imported), which failed the category and got it retried. It now throws a clear error instead.
+- First-seen dates get slightly earlier for new listings (up to 21 h in the test), because the day's last commit is no longer a no-op one. They are closer to the truth.
+- The index rebuild did not get faster in the test (323 s against 324 s). `build_viz_recent.js` did: 106 s to 18 s.
+
+**Tested** by replaying 12 days of real history with and without the no-op writes, then building everything with old and new code. Identical: `recent.json`, all SKU files,
+stats, rarity (same clock), and every index field except the dates above. The API and email pack differed only by `lastScrapedAt` and 0.0001 rarity rounding from the clock.
 
 ## What is growing
 
@@ -35,7 +57,7 @@ Skipping those writes would remove roughly **80%** of the largest item. No price
 
 ## Plan
 
-### Step 1: stop the no-op writes
+### Step 1: stop the no-op writes (BUILT 2026-12-23)
 
 Before writing, compare the new object with the file on disk, ignoring `updatedAt`, and skip the write when they match. Put the check in one place in
 `src/tracker/db.js`, because three callers write these files: `finalize.js:17`, `category_scan.js:362` and `src/stores/kwm.js:359`.
@@ -66,7 +88,7 @@ only, so a failed or guarded category doesn't look fresh.
 **Test:** build everything both ways from the same scrape and compare `index.json`, `recent.json`, the SKU files, rarity, stats, the email pack and the public API.
 Only the timestamps above may differ.
 
-### Step 2: move `rarity.json` to a Release asset
+### Step 2: move `rarity.json` to a Release asset (BUILT 2026-12-23)
 
 Same pattern as `index.json` and `recent.json`: upload before the push, leave it out of the commit (`scripts/run_daily.sh:433`), and download it where it is needed:
 

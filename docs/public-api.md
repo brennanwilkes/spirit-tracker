@@ -96,7 +96,7 @@ A value we do not know is `null`. We do not guess.
 
 **Store:** `id`, `label`, `aliases`, `country`, `region` (`bc`, `ab`), `cities`, `favourite`,
 - `trackedSince`: when we began tracking it. Many stores were added on 2026-12-20.
-- `lastScrapedAt`: when we last read any of its categories. Old = its data is stale.
+- `lastScrapedAt`: when we last read any of its categories in full. Old = its data is stale.
 - `offerCount`: listings in stock now. 0 = we no longer track it.
 
 **Product** (the same bottle across stores):

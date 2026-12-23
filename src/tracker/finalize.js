@@ -1,7 +1,7 @@
 "use strict";
 
 const { mergeDiscoveredIntoDb, guardLargeCategoryOnly } = require("./merge");
-const { buildDbObject, writeJsonAtomic } = require("./db");
+const { buildDbObject, writeDbIfChanged } = require("./db");
 const { addCategoryResultToReport } = require("./report");
 const { secStr } = require("../utils/format");
 
@@ -14,7 +14,7 @@ function finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPage
 	const { merged, newItems, updatedItems, removedItems, restoredItems, metaChangedItems, skuUpgrades } =
 		mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel: ctx.store.name });
 	const dbObj = buildDbObject(ctx, merged, report);
-	writeJsonAtomic(ctx.dbFile, dbObj);
+	writeDbIfChanged(ctx.dbFile, dbObj);
 
 	if (skuUpgrades && skuUpgrades.length && report?.skuUpgrades) {
 		const ts = dbObj.updatedAt;
