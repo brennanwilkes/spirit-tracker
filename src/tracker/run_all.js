@@ -60,7 +60,7 @@ async function runAllStores(stores, { config, logger, http }) {
 			if (message === "") message = "(no message)";
 			const reason = message.length > FAILURE_REASON_MAX ? `${message.slice(0, FAILURE_REASON_MAX - 3)}...` : message;
 
-			report.failedCategories.push({ store: storeName, key: storeKey, label: catLabel, reason });
+			report.failedCategories.push({ store: storeName, key: storeKey, label: catLabel, reason, emptyScan: e?.emptyScan === true });
 
 			// Keep it loud in logs, but do not fail the entire run.
 			logger.warn(`Category failed (continuing): ${storeName} | ${catLabel}\n${formatErr(e)}`);

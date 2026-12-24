@@ -1,6 +1,6 @@
 # Horseman Liquor: its web catalog broke on 2026-12-20
 
-Written 2026-12-22, verdict changed 2026-12-23. **Status: adapter KEPT, not dropped.** Open: clear the stale listings (owner to confirm).
+Written 2026-12-22, verdict changed 2026-12-23. **Status: adapter KEPT, not dropped.** Listings left frozen (owner, 2026-12-24); re-check 2027-01-15.
 
 ## Verdict
 
@@ -11,10 +11,26 @@ The store's side broke, not our scraper, and it may be temporary (three days old
   12-19 18:14 UTC, before our first live scrape (12-20 01:13), so the store's sync had already stopped creating products.
 - **The store's own site agrees:** its search finds no Jameson, and "bacardi" returns ten copies of a Zacapa (2026-12-23).
 
+## Decision (owner, 2026-12-24): leave it frozen, look again 2027-01-15
+
+Do not clear the listings and do not drop the store for now. Its 428 listings stay live at launch-day prices, and each big run logs three harmless
+`Empty scan` failures for it. The gradual drain may mean the store is moving to a new site: look for a new address before deciding. The clean-up in
+"Do this" is on hold; the script is ready if the owner changes their mind.
+
+## Update 2026-12-23 21:50 PST: the catalog is now empty
+
+- `/products.json` holds 19 products in total (tonic water, gift bags, one tequila; none created after 12-05). It used to stop at its 25,000 limit.
+- The `spirits` collection we scrape holds one product, a gift card. None of our 428 listings is in it, and 6 of 6 more sampled pages return 404.
+- So every big run now throws `Empty scan` for all three categories (FAILED) and sends Horseman to the retry run, until the listings are cleared.
+- An emptied catalog could be a clean re-sync or a closed web shop. The verdict stands: keep the adapter, clear the listings, look again 2027-01-15.
+- Cleanup script, tested on a staged copy: `audit/horseman-2026-12-23/clear_stale.js <dbDir>` (local). After it, an empty scan passes and
+  rewrites nothing, and a simulated full return restored all 428 with no new or re-keyed rows.
+- When the store returns, its restored bottles can fire "back in stock" alerts.
+
 ## Do this
 
 1. Keep `src/stores/horsemanliquor.js`.
-2. In the data worktree, mark the listings missing from today's feed as `removed` (keep the ~17 still in it, or they fire "back in stock" alerts).
+2. In the data worktree, mark all 428 listings as `removed` with the script above (none is in the feed any more).
    A hand commit on `data` sends no emails, because the email pack only compares a run with its parent commit.
 3. The listings then come back by themselves: with fewer than 25 live, the guard no longer blocks the category, and `merge.js` restores old rows by
    url or by code (offline test: 428 of 428 on the same urls, 413 of 428 if every url changes).
@@ -56,8 +72,8 @@ bottles are among them.
 
 ## How to tell it is fixed
 
-Fetch `https://www.horsemanliquorstore.com/products.json?limit=250&page=1` (newest first, with real product codes and prices). If one page has
-products from across the alphabet, the store has fixed its sync. The endpoint answers 429 after a few quick requests, so wait 10 seconds between them.
+Fetch `https://www.horsemanliquorstore.com/products.json?limit=250&page=1` (newest first, with real product codes and prices). If it is full
+(250 products) with whiskies from across the alphabet, the store has fixed its sync. The endpoint answers 429 after a few quick requests, so wait 10 seconds between them.
 
 ## Alarm for guarded categories (built 2026-12-23)
 

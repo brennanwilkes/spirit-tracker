@@ -1,6 +1,6 @@
 # Repo size: most of the growth is avoidable
 
-Written 2026-12-22, checked against the code 2026-12-23. **Status: steps 1 to 3 are built (1 and 2 on 2026-12-23, plus `db_commits.json`). Left: the checks under "Done when".** Background:
+Written 2026-12-22, checked against the code 2026-12-23. **Status: steps 1 to 3 are built (1 and 2 on 2026-12-23, plus `db_commits.json`). The live runs passed on 2026-12-23. Left: the two-week re-measurement (about 2027-01-06).** Background:
 `docs/data-branch-growth-mitigation.md`.
 
 ## Where we are
@@ -118,3 +118,12 @@ weeks, since the larger store count has only a few days of data.
 
 An ordinary big run commits only files with real changes, `lastScrapedAt` is still right in the API, emails still show rarity, and two weeks of growth has been
 re-measured. Then correct the forecast in root `CLAUDE.md`.
+
+**Checked 2026-12-23** (big run `039fdc4077`, retry `c3d7ebfa21`, small runs `40e933bf65` and `6d9da45bf3`): all but the re-measurement pass.
+
+- Store files committed: big run 111 (was about 410), retry 15 (was about 60), small 16 and 9 (was 56). In the first three runs, no file changed only its `updatedAt`.
+- Full compressed size of the files each run wrote: big 4.43 to 1.92 MiB, retry 3.26 to 0.29, small 1.63 to 1.10-1.30.
+- `sku_links.json` is now the largest single file: 0.78 MiB on each run that adds a link.
+- Every store's `lastScrapedAt` in the live API equals `db_last_scraped.json`.
+- Rarity reached the site and the emails (291 of 292 events; the other one, `780994`, had no score before the change either).
+- One-off: Horseman whisky and rum were seeded about 12 h too new, because the guard rewrote those files in the seeding run. The next clean scan corrects it.
