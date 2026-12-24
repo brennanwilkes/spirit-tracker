@@ -26,6 +26,11 @@ jobs:
     name: ${{ matrix.egress }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # One ProtonVPN key for every workflow: the VPN half takes turns with the tracker runs.
+    concurrency:
+      group: ${{ matrix.egress == 'vpn' && 'tracker-cron' || format('source-access-direct-{0}', github.run_id) }}
+      cancel-in-progress: false
+      queue: max
     strategy:
       fail-fast: false
       matrix:

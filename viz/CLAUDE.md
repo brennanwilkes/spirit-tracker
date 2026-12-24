@@ -35,7 +35,8 @@ Hash-based SPA routing in `app/main.js`:
 | `#/shortlist/<uuid>` | `shortlist_page.js` | User shortlist (`#/shortlist` = own, or the login form in place) |
 | `#/shortlists` | `public_shortlists_page.js` | Public shortlists directory |
 | `#/login` `#/signup` `#/forgot` `#/reset` `#/oauth` | `auth_page.js` | Authentication flows |
-| `#/settings` | `settings_page.js` | User settings + email alert rules |
+| `#/settings` | `settings_page.js` | User settings + email alert rules + connected apps |
+| `#/connect?state=` | `connect_page.js` | Last step of connecting an app such as Claude (reached from the MCP worker's consent page) |
 
 ## Data Architecture (Three Tiers)
 
@@ -58,6 +59,7 @@ User-specific mutable data. Base URL: `https://spirit-tracker-api.brennan-a53.wo
 
 - Auth: signup, login, OAuth (Google, GitHub), password reset
 - Per-user: favorites, sampled items, ratings (0–10), shortlists
+- `getBottles()` fetches favourites, scores and tasted marks in one request (`/u/<uuid>/bottles`); the API must be deployed before the site code
 - Email notification rules: PRICE_DROP, OUT_OF_STOCK, GLOBAL_NEW, GLOBAL_RETURN
 - Rate limit: KV write-rate limited; auto-retries on 429 via `Retry-After`
 
@@ -115,6 +117,7 @@ viz/
 | `app/store_set.js` | **Store-set model** — a selection of stores any list surface can filter by. Spec kinds: `all` / `region` / `city` / `stores` (ad-hoc) / `mine` (user profile). `resolveStoreSet()`→`Set<id>`\|null (null=all), `parse/serializeStoreSet()` (URL-encodable: `?stores=region:bc`), `storeSetLabel()`, `builtInPresets()`, `sameStoreSet()`. |
 | `app/components/store_set_selector.js` | Reusable store-set dropdown (preset chips + ad-hoc checkbox multi-select). **Multi-instance safe**: class-based internals (no ids) + ONE shared outside-click listener (`ensureDocListener`), so many can coexist (search filter, settings "My Stores", one per email-alert rule). Locate the root via `.storeSet`. `storeSetSelectorHtml()` + `installStoreSetSelector({$container, spec, myStores, authed, onChange})`. Styles in `style.css` (`.storeSet*`); panel spans full row on mobile, fixed-width dropdown ≥641px. |
 | `app/catalog.js` | Aggregate items by canonical SKU; compute cheapest price, store availability |
+| `app/listing_rows.js` | Visible `index.json` rows grouped by canonical SKU and by store, once per session |
 | `app/mapping.js` | Load and apply SKU canonical map (union-find) |
 | `app/state.js` | In-memory + localStorage cache (5-min TTL, cross-tab coherent) |
 | `app/api.js` | `fetchJson`, `fetchText`, GitHub history helpers |
@@ -267,7 +270,7 @@ vocab-boosted (only `recommendSimilar`). Constants live in `vocab.js`
   navigation wins). Before, the highlight appeared only after the whole render (~1.1 s at 4x CPU on
   Search). `bottom_nav.js` adds a no-op `touchstart` listener because iOS applies `:active` only then.
 - **A touched tab navigates on `pointerup`, not on click** (`bottom_nav.js`). iOS withholds the
-  synthesized click while the page is still adding content (Shortlist's rAF chunk render) or
+  synthesized click while the page is still adding content or
   momentum-scrolling, which made leaving Shortlist take two taps. >10px of travel or `pointercancel`
   is not a tap; the late click is `preventDefault`ed, because a same-hash click REPLACES the history
   entry and wipes its `stKey` (below). Re-tapping the active tab scrolls to the top (native behaviour).
@@ -289,12 +292,26 @@ vocab-boosted (only `recommendSimilar`). Constants live in `vocab.js`
   cap, fired at 128px of finger) felt "crunchy" to the owner. Passive listeners; skipped when the
   touch starts in something with its own gesture (an inner scroller, canvas, range input, dialog,
   the fixed bars).
-- **Never walk the whole catalog in one go** (63K listings since the 2026-12 launch). One build held a phone for ~1.8 s after app start and every
-  tab tap waited, whichever page it opened. Search builds through `catalog.js::pacer` / `aggregateBySkuPaced` (same result, in slices); Shortlist
-  filters to the favourites BEFORE aggregating. Page listeners go on the page's own element, never on `#app`, which outlives it.
+- **Never walk the whole catalog on a page visit** (64K rows since the 2026-12 launch). `app/listing_rows.js::loadListingRows()` groups
+  the visible rows once per session (`byCanon`, `byStore`, `liveStoreLabels`), in slices; item, shortlist, store and search pages look rows
+  up there. Anything else that must touch every item goes through `catalog.js::pacer` / `forEachPaced`. Page listeners go on the page's own
+  element, never on `#app`, which outlives it.
+- **`searchText` is lazy** (`catalog.js`, a getter on each aggregate): it is the slowest part of a group. Spreading an aggregate (`{...it}`)
+  reads it, so pages that decorate items use `Object.assign(Object.create(it), {...})`. Search builds the texts after the first list is
+  on screen (`DERIVED.searchReady`); a query typed before that waits for it.
+- **No page waits on the accounts API to draw** (2026-12-24): `cloud.js::lastAccountCopy` gives the stored copy at any age, the network answer
+  then corrects the page (stars via `fav_star.js::loadFavouritesInto`; the shortlist redraws only if the content differs and nothing was
+  edited meanwhile). So every account write must also update the stored copy, incl. `bottles` (`updateBottlesCopy`). This is for account
+  data only: catalog data stays network-first (§"PWA").
+- **Waiting for the listings shows one shared spinner** (`components/status.js::listingsLoadingHtml`, repeated by hand in `index.html` for the
+  time before `main.js` runs). CSS alone decides when it shows: hidden for 300 ms, a "Still loading" line after 5 s. A failed `index.json`
+  turns it into a "Try again" button.
+- **Shortlist cards load on scroll, 30 at a time.** It used to add every card, a chunk per frame, after each visit and filter change; iOS drops
+  taps while a page is growing.
+- Speed bench, content comparison and behaviour tests (local, not committed): `audit/ui-perf-2026-12-24/bench/`.
 - **`#/?find=<words>`** opens Search on those words, in stock, all stores and types, without touching the saved search or filters.
 - **Search's catalog-wide maps are memoized** (`search_page.js` `DERIVED`, keyed by the identity of
-  the cached index / rules / hidden set): rebuilding them cost ~350 ms of main thread per visit.
+  the grouped rows / rules): rebuilding them cost ~350 ms of main thread per visit.
 - **Search title + hint (`.searchTitle`) are desktop only**, hidden under the §14 tab-bar condition;
   signed in, the whole search `.header` hides too (every button in it is a `.tabDup`), via `:has()`.
 - **Installed iOS app: every page load starts on the SMALL viewport** (measured on device 2026-10-12:

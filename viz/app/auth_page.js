@@ -1,5 +1,6 @@
 // viz/app/auth_page.js
 import { esc } from "./dom.js";
+import { pendingConnectState } from "./connect_page/pending.js";
 import {
 	login,
 	signup,
@@ -44,8 +45,8 @@ function spinnerHtml(label = "Working…") {
 // CSS is in app/auth_page/auth_page.css, loaded via index.html
 
 function goAfterLogin() {
-	const last = "#/";
-	location.hash = last;
+	const state = pendingConnectState();
+	location.hash = state === null ? "#/" : `#/connect?state=${encodeURIComponent(state)}`;
 }
 
 function renderAuth($app, { mode, flash = {}, afterLogin = goAfterLogin }) {

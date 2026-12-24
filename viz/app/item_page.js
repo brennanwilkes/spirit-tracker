@@ -2,16 +2,18 @@ import { esc, renderThumbHtml, dateOnly } from "./dom.js";
 import { goBack, peekBack } from "./nav.js";
 import { parsePriceToNumber, keySkuForRow, displaySku } from "./sku.js";
 import { loadIndex, loadRecent, loadRarity } from "./state.js";
+import { listingsLoadingHtml, showListingsFailed } from "./components/status.js";
+import { loadListingRows } from "./listing_rows.js";
 import { fetchJson, isLocalWriteMode, apiWriteSkuHidden } from "./api.js";
 import { loadSkuRules } from "./mapping.js";
 import { loadHiddenSet, isHiddenListing, clearHiddenSetCache } from "./hidden.js";
 import { normalizeStoreId, storeById, cityLabel, FAVOURITE_STORE_IDS } from "./stores.js";
 import { buildStoreColorMap, storeColor, datasetStrokeWidth, lighten } from "./storeColors.js";
-import { favStarHtml, loadMyFavouritesSet, installFavStars } from "./fav_star.js";
+import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
 import { unifySameStoreEntries, tierFor, effectiveRarity } from "./rarity.js";
 import { detectFlapSpans } from "./flip_flop.js";
 import { selectBestDisplayInfo } from "./catalog.js";
-import { getAuthStatus, getMySampled, getMyScore, patchMySampled, patchMyScore, getMyStores } from "./cloud.js";
+import { getAuthStatus, getMyBottles, patchMySampled, patchMyScore, getMyStores, lastAccountCopy } from "./cloud.js";
 import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
 import {
 	isBcStoreLabel,
@@ -218,19 +220,20 @@ export async function renderItem($app, skuInput) {
 
 	// Kick off independent fetches immediately — no dependency on rules/sku
 	const idxPromise = loadIndex();
+	const rowsPromise = loadListingRows();
+	rowsPromise.catch(() => {}); // reported where it is awaited, below
 	const recentPromise = loadRecent().catch(() => null);
 	const rarityPromise = loadRarity();
 
-	const authed = getAuthStatus().ok;
-	const [rules, fav] = await Promise.all([loadSkuRules(), loadMyFavouritesSet()]);
-	const myStoresPromise = authed ? getMyStores().catch(() => []) : Promise.resolve([]);
+	const auth = getAuthStatus();
+	const myStoresFetch = auth.ok ? getMyStores().catch(() => []) : [];
+	const rules = await loadSkuRules();
 
 	const sku = rules.canonicalSku(String(skuInput || ""));
+	let $page;
 	const favSet = new Set();
-	for (const k of fav.set) {
-		const raw = String(k || "");
-		favSet.add(String(rules.canonicalSku(raw) || raw));
-	}
+	const favsReady = loadFavouritesInto(() => $page, favSet, rules.canonicalSku);
+	favsReady.catch((err) => console.warn("favourites did not load:", err));
 
 	function setSaving(el, on) {
 		if (!el) return;
@@ -318,6 +321,7 @@ export async function renderItem($app, skuInput) {
 
 				<div class="chartBox">
 				<canvas id="chart"></canvas>
+				${listingsLoadingHtml()}
 				</div>
 				<details class="chartLegend" id="chartLegend" hidden>
 				<summary><span id="chartLegendCount">Stores</span></summary>
@@ -328,7 +332,10 @@ export async function renderItem($app, skuInput) {
 		`;
 
 	// The page root, not #app: #app outlives the page, so its listeners would pile up per visit.
-	installFavStars($app.firstElementChild, favSet);
+	$page = $app.firstElementChild;
+	// Again here: the load may have failed before this page, with its own spinner, was drawn.
+	rowsPromise.catch(showListingsFailed);
+	installFavStars($page, favSet);
 
 	document.getElementById("back").addEventListener("click", (e) => {
 		if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -506,10 +513,10 @@ export async function renderItem($app, skuInput) {
 		});
 	}
 
-	const auth = getAuthStatus();
 	const cloudKey = sku;
 	let storedSampledKeys = new Set();
 	let storedScoreKeys = new Set();
+	let bottleEdited = false;
 
 	if (!auth.ok) {
 		if ($sampledBtn) $sampledBtn.classList.add("isLoginGate");
@@ -532,19 +539,22 @@ export async function renderItem($app, skuInput) {
 
 		if ($score) $score.addEventListener("focus", () => $score.blur());
 	} else {
-		// Auth ok: load initial values
+		const showBottle = ({ sampled: sampledArr, score: scoreMap }) => {
+			storedSampledKeys = storedKeysByCanon(sampledArr, rules.canonicalSku).get(cloudKey) || new Set();
+			storedScoreKeys = storedKeysByCanon(Object.keys(scoreMap), rules.canonicalSku).get(cloudKey) || new Set();
+			const n = canonicalScoreMap(scoreMap, rules.canonicalSku)[cloudKey];
+			setSampledUi(storedSampledKeys.size > 0);
+			setScoreUi(n === undefined ? null : n);
+		};
+		// Auth ok: the stored copy at once, then the network's answer unless the user has edited meanwhile
+		const copy = lastAccountCopy(auth.userId, "bottles");
+		if (copy !== null) showBottle(copy);
 		(async () => {
 			try {
-				const [sampledArr, scoreMap] = await Promise.all([getMySampled(), getMyScore()]);
-				storedSampledKeys = storedKeysByCanon(sampledArr, rules.canonicalSku).get(cloudKey) || new Set();
-				storedScoreKeys = storedKeysByCanon(Object.keys(scoreMap), rules.canonicalSku).get(cloudKey) || new Set();
-				const sampled = storedSampledKeys.size > 0;
-				const n = canonicalScoreMap(scoreMap, rules.canonicalSku)[cloudKey];
-				const score = n === undefined ? null : n;
-
-				setSampledUi(sampled);
-				setScoreUi(score);
+				const fresh = await getMyBottles();
+				if (!bottleEdited) showBottle(fresh);
 			} catch {
+				if (copy !== null) return;
 				setSampledUi(false);
 				setScoreUi(null);
 			}
@@ -553,6 +563,7 @@ export async function renderItem($app, skuInput) {
 		// Sampled toggle
 		if ($sampledBtn) {
 			$sampledBtn.addEventListener("click", async () => {
+				bottleEdited = true;
 				const next = !$sampledBtn.classList.contains("isOn");
 				setSampledUi(next);
 
@@ -571,6 +582,7 @@ export async function renderItem($app, skuInput) {
 
 		// Score save
 		if ($score) {
+			$score.addEventListener("input", () => (bottleEdited = true));
 			const saveScore = async () => {
 				const raw = String($score.value || "").trim();
 				let toSend = null;
@@ -608,22 +620,19 @@ export async function renderItem($app, skuInput) {
 		}
 	}
 
-	const idx = await idxPromise;
-	const hiddenSet = await loadHiddenSet().catch(() => new Set());
-	const rawAll = Array.isArray(idx.items) ? idx.items : [];
-	const all = hiddenSet && hiddenSet.size > 0
-		? rawAll.filter((r) => !isHiddenListing(hiddenSet, normalizeStoreId(r?.storeLabel || r?.store || ""), keySkuForRow(r)))
-		: rawAll;
+	const [idx, rows, hiddenSet] = await Promise.all([idxPromise, rowsPromise, loadHiddenSet()]);
+	$page.querySelector(".loadState").remove();
 
 	// include toSku + all fromSkus mapped to it
 	const skuGroup = rules.groupForCanonical(sku);
 
-	const [recent, myStores] = await Promise.all([recentPromise, myStoresPromise]);
+	const myStoresCopy = auth.ok ? lastAccountCopy(auth.userId, "stores") : null;
+	const [recent, myStores] = await Promise.all([recentPromise, myStoresCopy !== null ? myStoresCopy : myStoresFetch]);
 	const myStoresSet = new Set(Array.isArray(myStores) ? myStores.filter((id) => storeById(id)) : []);
 	const storePriceChange = buildStorePriceChangeMap(recent, rules, skuGroup);
 
 	// index.json includes removed rows too. Split live vs all.
-	const allRows = all.filter((x) => skuGroup.has(String(keySkuForRow(x) || "")));
+	const allRows = rows.byCanon.get(sku) ?? [];
 	const liveRows = allRows.filter((x) => !Boolean(x?.removed));
 
 	if (!allRows.length) {
@@ -991,6 +1000,7 @@ export async function renderItem($app, skuInput) {
 	setStatusText(isRemovedEverywhere ? "Removed everywhere — loading history…" : "Loading history…");
 
 	const { series, labels } = await loadSkuHistory(skuGroup, today, hiddenSet);
+	if (!$canvas.isConnected) return; // left meanwhile: building the chart would only freeze the page now on screen
 
 	if (!labels.length || !series.length) {
 		clearProgress();
@@ -1270,6 +1280,7 @@ export async function renderItem($app, skuInput) {
 	// ---- Chart mode: per-store lines vs Summary (province medians + bands + moving Target) ----
 	const storesEver = storeSeriesSorted.length;
 	const rarity = await rarityPromise;
+	if (!$canvas.isConnected) return;
 	const rarityEntry = rarity.byCanon[sku];
 	const tier = rarityEntry ? tierFor(effectiveRarity(rarityEntry.r, rarityEntry.c), rarity.thresholds) : null;
 

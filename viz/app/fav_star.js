@@ -6,6 +6,7 @@ import {
 	getMyFavourites,
 	setMyFavourite,
 	patchMyFavourites, // <-- add
+	lastAccountCopy,
 } from "./cloud.js";
 import { loadSkuRules } from "./mapping.js"; // <-- add
 
@@ -61,6 +62,29 @@ export async function loadMyFavouritesSet() {
 		if (e && e.name === "AuthError") return { set: new Set(), authed: false };
 		return { set: new Set(), authed: false };
 	}
+}
+
+/**
+ * Fills `set` with the canonical favourites. The stored copy, when there is one, is used at once so no page waits on the
+ * network for its stars; the network's answer then corrects the set and the stars under `getRoot()`, the page's own element.
+ */
+export async function loadFavouritesInto(getRoot, set, canonicalSku) {
+	const auth = getAuthStatus();
+	if (!auth.ok) return;
+	const fill = (payload) => {
+		set.clear();
+		for (const k of favSetFromPayload(payload)) set.add(String(canonicalSku(k) || k));
+	};
+	const togglesBefore = toggleCount;
+	const refreshed = loadMyFavouritesSet().then(({ set: fresh, authed }) => {
+		// A star toggled meanwhile is newer than this answer.
+		if (!authed || toggleCount !== togglesBefore) return;
+		fill([...fresh]);
+		for (const btn of getRoot().querySelectorAll(".favStarBtn")) setFavStarEl(btn, set.has(String(canonicalSku(btn.dataset.sku))));
+	});
+	const copy = lastAccountCopy(auth.userId, "favourites");
+	if (copy === null) return refreshed;
+	fill(copy);
 }
 
 export function favStarHtml(sku, on, { cls = "" } = {}) {
@@ -129,6 +153,7 @@ function anyFavInGroup(set, groupSet) {
  * keeps alive for back/forward was detached while the item page changed a star, so it
  * replays these when restored. */
 const toggled = new Map();
+let toggleCount = 0;
 
 export function installFavStars(root, favSet) {
 	const set = favSet instanceof Set ? favSet : new Set();
@@ -167,6 +192,7 @@ export function installFavStars(root, favSet) {
 		const inflightKey = canon || rawSku;
 		if (inflight.has(inflightKey)) return;
 		inflight.add(inflightKey);
+		toggleCount++;
 
 		const beforeOn = anyFavInGroup(set, group) || set.has(canon);
 		const desired = !beforeOn;

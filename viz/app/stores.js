@@ -1343,12 +1343,20 @@ for (const store of STORES) {
 	}
 }
 
+// Called for every row of the catalog, with only a few hundred distinct labels.
+const _idByLabel = new Map();
+
 /**
  * Convert any raw store label or alias to its canonical id.
  * e.g. "ARC Liquor" → "arc", "kensingtonwinemarket" → "kwm"
  * Returns the normalized input unchanged if no match is found.
  */
 export function normalizeStoreId(rawLabel) {
-	const norm = _normalizeRaw(rawLabel);
-	return _aliasMap.get(norm) ?? norm;
+	let id = _idByLabel.get(rawLabel);
+	if (id === undefined) {
+		const norm = _normalizeRaw(rawLabel);
+		id = _aliasMap.get(norm) ?? norm;
+		_idByLabel.set(rawLabel, id);
+	}
+	return id;
 }

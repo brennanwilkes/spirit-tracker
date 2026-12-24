@@ -53,7 +53,16 @@
     <link rel="stylesheet" href="./app/public_shortlists_page/public_shortlists_page.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Shown until main.js draws the first page. Same markup as components/status.js listingsLoadingHtml(). -->
+    <div id="app">
+      <div class="container">
+        <div class="loadState" role="status">
+          <span class="loadRing" aria-hidden="true"></span>
+          <span>Loading prices…</span>
+          <span class="loadSlow">Still loading. The first load after opening takes the longest.</span>
+        </div>
+      </div>
+    </div>
 
     <!-- Chart.js (no build step). `crossorigin` makes these CORS requests so sw.js can cache
          them for offline use; without it they are opaque and never cached. -->

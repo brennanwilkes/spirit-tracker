@@ -109,6 +109,7 @@
 /* ── Chart box ─────────────────────────────────────────────────────────── */
 
 .chartBox {
+  position: relative;
   width: 100%;
   /* Aspect-driven on mobile so the plot keeps a sane shape in portrait
      instead of a wide-and-short strip; capped so it never dominates the screen
@@ -124,6 +125,12 @@
   padding: 8px;
 }
 
+.chartBox .loadState {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  padding: 0 16px;
+}
 .chartBox canvas {
   width: 100% !important;
   height: 100% !important;

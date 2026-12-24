@@ -159,15 +159,36 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 		it._searchParts.push(it.name || "");
 		it._searchParts.push(it.sampleUrl || "");
 		it._searchParts.push(it.cheapestStoreLabel || "");
-		it.searchText = buildSearchText(it._searchParts.join(" | "));
+		let parts = it._searchParts;
 		delete it._searchParts;
+		// Worked out on first read: it is the slowest part of a group, and only a typed search needs it.
+		let text = null;
+		Object.defineProperty(it, "searchText", {
+			enumerable: true,
+			configurable: true,
+			get: () => {
+				if (text === null) {
+					text = buildSearchText(parts.join(" | "));
+					parts = null;
+				}
+				return text;
+			},
+			set: (v) => (text = v),
+		});
 	}
 
-	out.sort(byNameThenSku);
-	return out;
+	return sortByNameThenSku(out);
 }
 
-const byNameThenSku = (a, b) => (String(a.name) + a.sku).localeCompare(String(b.name) + b.sku);
+const collator = new Intl.Collator(); // same order as localeCompare, several times faster
+
+/** In place, like Array.sort. */
+export function sortByNameThenSku(items) {
+	const keyed = items.map((it) => ({ it, key: String(it.name) + it.sku }));
+	keyed.sort((a, b) => collator.compare(a.key, b.key));
+	for (let i = 0; i < keyed.length; i++) items[i] = keyed[i].it;
+	return items;
+}
 
 /**
  * Lets the browser handle a tap or a paint once the work since the last pause has held the thread for `ms`.
@@ -177,28 +198,24 @@ export function pacer(ms = 10) {
 	let since = performance.now();
 	return async () => {
 		if (performance.now() - since < ms) return;
-		await new Promise((r) => setTimeout(r));
+		// Not setTimeout: nested timers wait at least 4 ms each, a third of the build time.
+		await new Promise((r) => {
+			const { port1, port2 } = new MessageChannel();
+			port1.onmessage = () => {
+				port1.close();
+				r();
+			};
+			port2.postMessage(0);
+		});
 		since = performance.now();
 	};
 }
 
-/** Same result as aggregateBySku, built a few groups at a time: in one go the full catalog holds a phone for over a second. */
-export async function aggregateBySkuPaced(listings, canonicalizeSkuFn) {
-	const PARTS = 128;
+/** Runs fn on every item without holding the thread. */
+export async function forEachPaced(items, fn) {
 	const pause = pacer();
-	const partOf = new Map();
-	const parts = Array.from({ length: PARTS }, () => []);
-	for (let i = 0; i < listings.length; i++) {
-		const sku = canonicalizeSkuFn(keySkuForRow(listings[i]));
-		let part = partOf.get(sku);
-		if (part === undefined) partOf.set(sku, (part = partOf.size % PARTS));
-		parts[part].push(listings[i]);
-		if (i % 500 === 0) await pause();
-	}
-	const out = [];
-	for (const rows of parts) {
-		out.push(...aggregateBySku(rows, canonicalizeSkuFn));
+	for (const it of items) {
+		fn(it);
 		await pause();
 	}
-	return out.sort(byNameThenSku);
 }

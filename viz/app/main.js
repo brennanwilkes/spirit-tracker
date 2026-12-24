@@ -9,6 +9,7 @@
  *   #/forgot          password reset request
  *   #/reset?token=... password reset confirm
  *   #/settings        settings
+ *   #/connect?state=  finish connecting an app such as Claude (sent here by the MCP worker)
  *   #/shortlist       my shortlist (login form when signed out)
  *   #/shortlist/<id>  one account's shortlist
  *   #/shortlists      public shortlists directory
@@ -24,6 +25,7 @@ import { renderStats, destroyStats } from "./stats_page.js";
 import { renderLogin, renderSignup, renderOauth, renderForgot, renderReset } from "./auth_page.js";
 import { renderShortlist } from "./shortlist_page.js";
 import { getAuthStatus, getMyDetails, refreshTokenIfStale } from "./cloud.js";
+import { renderConnect } from "./connect_page.js";
 import { renderSettings } from "./settings_page.js";
 import { renderPublicShortlists } from "./public_shortlists_page.js";
 import { renderStores } from "./stores_page.js";
@@ -198,6 +200,7 @@ function renderRoute($app) {
 		}
 		return renderSettings($app);
 	}
+	if (parts[0] === "connect") return renderConnect($app, params.state);
 	if (parts[0] === "shortlists") return renderPublicShortlists($app);
 
 	if (parts[0] === "shortlist") {

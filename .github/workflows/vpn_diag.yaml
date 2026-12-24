@@ -35,6 +35,12 @@ on:
 permissions:
   contents: read
 
+# One ProtonVPN key for every workflow, so this takes turns with the tracker runs.
+concurrency:
+  group: tracker-cron
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   diag:
     runs-on: ubuntu-latest

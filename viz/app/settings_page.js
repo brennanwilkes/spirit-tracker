@@ -7,6 +7,7 @@ import { SPIRIT_TYPE_LIST } from "./spirit_types.js";
 import { storesByRegion } from "./stores.js";
 import { storeSetSelectorHtml, installStoreSetSelector } from "./components/store_set_selector.js";
 import { resolveStoreSet } from "./store_set.js";
+import { installConnectedApps } from "./connect_page/connected_apps.js";
 
 function isAuthErr(e) {
 	return e && (e.name === "AuthError" || e instanceof AuthError);
@@ -133,6 +134,10 @@ export async function renderSettings($app) {
 
 					<hr class="hrClean" />
 
+					<div id="connectedApps"></div>
+
+					<hr class="hrClean" />
+
 					<div>
 						<div class="settingsSectionTitle">Account</div>
 						<button id="settingsLogout" class="btn logoutRow" type="button">
@@ -163,6 +168,8 @@ export async function renderSettings($app) {
 		e.preventDefault();
 		logoutAndReload();
 	});
+
+	installConnectedApps(document.getElementById("connectedApps"));
 
 	const $switch = document.getElementById("publicSwitch");
 	const $isPublic = document.getElementById("isPublic");

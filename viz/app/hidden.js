@@ -4,7 +4,7 @@
 import { fetchJson, isLocalWriteMode } from "./api.js";
 import { normalizeStoreId } from "./stores.js";
 
-let CACHED = null;
+let CACHED = null; // a promise
 
 export function clearHiddenSetCache() {
 	CACHED = null;
@@ -12,7 +12,8 @@ export function clearHiddenSetCache() {
 
 export function listingKey(storeId, sku) {
 	const s = String(storeId || "").trim();
-	const k = String(sku || "").trim();
+	// Callers pass a numeric sku either raw ("id:123") or normalized ("000123"); both must match.
+	const k = String(sku || "").trim().replace(/^id:(\d+)$/i, (_, d) => d.padStart(6, "0"));
 	if (!s || !k) return "";
 	return `${s}|${k}`;
 }
@@ -43,9 +44,12 @@ async function readFromLocalServer() {
 	}
 }
 
-export async function loadHiddenSet() {
-	if (CACHED) return CACHED;
+export function loadHiddenSet() {
+	if (CACHED === null) CACHED = readHiddenSet();
+	return CACHED;
+}
 
+async function readHiddenSet() {
 	let entries =
 		(await tryFetchHidden("./data/sku_hidden.json")) ||
 		(await tryFetchHidden("/data/sku_hidden.json"));
@@ -60,6 +64,5 @@ export async function loadHiddenSet() {
 		if (k) set.add(k);
 	}
 
-	CACHED = set;
 	return set;
 }

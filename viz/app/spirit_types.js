@@ -72,7 +72,7 @@ const CATEGORY_TO_TYPES = {
 
 	// ── Whisky-only catch-all DBs (confirmed by scraper filters or content) ──
 	"fine-rare":                    ["whisky"], // sierrasprings fine & rare = premium whisky
-	"other":                        ["whisky"], // sierrasprings other = whisky rescue by allowUrl
+	"other":                        ["whisky"], // sierrasprings: whisky rescue by allowUrl; other stores: see resolveItemSpiritTypes()
 
 	// ── sierrasprings "spirits": unfiltered catch-all DB.
 	// Contains rum, whisky, gin, tequila, vodka, liqueurs, etc. Classified
@@ -96,19 +96,22 @@ export function categoryToSpiritTypes(categoryKey) {
 
 // Rum finish patterns: "rum" or "rhum" followed by a cask/finish keyword within
 // 25 chars. These indicate a WHISKY finished in rum casks, not an actual rum.
-// "fnsh" catches URL slug abbreviations like "rum-fnsh".
-const _RUM_FINISH = /\b(rum|rhum)\b.{0,25}\b(cask|finish(?:ed)?|fnsh|barrel|barrique)\b/i;
+// "fnsh" catches URL slug abbreviations like "rum-fnsh"; "fin" and "brl" are cut-off store names.
+const _RUM_FINISH = /\b(rum|rhum)\b.{0,25}\b(casks?|fin|finish(?:ed)?|fnsh|barrels?|brl|barrique)\b/i;
 
 // Primary rum keyword (includes rhum agricole).
 const _RUM = /\b(rum|rhum)\b/i;
 
 // Whisky co-signals used to confirm a RUM_FINISH match is really a whisky.
 // "peated" is unambiguous (no peated rums exist).
-const _WHISKY_CO = /\b(whisk(?:e)?y|scotch|single malt|blended malt|bourbon|rye|peated|islay|speyside|highland|lowland|campbeltown|irish|japanese)\b/i;
+const _WHISKY_CO = /\b(whisk(?:e)?y|scotch|single malt|blended malt|bourbon|rye|peated|islay|speyside|highland|lowland|campbeltown|irish|japanese|glen\w*|cardhu\w*)\b/i;
 
 // Rum brand list for products that omit "rum" in name/URL. Extended over time
 // as cross-category classifier audits surface new misclassified brands.
-const _RUM_BRANDS = /\b(appleton|mount gay|doorly'?s|foursquare|worthy park|hampden|long pond|river antoine|clairin|angostura|paranubes|el dorado|diplomatico|zacapa|plantation|planteray|velier|rum sponge|bumbu|brugal|bacardi|black tot|sailor jerry|kraken|zaya|lamb'?s|dictador|navy island|smith\s*&\s*cross|asta morris|valinch\s*&\s*mallet|boutique-?y rum|alambique|dram mor|quarterdeck|maman brigitte|twin fin|bedford park)\b/i;
+const _RUM_BRANDS = /\b(appleton|captain mo(?:rgan)?|havana (?:club|seleccion)|flor de cana|lemon hart|new yarmouth|caroni|mount gay|doorly'?s|foursq\w+|worthy park|hampden|long pond|river antoine|clairin|angostura|paranubes|el dorado|diplomatico|zacapa|plantation|planteray|velier|rum sponge|bumbu|brugal|bacardi|black tot|sailor jerry|kraken|zaya|lamb'?s|dictador|navy island|smith\s*&\s*cross|asta morris|valinch\s*&\s*mallet|boutique-?y rum|alambique|dram mor|quarterdeck|maman brigitte|twin fin|clarendon|epris)\b/i;
+
+// Gin brands on the mixed "other" shelves, whose short names often leave out "gin".
+const _GIN_BRANDS = /\b(tanqueray|bombay|hendricks?|botanist|roku|wallflower)\b/i;
 
 // Secondary rum signals: country-of-origin bottlings that are virtually never
 // whisky, plus rum-specific terminology. Only counted when there is no whisky
@@ -123,8 +126,12 @@ const _RUM_KEYWORDS = /\b(aguardiente|rhum agricole|agricole|solera|cachaca|cañ
 // spirits catch-all routing bourbon via a /rum/ URL slug).
 const _GIN_NAME      = /\bgin\b/i;
 const _GIN_AS_FINISH = /\bgin\b\s*(?:cask|finish(?:ed)?|barrel)/i;
-const _WHISKY_NAME   = /\b(whisk(?:e)?y|scotch|single malt|bourbon|rye whisk|aqua vitae|kilkerran)\b/i;
-const _RUM_NAME      = /\b(rum|rhum)\b/i;
+const _WHISKY_NAME   = /\b(whisk(?:e)?y|scotch|single malt|bourbon|rye whisk|rye sloe gin|aqua vitae|kilkerran|jameson|irishman|smokehead|lost lantern|white owl|bruichladdich|glenlivet|glenmorangie|macallan|glenallachie)\b/i;
+// "tbrc" (That Boutique-y Rum Company) has no closing \b: stores run it into the next word.
+const _RUM_NAME      = /\b(?:(?:rum|rhum|clarendon|epris|caroni|appleton estate|mount gay|flor de cana)\b|tbrc)/i;
+
+// Whisky words that do not say what is in the bottle: a cask type on a rum, and two bottlers who also bottle rum.
+const _NOT_WHISKY = /\bex[- ]bourbon\b|\b(?:bourbon|whisk(?:e)?y|rye)\s+(?:casks?|barrels?|brl|finish(?:ed)?|fnsh)\b|\bwhisky (?:jury|agency)\b/gi;
 
 /**
  * Per-item spirit type resolution. Narrows ambiguous categories using the item
@@ -152,8 +159,13 @@ export function resolveItemSpiritTypes(categoryKey, url, name) {
 	// are the word "rum" or a rum-only brand; weak (secondary) signals are
 	// country-of-origin bottlings and rum-specific keywords, which only count
 	// when there is no whisky term anywhere in the name.
-	if (k === "all-minus-gin-tequila-mezcal") {
-		const t = `${String(name || "")} ${String(url || "")}`.toLowerCase();
+	// "other" is whisky at Sierra Springs, but a mixed shelf at John B and Crown Cellars.
+	const mixedOther = k === "other" && !/sierraspringsliquor/i.test(String(url || ""));
+	if (k === "all-minus-gin-tequila-mezcal" || mixedOther) {
+		// John B prefixes delisted bottles with "DNR", "LDNR", "SDNR" or "BDNR", often with no space.
+		name = String(name || "").replace(/^[LSB]?DNR\s*/, "");
+		const t = `${name} ${String(url || "")}`.toLowerCase();
+		if (mixedOther && _GIN_BRANDS.test(t)) return ["gin"];
 		const hasRumPrimary   = _RUM.test(t) || _RUM_BRANDS.test(t);
 		const hasRumSecondary = _RUM_ORIGIN.test(t) || _RUM_KEYWORDS.test(t);
 		const hasRumFinish    = _RUM_FINISH.test(t);
@@ -194,16 +206,16 @@ export function resolveItemSpiritTypes(categoryKey, url, name) {
 }
 
 // When a single-type category disagrees with an unambiguous name signal,
-// trust the name. "Unambiguous" = exactly one of {rum, whisky, gin} appears in
-// the name (rum-cask-finish whiskies and "gin cask"-finished rums excluded).
+// trust the name; an unknown shelf ("mickeys", "island") has only the name to go by.
+// "Unambiguous" = exactly one of {rum, whisky, gin} appears in the name (rum-cask-finish whiskies and "gin cask"-finished rums excluded).
 function _applyNameOverride(types, name) {
-	if (!Array.isArray(types) || types.length !== 1) return types;
+	if (types !== null && types.length !== 1) return types;
 	const nm = String(name || "");
 	if (!nm) return types;
 
 	const rumFinish = _RUM_FINISH.test(nm);
 	const isRumName    = _RUM_NAME.test(nm) && !rumFinish;
-	const isWhiskyName = _WHISKY_NAME.test(nm);
+	const isWhiskyName = _WHISKY_NAME.test(nm.replace(_NOT_WHISKY, " "));
 	const isGinName    = _GIN_NAME.test(nm) && !_GIN_AS_FINISH.test(nm);
 
 	const signals = (isRumName ? 1 : 0) + (isWhiskyName ? 1 : 0) + (isGinName ? 1 : 0);

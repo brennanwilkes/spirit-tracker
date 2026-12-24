@@ -9,7 +9,8 @@ const path = require("path");
 
 function listingKey(storeId, sku) {
 	const s = String(storeId || "").trim();
-	const k = String(sku || "").trim();
+	// Callers pass a numeric sku either raw ("id:123") or normalized ("000123"); both must match.
+	const k = String(sku || "").trim().replace(/^id:(\d+)$/i, (_, d) => d.padStart(6, "0"));
 	if (!s || !k) return "";
 	return `${s}|${k}`;
 }

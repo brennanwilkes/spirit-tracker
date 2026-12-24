@@ -1788,6 +1788,39 @@ body::before {
 .ptr.ptrBusy i { animation: ptrSpin 0.7s linear infinite; }
 @keyframes ptrSpin { to { transform: rotate(360deg); } }
 
+/* components/status.js listingsLoadingHtml(). Only opacity and transform are animated, so the
+   ring keeps turning while the main thread is busy parsing the listings. --waited is how long
+   the user has already waited, which lets a redraw pick up mid-animation. */
+.loadState {
+  --waited: 0ms;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px 20px;
+  color: var(--muted);
+  font-size: var(--text-base);
+  text-align: center;
+  opacity: 0;
+  animation: loadShow 0.2s ease-out calc(300ms - var(--waited)) forwards;
+}
+#app > .container > .loadState { padding-top: 18vh; } /* index.html, no page around it yet */
+.loadState.loadFailed { opacity: 1; animation: none; }
+.loadRing {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  animation: ptrSpin 0.8s linear calc(0ms - var(--waited)) infinite;
+}
+.loadSlow {
+  font-size: var(--text-sm);
+  opacity: 0;
+  animation: loadShow 0.3s ease-out calc(5s - var(--waited)) forwards;
+}
+@keyframes loadShow { to { opacity: 1; } }
+
 /* app/pwa.js offerInstall(): one-time "add to home screen" card, above the tab bar. */
 .installHint {
   position: fixed;
