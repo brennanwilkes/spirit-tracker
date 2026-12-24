@@ -248,8 +248,10 @@ runs inside BOTH merge paths (`finalize.js::finalizeCategoryScan` and the generi
 `category_scan.js`), so no adapter can skip it. For categories with ≥ `MASS_REMOVAL_GUARD_MIN_PREV`
 (25) live listings: **0 discovered THROWS** (DB untouched → `FAILED(n)` → opposite-egress retry;
 BCL answered a runner HTTP 200 `Total=0` and wiped 746 listings twice), and <60% preserves +
-records a `GUARDED` entry (20+ h without a clean scan raises the `STUCK` alarm, `docs/ci-and-run-observability.md`). At ≤25 live a shrink goes through, so discontinued small categories
-retire. Same floor: ≥50% of discovered items with `price === ""` also THROWS (High Point's Barnet
+records a `GUARDED` entry (20+ h without a clean scan raises the `STUCK` alarm, `docs/ci-and-run-observability.md`). Below 25 live a shrink goes through, so discontinued small categories
+retire, unless another category of the same store already came back empty or guarded in this run (`storeCollapsed`,
+2026-12-24: Liquor On McLeod's shop empties every night and flipped ~80 bottles each time). It depends on config order: list
+a store's large categories first. A store with no category of 25+ live is still unprotected. Same floor: ≥50% of discovered items with `price === ""` also THROWS (High Point's Barnet
 API went all-null 2026-11-23 and every listing showed as a 100% drop). Per-adapter `avoidMassRemoval` calls remain; a second application is a no-op. It still does
 NOT catch losing one page of many (see §"Windowed pagination navs") or losing a single boundary row
 (see the ARC amendment above). Never `catch → warn → finalize(empty)` in an adapter: let it throw.

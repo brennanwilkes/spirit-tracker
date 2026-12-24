@@ -257,6 +257,16 @@ function mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel } = {}) {
 	return { merged, newItems, updatedItems, removedItems, restoredItems, metaChangedItems, skuUpgrades };
 }
 
+// True once another category of this store came back empty or collapsed in this run. Liquor On McLeod's shop empties
+// every night; its categories under the live floor used to be marked removed and restored 12 hours later.
+// Categories of one host run one at a time in config order, so list a store's large categories first.
+function storeCollapsed(ctx, report) {
+	return (
+		report.massRemovalGuards.some((g) => g.key === ctx.store.key) ||
+		report.failedCategories.some((f) => f.key === ctx.store.key && f.emptyScan)
+	);
+}
+
 /**
  * If discovered < 60% of previous item count, restore old active items to avoid
  * a partial scrape (network glitch, site change) wiping out good historical data.
@@ -285,10 +295,12 @@ function avoidMassRemoval(prevDb, discovered, ctx, reason, report) {
 	// markup changed and every product parsed OOS). Throwing leaves the DB untouched and
 	// routes the category into FAILED(n) + [[FAILED-STORES]], so the one-shot retry re-runs
 	// it on the opposite egress. Preserving would hide it from that retry.
-	if (discSize === 0 && prevSize >= MASS_REMOVAL_GUARD_MIN_PREV) {
-		throw new Error(
+	if (discSize === 0 && (prevSize >= MASS_REMOVAL_GUARD_MIN_PREV || storeCollapsed(ctx, report))) {
+		const err = new Error(
 			`Empty scan: 0 discovered vs ${prevSize} live listings (${reason}); refusing to mark the category removed`,
 		);
+		err.emptyScan = true;
+		throw err;
 	}
 
 	const ratio = discSize / Math.max(1, prevSize);
@@ -329,7 +341,7 @@ function guardLargeCategoryOnly(prevDb, discovered, ctx, reason, report) {
 	for (const it of prevDb?.byUrl?.values() || []) {
 		if (it && !it.removed) prevActive++;
 	}
-	if (prevActive < MASS_REMOVAL_GUARD_MIN_PREV) return false;
+	if (prevActive < MASS_REMOVAL_GUARD_MIN_PREV && !storeCollapsed(ctx, report)) return false;
 
 	// A store whose API stops sending prices still lists every product (High Point's Barnet API
 	// answered null sale/net/regular on every item, 2026-11-23); merging that turns each listing

@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ""
+      read:
+        description: "Save the catalogues as an artifact instead of testing access. Ids: tools/read_source_catalogs.js"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -20,7 +25,7 @@ jobs:
   access:
     name: ${{ matrix.egress }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -49,9 +54,27 @@ jobs:
           exit 1
 
       - name: Test sources
+        if: ${{ !inputs.read }}
         env:
           ONLY: ${{ inputs.only }}
         run: |
           args=(--egress "${{ matrix.egress }}")
           if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
           node tools/check_source_access.js "${args[@]}"
+
+      - name: Read catalogues
+        if: ${{ inputs.read }}
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=(catalogs)
+          if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
+          node tools/read_source_catalogs.js "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.read }}
+        with:
+          name: catalogs-${{ matrix.egress }}
+          path: catalogs/
+          retention-days: 7
+          if-no-files-found: error
