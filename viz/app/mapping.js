@@ -2,11 +2,17 @@
 import { loadSkuMetaBestEffort } from "./api.js";
 import { normalizeImplicitSkuKey, buildGroupsAndCanonicalMap } from "./sku_canonical.js";
 
-let CACHED = null;
+let CACHED = null; // a promise
 
-export async function loadSkuRules() {
-	if (CACHED) return CACHED;
+export function loadSkuRules() {
+	if (CACHED === null) {
+		CACHED = buildSkuRules();
+		CACHED.catch(() => (CACHED = null));
+	}
+	return CACHED;
+}
 
+async function buildSkuRules() {
 	const meta = await loadSkuMetaBestEffort();
 	const links = Array.isArray(meta?.links) ? meta.links : [];
 
@@ -24,7 +30,5 @@ export async function loadSkuRules() {
 		return g ? new Set(g) : new Set([canon]);
 	}
 
-	CACHED = { canonicalSku, groupForCanonical };
-
-	return CACHED;
+	return { canonicalSku, groupForCanonical };
 }

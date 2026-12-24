@@ -7,6 +7,7 @@
  *
  * Writes <site-dir>/data/api/v1/. The spirit-tracker-api worker (src/public_api.ts) filters these same
  * files, so removing or changing a field breaks it and every outside caller: do that in a new v2/.
+ * Exception: market.bin is private to the spirit-tracker-mcp worker (src/mcp/market.ts reads it).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +19,7 @@ import { STORES, CITIES, FAVOURITE_STORE_IDS, storeById, normalizeStoreId } from
 import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_types.js";
 import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
+import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
 
 const [root, dbDir] = process.argv.slice(2);
 if (root === undefined || dbDir === undefined) {
@@ -352,6 +354,7 @@ function write(name, text, count) {
 	files.push({ path: name, count, bytes: Buffer.byteLength(text) });
 }
 
+const marketFiles = [];
 write("stores.json", JSON.stringify({ version: 1, generatedAt, cities: CITIES, stores }), stores.length);
 for (const [stock, products] of [["in", inStock], ["out", soldOut]]) {
 	for (const type of [...SPIRIT_TYPE_LIST.map((t) => t.id), null]) {
@@ -371,13 +374,19 @@ for (const [stock, products] of [["in", inStock], ["out", soldOut]]) {
 		const text = chunks.join("") + "}\n";
 		JSON.parse(text);
 		write(name, text, list.length);
-		fs.writeFileSync(path.join(outDir, "lookup", name), JSON.stringify(lookupFor(list, offsets, Buffer.byteLength(text))));
+		const lookup = lookupFor(list, offsets, Buffer.byteLength(text));
+		fs.writeFileSync(path.join(outDir, "lookup", name), JSON.stringify(lookup));
+		marketFiles.push({ name, type, stock, list, lookup });
 	}
 }
+const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds });
+checkMarket(market, marketFiles);
+fs.writeFileSync(path.join(outDir, "market.bin"), market);
 fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ version: 1, generatedAt, files }));
 
 // The caller documentation, published next to the data it describes.
 fs.copyFileSync(new URL("../docs/public-api.md", import.meta.url), path.join(outDir, "README.md"));
 
 for (const f of files) console.log(`${f.path}: ${f.count} entries, ${(f.bytes / 1e6).toFixed(2)} MB`);
+console.log(`market.bin: ${(market.length / 1e6).toFixed(2)} MB`);
 console.log(`in-stock offers without: size ${stats.noSize}, history ${stats.noHistory}, matching history ${stats.historyMismatch}, own history ${stats.sharedSku}`);

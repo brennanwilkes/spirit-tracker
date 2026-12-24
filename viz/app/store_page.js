@@ -9,12 +9,13 @@ import {
 	keySkuForRow,
 	parsePriceToNumber,
 } from "./sku.js";
-import { loadIndex, loadRecent, loadRarity } from "./state.js";
-import { aggregateBySku } from "./catalog.js";
+import { listingsLoadingHtml } from "./components/status.js";
+import { loadRecent, loadRarity } from "./state.js";
+import { loadListingRows } from "./listing_rows.js";
+import { aggregateBySku, forEachPaced } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
-import { favStarHtml, loadMyFavouritesSet, installFavStars } from "./fav_star.js";
+import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
 import { normalizeStoreId, storeById } from "./stores.js";
-import { loadHiddenSet, isHiddenListing } from "./hidden.js";
 import { buildSearchText, searchTokens } from "./search_text.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { createPriceScale } from "./components/price_slider.js";
@@ -169,24 +170,19 @@ export async function renderStore($app, storeLabelRaw) {
 		if (Array.isArray(saved)) selectedTypeSet = new Set(saved);
 	} catch {}
 
-	$results.innerHTML = `<div class="small">Loading…</div>`;
+	$results.innerHTML = listingsLoadingHtml();
 
-	const [idx, rulesLoaded, fav, rarity, hiddenSet] = await Promise.all([
-		loadIndex(),
+	const [rows, rulesLoaded, rarity] = await Promise.all([
+		loadListingRows(),
 		loadSkuRules(),
-		loadMyFavouritesSet(),
 		loadRarity().catch(() => null),
-		loadHiddenSet().catch(() => new Set()),
 	]);
 
 	rulesCache = rulesLoaded;
 	rarityCache = rarity;
 	const rules = rulesCache;
 
-	for (const k of fav.set) {
-		const raw = String(k || "");
-		favSet.add(String(rules.canonicalSku(raw) || raw));
-	}
+	loadFavouritesInto(() => $results, favSet, rules.canonicalSku).catch((err) => console.warn("favourites did not load:", err));
 
 	// --- Recent (7d), most-recent per canonicalSku + store ---
 	const recent = await loadRecent().catch(() => null);
@@ -277,10 +273,11 @@ export async function renderStore($app, storeLabelRaw) {
 		};
 	}
 
-	const rawListingsAll = Array.isArray(idx.items) ? idx.items : [];
-	const listingsAll = hiddenSet && hiddenSet.size > 0
-		? rawListingsAll.filter((r) => !isHiddenListing(hiddenSet, normalizeStoreId(r?.storeLabel || r?.store || ""), keySkuForRow(r)))
-		: rawListingsAll;
+	// Every store's rows, but only for the bottles this store has ever carried: the page compares nothing else.
+	const listingsAll = [];
+	for (const sku of new Set((rows.byStore.get(storeNorm) ?? []).map((r) => rules.canonicalSku(keySkuForRow(r))))) {
+		listingsAll.push(...rows.byCanon.get(sku));
+	}
 	const liveAll = listingsAll.filter((r) => r && !r.removed);
 
 	function dateMsFromRow(r) {
@@ -380,24 +377,16 @@ export async function renderStore($app, storeLabelRaw) {
 	// Aggregate in this store, grouped by canonical SKU (so mappings count as same bottle)
 	let items = aggregateBySku(rowsStoreLive, rules.canonicalSku);
 
-	// Supplement each item's searchText with names from all live stores for the same
-	// canonical SKU. Fixes: a product named differently at this store (e.g., "CRN57° - 18
-	// Years Old") is still findable by its globally-known name ("THE CAIRN 18YO").
-	{
-		const globalNamesBySku = new Map();
-		for (const r of liveAll) {
-			const skuKey = keySkuForRow(r);
-			const sku = String(rules.canonicalSku(skuKey) || skuKey);
-			const name = buildSearchText(String(r?.name || ""));
-			if (!name || !sku) continue;
-			let names = globalNamesBySku.get(sku);
-			if (!names) globalNamesBySku.set(sku, (names = []));
-			names.push(name);
+	// A product named differently at this store (e.g. "CRN57° - 18 Years Old") must still be found by its name elsewhere
+	// ("THE CAIRN 18YO"), so a search also looks at the names every live store uses. Built on the first search.
+	const fullSearchText = new Map(); // sku -> text
+	function searchTextOf(it) {
+		let text = fullSearchText.get(it.sku);
+		if (text === undefined) {
+			const names = rows.byCanon.get(it.sku).filter((r) => !r.removed).map((r) => buildSearchText(String(r.name || "")));
+			fullSearchText.set(it.sku, (text = [it.searchText, ...names].join(" ")));
 		}
-		for (const it of items) {
-			const extras = globalNamesBySku.get(String(it.sku || "")) || [];
-			if (extras.length > 0) it.searchText = it.searchText + " " + extras.join(" ");
-		}
+		return text;
 	}
 
 	// Flatten href map to strings, with sampleUrl fallback from aggregated items
@@ -454,8 +443,8 @@ export async function renderStore($app, storeLabelRaw) {
 
 		const sm = saleMetaFor(it); // { _saleDelta, _salePct } or null
 
-		return {
-			...it,
+		// Inherits from it instead of copying it: a copy would read, and so build, every searchText.
+		return Object.assign(Object.create(it), {
 			_exclusive: exclusive,
 			_lastStock: lastStock,
 			_storePrice: storePrice,
@@ -471,7 +460,7 @@ export async function renderStore($app, storeLabelRaw) {
 			_saleDelta: sm ? sm._saleDelta : 0,
 			_salePct: sm ? sm._salePct : 0,
 			_hasSaleMeta: !!sm,
-		};
+		});
 	});
 
 	// ---- Max price slider (exponential mapping + clicky rounding) ----
@@ -782,7 +771,7 @@ export async function renderStore($app, storeLabelRaw) {
 				return false;
 			});
 		}
-		if (tokens.length) base = base.filter((it) => matchesAllTokens(it.searchText, tokens));
+		if (tokens.length) base = base.filter((it) => matchesAllTokens(searchTextOf(it), tokens));
 		if (pageMax !== null && Number.isFinite(selectedMaxPrice)) {
 			const cap = selectedMaxPrice + 0.0001;
 			base = base.filter((it) => {
@@ -829,6 +818,7 @@ export async function renderStore($app, storeLabelRaw) {
 	}
 
 	applyFilter();
+	setTimeout(() => forEachPaced(items, searchTextOf), 300); // ready before the first search is typed
 
 	createInfiniteScroll({
 		sentinel: $sentinel,

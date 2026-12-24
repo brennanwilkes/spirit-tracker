@@ -417,3 +417,9 @@ html[data-theme="dark"] .saveArea { background: rgba(18,22,27,0.92); }
 @media (pointer: coarse) {
   .stSelect { font-size: var(--text-lg); min-height: 44px; }
 }
+
+/* ── Connected apps ─────────────────────────────────────────────────────── */
+.connectedAppList { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.connectedApp { display: flex; align-items: center; gap: 12px; }
+.connectedAppText { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.connectedAppName { font-weight: 700; }

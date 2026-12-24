@@ -8,10 +8,11 @@ import {
 	parsePriceToNumber,
 } from "./sku.js";
 import { searchTokens } from "./search_text.js";
-import { loadIndex, loadRecent, loadRarity } from "./state.js";
-import { aggregateBySku } from "./catalog.js";
+import { listingsLoadingHtml } from "./components/status.js";
+import { loadRecent, loadRarity } from "./state.js";
+import { loadListingRows } from "./listing_rows.js";
+import { aggregateBySku, forEachPaced } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
-import { loadHiddenSet, isHiddenListing } from "./hidden.js";
 import { normalizeStoreId, storesByRegion } from "./stores.js";
 import { favStarHtml, loadMyFavouritesSet, installFavStars } from "./fav_star.js";
 import {
@@ -19,13 +20,12 @@ import {
 	getAuthStatus,
 	getStoredToken,
 	getDetails,
-	getScore,
-	getSampled,
+	getBottles,
 	patchScore,
 	patchSampled,
-	getFavourites,
 	getShortlists,
 	getMyStores,
+	lastAccountCopy,
 } from "./cloud.js";
 import { computeScore } from "./shortlist_page/shortlist_scoring.js";
 import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
@@ -98,6 +98,13 @@ function minFinite(vals) {
 		best = best === null ? v : Math.min(best, v);
 	}
 	return best;
+}
+
+// Same content in any order: this device's edits are merged into the copy at the end, the server may keep another order.
+function sameBottles(a, b) {
+	const flat = ({ favourites, sampled, score }) =>
+		JSON.stringify([[...favourites].sort(), [...sampled].sort(), Object.entries(score).sort(([x], [y]) => (x < y ? -1 : 1))]);
+	return flat(a) === flat(b);
 }
 
 export async function renderShortlist($app, accountUuidRaw) {
@@ -256,24 +263,26 @@ export async function renderShortlist($app, accountUuidRaw) {
 	const favSet = new Set();
 	installFavStars($results, favSet);
 
-	$results.innerHTML = `<div class="small">Loading…</div>`;
+	$results.innerHTML = listingsLoadingHtml();
 
-	const [idx, rules, fav, scoreMap, sampledArr, recent, rarity, hiddenSet] = await Promise.all([
-		loadIndex(),
+	// Draw from the stored copy when there is one; the network's answer redraws the page only if it differs (below).
+	const bottlesCopy = lastAccountCopy(accountUuid, "bottles");
+	const bottlesFetch = getBottles(accountUuid).catch((e) => e);
+	const myStoresFetch = authed ? getMyStores().catch(() => []) : [];
+	const [rows, rules, bottles, recent, rarity] = await Promise.all([
+		loadListingRows(),
 		loadSkuRules(),
-		getFavourites(accountUuid).catch((e) => e),
-		getScore(accountUuid).catch((e) => e),
-		getSampled(accountUuid).catch((e) => e),
+		bottlesCopy !== null ? lastAccountCopy(accountUuid, "bottles") /* edited below, bottlesCopy is not */ : bottlesFetch,
 		loadRecent().catch(() => null),
 		loadRarity().catch(() => null),
-		loadHiddenSet().catch(() => new Set()),
 	]);
 	const _rarity = rarity;
 	const _rules = rules;
 
 	// The signed-in viewer's "My Stores" set (for the selector's My Stores preset).
 	{
-		const arr = authed ? await getMyStores().catch(() => []) : [];
+		const copy = authed ? lastAccountCopy(auth.userId, "stores") : null;
+		const arr = copy !== null ? copy : await myStoresFetch;
 		myStoresRef = Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : [];
 	}
 
@@ -314,10 +323,15 @@ export async function renderShortlist($app, accountUuidRaw) {
 
 	// backend decides if this page is public/private
 	// (public pages will allow GET on favourites/score/sampled without auth)
-	if (isAuthErr(fav) || isAuthErr(scoreMap) || isAuthErr(sampledArr)) {
+	if (isAuthErr(bottles)) {
 		location.hash = "#/login";
 		return;
 	}
+	if (bottles instanceof Error) {
+		$results.innerHTML = `<div class="small">Could not load this shortlist. Reload the page to try again.</div>`;
+		return;
+	}
+	const { favourites: fav, score: scoreMap, sampled: sampledArr } = bottles;
 
 	// normalize
 	const scoreObj = scoreMap && typeof scoreMap === "object" ? scoreMap : {};
@@ -341,19 +355,13 @@ export async function renderShortlist($app, accountUuidRaw) {
 		(Array.isArray(sampledArr) ? sampledArr : []).map((k) => String(rules.canonicalSku(k) || k)),
 	);
 
-	const rawListingsAll = Array.isArray(idx?.items) ? idx.items : [];
 	const storeDisplayByNorm = new Map(); // storeNorm -> display label, for the store selector: every live store
-	// Everything below is about the favourites only. Building it for the whole catalog took over a second on a phone at 112 stores.
-	const listingsAll = rawListingsAll.filter((r) => {
-		if (!r) return false;
-		const skuKey = String(keySkuForRow(r) || "").trim();
-		const storeLabel = String(r.storeLabel || r.store || "").trim();
-		if (!r.removed && storeLabel) {
-			const stNorm = normStoreLabel(storeLabel);
-			if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, storeLabel);
-		}
-		return favSet.has(String(rules.canonicalSku(skuKey) || skuKey)) && !isHiddenListing(hiddenSet, normalizeStoreId(storeLabel), skuKey);
-	});
+	for (const label of rows.liveStoreLabels) {
+		const stNorm = normStoreLabel(label);
+		if (!storeDisplayByNorm.has(stNorm)) storeDisplayByNorm.set(stNorm, label);
+	}
+	const listingsAll = []; // the favourites' rows only
+	for (const sku of favSet) listingsAll.push(...(rows.byCanon.get(sku) ?? []));
 
 	// URL map for store badge links
 	const URL_BY_SKU_STORE = buildUrlMap(listingsAll, rules.canonicalSku);
@@ -665,9 +673,8 @@ export async function renderShortlist($app, accountUuidRaw) {
 		const saleMeta = computeGlobalSaleMeta(sku);
 		const wScore = computeScore({ priceNum: bestPriceNum, scoreNum, sampled });
 
-		decoratedBySku.set(sku, {
-			...base,
-
+		// Inherits from base instead of copying it: a copy would read, and so build, every searchText.
+		decoratedBySku.set(sku, Object.assign(Object.create(base), {
 			_priceNum: Number.isFinite(bestPriceNum) ? bestPriceNum : null,
 			_bestStoreLabel: bestStoreLabel,
 			_bestUrl: bestUrl,
@@ -687,7 +694,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 			_hasSaleMeta: !!saleMeta,
 			_saleDelta: saleMeta ? Number(saleMeta.delta || 0) : 0,
 			_salePct: saleMeta ? Number(saleMeta.pct || 0) : 0,
-		});
+		}));
 	}
 
 	// ---- Max price slider (same feel as store page) ----
@@ -791,8 +798,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 		const storeActive = !!selectedNorms;
 		// When store-filtered: hide sale badges, show compare-vs-best badge instead.
 		const saleBadge = storeActive ? diffVsOtherBadgeHtml(it) : saleBadgeHtml(it);
-		const isSmall = !!window.matchMedia?.("(max-width: 640px)")?.matches;
-		const showWInline = !isSmall && String($sort.value || "") === "weightedDesc";
+		const showWInline = !IS_MOBILE && String($sort.value || "") === "weightedDesc";
 		const wDock =
 			showWInline && Number.isFinite(it._viewWeighted)
 				? `<span class="badge mono badgeNeutral">Weighted: ${esc(it._viewWeighted)}</span>`
@@ -880,14 +886,12 @@ export async function renderShortlist($app, accountUuidRaw) {
 	}
 
 	// ---- Paging ----
-	// Smaller initial chunk on mobile: a single 140-card insertAdjacentHTML can block the
-	// main thread long enough to feel like a hang after switching the store filter.
+	// Cards are added only as the user nears the end. Adding all of them up front, one chunk per frame, kept a phone busy
+	// after every visit and filter change, and iOS drops taps while a page is still growing.
 	const IS_MOBILE = !!window.matchMedia?.("(max-width: 640px)")?.matches;
-	const FIRST_CHUNK = IS_MOBILE ? 30 : 140;
-	const CHUNK_SIZE = IS_MOBILE ? 30 : 140;
+	const CHUNK_SIZE = IS_MOBILE ? 30 : 60;
 	let filtered = [];
 	let shown = 0;
-	let pendingChunkRaf = 0;
 
 	function setStatus() {
 		const total = filtered.length;
@@ -921,30 +925,14 @@ export async function renderShortlist($app, accountUuidRaw) {
 	}
 
 	function renderNext(reset) {
-		if (pendingChunkRaf) {
-			cancelAnimationFrame(pendingChunkRaf);
-			pendingChunkRaf = 0;
-		}
-
 		if (reset) {
 			$results.innerHTML = "";
 			shown = 0;
-			appendSlice(FIRST_CHUNK);
-			// On mobile, drain remaining cards one frame at a time so the dropdown
-			// can repaint and touch/scroll stays responsive.
-			if (IS_MOBILE && shown < filtered.length) {
-				const drainNext = () => {
-					pendingChunkRaf = 0;
-					if (shown >= filtered.length) return;
-					appendSlice(CHUNK_SIZE);
-					if (shown < filtered.length) pendingChunkRaf = requestAnimationFrame(drainNext);
-				};
-				pendingChunkRaf = requestAnimationFrame(drainNext);
-			}
-			return;
 		}
-
 		appendSlice(CHUNK_SIZE);
+		// The observer reports only changes. Observing again makes it report a sentinel that is still in range.
+		io.unobserve($sentinel);
+		io.observe($sentinel);
 	}
 
 	function sortInPlace(arr) {
@@ -1174,7 +1162,31 @@ export async function renderShortlist($app, accountUuidRaw) {
 		renderNext(true);
 	}
 
+	// Infinite scroll
+	const io = new IntersectionObserver(
+		(entries) => {
+			const hit = entries.some((x) => x.isIntersecting);
+			if (!hit) return;
+			if (shown >= filtered.length) return;
+			renderNext(false);
+		},
+		{ root: null, rootMargin: "2500px 0px", threshold: 0.01 }, // about 3 phone screens, so a fast flick finds cards there
+	);
+
 	applyFilter();
+	setTimeout(() => forEachPaced(allAgg, (it) => it.searchText), 300); // ready before the first search is typed
+
+	let edited = false;
+	if (bottlesCopy !== null) {
+		bottlesFetch.then((fresh) => {
+			if (!$results.isConnected || edited) return;
+			if (isAuthErr(fresh)) location.hash = "#/login";
+			else if (!(fresh instanceof Error) && !sameBottles(fresh, bottlesCopy)) {
+				const y = window.scrollY;
+				renderShortlist($app, accountUuidRaw).then(() => window.scrollTo(0, y));
+			}
+		});
+	}
 
 	function setSaving(el, on) {
 		if (!el) return;
@@ -1226,7 +1238,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 	// the user's thumb. The next visit sorts.
 	$results.dataset.onRestore = "";
 	$results.addEventListener("st:restored", async () => {
-		const [nextScore, nextSampled] = await Promise.all([getScore(accountUuid), getSampled(accountUuid)]);
+		const { score: nextScore, sampled: nextSampled } = await getBottles(accountUuid);
 		scoreKeys = storedKeysByCanon(Object.keys(nextScore), rules.canonicalSku);
 		sampledKeys = storedKeysByCanon(nextSampled, rules.canonicalSku);
 		for (const k of Object.keys(scoreMap)) delete scoreMap[k];
@@ -1294,6 +1306,8 @@ export async function renderShortlist($app, accountUuidRaw) {
 		e.preventDefault(); // prevents mouseup from clearing the selection
 	});
 
+	$results.addEventListener("input", () => (edited = true));
+
 	async function saveScore(sku, wrap, inp) {
 		const raw = String(inp?.value || "").trim();
 		let toSend = null;
@@ -1358,6 +1372,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 		const sku = String(btn.getAttribute("data-sku") || "");
 		if (!sku) return;
 
+		edited = true;
 		const next = !btn.classList.contains("isOn");
 		setSampledUi(btn, next);
 
@@ -1387,6 +1402,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 		)
 			return;
 		if (e.target.closest(".favStarBtn")) {
+			edited = true;
 			// allow fav_star.js to update, then re-filter to remove unfavourited rows
 			setTimeout(applyFilter, 550);
 			return;
@@ -1397,18 +1413,6 @@ export async function renderShortlist($app, accountUuidRaw) {
 		if (!sku) return;
 		openOrNavigateTo(e, `#/item/${encodeURIComponent(sku)}`);
 	});
-
-	// Infinite scroll
-	const io = new IntersectionObserver(
-		(entries) => {
-			const hit = entries.some((x) => x.isIntersecting);
-			if (!hit) return;
-			if (shown >= filtered.length) return;
-			renderNext(false);
-		},
-		{ root: null, rootMargin: "600px 0px", threshold: 0.01 },
-	);
-	io.observe($sentinel);
 
 	let t = null;
 	$q.addEventListener("input", () => {

@@ -29,14 +29,13 @@ export function rarityTierForSync(sku, rules, rarity) {
 }
 
 // Decorate a container (defaults to document) by adding rarity-* classes to
-// every .item[data-sku] inside. Idempotent: safe to call multiple times.
+// every .item[data-sku] inside. Each card is done once, so appending a chunk to a long list stays cheap.
 export async function decorateRarity(root) {
 	const { rules, rarity } = await ensureLoaded();
 	const scope = root || document;
-	const nodes = scope.querySelectorAll(".item[data-sku]");
+	const nodes = scope.querySelectorAll(".item[data-sku]:not([data-rarity-done])");
 	for (const el of nodes) {
-		// remove any prior tier class so re-decorating after sort/filter works
-		el.classList.remove("rarity-staple", "rarity-rare");
+		el.dataset.rarityDone = "";
 		const sku = el.getAttribute("data-sku");
 		if (!sku) continue;
 		const tier = rarityTierForSync(sku, rules, rarity);

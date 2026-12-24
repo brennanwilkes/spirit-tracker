@@ -1,0 +1,47 @@
+name: Find Shopify stores by province
+
+# Hand-run, read-only. Asks each listed Shopify shop for its province and saves the catalogues of those that match.
+# Writes nothing to the repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: "Shop host names, separated by spaces"
+        type: string
+        required: true
+      provinces:
+        description: "Provinces to read in full, comma separated"
+        type: string
+        required: false
+        default: "Alberta,British Columbia"
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Ask the shops
+        env:
+          HOSTS: ${{ inputs.hosts }}
+          PROVINCES: ${{ inputs.provinces }}
+        run: node tools/find_shopify_stores.js shops
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shopify-stores
+          path: shops/
+          retention-days: 7
+          if-no-files-found: error

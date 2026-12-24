@@ -1,35 +1,34 @@
 import { fetchJson } from "./api.js";
 import { loadSkuRules } from "./mapping.js";
+import { showListingsFailed } from "./components/status.js";
 import { tierFor, effectiveRarity } from "./rarity.js";
 
 let INDEX = null;
 let RECENT = null;
 let RARITY = null;
 
-export async function loadIndex() {
-	if (INDEX) return INDEX;
-	INDEX = await fetchJson("./data/index.json");
+// These hold promises, so a page opened while a file is still loading does not fetch and parse it again.
+export function loadIndex() {
+	if (INDEX === null) {
+		INDEX = fetchJson("./data/index.json");
+		INDEX.catch(() => {
+			INDEX = null;
+			showListingsFailed();
+		});
+	}
 	return INDEX;
 }
 
-export async function loadRecent() {
-	if (RECENT) return RECENT;
-	try {
-		RECENT = await fetchJson("./data/recent.json");
-	} catch {
-		RECENT = { count: 0, items: [] };
-	}
+export function loadRecent() {
+	if (RECENT === null) RECENT = fetchJson("./data/recent.json").catch(() => ({ count: 0, items: [] }));
 	return RECENT;
 }
 
 // Precomputed rarity snapshot (viz/data/rarity.json, built by tools/build_viz_rarity.js).
 // byCanon is keyed by canonical SKU, so callers must canonicalize their input first.
-export async function loadRarity() {
-	if (RARITY) return RARITY;
-	try {
-		RARITY = await fetchJson("./data/rarity.json");
-	} catch {
-		RARITY = { count: 0, thresholds: { stapleMax: 0, rareMin: 1 }, byCanon: {} };
+export function loadRarity() {
+	if (RARITY === null) {
+		RARITY = fetchJson("./data/rarity.json").catch(() => ({ count: 0, thresholds: { stapleMax: 0, rareMin: 1 }, byCanon: {} }));
 	}
 	return RARITY;
 }

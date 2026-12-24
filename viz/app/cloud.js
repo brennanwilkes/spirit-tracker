@@ -4,7 +4,7 @@
 // - Handles auth (login/signup), token storage, expiry checks
 // - Provides helpers for GET/PUT (full replace) and POST (merge/patch) endpoints
 // - Adds a small cross-tab localStorage cache for GETs (default 5 minutes)
-// - Shows a friendly modal on 429 (KV free-tier write rate limiting) for POST/PUT
+// - Shows a friendly modal on 429 (free-tier daily write limits) for POST/PUT
 
 import { markAccountOffline } from "./pwa.js";
 
@@ -188,7 +188,7 @@ function showRateLimitModal({ retryAfterMs = null } = {}) {
 	const secs = retryAfterMs ? Math.max(1, Math.round(retryAfterMs / 1000)) : null;
 
 	const msg =
-		`Cloudflare Key/Value writes are being rate limited. Your change has not saved. ` +
+		`The site has used up its free daily saves. Your change has not saved. ` +
 		(secs ? `Try again in ~${secs}s.` : `Try again after 4:00pm Pacific Time`);
 
 	Swal.fire({
@@ -977,19 +977,45 @@ export function consumeOauthCallbackHash({
 	return { token, userId, payload };
 }
 
+/* ---------------- Connected apps (MCP) ---------------- */
+
+/** A one-minute proof of who is signed in, for the MCP worker. purpose: "connect" (with that sign-in's state) or "manage". */
+export async function getConnectTicket(purpose, state) {
+	const { ticket } = await requestJson("/connect/ticket", { method: "POST", auth: true, body: { purpose, state } });
+	return ticket;
+}
+
 /* ---------------- Account resources ---------------- */
 
 function acctPath(userId, resource) {
 	const uid = assertUuid(userId);
 	const r = String(resource || "").trim();
-	if (!["details", "favourites", "sampled", "score", "stores"].includes(r))
+	if (!["details", "favourites", "sampled", "score", "stores", "bottles"].includes(r))
 		throw new TypeError("Invalid resource");
 	return `/u/${encodeURIComponent(uid)}/${encodeURIComponent(r)}`;
+}
+
+/**
+ * The stored copy of a GET at any age, or null. For painting a page before the network answers; the caller also fetches.
+ * This device's own edits are already in it (acctGetCachePatch).
+ */
+export function lastAccountCopy(userId, resource) {
+	const rec = cacheRec(currentScope(), "GET", acctPath(userId, resource));
+	return rec === null ? null : rec.value;
+}
+
+// `bottles` is favourites + sampled + score in one response, so its copy follows every write to one of them.
+function updateBottlesCopy(userId, resource, nextOf) {
+	const key = cacheKey(currentScope(), "GET", acctPath(userId, "bottles"));
+	const rec = cacheRec(currentScope(), "GET", acctPath(userId, "bottles"));
+	if (rec === null || rec.value === null || !(resource in rec.value)) return;
+	writeCacheRaw(key, JSON.stringify({ ...rec, value: { ...rec.value, [resource]: nextOf(rec.value[resource]) } }));
 }
 
 function acctGetCacheUpdate(userId, resource, nextValue) {
 	const scope = currentScope();
 	const path = acctPath(userId, resource);
+	updateBottlesCopy(userId, resource, () => nextValue);
 	cacheSet(scope, "GET", path, nextValue, DEFAULT_CACHE_TTL_MS);
 }
 
@@ -999,6 +1025,9 @@ function acctGetCachePatch(userId, resource, patchObj) {
 	// Patched from the stored copy whatever its age, keeping its savedAt/ttlMs: an expired
 	// copy (the offline one) stays expired, and is not deleted by a write.
 	const rec = cacheRec(scope, "GET", path);
+	updateBottlesCopy(userId, resource, (cur) =>
+		resource === "score" ? mergeScore(cur ?? {}, patchObj) : mergeBoolMapIntoStringArray(cur ?? [], patchObj),
+	);
 
 	// No baseline cached => don't create a partial cache entry from a patch.
 	if (rec === null) {
@@ -1059,6 +1088,16 @@ export async function getScore(userId) {
 	});
 }
 
+/** { favourites: [sku], sampled: [sku], score: { sku: n } } in one request. */
+export async function getBottles(userId) {
+	return await requestJson(acctPath(userId, "bottles"), {
+		method: "GET",
+		auth: false,
+		token: getStoredToken(),
+		cache: false,
+	});
+}
+
 export async function getStores(userId) {
 	// "My Stores" saved set — readable by the owner (and publicly if details.public)
 	return await requestJson(acctPath(userId, "stores"), {
@@ -1085,6 +1124,10 @@ export async function getMySampled() {
 export async function getMyScore() {
 	const { userId } = requireAuth();
 	return await getScore(userId);
+}
+export async function getMyBottles() {
+	const { userId } = requireAuth();
+	return await getBottles(userId);
 }
 export async function getMyStores() {
 	const { userId } = requireAuth();
