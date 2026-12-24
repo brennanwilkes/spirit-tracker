@@ -3,7 +3,9 @@
 **Written:** 2026-12-23. **Position (2026-12-24):** phase 0 passed and is cleaned up. Phase 1 is live (API commit `a22b365`): all 8 accounts'
 lists are in D1 and matched KV exactly on 2026-12-24; its site files are pushed. Phase 2 is live (API commit `92584b0`, reading tools
 only). First real connection (Claude Code) and all seven tools checked
-on live data 2026-12-24. Owner wants one screen only: the site's `#/connect` page now asks nothing. Next: the worker's CPU figures, then phase 3 in §0.
+on live data 2026-12-24. Owner wants one screen only: the site's `#/connect` page now asks nothing. Phase 3 (editing) switched on
+the same day. A real edit + undo and an alert rule create / change / off / delete passed live. Left: the worker's CPU figures,
+a first connection from claude.ai.
 
 **Background and evidence:** `docs/mcp-feasibility.md`. Code lives in two repos: `spirit-tracker` (site, data build) and
 `spirit-tracker-api` (workers).
