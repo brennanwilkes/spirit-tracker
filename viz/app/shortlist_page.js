@@ -2,12 +2,12 @@
 import { esc, renderThumbHtml } from "./dom.js";
 import { goBack, peekBack, openOrNavigateTo } from "./nav.js";
 import {
-	tokenizeQuery,
 	matchesAllTokens,
 	displaySku,
 	keySkuForRow,
 	parsePriceToNumber,
 } from "./sku.js";
+import { searchTokens } from "./search_text.js";
 import { loadIndex, loadRecent, loadRarity } from "./state.js";
 import { aggregateBySku } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
@@ -1155,7 +1155,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 		}
 
 		// Search tokens
-		const tokens = tokenizeQuery($q.value);
+		const tokens = searchTokens($q.value);
 		if (tokens.length) base = base.filter((it) => matchesAllTokens(it.searchText || "", tokens));
 
 		// Max price (based on VIEW price: store price when filtered, else global lowest)

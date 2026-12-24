@@ -1,0 +1,57 @@
+name: Source access test (direct and VPN)
+
+# Hand-run, read-only. Tries each candidate store outside BC and Alberta from the runner's own IP and
+# through the VPN. Results are in the run summary. Writes nothing to the repo.
+# Plan: docs/handoffs/other-provinces-plan.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Source ids to test, comma separated (blank = all). Ids: tools/check_source_access.js"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    name: ${{ matrix.egress }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        egress: [direct, vpn]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Connect VPN
+        id: wg
+        if: matrix.egress == 'vpn'
+        env:
+          WG_CONF: ${{ secrets.PROTONVPN_WG_CONF }}
+        run: bash scripts/vpn_up.sh
+
+      # vpn_up.sh falls back to the direct IP on failure, which would report direct results as VPN ones.
+      - name: Stop if the VPN did not connect
+        if: matrix.egress == 'vpn' && steps.wg.outputs.vpn_ok != 'true'
+        run: |
+          echo "::error::VPN did not connect, so there is nothing to test"
+          exit 1
+
+      - name: Test sources
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=(--egress "${{ matrix.egress }}")
+          if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
+          node tools/check_source_access.js "${args[@]}"

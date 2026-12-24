@@ -1,4 +1,4 @@
-import { applyQueryAliases } from "./search_aliases.js";
+import { applyLinkerQueryAliases } from "./search_aliases.js";
 
 export function parsePriceToNumber(v) {
 	const s = String(v ?? "").replace(/[^0-9.]/g, "");
@@ -43,24 +43,22 @@ export function isUnknownSkuKey(key) {
 	return String(key || "").startsWith("u:");
 }
 
-// Normalize for search: lowercase, punctuation -> space, collapse spaces
+// Normalize for search: lowercase, every run of punctuation or spaces -> one space
 export function normSearchText(s) {
-	return String(s ?? "")
-		// Fold diacritics so "Diplomático"→"diplomatico", "Añejo"→"anejo",
-		// "Càirdeas"→"cairdeas" — otherwise the accented letter is stripped to a
-		// space and splits the word (matching + search both break).
-		.normalize("NFD")
-		.replace(/[\u0300-\u036f]/g, "")
+	let t = String(s ?? "");
+	// Fold diacritics so "Diplomático"→"diplomatico", "Añejo"→"anejo", "Càirdeas"→"cairdeas" — otherwise the accented
+	// letter is stripped to a space and splits the word (matching + search both break).
+	if (/[^\x00-\x7f]/.test(t)) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+	return t
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, " ")
-		.replace(/\s+/g, " ")
 		.trim();
 }
 
-// A possessive is dropped ("gordon's" -> "gordon"): its lone "s" would otherwise have to be a
-// whole word and miss listings spelled "Gordons".
+// The LINKER's tokenizer; the search box uses search_text.js::searchTokens. Any change here moves link scores away from what
+// the model was trained on. A possessive is dropped, so "gordon's" and "gordon" are one token.
 export function tokenizeQuery(q) {
-	const n = normSearchText(applyQueryAliases(String(q ?? "").replace(/['’`]s\b/gi, "")));
+	const n = normSearchText(applyLinkerQueryAliases(String(q ?? "").replace(/['’`]s\b/gi, "")));
 	return n ? n.split(" ").filter(Boolean) : [];
 }
 

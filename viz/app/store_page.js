@@ -4,12 +4,10 @@ import { spiritFilterHtml, installSpiritFilter } from "./components/spirit_filte
 import { filterToggleHtml, installFilterCollapse } from "./components/filter_collapse.js";
 import { decorateRarity } from "./rarity_decorate.js";
 import {
-	tokenizeQuery,
 	matchesAllTokens,
 	displaySku,
 	keySkuForRow,
 	parsePriceToNumber,
-	normSearchText,
 } from "./sku.js";
 import { loadIndex, loadRecent, loadRarity } from "./state.js";
 import { aggregateBySku } from "./catalog.js";
@@ -17,7 +15,7 @@ import { loadSkuRules } from "./mapping.js";
 import { favStarHtml, loadMyFavouritesSet, installFavStars } from "./fav_star.js";
 import { normalizeStoreId, storeById } from "./stores.js";
 import { loadHiddenSet, isHiddenListing } from "./hidden.js";
-import { searchAliasTokens } from "./search_aliases.js";
+import { buildSearchText, searchTokens } from "./search_text.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { createPriceScale } from "./components/price_slider.js";
 import { effectiveRarity } from "./rarity.js";
@@ -390,8 +388,7 @@ export async function renderStore($app, storeLabelRaw) {
 		for (const r of liveAll) {
 			const skuKey = keySkuForRow(r);
 			const sku = String(rules.canonicalSku(skuKey) || skuKey);
-			const rawName = String(r?.name || "");
-			const name = normSearchText([rawName, ...searchAliasTokens(rawName)].join(" "));
+			const name = buildSearchText(String(r?.name || ""));
 			if (!name || !sku) continue;
 			let names = globalNamesBySku.get(sku);
 			if (!names) globalNamesBySku.set(sku, (names = []));
@@ -774,7 +771,7 @@ export async function renderStore($app, storeLabelRaw) {
 	function computeBase() {
 		const raw = String($q.value || "");
 		localStorage.setItem(LS_KEY, raw);
-		const tokens = tokenizeQuery(raw);
+		const tokens = searchTokens(raw);
 
 		let base = items;
 		if (selectedTypeSet.size) {

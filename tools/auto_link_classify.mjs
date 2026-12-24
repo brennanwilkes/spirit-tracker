@@ -28,6 +28,9 @@
  *   node tools/auto_link_classify.mjs --top 10        # candidates kept per anchor (default 10)
  *   node tools/auto_link_classify.mjs --since 14      # only anchors first-seen in last 14 days
  *   node tools/auto_link_classify.mjs --max-anchors 2000   # hard cap (newest first); 0 = no cap
+ *   node tools/auto_link_classify.mjs --since 14 --relinked 1 --relinked-cap 2000
+ *                                                     # also anchor older listings whose group got a link in the last day
+ *   node tools/auto_link_classify.mjs --report r.json # near-misses, refused links and conflicting groups
  *   DATA_WORKTREE=/path/to/.worktrees/data node tools/auto_link_classify.mjs
  */
 
@@ -44,20 +47,21 @@ import { BLEND_WEIGHTS_EMBED, BLEND_WEIGHTS_NOEMBED } from "../viz/app/linker_pa
 import { smwsKeyFromName } from "../viz/app/linker_page/similarity.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
 import { parseSizesMlFromText, sizePenalty } from "../viz/app/linker_page/size.js";
+import { findConflictGroups } from "./lib/group_conflicts.mjs";
 
 /* ---------------- args ---------------- */
 
 const argv = process.argv.slice(2);
 // Without --dry-run this tool WRITES links, and a full scan is its default, so a typo'd or unknown
 // flag (even --help) must not fall through to a full writing sweep.
-const NUM_FLAGS = ["--top", "--since", "--max-anchors"];
+const NUM_FLAGS = ["--top", "--since", "--max-anchors", "--relinked", "--relinked-cap"];
 for (let i = 0; i < argv.length; i++) {
 	if (argv[i] === "--dry-run") continue;
-	if (NUM_FLAGS.includes(argv[i])) {
+	if (NUM_FLAGS.includes(argv[i]) || (argv[i] === "--report" && argv[i + 1])) {
 		i++;
 		continue;
 	}
-	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run ${NUM_FLAGS.map((f) => `${f} N`).join(" ")})`);
+	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run ${NUM_FLAGS.map((f) => `${f} N`).join(" ")} --report FILE)`);
 	process.exit(2);
 }
 const DRY_RUN = argv.includes("--dry-run");
@@ -71,6 +75,10 @@ function argNum(flag, dflt) {
 const TOP = argNum("--top", 10);
 const SINCE_DAYS = argNum("--since", 0); // 0 = no recency filter (full scan)
 const MAX_ANCHORS = argNum("--max-anchors", 0); // 0 = no cap
+const RELINKED_DAYS = argNum("--relinked", 0); // 0 = off
+const RELINKED_CAP = argNum("--relinked-cap", 2000);
+const REPORT_FILE = argv.includes("--report") ? argv[argv.indexOf("--report") + 1] : null;
+const NEAR_MISS_FLOOR = 0.9;
 
 const LINKS_FILE = path.join(WORKTREE, "data/sku_links.json");
 const EMB_PATH = process.env.LINKER_EMBEDDINGS || path.join(WORKTREE, "viz/data/sku_embeddings.json");
@@ -228,6 +236,29 @@ if (MAX_ANCHORS > 0 && anchors.length > MAX_ANCHORS) {
 }
 console.log(`[auto-link] ${anchors.length} anchors${SINCE_DAYS ? ` within ${SINCE_DAYS}d` : " (full)"}`);
 
+const groupsLinkedSince = (days) => {
+	const cutoff = Date.now() - days * 86400000;
+	const out = new Set();
+	for (const l of allLinks) if (Date.parse(l.ts) >= cutoff) out.add(canonicalSku(l.fromSku));
+	return out;
+};
+
+// A new link changes its group's features and embeddings, so older members can now reach the bar.
+// This looks at links made BEFORE this run: the embeddings were re-encoded with them just now.
+if (SINCE_DAYS > 0 && RELINKED_DAYS > 0) {
+	const relinked = groupsLinkedSince(RELINKED_DAYS);
+	const chosen = new Set(anchors);
+	const extra = allAgg
+		.filter((it) => !chosen.has(it) && relinked.has(canonicalSku(it.sku)))
+		.sort((a, b) => recencyOf(b) - recencyOf(a));
+	anchors = [...anchors, ...extra.slice(0, RELINKED_CAP)];
+	console.log(
+		`[auto-link] + ${Math.min(extra.length, RELINKED_CAP)} older members of ${relinked.size} groups linked in the last ${RELINKED_DAYS}d${
+			extra.length > RELINKED_CAP ? ` (${extra.length - RELINKED_CAP} over the cap, skipped)` : ""
+		}`,
+	);
+}
+
 /* ---------------- candidate blocking index ---------------- */
 
 // A confident (>=0.95) match almost always shares a DISTINCTIVE token (e.g. "edradour", "1494") or
@@ -309,6 +340,15 @@ function flush() {
 const ts = new Date().toISOString();
 const emitted = new Set();
 const newLinks = [];
+const belowBar = new Map(); // pair key -> best-scoring near-miss or refused link
+
+const nameOf = (sku) => bySkuAgg.get(sku).name;
+function noteBelowBar(f, t, score, why) {
+	const pk = pairKey(f, t);
+	const seen = belowBar.get(pk);
+	if (seen && seen.score >= score) return;
+	belowBar.set(pk, { a: f, b: t, score: Number(score.toFixed(4)), why, nameA: nameOf(f), nameB: nameOf(t) });
+}
 
 let processed = 0;
 let scoredCandidates = 0;
@@ -331,17 +371,22 @@ for (const anchor of anchors) {
 		);
 		for (const r of recs) {
 			if (!r || !r.it || r.fallback || typeof r.score !== "number") continue;
-			if (r.score < BAR) continue;
+			if (r.score < NEAR_MISS_FLOOR) continue;
 			const f = String(anchor.sku);
 			const t = String(r.it.sku);
 			if (!f || !t || f === t) continue;
 			if (sameGroup(f, t) || isIgnoredPair(f, t)) continue;
 			const pk = pairKey(f, t);
 			if (existingPairs.has(pk) || emitted.has(pk)) continue;
+			if (r.score < BAR) {
+				noteBelowBar(f, t, r.score, "near-miss");
+				continue;
+			}
 			const why = liveConflict(f, t);
 			if (why === "same") continue;
 			if (why) {
 				refused[why]++;
+				noteBelowBar(f, t, r.score, `refused-${why}`);
 				continue;
 			}
 			liveUnion(f, t);
@@ -368,6 +413,36 @@ console.log(
 );
 
 /* ---------------- output ---------------- */
+
+if (REPORT_FILE) {
+	const pairs = [];
+	const groupPairs = new Set();
+	for (const p of [...belowBar.values()].sort((x, y) => y.score - x.score)) {
+		const key = [liveRoot(p.a), liveRoot(p.b)].sort().join("|");
+		if (sameGroup(p.a, p.b) || groupPairs.has(key)) continue;
+		groupPairs.add(key);
+		pairs.push(p);
+	}
+	const conflicts = findConflictGroups(
+		env.rows.filter((r) => !r.removed),
+		liveRoot,
+		new Set([...groupsLinkedSince(25), ...newLinks.map((l) => l.fromSku)].map(liveRoot)),
+	);
+	const report = {
+		generatedAt: ts,
+		bar: BAR,
+		sinceDays: SINCE_DAYS,
+		anchors: anchors.length,
+		newLinks: newLinks.length,
+		nearMisses: pairs.filter((p) => p.why === "near-miss"),
+		refused: pairs.filter((p) => p.why !== "near-miss"),
+		conflictGroups: conflicts,
+	};
+	fs.writeFileSync(REPORT_FILE, JSON.stringify(report, null, "\t") + "\n", "utf8");
+	console.log(
+		`[auto-link] report: ${report.nearMisses.length} near-misses (${NEAR_MISS_FLOOR}-${BAR}), ${report.refused.length} refused, ${conflicts.length} groups stating different sizes / ages / batches (${conflicts.filter((g) => g.recent).length} linked in the last 25d) -> ${REPORT_FILE}`,
+	);
+}
 
 if (!newLinks.length) {
 	console.log("[auto-link] nothing to add — no inserts, no rewrite.");

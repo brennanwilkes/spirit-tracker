@@ -96,7 +96,7 @@ function handTypedUpcSku(raw) {
  * store, and live Sierra Springs rows already carry such keys, so the default is kept for them.
  * `skuFromPostId: false` sends such a product to the `u:` url-hash key instead.
  */
-function parseWooStoreProductsJson(payload, ctx, { skuFromPostId = true, handTypedUpc = false } = {}) {
+function parseWooStoreProductsJson(payload, ctx, { skuFromPostId = true, handTypedUpc = false, thumbnailImages = false } = {}) {
 	const items = [];
 	let data = null;
 	try {
@@ -125,8 +125,9 @@ function parseWooStoreProductsJson(payload, ctx, { skuFromPostId = true, handTyp
 		const taggedSku = handTypedUpc ? handTypedUpcSku(rawSku) : /^\d{1,11}$/.test(rawSku) ? `id:${rawSku}` : rawSku;
 		const sku = normalizeSkuKey(taggedSku, { storeLabel: ctx?.store?.name, url });
 
-		const img =
-			p.images && Array.isArray(p.images) && p.images[0] && p.images[0].src ? String(p.images[0].src) : null;
+		const image = Array.isArray(p.images) ? p.images[0] : null;
+		const imgUrl = thumbnailImages ? image?.thumbnail : image?.src;
+		const img = imgUrl ? String(imgUrl) : null;
 
 		const wooId = p && Number.isFinite(Number(p.id)) && Number(p.id) > 0 ? Number(p.id) : null;
 		const item = { name, price, url, sku, img, ...(wooId ? { _wooProductId: wooId } : {}) };

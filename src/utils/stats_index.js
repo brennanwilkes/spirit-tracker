@@ -575,17 +575,14 @@ const SELL_OUT = {
 		["Two Brewers", /two brewers/i],
 		["Alberta Premium CS", /alberta premium.*cask strength/i],
 	]),
-	// chosen, not ranked: Berry Bros, Carn Mor and Port Askaig arrive too rarely; the Laings, Elixir, Rattray and Boutique-y sell slowly
-	Bottlers: byName([
-		["SMWS", /smws|scotch malt whisky society/i],
-		["Signatory", /signatory/i],
-		["Cadenhead", /cadenhead/i],
-		["Gordon & MacPhail", /gordon (&|and) macphail|\bg&m\b/i],
-		["North Star", /north star/i],
-		["Decadent Drinks", BOTTLERS.find(([name]) => name === "Decadent Drinks")[1]],
-		["Living Souls", /living souls/i],
-		["Bedford Park", /bedford park/i],
-	]),
+	// chosen, not ranked: Berry Bros and Carn Mor arrive too rarely; the Laings, Elixir, Rattray and Boutique-y sell slowly
+	Bottlers: [
+		{ label: "SMWS", match: /smws|scotch malt whisky society/i },
+		...["Signatory", "Cadenhead", "Gordon & MacPhail", "North Star", "Decadent Drinks", "Living Souls", "Bedford Park"].map((label) => ({
+			label,
+			match: BOTTLERS.find(([name]) => name === label)[1],
+		})),
+	],
 };
 
 module.exports = { INDEXES, NOT_IN_INDEX, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, SELL_LINES };

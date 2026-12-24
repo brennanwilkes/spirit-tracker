@@ -93,6 +93,7 @@ function extractOgMetaSku(html) {
  *      zero-pads (<= 6 digits) into a CSPC-lookalike that can group it with an unrelated bottle. false keys it
  *      `u:<url hash>` instead. The default only exists to keep live Sierra Springs / tracked keys stable: pass
  *      false for every new store.
+ *  - thumbnailImages: boolean (default false) — record the store's resized image instead of the full-size upload.
  *  - gstIncluded: boolean (default false) — the store shows prices with the 5% GST in; record them without it.
  */
 function createWooStoreApiAdapter(opts) {
@@ -108,6 +109,7 @@ function createWooStoreApiAdapter(opts) {
 		skuFromPostId = true,
 		handTypedUpc = false,
 		gstIncluded = false,
+		thumbnailImages = false,
 	} = opts || {};
 
 	if (!categoryUrl && !Number.isFinite(wooCategoryId) && !categorySlug) {
@@ -148,7 +150,7 @@ function createWooStoreApiAdapter(opts) {
 				throw new WooStoreApiUnavailable(status, u.toString());
 			}
 
-			const items = parseWooStoreProductsJson(text, ctx, { skuFromPostId, handTypedUpc });
+			const items = parseWooStoreProductsJson(text, ctx, { skuFromPostId, handTypedUpc, thumbnailImages });
 
 			// raw API count is what determines pagination
 			let apiCount = items.length;
