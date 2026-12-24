@@ -28,8 +28,7 @@ export async function renderConnect($app, state) {
 
 	$app.innerHTML = `
 		<div class="authWrap"><div class="card authCard">
-			<div class="authTitle">Finish connecting</div>
-			<div class="authSub">The app gets the access you just allowed, for this Spirit Tracker account:</div>
+			<div class="authTitle">Connect this account?</div>
 			<div id="connectWho" class="connectWho">…</div>
 			<button id="connectGo" class="btn btnWide primaryBtn" type="button" disabled>Continue</button>
 			<button id="connectOther" class="btn btnWide secondaryBtn" type="button" style="margin-top:10px;">Use another account</button>
