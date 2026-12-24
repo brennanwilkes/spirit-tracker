@@ -124,10 +124,8 @@ function createStores({ defaultUa } = {}) {
 	// slow stores should sit near the top to overlap with the fast tail
 	// rather than straggle at the end of the run.
 	return [
-		// Slowest first — W&B paginates ~120 throttled HTML pages (~9 min);
-		// gull is rate-limited to a 12s/request throttle.
+		// Slowest first — W&B paginates ~120 throttled HTML pages (~9 min).
 		createWineAndBeyond(defaultUa),
-		createGull(defaultUa),
 		// Elbow Liquor: 15 items/page over ~90 HTML pages (whisky), 2.5s/req — slow.
 		createElbowLiquor(defaultUa),
 		// Existing session/API stores.
@@ -135,6 +133,7 @@ function createStores({ defaultUa } = {}) {
 		createCraftCellars(defaultUa),
 		createSierra(defaultUa),
 		createCoop(defaultUa),
+		createGull(defaultUa),
 		createEvolutionLiquor(defaultUa),
 		createAlwaysLiquor(defaultUa),
 		createAlbertaBeerExchange(defaultUa),

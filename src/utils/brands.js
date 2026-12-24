@@ -78,7 +78,7 @@ const BRANDS = [
 	["SMWS", ["smws"]],
 	["Duncan Taylor", ["duncan taylor"]],
 	["Cadenhead", ["cadenhead"]],
-	["Douglas Laing", ["douglas laing", "old particular", "big peat"]],
+	["Douglas Laing", ["douglas laing", "old particular", "xop", "clan denny", "big peat", "timorous beastie", "scallywag", "rock island", "epicurean", "gauldrons", "king of scots"]],
 	["Boutique-y", ["that boutique"]],
 	["Crown Royal", ["crown royal"]],
 	["Canadian Club", ["canadian club"]],

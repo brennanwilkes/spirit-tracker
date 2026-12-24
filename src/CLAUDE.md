@@ -345,7 +345,7 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `coop` | Co-op World of Whisky | AB | Instacart GraphQL (World of Whisky storefront); `other-whisky` = whisky collection minus the 4 whisky subjects' ids | Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Other Whisky (Irish / Japanese / Rye / unsubjected), Rum, Gin |
 | `elbowliquor` | Elbow Liquor | AB | elbowliquor.ca catalog pages + a product-page read for every card at $150+; tracks ONLY single-bottle listings (see §"Elbow Liquor") | Whisky |
 | `craftcellars` | Craft Cellars | AB | Shopify `/products.json` + HTML fallback | Whisky, Rum, Gin |
-| `gull` | Gull Liquor | BC | WooCommerce HTML (12 s throttle) | Whisky, Rum, Gin |
+| `gull` | Gull Liquor | BC | WooCommerce Store API | Whisky, Rum, Gin |
 | `highlander` | Highlander Wine & Spirits | AB | WooCommerce | Whiskey, Rum, Gin |
 | `kegncork` | Keg N Cork | AB | WooCommerce HTML | Whisky, Rum, Gin |
 | `kwm` | Kensington Wine Market | AB | Custom session + binary-search pagination | Scotch, Rum, Gin |

@@ -322,10 +322,21 @@ fi
 # existing links/ignores makes re-runs a no-op, and the tool flushes every 400 anchors so a
 # cancelled/timed-out run keeps its progress and resumes cleanly.
 set +e
-"$NODE_BIN" "$REPO_ROOT/tools/auto_link_classify.mjs" --top 10 --since 25
+ALC_REPORT="$(mktemp -d)/auto_link_report.json"
+"$NODE_BIN" "$REPO_ROOT/tools/auto_link_classify.mjs" --top 10 --since 25 --relinked 1 --relinked-cap 2000 --report "$ALC_REPORT"
 alc_rc=$?
 set -e
 [[ $alc_rc -ne 0 ]] && echo "WARN: auto-link classification failed (rc=$alc_rc); no pending links added this run" >&2
+
+# What the classifier left undone (near-misses, refused links, conflicting groups), for the next link audit.
+# A Release asset, not a commit: it is rewritten every run and only the latest copy matters.
+if [[ -s "$ALC_REPORT" ]]; then
+  gh release upload auto-link-report-latest "$ALC_REPORT" --clobber 2>/dev/null \
+    || gh release create auto-link-report-latest "$ALC_REPORT" \
+         --title "Latest auto-link report" \
+         --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+    || echo "WARN: auto-link report upload failed; the previous report stays" >&2
+fi
 
 # Rarity is scored per canonical group, so it must see this run's auto-links. Built before them,
 # a new listing linked into a rare group (Longrow 18 back at another store) was scored as its own

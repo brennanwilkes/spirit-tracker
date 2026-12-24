@@ -34,6 +34,7 @@ permissions:
 concurrency:
   group: tracker-cron
   cancel-in-progress: false
+  queue: max   # the default keeps one waiting run and cancels it when a newer one queues
 
 jobs:
   run:

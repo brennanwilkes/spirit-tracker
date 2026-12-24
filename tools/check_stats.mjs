@@ -7,7 +7,9 @@ import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMo
 import { foldYears, slot, ms } from "../viz/app/stats_page/year.js";
 import { STORES, storeById } from "../viz/app/stores.js";
 
-const { BRANDS, SCOTCH_BRANDS } = createRequire(import.meta.url)("../src/utils/brands");
+const require = createRequire(import.meta.url);
+const { BRANDS, SCOTCH_BRANDS } = require("../src/utils/brands");
+const { classify, bottlerOf } = require("../src/utils/stats_classify");
 
 const DAYS = 300;
 const dates = Array.from({ length: DAYS }, (_, i) => new Date(Date.UTC(2026, 0, 20 + i)).toISOString().slice(0, 10));
@@ -164,6 +166,22 @@ const tests = {
 		assert.deepEqual(names.filter((x, i) => names.indexOf(x) !== i), []);
 		assert.deepEqual(parts.filter((x, i) => parts.indexOf(x) !== i), []);
 		assert.deepEqual([...SCOTCH_BRANDS].filter((x) => !names.includes(x)), []);
+	},
+	"indie bottlers: ranges, house brands and abbreviations count, look-alikes do not"() {
+		const cases = {
+			"Douglas Laing": ["XOP Port Ellen 40Yo", "PROVENANCE TALISKER 6 YO", "Scallywag Mini 50ml", "DL MORTLACH 7 YR", "The Epicurean - 12 Years Old"],
+			"Hunter Laing": ["OMC GLENTAUCHERS 18", "Hepburn's Choice Talisker 2011", "First Edition Ben Nevis", "OLD & RARE LAPHROAIG 18 YO", "Scarabus 10 Year Old"],
+			"Elixir Distillers": ["S.M.O.S Imperial 26 Years Old", "SMOS Linkwood 13 Year", "Port Askaig 28 Year", "Elements of Islay Cl14"],
+			"Berry Bros": ["Berrys Glenlossie 2013", "Bbr Glen Moray 18yo"],
+			"Boutique-y": ["Tbwc Few Batch 5 6Yo", "Boutique-y Macduff 10 Year"],
+			"Single Cask Nation": ["Scn Williamson 10 Year", "S.C.N. GLEN GARIOCH"],
+			"The Whisky Agency": ["The Whisky Agency Glen Grant 1998", "TWA Braeval 7 YO"],
+		};
+		for (const [bottler, names] of Object.entries(cases)) {
+			for (const n of names) assert.deepEqual([bottlerOf([n]), classify([n], "whisky").indie], [bottler, true], n);
+		}
+		const official = ["Bruichladdich Micro-Provenance Cask 1188", "Kilchoman Family Collection First Edition 11 Year Old", "Tullibardine Sovereign", "GLENROTHES - 17 YEAR OLD AND RARE", "Aberlour Octave"];
+		for (const n of official) assert.deepEqual([bottlerOf([n]), classify([n], "whisky").indie], [null, false], n);
 	},
 	"store regions are bc or ab"() {
 		assert.deepEqual([...new Set(STORES.map((s) => s.region))].sort(), ["ab", "bc"]);

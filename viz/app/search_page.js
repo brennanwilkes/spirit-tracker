@@ -1,12 +1,12 @@
 // viz/app/search_page.js
 import { esc, renderThumbHtml, prettyTs } from "./dom.js";
 import {
-	tokenizeQuery,
 	matchesAllTokens,
 	displaySku,
 	keySkuForRow,
 	parsePriceToNumber,
 } from "./sku.js";
+import { searchTokens } from "./search_text.js";
 import { loadIndex, loadRecent, loadRarity, loadSavedQuery, saveQuery } from "./state.js";
 import { aggregateBySkuPaced, pacer } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
@@ -1164,7 +1164,7 @@ export function renderSearch($app) {
 	function renderCurrent() {
 		if (!indexReady) return;
 
-		const tokens = tokenizeQuery($q.value);
+		const tokens = searchTokens($q.value);
 		if (!tokens.length) {
 			// "Recent activity" is the only mode that shows the curated event feed.
 			// Every other sort (incl. Newest) lists the FULL catalog with infinite

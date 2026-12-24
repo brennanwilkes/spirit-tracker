@@ -1,20 +1,24 @@
 #!/usr/bin/env node
 // Acceptance check for viz/app/search_aliases.js against a real index.json, through the live
-// catalog aggregation and query matcher. Spec: docs/gm-search-aliasing.md §"Acceptance check".
+// catalog aggregation and query matcher. Rules: docs/gm-search-aliasing.md.
 //
 //   node tools/check_search_aliases.mjs [--index <index.json>] [--data <data worktree>] [--list]
 //
-// Exits 1 on any failed assertion. --list prints every group the G&M alias returns that the
-// explicit-marker yardstick does not, for review.
+// Exits 1 on any failed assertion. --list prints, for review, every group an alias returns that no listing NAME explains
+// (found through a url).
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { aggregateBySku } from "../viz/app/catalog.js";
-import { tokenizeQuery, matchesAllTokens } from "../viz/app/sku.js";
+import { isHiddenListing } from "../viz/app/hidden.js";
+import { normalizeStoreId } from "../viz/app/stores.js";
+import { keySkuForRow, matchesAllTokens, normSearchText } from "../viz/app/sku.js";
+import { searchTokens } from "../viz/app/search_text.js";
 
 const require = createRequire(import.meta.url);
 const { loadSkuMap } = require("../src/utils/sku_map.js");
 const { loadHiddenSet } = require("../src/utils/sku_hidden.js");
+const { BOTTLERS, fold } = require("../src/utils/stats_classify.js");
 
 const args = process.argv.slice(2);
 function argVal(flag, dflt) {
@@ -31,15 +35,18 @@ const hidden = loadHiddenSet(path.join(dataRoot, "data"));
 const groups = aggregateBySku(index.items, canonicalSku, hidden);
 
 const namesBySku = new Map();
+const plainBySku = new Map(); // names and urls, without any alias
 for (const r of index.items) {
-	const sku = canonicalSku(String(r.sku || ""));
+	if (isHiddenListing(hidden, normalizeStoreId(r.storeLabel || r.store || ""), keySkuForRow(r))) continue;
+	const sku = canonicalSku(keySkuForRow(r));
+	plainBySku.set(sku, `${plainBySku.get(sku) ?? ""} ${normSearchText(`${r.name} ${r.url}`)}`);
 	if (!namesBySku.has(sku)) namesBySku.set(sku, new Set());
 	namesBySku.get(sku).add(String(r.name || ""));
 }
 const names = (sku) => [...(namesBySku.get(sku) || [])];
 
 function search(q) {
-	const tokens = tokenizeQuery(q);
+	const tokens = searchTokens(q);
 	return new Set(groups.filter((g) => matchesAllTokens(g.searchText, tokens)).map((g) => g.sku));
 }
 
@@ -97,4 +104,100 @@ const extras = [...gm].filter((s) => !explicit.has(s));
 console.log(`\nG&M alias set: ${gm.size} groups = ${explicit.size} explicit + ${extras.length} via range name / url`);
 if (listExtras) for (const s of extras) console.log(`  + ${s}: ${names(s).join(" / ")}`);
 
+const named = (re) => groups.filter((g) => names(g.sku).some((n) => re.test(fold(n)))).map((g) => g.sku);
+const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+function checkCovers(label, set, want) {
+	const gone = want.filter((s) => !set.has(s));
+	check(want.length > 0 && gone.length === 0, `${label} (${want.length} wanted, ${set.size} returned, missing ${gone.length})`);
+	for (const s of gone.slice(0, 10)) console.log(`      missing ${s}: ${names(s).slice(0, 3).join(" / ")}`);
+}
+function checkAbsent(label, set, re, unless) {
+	const bad = [...set].filter((s) => names(s).some((n) => re.test(n)) && !names(s).some((n) => unless?.test(n)));
+	check(bad.length === 0, `${label} (found ${bad.length})`);
+	for (const s of bad.slice(0, 10)) console.log(`      ${s}: ${names(s).slice(0, 3).join(" / ")}`);
+}
+
+console.log("\nEvery spelling returns one set, holding every bottle named that way");
+const SAME = [
+	[["hunter laing", "Hunter Laing's", "hunterlaing", "hunter laings"], /hunter laing|old malt cask|\bomc\b|hepburn|kill devil|scarabus|first editions/i],
+	[["douglas laing", "Douglas Laing's", "douglas laings"], /douglas laing|old particular|\bxop\b|^provenance|big peat|timorous beastie|scallywag|rock island|epicurean|gauldrons/i],
+	[["boutique-y", "boutiquey", "boutique y", "tbwc", "that boutique-y whisky company", "That Boutique-y Whisky Co."], /tbwc|boutique-? ?y\b/i],
+	[["berry bros", "berrys", "berry bros & rudd", "Berry Bros. & Rudd", "berry brothers and rudd", "bbr"], /berry bro|^berrys|^bbr/i],
+	[["single cask nation", "scn", "S.C.N."], /single cask nation|\bscn\b/i],
+	[["smos", "S.M.O.S", "single malts of scotland", "the single malts of scotland"], /single malts of scotland|smos|s\.m\.o\.s/i],
+	[["omc", "old malt cask"], /\bomc\b|old malt cask/i],
+	[["xop", "xtra old particular"], /\bxop\b|xtra old particular/i],
+	[["glen garioch", "glengarioch"], /glen ?garioch/i],
+	[["ad rattray", "a.d. rattray", "a d rattray"], /a\.? ?d\.? rattray/i],
+	[["cadenhead", "cadenheads", "cadenhead's"], /cadenhead/i],
+	[["signatory", "signatory vintage"], /signatory/i],
+	[["vsop", "v.s.o.p."], /\bvsop\b/i],
+];
+const urlOnly = [];
+for (const [spellings, re] of SAME) {
+	const set = search(spellings[0]);
+	const off = spellings.filter((q) => !sameSet(search(q), set));
+	check(off.length === 0, `${spellings.join(" = ")}${off.length ? `; DIFFERENT: ${off.map((q) => `${q} ${search(q).size}`).join(", ")}` : ""}`);
+	checkCovers(`"${spellings[0]}" finds them all`, set, named(re));
+	for (const s of set) if (!names(s).some((n) => re.test(fold(n)))) urlOnly.push([spellings[0], s]);
+}
+
+console.log("\nA distillery or owner finds its other labels, and never the other way round");
+const FAMILY = [
+	["highland park", ["orkney"]],
+	["tobermory", ["ledaig"]],
+	["springbank", ["longrow", "hazelburn", "kilkerran"]],
+	["loch lomond", ["inchmoan", "inchmurrin", "croftengea", "inchfad", "old rhosdhu"]],
+	["knockdhu", ["ancnoc", "an cnoc"]],
+	["balvenie", ["burnside"]],
+	["laphroaig", ["williamson"]],
+	["bruichladdich", ["port charlotte", "octomore"]],
+	["macduff", ["deveron"]],
+	["edradour", ["ballechin"]],
+	["ardmore", ["ardlair"]],
+	["glenallachie", ["meikle toir"]],
+	["glenmorangie", ["westport"]],
+	["glenfarclas", ["glenlitigious"]],
+	["bunnahabhain", ["staoisha"]],
+	["glenturret", ["ruadh mhor", "ruadh maor"]],
+	["elixir distillers", ["smos", "port askaig", "black tot", "elements of islay"]],
+];
+for (const [parent, children] of FAMILY) {
+	const set = search(parent);
+	for (const child of children) {
+		const re = new RegExp(`\\b${child}`, "i");
+		checkCovers(`"${parent}" finds ${child}`, set, named(re));
+		const own = new RegExp(child === "smos" ? "smos|s m o s|single malts of scotland" : `\\b${child.replace(/^an ?c/, "an ?c")}`);
+		const stray = [...search(child)].filter((s) => !own.test(plainBySku.get(s)));
+		check(stray.length === 0, `"${child}" finds only bottles that name it (${search(child).size}, ${stray.length} strays)`);
+	}
+}
+
+console.log("\nNot tagged");
+const hl = search("hunter laing");
+const dl = search("douglas laing");
+checkAbsent(`"hunter laing" has no other maker's First Edition`, hl, /kilchoman|mackmyra|vault/i, /hunter/i);
+checkAbsent(`"hunter laing" has no "17 Year Old and Rare"`, hl, /year old and rare/i, /hunter/i);
+checkAbsent(`"hunter laing" has no Tullibardine Sovereign`, hl, /tullibardine.*sovereign/i, /hunter/i);
+checkAbsent(`"douglas laing" has no Micro-Provenance`, dl, /micro-?\s?provenance/i);
+checkAbsent(`"berry bros" has no berry gin or Beachbum Berry`, search("berry bros"), /beachbum|berry gin/i);
+checkAbsent(`"gordons" (the gin) has no Gordon & MacPhail`, new Set([...search("gordons")].filter((s) => gm.has(s) && !names(s).some((n) => /gordons/i.test(n)))), /./);
+for (const [parent] of FAMILY) {
+	if (parent === "highland park") continue; // the Willow Park store label already puts "park" beside any "highland"
+	checkAbsent(`"${parent}" has no Secret Speyside`, search(parent), /secret speyside/i, new RegExp(parent.split(" ")[0], "i"));
+}
+
+console.log("\nThe stats page's bottlers (src/utils/stats_classify.js) agree with search");
+const SHARED = { "Hunter Laing": "hunter laing", "Douglas Laing": "douglas laing", "Boutique-y": "boutique-y", "Berry Bros": "berry bros", "Single Cask Nation": "scn", "Gordon & MacPhail": "g&m" };
+for (const [bottler, query] of Object.entries(SHARED)) {
+	const re = BOTTLERS.find(([name]) => name === bottler)[1];
+	checkCovers(`"${query}" finds every bottle #/stats counts as ${bottler}`, search(query), named(re));
+}
+
+if (listExtras) {
+	console.log("\nReturned without a listing name that explains it:");
+	for (const [q, s] of urlOnly) console.log(`  ${q}  ${s}: ${names(s).slice(0, 3).join(" / ")}`);
+}
+
+console.log(failures ? `\n${failures} FAILED` : "\nall passed");
 process.exit(failures ? 1 : 0);

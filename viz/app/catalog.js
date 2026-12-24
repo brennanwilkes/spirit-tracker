@@ -1,9 +1,9 @@
 import { normImg } from "./dom.js";
-import { parsePriceToNumber, keySkuForRow, normSearchText } from "./sku.js";
+import { parsePriceToNumber, keySkuForRow } from "./sku.js";
 import { resolveItemSpiritTypes } from "./spirit_types.js";
 import { normalizeStoreId } from "./stores.js";
 import { isHiddenListing } from "./hidden.js";
-import { searchAliasTokens } from "./search_aliases.js";
+import { buildSearchText } from "./search_text.js";
 
 // Display priority for name/photo selection across the site.
 // Photo bumps a store up one tier (floored at 0) — so a BCL record with a photo
@@ -159,8 +159,7 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 		it._searchParts.push(it.name || "");
 		it._searchParts.push(it.sampleUrl || "");
 		it._searchParts.push(it.cheapestStoreLabel || "");
-		const rawSearch = it._searchParts.join(" | ");
-		it.searchText = normSearchText([rawSearch, ...searchAliasTokens(rawSearch)].join(" "));
+		it.searchText = buildSearchText(it._searchParts.join(" | "));
 		delete it._searchParts;
 	}
 

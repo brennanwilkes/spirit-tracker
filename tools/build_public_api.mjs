@@ -11,12 +11,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { selectBestDisplayInfo } from "../viz/app/catalog.js";
-import { keySkuForRow, normSearchText, parsePriceToNumber } from "../viz/app/sku.js";
+import { keySkuForRow, parsePriceToNumber } from "../viz/app/sku.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
 import { listingKey, isHiddenListing } from "../viz/app/hidden.js";
 import { STORES, CITIES, FAVOURITE_STORE_IDS, storeById, normalizeStoreId } from "../viz/app/stores.js";
 import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_types.js";
-import { searchAliasTokens } from "../viz/app/search_aliases.js";
+import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 
 const [root, dbDir] = process.argv.slice(2);
@@ -340,7 +340,7 @@ function lookupFor(list, offsets, bytes) {
 			else lk.event.push(o.lastSoldOutAt === null ? 0 : day(o.inStockSince));
 		}
 		const names = [p.name, ...p.offers.map((o) => o.name)];
-		const words = new Set(normSearchText([...names, ...searchAliasTokens(names.join(" | "))].join(" ")).split(" "));
+		const words = new Set(buildSearchText(names.join(" | ")).split(" "));
 		lines.push(`${[p.id, ...p.aliases].join(" ")}\t${[...words].join(" ")}`);
 	}
 	lk.text = lines.join("\n");

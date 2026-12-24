@@ -19,7 +19,7 @@ import { loadHistory, median, mean } from "./lib/stats_history.mjs";
 const require = createRequire(import.meta.url);
 const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, SELL_LINES } = require("../src/utils/stats_index");
 const { SCOTCH_BRANDS } = require("../src/utils/brands");
-const { share, BOTTLERS } = require("../src/utils/stats_classify");
+const { share, bottlerOf } = require("../src/utils/stats_classify");
 
 const LINE_START = "2026-04-13"; // earlier data holds a Tudor sale, a Strath parser change and the arrival of gin
 const HOLD_DAYS = 35; // a price move counts once it has lasted this long
@@ -367,7 +367,6 @@ export function smwsMaker(names) {
 function brandMaps(live) {
 	const byBrand = (it) => it.brand;
 	const age = (from, to) => (it) => it.scotch && !it.caskStrength && !it.odd && it.age >= from && it.age <= to;
-	const bottler = (it) => BOTTLERS.find(([, re]) => it.names.some((n) => re.test(n)))?.[0] ?? null;
 	const maps = {};
 	const unnamed = {};
 	const add = (id, f, nameOf) => {
@@ -379,7 +378,7 @@ function brandMaps(live) {
 	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd, byBrand);
 	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand);
 	add("cs", (it) => it.scotch && it.caskStrength && !it.odd, byBrand);
-	add("ib", indieWhisky, bottler);
+	add("ib", indieWhisky, (it) => bottlerOf(it.names));
 	// one tile per distillery, sized by bottles: an SMWS bottle is a single cask, sold at one or two stores
 	const smws = new Map();
 	for (const it of live.filter((x) => x.smws)) {
