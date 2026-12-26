@@ -1,0 +1,940 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=98 | Categories=412 | Unique=40677 | New=68 | Restored=52 | Removed=83 | PriceChanges=46 | Runtime=  1424s
+
+FAILED CATEGORIES (7)
+  ✗ deVine Wines | Whisky: fetch failed (UND_ERR_CONNECT_TIMEOUT)
+  ✗ deVine Wines | Rum: fetch failed (UND_ERR_CONNECT_TIMEOUT)
+  ✗ deVine Wines | Gin: fetch failed (UND_ERR_CONNECT_TIMEOUT)
+  ✗ Borderline Bottles | Gin: Empty scan: 0 discovered vs 377 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Whisky: Empty scan: 0 discovered vs 269 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Rum: Empty scan: 0 discovered vs 110 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Gin: Empty scan: 0 discovered vs 49 live listings (central finalize guard); refusing to mark the category removed
+
+MASS-REMOVAL GUARD TRIPPED (2)
+  ⚠ Borderline Bottles | Whisky — scan found 2/1641; DB preserved (central finalize guard)
+  ⚠ Borderline Bottles | Rum — scan found 1/466; DB preserved (central finalize guard)
+
+Per-category summary:
+Store | Category                                  Pages  Unique   New   Res   Rem   Upd      Sec
+------------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Alberta Beer Exchange | Whisky                        1      37     0     0     0     0     0.8s
+Alberta Beer Exchange | Rum                           1       6     0     0     0     0     1.0s
+Alberta Beer Exchange | Gin                           1       9     0     0     0     0     1.4s
+Co-op World of Whisky | Canadian Whisky               2      41     0     0     0     0      15s
+Wine and Beyond | Whiskey                             9    1192     0     0     0     0      21s
+Evolution Liquor | Whisky                             8     153     0     0     0     0      23s
+Evolution Liquor | Scotch                             8      97     0     0     0     0     0.0s
+Evolution Liquor | Rum                                8     108     0     0     0     0     0.0s
+Evolution Liquor | Gin                                8      55     0     0     0     0     0.0s
+Co-op World of Whisky | Bourbon Whiskey               2      46     0     0     0     0     9.9s
+Liquor Bank | Whisky                                  3     178     0     0     0     0     2.0s
+Liquor Bank | Rum                                     1       0     0     0     0     0     0.9s
+Liquor Bank | Gin                                     1       0     0     0     0     0     0.8s
+Wine and Beyond | Rum                                 3     271     0     0     0     0     7.8s
+Wine and Beyond | Gin                                 2     143     0     0     0     0     5.2s
+Co-op World of Whisky | Scottish Single Malts         9     216     0     0     0     0      34s
+Abasand Liquor | Whisky                              20     208     0     0     0     0      62s
+Abasand Liquor | Rum                                 20      77     0     0     0     0     0.0s
+Abasand Liquor | Gin                                 20      32     0     0     1     0     0.0s
+Co-op World of Whisky | American Whiskey              2      26     0     0     0     0     9.7s
+Liquorano | Whisky                                    8     136     0     0     0     0     3.7s
+Liquorano | Scotch                                    5      82     0     0     0     0     2.4s
+Craft Cellars | Whisky                               28     847     0     5     2     0      73s
+Craft Cellars | Rum                                  28      91     0     0     0     0     0.2s
+Craft Cellars | Gin                                  28      79     0     0     0     0     0.2s
+Liquorano | Rum                                       4      74     0     0     0     0     2.4s
+Liquorano | Gin                                       2      21     0     0     0     0     1.0s
+Liquorano | Other spirits                            73       2     0     0     0     0      36s
+Strath Liquor | Whisky                               13     415     0     0     0     0      80s
+Co-op World of Whisky | Other Whisky                 14     321     0     0     1     0      64s
+Co-op World of Whisky | Rum                           1      22     0     0     0     0     6.7s
+Co-op World of Whisky | Gin                           1      13     0     0     0     0     6.5s
+BCL | Whisky / Whiskey                               30     700     0     0     0     0      79s
+Strath Liquor | Spirits - Rum                        11      42     0     0     0     0      42s
+BCL | Rum                                             4      93     0     0     0     0      11s
+BSW | Scotch Whisky                                  24    1169     0     0     2     0      61s
+BCL | Gin                                             4      74     0     0     0     0      11s
+Co-op World of Whisky | Chain Whisky                 11      40     0     0     0     0      41s
+Co-op World of Whisky | Chain Rum                     3       5     0     0     0     0      13s
+Willow Park | Scotch                                  6     233     0     0     0     0      27s
+BSW | Rum                                            12     589     0     0     1     0      31s
+Strath Liquor | Spirits - Gin                        13      34     0     0     0     0      48s
+Willow Park | Rum                                     2      84     0     0     0     0      13s
+Malts & Grains | All Spirits                          8     603     0     0     9     0      19s
+Malts & Grains | Gin                                  8       0     0     0     0     0     0.0s
+Vessel Liquor | Whisky                                5     192     0     0     0     0      27s
+Willow Park | Gin                                     2      78     0     0     0     0      13s
+Keg N Cork | Whisky                                   6     567     0     0     0     0      22s
+Vessel Liquor | Rum / Cane Spirit                     2      56     0     0     0     0      21s
+Keg N Cork | Rum                                      1      61     0     0     0     0     8.6s
+Tudor House | Rum                                     2     143     0     0     0     0      28s
+Keg N Cork | Gin                                      1      69     0     0     0     0     8.6s
+BSW | Whisky                                         24    1178     0     0     0     0      63s
+Vessel Liquor | Gin                                   2      76     0     0     0     0      21s
+BSW | Gin                                             9     435     0     0     0     0      23s
+Tudor House | Whiskey / Scotch                        3     246     0     0     0     0      33s
+Tudor House | Scotch Selections                       4     377     0     0     0     0      36s
+Vintage Spirits | Whisky & Whiskey                    1      12     0     0     0     0     0.4s
+Mixtale Liquor | Whisky                              24     111     0     0     0     0      72s
+Mixtale Liquor | Rum                                 24      21     0     0     0     0     0.0s
+Mixtale Liquor | Gin                                 24      32     0     0     0     0     0.0s
+Vintage Spirits | Single Malt Whisky                  2      24     0     0     0     0     5.4s
+Vintage Spirits | Rum                                 4      50     0     0     0     0      11s
+Legacy Liquor | Whisky                                4     389     0     0     0     0      16s
+Vintage Spirits | Gin                                 2      16     0     0     0     0     5.3s
+Legacy Liquor | Rum                                   1      97     0     0     0     0     2.7s
+Clayton Liquor Store | Whisky                         2     212     0     0     1     0     2.8s
+Legacy Liquor | Gin                                   1      84     0     0     0     0     2.7s
+Tudor House | Gin                                     2     143     0     0     0     0      31s
+West Coast Liquor Fraser | Scotch                     1      97     0     0     0     1     0.3s
+Clayton Liquor Store | Rum                            1      89     0     0     0     0     2.6s
+West Coast Liquor Fraser | Canadian Whisky            1      50     0     0     0     0     2.6s
+Clayton Liquor Store | Gin                            1      42     0     0     0     0     2.7s
+West Coast Liquor Fraser | Whisky / Whiskey           1      23     0     0     0     0     2.6s
+Marine Gateway Liquor | Whisky                        2     145     0     0     0     1     2.8s
+West Coast Liquor Fraser | American Bourbon           1       6     0     0     0     0     2.6s
+Marine Gateway Liquor | Rum                           1      51     0     0     0     0     2.6s
+My Liquor Store BR | Whisky                           2     147     0     0     0     0      10s
+West Coast Liquor Fraser | Rum                        1      45     0     0     0     0     2.6s
+Marine Gateway Liquor | Gin                           1      39     0     0     0     0     2.6s
+My Liquor Store BR | Rum                              1      25     0     0     0     0     2.6s
+West Coast Liquor Fraser | Gin                        1      40     0     0     0     0     2.6s
+Downtown Liquor | Whisky                             10     113     0     0     0     0     102s
+Downtown Liquor | Rum                                10      37     0     0     0     0     0.0s
+Downtown Liquor | Gin                                10      19     0     0     0     0     0.0s
+My Liquor Store BR | Gin                              1      31     0     0     0     0     2.6s
+West Coast Liquor Kerrisdale | Scotch                 1      76     0     0     0     0     2.6s
+West Coast Liquor Kerrisdale | Whisky / Whiskey       1      41     0     0     0     0     2.6s
+My Liquor Store CT | Whisky                           2     139     0     0     0     0     5.2s
+West Coast Liquor Kerrisdale | Premium Spirits        1      27     0     0     0     0     2.6s
+My Liquor Store CT | Rum                              1      31     0     0     0     0     2.7s
+West Coast Liquor Kerrisdale | Rum                    1      35     0     0     0     0     2.6s
+My Liquor Store CT | Gin                              1      45     0     0     0     0     2.6s
+West Coast Liquor Kerrisdale | Gin                    1      40     0     0     0     0     2.6s
+ARC Liquor | Spirits - Rum                            7     104     0     0     0     0      20s
+Canadian Liquor Store | Whisky                        4     559     0     0     0     0     8.8s
+ZYN The Wine Market | Whisky                          5     911     0     0     0     0      12s
+Canadian Liquor Store | Rum                           1      67     0     0     0     0     2.7s
+ZYN The Wine Market | Rum                             1     169     0     0     0     0     2.7s
+Canadian Liquor Store | Gin                           1      81     0     0     0     0     2.7s
+Liquor Warehouse | Whiskey/Scotch                     1     178     0     0     0     0     0.3s
+ZYN The Wine Market | Gin                             1     169     0     0     0     0     2.8s
+Liquor Warehouse | Rum                                1      56     0     0     0     0     2.6s
+Liquor Warehouse | Gin                                1      43     0     0     0     0     2.6s
+Lime Liquor | Whiskey                                13    1257     0     0     0     0      32s
+Whisky Drop | Whisky                                  2     298     0     0     0     0     3.4s
+Whisky Drop | Rum                                     1      18     0     0     0     0     2.6s
+Whisky Drop | Gin                                     1       9     0     0     0     0     2.6s
+Lime Liquor | Rum                                     4     338     0     0     0     0      11s
+Vine Arts | Whiskey                                   2     279     0     0     2     0     2.9s
+Vine Arts | Rum                                       1      52     0     0     0     0     2.6s
+Vine Arts | Gin                                       1      62     0     0     1     0     2.7s
+Lime Liquor | Gin                                     3     284     0     0     0     0     8.0s
+Liberty Wine Merchants | Whisky                       4     323     0     0     5    28      12s
+Liberty Wine Merchants | Rum                          1      43     0     0     1     2     3.2s
+Liberty Wine Merchants | Gin                          1      57     0     0     2     6     3.5s
+ARC Liquor | Spirits - Scotch                        18     258     0     0     0     0      52s
+Maco Liquor | Whisky                                 24     102     0     0     0     0     159s
+Maco Liquor | Rum                                    24      48     0     0     0     0     0.0s
+Maco Liquor | Gin                                    24      18     0     0     0     0     0.0s
+New District | Whiskey                                5      71     0     0     0     0      14s
+New District | Rum                                    2      20     0     0     0     0     8.2s
+New District | Gin                                    4      49     0     0     0     0      14s
+ARC Liquor | Spirits - Whiskey                       12     179     0     0     0     0      35s
+John B Liquor | Scotch                               11     163     0     0     0     0      31s
+ARC Liquor | Spirits - Gin                            6      86     0     0     0     0      19s
+CLB Spirits | Whisky                                 38    1692     0     0     0     0     100s
+John B Liquor | Rye                                   7      93     0     0     0     0      22s
+Rocky Mountain Wine Spirits Beer | Whiskey            7      30     0     0     0     0      88s
+John B Liquor | Bourbon                               5      61     0     0     0     0      16s
+CLB Spirits | Rum                                     9     269     0     0     0     0      23s
+John B Liquor | Irish                                 2      28     0     0     0     0     8.2s
+CLB Spirits | Gin                                     2     247     0     0     0     0     5.2s
+John B Liquor | Rum                                   8     109     0     0     0     0      25s
+John B Liquor | Gin                                   5      71     0     0     0     0      17s
+Langley Liquor Store | Whisky                        18      93     0     0     0     0      50s
+Langley Liquor Store | Rum                           18      41     0     0     0     0     0.0s
+Langley Liquor Store | Gin                           18      17     0     0     0     0     0.0s
+ARC Revelstoke | Whiskey                              4      77     0     0     0     0      12s
+ARC Revelstoke | Scotch                               2      50     0     0     0     0     7.8s
+ARC Revelstoke | Rum                                  2      40     0     0     0     0     8.2s
+ARC Revelstoke | Gin                                  3      47     0     0     0     0      11s
+John B Liquor | Other whisky / rum / gin             18      88     0     0     0     0      52s
+Cheers Liquor | Whisky                               19      77     0     0     0     0      52s
+Cheers Liquor | Rum                                  19      28     0     0     0     0     0.0s
+Cheers Liquor | Gin                                  19      29     0     0     0     0     0.0s
+Logan's Liquor | Whisky                              19      59     0     0     0     0      52s
+Logan's Liquor | Rum                                 19      24     0     0     0     0     0.0s
+Logan's Liquor | Gin                                 19      18     0     0     0     0     0.0s
+Select Liquor | Whisky                               22      68     0     0     0     0      60s
+Select Liquor | Rum                                  22      38     0     0     0     0     0.0s
+Select Liquor | Gin                                  22      19     0     0     0     0     0.0s
+Liquor Mart | Whisky                                 38      43     0     0     0     0     103s
+Liquor Mart | Rum                                    38      25     0     0     0     0     0.0s
+Liquor Mart | Gin                                    38       2     0     0     0     0     0.0s
+Borden St. Liquor | Whisky                           25      22     0     0     0     0      68s
+Borden St. Liquor | Rum                              25      15     0     0     0     0     0.0s
+Borden St. Liquor | Gin                              25      12     0     0     0     0     0.0s
+Beacon Landing Liquor | Scotch                       10     128     0     0     0     0      28s
+Mid Island Co-op | Whisky                           294     231     0     0     0     0     337s
+Mid Island Co-op | Rum                              294      74     0     0     0     0     0.0s
+Mid Island Co-op | Gin                              294      71     0     0     0     0     0.0s
+Nesters Liquor | Whiskey - Scotch                     4      55     0     0     0     0      12s
+Beacon Landing Liquor | Bourbon / USA Whiskey         7      42     0     0     0     0      22s
+Rocky Mountain Wine Spirits Beer | Scotch Whisky     32     154     2     0     0     0     317s
+Beacon Landing Liquor | Canadian Whiskey              3      35     0     0     0     0      11s
+Nesters Liquor | Whisky Canada / US                   4      59     0     0     0     0      14s
+Beacon Landing Liquor | Irish / Indian Whisky         2      18     0     0     0     0     8.1s
+Nesters Liquor | Whiskey - Irish                      2      11     0     0     0     0     8.1s
+Beacon Landing Liquor | Japanese / Australian Whisky      2       4     0     0     0     0     8.0s
+Nesters Liquor | Whiskey - Japan                      2      13     0     0     0     0     8.3s
+Beacon Landing Liquor | Whisky                        2       1     0     0     0     0     8.0s
+LightHouse Bay Liquor | Whisky & Whiskey             24     341     0     0     0     0      66s
+Nesters Liquor | Rum                                  3      34     0     0     0     0      11s
+Beacon Landing Liquor | Rum                           4      46     0     0     0     0      14s
+Nesters Liquor | Gin                                  3      42     0     0     0     0      11s
+Beacon Landing Liquor | Gin                           3      35     0     0     0     0      11s
+Rocky Mountain Wine Spirits Beer | World Whisky       6     122     1     0     1     0      58s
+LightHouse Bay Liquor | Rum                           7     125     0     0     1     0      22s
+Beacon Landing Liquor | Island spirits (whisky / rum / gin)      3      31     0     0     0     0      11s
+Angry Otter Liquor | Whisky                         547     600     0     0     0     0     405s
+Angry Otter Liquor | Rum                            547     132     0     0     0     0     0.0s
+Angry Otter Liquor | Gin                            547     125     0     0     0     0     0.0s
+Rocky Mountain Wine Spirits Beer | Rum                4      58     0     0     0     0      27s
+Value On Liquor | Scotch                              7      88     0     0     0     0      20s
+LightHouse Bay Liquor | Gin                          14     138     0     0     0     0      41s
+Value On Liquor | Rye Whisky                          4      55     0     0     0     0      14s
+Value On Liquor | Bourbon                             2      13     0     0     0     0     8.2s
+Urban Liquor | Scotch                                 4      52     0     0     0     0      11s
+Value On Liquor | Irish Whiskey                       2      20     0     0     0     0     8.2s
+Value On Liquor | Japanese Whiskey                    1       0     0     0     0     0     5.4s
+Urban Liquor | Whiskey                                6      85     0     0     1     0      19s
+Value On Liquor | Rum                                 5      67     0     0     0     0      16s
+Rocky Mountain Wine Spirits Beer | Gin                6      58     0     0     0     0      53s
+Urban Liquor | Rum                                    4      54     0     0     0     0      14s
+Value On Liquor | Gin                                 3      41     0     0     0     0      11s
+Twisted Spirits | Scotch                              4      46     0     0     0     0      11s
+Urban Liquor | Gin                                    5      65     0     0     0     0      16s
+Twisted Spirits | Whiskey                             6      76     0     0     0     0      19s
+TBC Liquor Merchants | Scotch                         6      77     0     0     1     0      17s
+Public Liquor | Whiskey / Scotch                     11     161     0     0     0     0      30s
+Twisted Spirits | Rum                                 4      47     0     0     0     0      14s
+Public Liquor | Rum                                   4      48     0     0     0     0      14s
+Twisted Spirits | Gin                                 4      53     0     0     0     0      14s
+Public Liquor | Gin                                   3      42     0     0     0     0      11s
+TBC Liquor Merchants | Whiskey                       10     143     0     0     0     0      30s
+Twisted Spirits | Mickeys (whisky / rum / gin)        5      29     0     0     0     0      16s
+Cook St. Liquor | Single Malt                         3      32     0     0     0     0     8.6s
+The Landing Liquor Store | Whisky                    62     171     0     0     1     0     168s
+The Landing Liquor Store | Rum                       62      65     0     0     0     0     0.0s
+The Landing Liquor Store | Gin                       62      35     0     0     0     0     0.0s
+Twisted Spirits | Craft distilleries (whisky / rum / gin)      2       7     0     0     0     0     8.2s
+Sutton Place Wine Merchant | Whisky Scotch            2      16     0     0     0     0     5.9s
+TBC Liquor Merchants | Rum                            5      72     0     0     0     0      16s
+Cook St. Liquor | Whisky                              3      39     0     0     0     0      11s
+Sutton Place Wine Merchant | Whisky Canadian          2      21     0     0     0     0     8.2s
+Cook St. Liquor | Bourbon                             2       1     0     0     0     0     8.1s
+Fox & Hounds Liquor | Scotch                          4      48     0     0     0     0      11s
+Sutton Place Wine Merchant | Whiskey Irish            2       7     0     0     0     0     8.1s
+TBC Liquor Merchants | Gin                            5      65     0     0     0     0      16s
+Cook St. Liquor | Irish Whiskey                       2       6     0     0     0     0     8.1s
+Sutton Place Wine Merchant | Whisky Japanese          2       4     0     0     0     0     8.2s
+Cook St. Liquor | Japanese Whisky                     2       4     0     0     0     0     8.0s
+Sutton Place Wine Merchant | Rum                      2      10     0     0     0     0     8.2s
+Fox & Hounds Liquor | Whisky                          8      97     0     0     0     0      24s
+ARC Liquor Vernon Square | Scotch                     6     103     0     0     0     0      18s
+Cook St. Liquor | Rum                                 3      30     0     0     0     0      11s
+Sutton Place Wine Merchant | Gin                      2      14     0     0     0     0     8.4s
+Cook St. Liquor | Gin                                 3      33     0     0     0     0      11s
+Sutton Place Wine Merchant | Spirit Japan (whisky)      2       1     0     0     0     0     8.2s
+Fox & Hounds Liquor | Rum                             5      69     0     0     0     0      17s
+ARC Liquor Vernon Square | Whisky                     6     112     0     0     0     0      19s
+ARC Liquor Vernon 58th Ave | Scotch                   2      65     0     0     0     0     6.5s
+Sutton Place Wine Merchant | Spirit Canada (gin / whisky)      2       0     0     0     0     0     8.1s
+Fox & Hounds Liquor | Gin                             2      23     0     0     0     0     8.2s
+ARC Liquor Kelowna Guisachan | Scotch                 3      62     0     0     1     0     9.4s
+ARC Liquor Vernon 58th Ave | Whisky                   4     129     0     0     0     0      13s
+ARC Liquor Vernon Square | Rum                        5      96     0     0     1     0      16s
+5 Vines Vic Park | Whisky Scotch                      5      88     0     0     0     0      14s
+ARC Liquor Vernon 58th Ave | Rum                      3      81     0     0     0     0      11s
+ARC Liquor Vernon Square | Gin                        3      60     0     0     0     0      11s
+5 Vines Vic Park | Whisky Bourbon                     2      28     0     0     0     0     8.3s
+ARC Liquor Vernon 58th Ave | Gin                      2      46     0     0     0     0     8.2s
+ARC Liquor Kelowna Guisachan | Whiskey                7     141     0     0     0     0      21s
+5 Vines Vic Park | Whisky Canada                      2      31     0     0     0     0     8.3s
+5 Vines Wildwood | Whisky Scotch                      5      98    27     8     0     0      14s
+5 Vines Vic Park | Whisky USA                         2      14     0     0     0     0     8.2s
+5 Vines West Market | Whisky Scotch                   4      35     0     0     0     0      11s
+ARC Liquor Kelowna Guisachan | Rum                    5      83     0     0     0     0      16s
+5 Vines Wildwood | Whisky Bourbon                     3      42     9     3     0     0      11s
+5 Vines Vic Park | Whisky Ireland                     2      12     0     0     0     0     8.3s
+5 Vines West Market | Whisky Bourbon                  3      30     0     0     0     0      11s
+5 Vines Wildwood | Whisky Canada                      2      26     0     2     0     0     8.1s
+5 Vines Vic Park | Whisky Asia                        2      13     0     0     0     0     8.3s
+ARC Liquor Kelowna Guisachan | Gin                    3      63     0     0     0     0      11s
+5 Vines West Market | Whisky Canada                   2      19     0     0     0     0     8.2s
+5 Vines Wildwood | Whisky USA                         2      17     3     3     0     0     8.3s
+5 Vines Vic Park | Whisky Europe                      2       2     0     0     0     0     8.2s
+5 Vines West Market | Whisky USA                      2      13     0     0     0     0     8.3s
+5 Vines Mahogany | Whisky Scotch                      5      88     0     0     0     0      14s
+5 Vines Wildwood | Whisky Ireland                     2      14     5     0     0     0     8.4s
+5 Vines Vic Park | Rum                                2      40     0     0     0     0     8.4s
+5 Vines West Market | Whisky Ireland                  2      14     0     0     0     0     8.4s
+5 Vines Mahogany | Whisky Bourbon                     2      38     0     0     0     0     8.3s
+5 Vines Wildwood | Whisky Asia                        2       9     3     0     0     0     8.3s
+Neighbourhood Liquor | Whisky                       401     235     0     0     0     0     288s
+Neighbourhood Liquor | Rum                          401      89     0     0     0     0     0.0s
+Neighbourhood Liquor | Gin                          401      48     0     0     0     0     0.0s
+5 Vines Vic Park | Gin                                3      42     0     0     0     0      11s
+5 Vines West Market | Whisky Asia                     2       9     0     0     1     0     8.3s
+5 Vines Mahogany | Whisky Canada                      2      17     0     0     0     0     8.3s
+5 Vines Wildwood | Whisky Europe                      2       5     4     0     0     0     8.2s
+10th On Central | Whiskey                             9     112     0     0     0     0     7.0s
+5 Vines Bridgeland | Whisky Scotch                    2      36     0     0     0     0     5.9s
+5 Vines West Market | Whisky Europe                   2       3     0     0     0     0     8.1s
+10th On Central | Scotch                              6      44     0     0     0     0     5.1s
+5 Vines Mahogany | Whisky USA                         2      11     0     0     0     0     8.3s
+5 Vines Bridgeland | Whisky Bourbon                   2      25     0     0     0     0     8.1s
+5 Vines Wildwood | Rum                                3      54    11     1     0     0      11s
+10th On Central | Rum                                10      73     0     0     0     0     8.0s
+5 Vines West Market | Rum                             3      36     0     0     0     0      11s
+5 Vines Mahogany | Whisky Ireland                     2      14     0     0     0     0     8.2s
+10th On Central | Gin                                 3      36     0     0     0     0     2.8s
+5 Vines Bridgeland | Whisky Canada                    2      26     0     0     0     0     8.2s
+5 Vines Wildwood | Gin                                3      49     3     4     0     0      11s
+10th On Central | Mickeys and smaller                 8      39     0     0     0     0     6.4s
+5 Vines Mahogany | Whisky Asia                        2      12     0     0     0     0     8.2s
+5 Vines West Market | Gin                             3      40     0     0     0     0      11s
+5 Vines Bridgeland | Whisky USA                       2       3     0     0     0     0     8.1s
+BKL Wine Merchants | Whisky                           2      19     0     0     0     0     6.1s
+5 Vines Mahogany | Whisky Europe                      2       3     0     0     0     0     8.1s
+5 Vines Bridgeland | Whisky Ireland                   2       9     0     0     0     0     8.2s
+Baseline Wine & Spirits | Scotch                      3      35     0     0     0     0     8.6s
+Drinks 4 Less | Whiskey                              16      83     0     0     0     0      12s
+BKL Wine Merchants | Whiskey                          2       8     0     0     0     0     8.1s
+Drinks 4 Less | Rum                                   6      32     0     0     0     0     5.0s
+5 Vines Bridgeland | Whisky Asia                      2      12     0     0     0     0     8.2s
+5 Vines Mahogany | Rum                                3      50     0     0     0     0      11s
+Drinks 4 Less | Gin                                   4      21     0     0     0     0     3.6s
+BKL Wine Merchants | Bourbon                          2       2     0     0     0     0     8.1s
+Baseline Wine & Spirits | Bourbon                     3      32     0     0     0     0      11s
+King Edward Liquor | Whiskey                          7      84     0     0     1     0     5.6s
+5 Vines Bridgeland | Whisky Europe                    2       2     0     0     0     0     8.0s
+5 Vines Mahogany | Gin                                2      33     0     0     1     0     8.2s
+BKL Wine Merchants | Rum                              2      12     0     0     0     0     8.2s
+King Edward Liquor | Rum                              4      42     0     0     0     0     3.4s
+Baseline Wine & Spirits | Rye                         2       7     0     0     0     0     8.0s
+King Edward Liquor | Gin                              2      22     0     0     0     0     2.1s
+Liquor On McLeod | Scotch                             2      27     0     0     4     3     6.0s
+5 Vines Bridgeland | Rum                              2      36     0     0     0     0     8.3s
+King Edward Liquor | Mickeys                          6      22     0     0     0     0     4.9s
+BKL Wine Merchants | Gin                              2       7     0     0     0     0     8.2s
+Baseline Wine & Spirits | Whiskey                     2       4     0     0     0     0     8.0s
+Brentwood Co-op | Whisky                              6      74     0     0     0     0     5.0s
+5 Vines Bridgeland | Gin                              2      36     0     0     0     0     8.2s
+Brentwood Co-op | Rum                                 3      32     0     0     0     0     2.8s
+BKL Wine Merchants | Other whisky / rum / gin         2       0     0     0     0     0     8.2s
+Baseline Wine & Spirits | Irish                       2       2     0     0     0     0     8.0s
+Borderline Bottles | Whisky                           1    1641     0     0     0     2     0.5s
+Brentwood Co-op | Gin                                 2      28     0     0     0     0     2.2s
+Liquor On McLeod | Rye Whiskey                        4      55     0     0     0     0      14s
+Borderline Bottles | Rum                              1     466     0     0     0     1     2.6s
+Hope Liquor | Whiskey                                 4      22     0     0     0     0     3.8s
+Hope Liquor | Scotch                                  4      33     0     0     0     0     3.8s
+Baseline Wine & Spirits | Rum                         2      24     0     0     0     0     8.3s
+Liquor On McLeod | Whiskey Bourbon                    2      16     0     0     0     0     8.3s
+Hope Liquor | Whisky                                  3      14     0     0     0     0     3.2s
+Hope Liquor | Rum                                     5       8     0     0     0     0     4.6s
+Baseline Wine & Spirits | Gin                         2      12     0     0     0     0     8.2s
+Hope Liquor | Gin                                     2      12     0     0     0     0     2.2s
+Liquor On McLeod | Whiskey Irish                      2       7     0     0     0     0     8.1s
+Hope Liquor | Mickeys                                 6      13     0     0     0     0     5.1s
+Sapperton Liquor | Whiskey                            3      23     0     0     0     0     2.8s
+Liquor On McLeod | World Whisky                       2       2     0     0     0     0     8.0s
+Sapperton Liquor | Scotch                             2       8     0     0     0     0     2.2s
+Liquor Ex Outlet | Whisky                             6     257     0     0     0     0      14s
+Liquor Ex Outlet | Rum                                6     109     0     0     0     0     0.0s
+Liquor Ex Outlet | Gin                                6      47     0     0     0     0     0.0s
+Liquor Ex Outlet | Untyped spirits                    6      12     0     0     0     0     0.0s
+Sapperton Liquor | Rum                                2      16     0     0     0     0     2.2s
+Sapperton Liquor | Gin                                2       8     0     0     0     0     2.2s
+Liquor On McLeod | Rum Flavored / Dark                4      45     0     0     0     0      14s
+Burrard Liquor Store | Whisky                        18     147     0     0     0     0      14s
+Liquor On McLeod | Rum White / Light                  2      27     0     0     0     0     8.3s
+Burrard Liquor Store | Rum                            2      25     0     0     0     0     2.2s
+Burrard Liquor Store | Gin                            3      31     0     0     0     0     2.9s
+Liquorama | Whisky                                    0     299     0    24    29     0      57s
+Northgate Liquor Store | Scotch                       5      59     0     0     0     0     4.2s
+Liquor On McLeod | Gin                                2      20     0     0     3     1     8.2s
+Northgate Liquor Store | Whiskey                      4      53     0     0     0     0     3.6s
+Northgate Liquor Store | Rum                          4      55     0     0     0     0     3.6s
+Liquorama | Rum                                       0      57     0     2     5     0     8.2s
+Liquor On McLeod | Craft Spirits                      2       4     0     0     0     0     8.1s
+Northgate Liquor Store | Gin                          3      37     0     0     0     0     2.9s
+Liquorama | Gin                                       0      27     0     0     2     0     5.5s
+Northgate Liquor Store | Mickeys (whisky / rum / gin)      5      29     0     0     0     0     4.3s
+Parkside Liquor | Whisky                              2     242     0     0     0     0     2.9s
+Northgate Liquor Store | Minis (whisky / rum / gin)      4      15     0     0     0     0     3.5s
+Parkside Liquor | Rum                                 1      96     0     0     0     0     2.6s
+South Park Liquor | Whisky                           16     339     0     0     1     0      41s
+South Park Liquor | Rum                              16     112     0     0     0     0     0.0s
+South Park Liquor | Gin                              16      50     0     0     0     0     0.0s
+Parkside Liquor | Gin                                 1      41     0     0     0     0     2.6s
+1933 Liquor Co | Whisky                               1     151     0     0     0     0     0.6s
+Liquor On McLeod | Mickeys (whisky / rum / gin)       4      23     0     0     0     0      14s
+Petris Liquor Store | Whisky Scotch                   7     103     0     0     0     0     5.8s
+1933 Liquor Co | Rum                                  1      48     0     0     0     0     2.6s
+TAG Liquor | Whisky                                   3     155     0     0     0     0     5.7s
+1933 Liquor Co | Gin                                  1      37     0     0     0     0     2.6s
+TAG Liquor | Rum                                      1      41     0     0     0     0     2.7s
+Liquor On McLeod | Miniatures (whisky / rum / gin)      2       7     0     0     0     0     8.1s
+Market Wines | Spirits                                1      25     0     0     0     1     0.2s
+TAG Liquor | Gin                                      1      28     0     0     0     0     2.6s
+Argyll Liquor Link | Whisky                           1      67     0     0     0     0     0.2s
+Legacy Liquor AB | Whisky                             9     503     0     0     1     0      26s
+Legacy Liquor AB | Rum                                9      96     0     0     0     0     0.0s
+Legacy Liquor AB | Gin                                9      52     0     0     0     0     0.0s
+Petris Liquor Store | Whisky Canadian                12     134     0     0     0     0     9.5s
+Sundance Liquor | Whisky                              1     102     0     0     0     0     0.3s
+Argyll Liquor Link | Rum                              1      45     0     0     0     0     2.7s
+Sundance Liquor | Rum                                 1      49     0     0     0     0     2.6s
+Argyll Liquor Link | Gin                              1       6     0     0     0     0     2.7s
+Petris Liquor Store | Whisky USA                      5      68     0     0     0     0     4.3s
+Sundance Liquor | Gin                                 1      41     0     0     0     0     2.6s
+Petris Liquor Store | Whisky Irish                    2      17     0     0     0     0     2.1s
+Petris Liquor Store | Rum                            10     147     0     0     0     0     7.9s
+Petris Liquor Store | Rum Light                       2      18     0     0     0     0     2.1s
+Petris Liquor Store | Rum Dark                        2       6     0     0     0     0     2.0s
+Bin 104 | Spirits (whisky / rum / gin by TYPES)       5     183     0     0     0     0      14s
+Petris Liquor Store | Rum White                       2       3     0     0     0     0     2.0s
+Petris Liquor Store | Rum Flavoured                   2      13     0     0     0     0     2.2s
+Petris Liquor Store | Gin                             5      66     0     0     0     0     4.2s
+Petris Liquor Store | One time order (whisky / rum / gin)      2       2     0     0     0     0     2.1s
+Petris Liquor Store | Spirits other (whisky / rum / gin)      2       0     0     0     0     0     2.0s
+Marquis Wine Cellars | Whisky                         0      53     0     0     0     0      27s
+City Cellars Liquor Store | Scotch                    3      34     0     0     0     0     2.8s
+City Cellars Liquor Store | Rye                       2      26     0     0     0     0     2.2s
+City Cellars Liquor Store | Bourbon                   2      16     0     0     0     0     2.2s
+City Cellars Liquor Store | Whiskey                   2      20     0     0     0     0     2.2s
+City Cellars Liquor Store | Rum                       3      35     0     0     0     0     2.8s
+Marquis Wine Cellars | Rum                            0      21     0     0     0     0      12s
+City Cellars Liquor Store | Gin                       2      27     0     0     0     0     2.2s
+Franco's Liquor | Whisky                             18      42     0     0     0     0      49s
+Franco's Liquor | Rum                                18      26     0     0     0     0     0.0s
+Franco's Liquor | Gin                                18      12     0     0     0     0     0.0s
+Liquor Barrel | Whisky                                8     169     0     0     0     0      21s
+Liquor Barrel | Rum                                   8      52     0     0     0     0     0.0s
+Liquor Barrel | Gin                                   8      16     0     0     0     0     0.0s
+Marquis Wine Cellars | Gin                            0      19     0     0     0     0     8.8s
+Shop N Save Liquor | Whisky                          12      91     0     0     0     0      34s
+Shop N Save Liquor | Rum                              3      25     0     0     0     0     8.7s
+Shop N Save Liquor | Gin                              3      32     0     0     0     0     8.7s
+
+NEW LISTINGS (68)
++ 5 Vines Wildwood | Gin                           | Purity Navy Strength Gin 883996  $35.50 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4970903-purity-navy-strength-gin
++ 5 Vines Wildwood | Gin                           | The WIld Alps Morris Dry GIn 808981  $59.28
+  https://wildwood.5vines.com/products/4054001-the-wild-alps-morris-dry-gin
++ 5 Vines Wildwood | Gin                           | Winestillery London Dry Gin 111705  $70.00 (Cheaper at BSW)
+  https://wildwood.5vines.com/products/5063006-winestillery-london-dry-gin
++ 5 Vines Wildwood | Rum                           | Bombarda Rum Falconet 868274  $79.95 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4121642-bombarda-rum-falconet
++ 5 Vines Wildwood | Rum                           | Calazan Rum Anejo 855440  $43.00 (Cheaper at Wow Liquor Discounter)
+  https://wildwood.5vines.com/products/4655250-calazan-rum-anejo
++ 5 Vines Wildwood | Rum                           | Caribu Selection Rum 879324  $49.25 (Cheaper at The Crown Cellars)
+  https://wildwood.5vines.com/products/4864227-caribu-selection-rum
++ 5 Vines Wildwood | Rum                           | Caribu White Rum 879326  $32.95 (Cheaper at BSW)
+  https://wildwood.5vines.com/products/5121134-caribu-white-rum
++ 5 Vines Wildwood | Rum                           | Dictador 12yr 741045  $76.50 (Cheaper at Wow Liquor Discounter)
+  https://wildwood.5vines.com/products/4864225-dictador-12yr
++ 5 Vines Wildwood | Rum                           | Facundo Eximo 805720  $115.90
+  https://wildwood.5vines.com/products/4004106-facundo-eximo
++ 5 Vines Wildwood | Rum                           | Gosling`s Family Reserve 748866  $78.90 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4987229-gosling-s-family-reserve
++ 5 Vines Wildwood | Rum                           | Holmes Cay Jamica Wedderburn 2011 Rum 864209  $163.00
+  https://wildwood.5vines.com/products/4075539-holmes-cay-jamica-wedderburn-2011-rum
++ 5 Vines Wildwood | Rum                           | Holmes Cay South Africa Mhoba Rum 868687  $149.95 (Cheaper at 5 Vines Bridgeland)
+  https://wildwood.5vines.com/products/4075541-holmes-cay-south-africa-mhoba-rum
++ 5 Vines Wildwood | Rum                           | Kill Devil Panama Column Still Rum 852220  $181.95 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4005142-kill-devil-panama-column-still-rum
++ 5 Vines Wildwood | Rum                           | Ron Millonario XO 758082  $153.90 (Cheaper at Silver Springs Liquor)
+  https://wildwood.5vines.com/products/4003615-ron-millonario-xo
++ 5 Vines Wildwood | Whisky Asia                   | Amahagan World Malt Edition No. 1 824994  $141.20 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4004436-amahagan-world-malt-edition-no-1
++ 5 Vines Wildwood | Whisky Asia                   | Nikka Miyagiko Aromatic Yeast Edtion 873495  $285.00
+  https://wildwood.5vines.com/products/4185967-nikka-miyagiko-aromatic-yeast-edtion
++ 5 Vines Wildwood | Whisky Asia                   | Suntory Toki Black 154307  $71.40 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/5359154-suntory-toki-black
++ 5 Vines Wildwood | Whisky Bourbon                | Blade & Bow Bourbon 897149  $73.10 (Cheaper at Evolution Liquor)
+  https://wildwood.5vines.com/products/4387058-blade-bow-bourbon
++ 5 Vines Wildwood | Whisky Bourbon                | Brothers Bond Straight Bourbon Whiskey 873258  $60.20 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4190104-brothers-bond-straight-bourbon-whiskey
++ 5 Vines Wildwood | Whisky Bourbon                | Doc Swinsons Cognac 877855  $133.80
+  https://wildwood.5vines.com/products/4135170-doc-swinsons-cognac
++ 5 Vines Wildwood | Whisky Bourbon                | Hirsch Bourbon The Horizon 869858  $76.00 (Cheaper at Craft Cellars)
+  https://wildwood.5vines.com/products/4105182-hirsch-bourbon-the-horizon
++ 5 Vines Wildwood | Whisky Bourbon                | Legent Yamazaki 892474  $381.30 (Cheaper at Wine and Beyond)
+  https://wildwood.5vines.com/products/4349693-legent-yamazaki
++ 5 Vines Wildwood | Whisky Bourbon                | Little Book Chapter VII 893361  $211.10 (Cheaper at Silver Springs Liquor)
+  https://wildwood.5vines.com/products/4378175-little-book-chapter-vii
++ 5 Vines Wildwood | Whisky Bourbon                | Little Book Chapter Vl 879780  $219.00 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4179914-little-book-chapter-vl
++ 5 Vines Wildwood | Whisky Bourbon                | Makers Mark Cask Strength 895260  $107.85 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4353287-makers-mark-cask-strength
++ 5 Vines Wildwood | Whisky Bourbon                | Red Line Toasted Bourbon #119 878001  $149.40 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4137908-red-line-toasted-bourbon-119
++ 5 Vines Wildwood | Whisky Europe                 | Boutique-y Armorik 5yr Batch 2 859499  $118.00
+  https://wildwood.5vines.com/products/4005437-boutique-y-armorik-5yr-batch-2
++ 5 Vines Wildwood | Whisky Europe                 | Cotswolds Founders Choice Single Malt 819723  $124.90
+  https://wildwood.5vines.com/products/4004333-cotswolds-founders-choice-single-malt
++ 5 Vines Wildwood | Whisky Europe                 | Florentis Tuscan Single Malt 111710  $91.35 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4968403-florentis-tuscan-single-malt
++ 5 Vines Wildwood | Whisky Europe                 | Puni 4yr Batch 1 859501  $121.10
+  https://wildwood.5vines.com/products/4005438-puni-4yr-batch-1
++ 5 Vines Wildwood | Whisky Ireland                | Heads & Tails Irish Whiskey 2002 853704  $213.40
+  https://wildwood.5vines.com/products/4005186-heads-tails-irish-whiskey-2002
++ 5 Vines Wildwood | Whisky Ireland                | Jack Ryan 12 YO Single Malt 782023  $83.90 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4688532-jack-ryan-12-yo-single-malt
++ 5 Vines Wildwood | Whisky Ireland                | Jameson Irish Whisky 375ml 230987  $25.15 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4003144-jameson-irish-whisky-375ml
++ 5 Vines Wildwood | Whisky Ireland                | RedBreast 15 YO 774960  $165.90 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4423509-redbreast-15-yo
++ 5 Vines Wildwood | Whisky Ireland                | Waterford Single Farm Lakefield 847718  $101.90 (Cheaper at Wine and Beyond)
+  https://wildwood.5vines.com/products/4005051-waterford-single-farm-lakefield
++ 5 Vines Wildwood | Whisky Scotch                 | Amrut Fusion 735029  $83.90 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4003445-amrut-fusion
++ 5 Vines Wildwood | Whisky Scotch                 | Ardbeg Spectacular 105255  $155.05
+  https://wildwood.5vines.com/products/4655309-ardbeg-spectacular
++ 5 Vines Wildwood | Whisky Scotch                 | Balblair 12YO Single Malt Scotch Whisky 822536  $75.95
+  https://wildwood.5vines.com/products/4004387-balblair-12yo-single-malt-scotch-whisky
++ 5 Vines Wildwood | Whisky Scotch                 | Boutique-y Bruichladdich Batch 19 28Yr 849315  $398.90
+  https://wildwood.5vines.com/products/4161703-boutique-y-bruichladdich-batch-19-28yr
++ 5 Vines Wildwood | Whisky Scotch                 | Cadenhead Knockdhu 11Yo 878011  $89.95
+  https://wildwood.5vines.com/products/4206222-cadenhead-knockdhu-11yo
++ 5 Vines Wildwood | Whisky Scotch                 | Cardhu 12 Year Old Single Malt Whiskey 749048  $88.70 (Cheaper at Liquor Mart)
+  https://wildwood.5vines.com/products/4003545-cardhu-12-year-old-single-malt-whiskey
++ 5 Vines Wildwood | Whisky Scotch                 | First Edition 2008 IWG Inchgower 877051  $125.60
+  https://wildwood.5vines.com/products/4219018-first-edition-2008-iwg-inchgower
++ 5 Vines Wildwood | Whisky Scotch                 | Glen Scotia Dbl Cask 774973  $78.20 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4384168-glen-scotia-dbl-cask
++ 5 Vines Wildwood | Whisky Scotch                 | Glen Scotia Mermaid Icons of Campbeltown 897240  $200.10 (Cheaper at Silver Springs Liquor)
+  https://wildwood.5vines.com/products/4423525-glen-scotia-mermaid-icons-of-campbeltown
++ 5 Vines Wildwood | Whisky Scotch                 | Glenmorangie La Santa 43% 770315  $102.60 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4713337-glenmorangie-la-santa-43
++ 5 Vines Wildwood | Whisky Scotch                 | Glenmorangie Nectar Dor 740387  $116.00 (Cheaper at Liquor Bank)
+  https://wildwood.5vines.com/products/4003476-glenmorangie-nectar-dor
++ 5 Vines Wildwood | Whisky Scotch                 | Glenmorangie Nectar dOr 16YR 118566  $121.35 (Cheaper at Liquor Bank)
+  https://wildwood.5vines.com/products/5258092-glenmorangie-nectar-dor-16yr
++ 5 Vines Wildwood | Whisky Scotch                 | Mortlach 13 yo Special Release 2021 857369  $179.95
+  https://wildwood.5vines.com/products/4005337-mortlach-13-yo-special-release-2021
++ 5 Vines Wildwood | Whisky Scotch                 | North Star Tobermory 10yo 811855  $141.00
+  https://wildwood.5vines.com/products/4259011-north-star-tobermory-10yo
++ 5 Vines Wildwood | Whisky Scotch                 | Old Pulteney 2006 Single Cask #158 873634  $100.50
+  https://wildwood.5vines.com/products/4229038-old-pulteney-2006-single-cask-158
++ 5 Vines Wildwood | Whisky Scotch                 | OMC Royal Brackla 13YO 890379  $173.15 (Cheaper at BSW)
+  https://wildwood.5vines.com/products/4670057-omc-royal-brackla-13yo
++ 5 Vines Wildwood | Whisky Scotch                 | OMC Royal Lochnagar 21 YO 868082  $315.60 (Cheaper at John B Liquor)
+  https://wildwood.5vines.com/products/4234021-omc-royal-lochnagar-21-yo
++ 5 Vines Wildwood | Whisky Scotch                 | Raasay Marsala Cask 135198  $137.00 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/5101506-raasay-marsala-cask
++ 5 Vines Wildwood | Whisky Scotch                 | Rhino Single Malt Scotch 837850  $97.50 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4004745-rhino-single-malt-scotch
++ 5 Vines Wildwood | Whisky Scotch                 | South Star HIghland 869183  $73.60
+  https://wildwood.5vines.com/products/5190262-south-star-highland
++ 5 Vines Wildwood | Whisky Scotch                 | Sovereign Port Dundas 700ml 852214  $219.95
+  https://wildwood.5vines.com/products/4005140-sovereign-port-dundas-700ml
++ 5 Vines Wildwood | Whisky Scotch                 | Speyburn 10 Y.O. 863610  $70.15
+  https://wildwood.5vines.com/products/4722938-speyburn-10-y-o
++ 5 Vines Wildwood | Whisky Scotch                 | Talisker Storm 761963  $104.10 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/5340187-talisker-storm
++ 5 Vines Wildwood | Whisky Scotch                 | The Deveron 12 Year Old 776415  $59.95
+  https://wildwood.5vines.com/products/4003743-the-deveron-12-year-old
++ 5 Vines Wildwood | Whisky Scotch                 | The Macallan Harmony Intense Arabica 877472  $359.20
+  https://wildwood.5vines.com/products/4199289-the-macallan-harmony-intense-arabica
++ 5 Vines Wildwood | Whisky Scotch                 | Tullibardine 228 Burgundy 755779  $72.50 (Cheaper at Wine and Beyond)
+  https://wildwood.5vines.com/products/4003590-tullibardine-228-burgundy
++ 5 Vines Wildwood | Whisky Scotch                 | Valynch & Mallet Glenrothes 11yo 862682  $119.95 (Cheaper at 5 Vines Vic Park)
+  https://wildwood.5vines.com/products/4070497-valynch-mallet-glenrothes-11yo
++ 5 Vines Wildwood | Whisky USA                    | High West Campfire 752086  $96.70 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4470908-high-west-campfire
++ 5 Vines Wildwood | Whisky USA                    | James E Pepper 1776 Rye Whiskey 784635  $73.00
+  https://wildwood.5vines.com/products/4003843-james-e-pepper-1776-rye-whiskey
++ 5 Vines Wildwood | Whisky USA                    | Westland Sherry Wood 809550  $116.80 (Cheaper at ZYN The Wine Market)
+  https://wildwood.5vines.com/products/4987232-westland-sherry-wood
++ Rocky Mountain Wine Spirits Beer | Scotch Whisky | BENROMACH HIGH ENZYME 129020  $51.99
+  https://www.rockymountainwinespiritsbeer.com/liquor/benromach-high-enzyme/15045
++ Rocky Mountain Wine Spirits Beer | Scotch Whisky | LOCH LOMOND SINGLE GRAIN UNPEATED SCOTCH 100887  $47.99 (Cheaper at Lime Liquor)
+  https://www.rockymountainwinespiritsbeer.com/liquor/loch-lomond-single-grain-unpeated-scotch/14897
++ Rocky Mountain Wine Spirits Beer | World Whisky  | GODAWAN SINGLE MALT WHISKY RICH ROUNDED 136236  $66.99
+  https://www.rockymountainwinespiritsbeer.com/liquor/godawan-single-malt-whisky-rich-rounded/15216
+
+RESTORED (52)
+R 5 Vines Wildwood | Gin                           | Brokers Premium London Dry Gin 822746  $31.75 (Cheaper at 5 Vines Bridgeland)
+  https://wildwood.5vines.com/products/4004390-brokers-premium-london-dry-gin
+R 5 Vines Wildwood | Gin                           | Eau Claire Parlour Gin 789514  $57.70 (Cheaper at South Park Liquor)
+  https://wildwood.5vines.com/products/4003888-eau-claire-parlour-gin
+R 5 Vines Wildwood | Gin                           | Glendalough Rose Gin 811635  $50.90 (Cheaper at Parkside Liquor)
+  https://wildwood.5vines.com/products/4004192-glendalough-rose-gin
+R 5 Vines Wildwood | Gin                           | Sheringham Gin Raincoast 129834  $57.95 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/5324816-sheringham-gin-raincoast
+R 5 Vines Wildwood | Rum                           | Bumbu Rum 375ml 857990  $28.95 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/4005369-bumbu-rum-375ml
+R 5 Vines Wildwood | Whisky Bourbon                | Bluenote Crossroads Bourbon 112582  $96.55 (Cheaper at 5 Vines Bridgeland)
+  https://wildwood.5vines.com/products/4712249-bluenote-crossroads-bourbon
+R 5 Vines Wildwood | Whisky Bourbon                | Makers Mark 46 742539  $64.70 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4003497-makers-mark-46
+R 5 Vines Wildwood | Whisky Bourbon                | Woodford Reserve Bourbon 375ml 727088  $33.70 (Cheaper at Petris Liquor Store)
+  https://wildwood.5vines.com/products/5004506-woodford-reserve-bourbon-375ml
+R 5 Vines Wildwood | Whisky Canada                 | Alberta Premium Batch 10 Legacy Reserve 113606  $73.15 (Cheaper at BCL)
+  https://wildwood.5vines.com/products/4823495-alberta-premium-batch-10-legacy-reserve
+R 5 Vines Wildwood | Whisky Canada                 | Stillhead Sherry Cask Rye Whisky 135332  $92.00 (Cheaper at Borderline Bottles)
+  https://wildwood.5vines.com/products/5357336-stillhead-sherry-cask-rye-whisky
+R 5 Vines Wildwood | Whisky Scotch                 | Arran Single Malt Barrel Reseve 829592  $65.80 (Cheaper at Sierra Springs)
+  https://wildwood.5vines.com/products/4349679-arran-single-malt-barrel-reseve
+R 5 Vines Wildwood | Whisky Scotch                 | Balvenie Doublewood 12YO 387316  $105.00 (Cheaper at Sierra Springs)
+  https://wildwood.5vines.com/products/4358400-balvenie-doublewood-12yo
+R 5 Vines Wildwood | Whisky Scotch                 | Bruichladdich Classic Laddie 761474  $91.80 (Cheaper at South Park Liquor)
+  https://wildwood.5vines.com/products/4003630-bruichladdich-classic-laddie
+R 5 Vines Wildwood | Whisky Scotch                 | Bunnahabhain 12yr 752142  $86.20 (Cheaper at Sierra Springs)
+  https://wildwood.5vines.com/products/4012195-bunnahabhain-12yr
+R 5 Vines Wildwood | Whisky Scotch                 | Glenfarclas 15 YO 380717  $138.65 (Cheaper at Every Wine & Spirits)
+  https://wildwood.5vines.com/products/4003209-glenfarclas-15-yo
+R 5 Vines Wildwood | Whisky Scotch                 | Glenlivet 12 Year 021097  $76.15 (Cheaper at Co-op World of Whisky)
+  https://wildwood.5vines.com/products/4739709-glenlivet-12-year
+R 5 Vines Wildwood | Whisky Scotch                 | Talisker 10yr 249680  $114.00 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4003155-talisker-10yr
+R 5 Vines Wildwood | Whisky Scotch                 | The Macallan 12YO Sherry Oak 186429  $175.30 (Cheaper at 1933 Liquor Co)
+  https://wildwood.5vines.com/products/4003126-the-macallan-12yo-sherry-oak
+R 5 Vines Wildwood | Whisky USA                    | James Ownby Reserve 881190  $56.20 (Cheaper at CLB Spirits)
+  https://wildwood.5vines.com/products/4470916-james-ownby-reserve
+R 5 Vines Wildwood | Whisky USA                    | Leipers Fork Tennessee Whiskey BIB 868410  $140.60 (Cheaper at 5 Vines Vic Park)
+  https://wildwood.5vines.com/products/4051566-leipers-fork-tennessee-whiskey-bib
+R 5 Vines Wildwood | Whisky USA                    | Traveller American Whiskey 102811  $58.20 (Cheaper at Parkside Liquor)
+  https://wildwood.5vines.com/products/4604368-traveller-american-whiskey
+R Craft Cellars | Whisky                           | Ardnamurchan Madeira Cask Release 2025 124056  $115.99 (Cheaper at Borderline Bottles)
+  https://craftcellars.ca/products/ardnamurchan-madeira-cask-release-2025
+R Craft Cellars | Whisky                           | Barrell Craft Cigar Blend Bourbon 153694  $129.99
+  https://craftcellars.ca/products/barrell-craft-cigar-blend-bourbon
+R Craft Cellars | Whisky                           | Glencadam Reserva PX Sherry Cask 112534  $88.99 (Cheaper at The Crown Cellars)
+  https://craftcellars.ca/products/glencadam-reserva-px-sherry-cask
+R Craft Cellars | Whisky                           | Redwood Empire Lost Monarch Cask Strength Whiskey 893344  $109.99 (Cheaper at Borderline Bottles)
+  https://craftcellars.ca/products/redwood-empire-lost-monarch-cask-strength-whiskey-58-6-abv
+R Craft Cellars | Whisky                           | Single Cask Nation Glen Garioch 12 Year Old 137478  $155.99 (Cheaper at Kensington Wine Market)
+  https://craftcellars.ca/products/single-cask-nation-glen-garioch-12-year-old
+R Liquorama | Rum                                  | CAPTAIN MORGAN GOLD 745025  $37.99 (Cheaper at Value On Liquor)
+  https://liquorama.ca/product/745025/captain-morgan-gold-114l
+R Liquorama | Rum                                  | CAPTAIN MORGAN WHITE 745027  $36.99 (Cheaper at Maco Liquor)
+  https://liquorama.ca/product/745027/captain-morgan-white-114l
+R Liquorama | Whisky                               | ABERLOUR A'BUNADH 573352  $164.99 (Cheaper at Abasand Liquor)
+  https://liquorama.ca/product/573352/aberlour-a-bunadh
+R Liquorama | Whisky                               | ANTIQUITY BLUE WHISKY 880039  $39.99 (Cheaper at Wow Liquor Discounter)
+  https://liquorama.ca/product/880039/antiquity-blue-whisky-750-ml
+R Liquorama | Whisky                               | BELLS EXTRA SPECIAL 008599  $28.99 (Cheaper at John B Liquor)
+  https://liquorama.ca/product/8599/bells-extra-special-750ml
+R Liquorama | Whisky                               | BLACK VELVET 065284  $56.99 (Cheaper at Parkside Liquor)
+  https://liquorama.ca/product/65284/black-velvet
+R Liquorama | Whisky                               | CHIVAS REGAL 12 YO 3/1750ML 741937  $89.99 (Cheaper at Legacy Liquor AB)
+  https://liquorama.ca/product/741937/chivas-regal-175l
+R Liquorama | Whisky                               | CLYDE MAY'S STRAIGHT BOURBON WHISKEY 92 873462  $74.99 (Cheaper at CLB Spirits)
+  https://liquorama.ca/product/873462/clyde-mays-straight
+R Liquorama | Whisky                               | CRAIGELLACHIE 13 YEAR OLD 864533  $69.99 (Cheaper at Sierra Springs)
+  https://liquorama.ca/product/864533/craigellachie-13-yea
+R Liquorama | Whisky                               | DEWAR'S 15 YEAR OLD 833766  $81.99 (Cheaper at BSW)
+  https://liquorama.ca/product/833766/dewars-15yr-175l
+R Liquorama | Whisky                               | ELIJAH CRAIG SMALL BATCH BOURBON 547729  $48.99 (Cheaper at Borderline Bottles)
+  https://liquorama.ca/product/547729/elijah-craig-small-batch
+R Liquorama | Whisky                               | EZRA BROOKS OLD EZRA 7 822345  $81.99 (Cheaper at Borderline Bottles)
+  https://liquorama.ca/product/822345/ezra-brooks-old-ezra
+R Liquorama | Whisky                               | GLEN GARIOCH 12 YR OLD 740218  $62.99 (Cheaper at South Park Liquor)
+  https://liquorama.ca/product/740218/glen-garioch-12-yr
+R Liquorama | Whisky                               | GLENDRONACH 10YO VINTAGE 2013 899422  $88.99 (Cheaper at Legacy Liquor AB)
+  https://liquorama.ca/product/899422/glendronach-10-yo-vintage
+R Liquorama | Whisky                               | GLENFIDDICH 14YO BOURBON BARREL RESERVE 813356  $72.99 (Cheaper at Shop N Save Liquor)
+  https://liquorama.ca/product/813356/glenfiddich-14yr
+R Liquorama | Whisky                               | HIGH WEST BOURBON 775901  $47.99 (Cheaper at Parkside Liquor)
+  https://liquorama.ca/product/775901/high-west-bourbon
+R Liquorama | Whisky                               | HIGHLAND PARK 15 YO 855764  $169.99 (Cheaper at Liquor Ex Outlet)
+  https://liquorama.ca/product/855764/highland-park-15-yr
+R Liquorama | Whisky                               | J & B RARE 743716  $42.99 (Cheaper at Borderline Bottles)
+  https://liquorama.ca/product/743716/j-b-rare-114l
+R Liquorama | Whisky                               | J. P. WISER'S SPECIAL BLEND 001222  $27.99 (Cheaper at Borderline Bottles)
+  https://liquorama.ca/product/1222/jp-wisers-special-blend-750ml
+R Liquorama | Whisky                               | JACK DANIEL'S BONDED 866354  $48.99 (Cheaper at Borderline Bottles)
+  https://liquorama.ca/product/866354/jack-daniels-bonded
+R Liquorama | Whisky                               | JOHNNIE WALKER RED LABEL 743714  $49.99 (Cheaper at Langley Liquor Store)
+  https://liquorama.ca/product/743714/johnnie-walker-red-114l
+R Liquorama | Whisky                               | LAGAVULIN ISLAY MALT 16 YR 207126  $167.99 (Cheaper at Wow Liquor Discounter)
+  https://liquorama.ca/product/207126/lagavulin-16yr
+R Liquorama | Whisky                               | PROPER NO. TWELVE IRISH APPLE WHISKEY 896509  $38.99 (Cheaper at South Park Liquor)
+  https://liquorama.ca/product/896509/proper-no-12-apple
+R Liquorama | Whisky                               | SEAGRAM 83 231571  $49.99 (Cheaper at South Park Liquor)
+  https://liquorama.ca/product/231571/seagram-83-175l
+R Liquorama | Whisky                               | TALISKER STORM 761963  $99.99 (Cheaper at CLB Spirits)
+  https://liquorama.ca/product/761963/talisker-storm
+R Liquorama | Whisky                               | TEELING SMALL BATCH 812365  $55.99 (Cheaper at BKL Wine Merchants)
+  https://liquorama.ca/product/812365/teeling-small-batch
+
+REMOVED (83)
+- 5 Vines Mahogany | Gin                           | Wild Life Rundle Bar Gin 105753  $57.40 (Available at Borderline Bottles)
+  https://mahogany.5vines.com/products/4655712-wild-life-rundle-bar-gin
+- 5 Vines West Market | Whisky Asia                | Ichiros Malt & Grain Single Cask #4992 133565  $315.00
+  https://westmarket.5vines.com/products/5076125-ichiros-malt-grain-single-cask-4992
+- Abasand Liquor | Gin                             | BEEFEATER 750ML 000570  $26.11 (Available at Legacy Liquor AB)
+  https://abasandliquor.com/products/beefeater-750ml
+- ARC Liquor Kelowna Guisachan | Scotch            | GLENFIDDICH 12YO 750ML 012385  $77.99 (Available at Co-op World of Whisky)
+  https://kelownaguisachanvillage.armstrong.coop/products/4485446-glenfiddich-12yo-750ml
+- ARC Liquor Vernon Square | Rum                   | DEMONS SHARE EL ORO 295142  $48.09 (Available at Borderline Bottles)
+  https://vernonsquare.armstrong.coop/products/5184711-demons-share-el-oro
+- BSW | Rum                                        | Dead Man's Fingers Tropical Rum Taster 3 x 50ml Bottles 872105  $26.99
+  https://www.bswliquor.com/products/dead-mans-fingers-tropical-rum-taster
+- BSW | Scotch Whisky                              | Osa Whisky Mini Barrel Tasting Set 875631  $33.99 (Available at Petris Liquor Store)
+  https://www.bswliquor.com/products/osa-whisky-mini-barrel-tasting-set
+- BSW | Scotch Whisky                              | The Cooper's Choice Caol Ila 13 Year Old 2008 Bourbon Cask 51.5% ABV 870206  $140.00
+  https://www.bswliquor.com/products/caol-ila-12-year-old-coopers-choice-bou
+- Clayton Liquor Store | Whisky                    | J.P. Wiser's - Special Blend Whisky | 750ML 211662  $24.99 (Available at Borderline Bottles)
+  https://www.claytonliquorstore.ca/product?store=RSCL&slug=wisers-plastic-sp-bl-spirits-whiskey-scotch&variant=211662
+- Co-op World of Whisky | Other Whisky             | Glen Scotia Victorianna  $129.99
+  https://shoponlinewhisky-wine.coopwinespiritsbeer.com/store/world-of-whisky/products/110810673-glen-scotia-victorianna
+- Craft Cellars | Whisky                           | Shelter Point Distillery Ripple Rock 50 144213  $57.99 (Available at Sierra Springs)
+  https://craftcellars.ca/products/shelter-point-distillery-ripple-rock-50
+- Craft Cellars | Whisky                           | Signatory Linkwood 10 Year Old 100 Proof 19 118611  $124.99
+  https://craftcellars.ca/products/signatory-linkwood-10-year-old-100-proof-19
+- King Edward Liquor | Whiskey                     | CROWN ROY 1.14L 010108  $43.99 (Available at John B Liquor)
+  https://barnetnetwork.com/shop/576-243/products/4181183-crown-roy-1-14l
+- Legacy Liquor AB | Whisky                        | Eagle Rare 10 year old 750ml  $110.99 (Available at John B Liquor)
+  https://legacyliquor.ca/products/eagle-rare-10-year-old-750-ml
+- Liberty Wine Merchants | Gin                     | Condesa Prickly Pear & Orange Blossom Gin 750 mL 449309  $84.99 (Available at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/449309/
+- Liberty Wine Merchants | Gin                     | Nikka Coffey Gin 700 mL 187190  $84.99 (Available at CLB Spirits)
+  https://www.libertywinemerchants.com/product/187190/
+- Liberty Wine Merchants | Rum                     | Young’s Old Sam Demerara Rum 050336  $35.99 (Available at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/50336/
+- Liberty Wine Merchants | Whisky                  | Edradour Sauternes Cask Matured Batch 1 Single Malt Scotch Whisky  $219.99
+  https://www.libertywinemerchants.com/product/8289122/
+- Liberty Wine Merchants | Whisky                  | Lismore 18 Year Old Single Malt Scotch Whisky 750 mL 025001  $159.99 (Available at Wine and Beyond)
+  https://www.libertywinemerchants.com/product/25001/
+- Liberty Wine Merchants | Whisky                  | Old Forester Whiskey Row Series Tasting Pack 3 × 375 mL 491798  $119.99 (Available at CLB Spirits)
+  https://www.libertywinemerchants.com/product/491798/
+- Liberty Wine Merchants | Whisky                  | Old Pulteney 15 Year Old Highland Single Malt Scotch Whisky 178415  $171.99 (Available at CLB Spirits)
+  https://www.libertywinemerchants.com/product/178415/
+- Liberty Wine Merchants | Whisky                  | Smooth Ambler Contradiction Bourbon Whiskey 750 mL 085173  $114.99
+  https://www.libertywinemerchants.com/product/85173/
+- LightHouse Bay Liquor | Rum                      | HAVANA CLUB ESPECIAL 240380  $29.99 (Available at Angry Otter Liquor)
+  https://shop.lighthouseliquor.ca/products/5161286-havana-club-especial
+- Liquor On McLeod | Gin                           | APEX GIN 750ML 132645  $16.99
+  https://shop.liquoronmcleod.com/products/5023971-apex-gin-750ml
+- Liquor On McLeod | Gin                           | BEEFEATER GIN 000570  $29.99 (Available at Legacy Liquor AB)
+  https://shop.liquoronmcleod.com/products/3971058-beefeater-gin
+- Liquor On McLeod | Gin                           | GORDON LONDON DRY GIN 001040  $27.49 (Available at Every Wine & Spirits)
+  https://shop.liquoronmcleod.com/products/3970339-gordon-london-dry-gin
+- Liquor On McLeod | Scotch                        | JAMESON TRIPLE TRIPLE 119950  $59.99 (Available at Sierra Springs)
+  https://shop.liquoronmcleod.com/products/5026015-jameson-triple-triple
+- Liquor On McLeod | Scotch                        | JOHNNIE WALKER BLACK 007880  $50.99 (Available at Parkside Liquor)
+  https://shop.liquoronmcleod.com/products/3972184-johnnie-walker-black
+- Liquor On McLeod | Scotch                        | JOHNNIE WALKER RED LABEL 001099  $39.99 (Available at Borderline Bottles)
+  https://shop.liquoronmcleod.com/products/3970355-johnnie-walker-red-label
+- Liquor On McLeod | Scotch                        | LAGAVULIN 8YR OLD 780828  $95.99 (Available at Craft Cellars)
+  https://shop.liquoronmcleod.com/products/3972085-lagavulin-8yr-old
+- Liquorama | Gin                                  | EMPRESS 1908 ELDERFLOWER ROSE GIN 884744  $51.99 (Available at Wow Liquor Discounter)
+  https://liquorama.ca/product/884744/empress-elderflower
+- Liquorama | Gin                                  | EMPRESS 1908 INDIGO GIN 793071  $51.99 (Available at Petris Liquor Store)
+  https://liquorama.ca/product/793071/empress-1908-gin
+- Liquorama | Rum                                  | BACARDI SUPERIOR 820593  $28.99 (Available at Petris Liquor Store)
+  https://liquorama.ca/product/820593/bacardi-superior-750ml
+- Liquorama | Rum                                  | CAPTAIN MORGAN SPICED 500546  $58.99 (Available at Wine and Beyond)
+  https://liquorama.ca/product/500546/captain-morgan-spiced-175l
+- Liquorama | Rum                                  | DIPLOMATICO EXCLUSIVE RESERVE 726098  $58.99 (Available at Wow Liquor Discounter)
+  https://liquorama.ca/product/726098/diplomatico-exclusive-reserve
+- Liquorama | Rum                                  | MALIBU COCONUT FLAVOURED LIQUOR 883027  $57.99 (Available at Sierra Springs)
+  https://liquorama.ca/product/883027/malibu-coconut-flavoured
+- Liquorama | Rum                                  | THE KRAKEN BLACK SPICED RUM 749903  $49.99 (Available at Parkside Liquor)
+  https://liquorama.ca/product/749903/kraken-black-spiced-114l
+- Liquorama | Whisky                               | ABERFELDY 16 YEAR OLD 864254  $129.99 (Available at CLB Spirits)
+  https://liquorama.ca/product/864254/aberfeldy-16-year-ol
+- Liquorama | Whisky                               | ANGEL'S ENVY CASK STRENGTH 112302  $229.99 (Available at South Park Liquor)
+  https://liquorama.ca/product/112302/angels-envy-cask-strength
+- Liquorama | Whisky                               | ARDBEG 15 YEAR OLD 153147  $157.99 (Available at Borderline Bottles)
+  https://liquorama.ca/product/153147/ardbeg-15-year-old
+- Liquorama | Whisky                               | ARDBEG WEE BEASTIE 835689  $81.99 (Available at Every Wine & Spirits)
+  https://liquorama.ca/product/835689/ardbeg-wee-beastie
+- Liquorama | Whisky                               | BALVENIE CARIBBEAN CASK 14 YO 741531  $139.99 (Available at City Cellars Liquor Store)
+  https://liquorama.ca/product/741531/balvenie-cask-14-yo
+- Liquorama | Whisky                               | BLADE AND BOW 897149  $59.99 (Available at Evolution Liquor)
+  https://liquorama.ca/product/897149/blade-and-bow
+- Liquorama | Whisky                               | BUSHMILLS BLACK BUSH IRISH WHISKEY 061374  $39.99 (Available at Parkside Liquor)
+  https://liquorama.ca/product/61374/bushmill-black-bush-750ml
+- Liquorama | Whisky                               | CANADIAN CLUB PREMIUM 034637  $59.99 (Available at Neighbourhood Liquor)
+  https://liquorama.ca/product/34637/canadian-club-175l
+- Liquorama | Whisky                               | CANADIAN CLUB PREMIUM 000042  $27.99 (Available at Wow Liquor Discounter)
+  https://liquorama.ca/product/42/canadian-club-premium-750ml
+- Liquorama | Whisky                               | COLLINGWOOD SIGNATURE BLEND 871227  $29.99 (Available at The Crown Cellars)
+  https://liquorama.ca/product/871227/collingwood-signature-blend-750ml
+- Liquorama | Whisky                               | CROWN ROYAL 001487  $36.99 (Available at Neighbourhood Liquor)
+  https://liquorama.ca/product/1487/crown-royal-750l
+- Liquorama | Whisky                               | DALWHINNIE 15 YR 238097  $114.99 (Available at Borderline Bottles)
+  https://liquorama.ca/product/238097/dalwhinnie-15yr-750ml
+- Liquorama | Whisky                               | GLENFIDDICH 1.75L 505396  $124.99 (Available at Sierra Springs)
+  https://liquorama.ca/product/505396/glenfiddich-2-175l
+- Liquorama | Whisky                               | INDRI SINGLE MALT INDIAN WHISKY - VAP 135604  $79.99 (Available at Lime Liquor)
+  https://liquorama.ca/product/135604/indri-vap-750ml
+- Liquorama | Whisky                               | JACK DANIELS OLD NO. 7 TENNESSEE WHISKY 041384  $39.99 (Available at Craft Cellars)
+  https://liquorama.ca/product/41384/jack-daniels-750ml
+- Liquorama | Whisky                               | JACK DANIELS TENNESSEE HONEY 185959  $39.99 (Available at Petris Liquor Store)
+  https://liquorama.ca/product/185959/jack-daniels-honey-750ml
+- Liquorama | Whisky                               | JOHNNIE WALKER DOUBLE BLACK 883192  $77.99 (Available at Borderline Bottles)
+  https://liquorama.ca/product/883192/johnnie-walk-double
+- Liquorama | Whisky                               | MAKER'S MARK CASK STRENGTH 2023 895260  $94.99 (Available at Borderline Bottles)
+  https://liquorama.ca/product/895260/makers-mark-cask-23
+- Liquorama | Whisky                               | PENDLETON CANADIAN WHISKY 881178  $68.99 (Available at Petris Liquor Store)
+  https://liquorama.ca/product/881178/pendleton-whisky-175l
+- Liquorama | Whisky                               | PENELOPE TOASTED SERIES BOURBON 50% 889793  $94.99 (Available at CLB Spirits)
+  https://liquorama.ca/product/889793/penelope-toasted-series-bourbon-50
+- Liquorama | Whisky                               | RARE CHARACTER BROOK HILL 10YR ALEGRIA RYE 73.84% 157329  $399.99
+  https://liquorama.ca/product/157329/rare-character-brook-hill-10yr-alegria-rye-7384
+- Liquorama | Whisky                               | RARE CHARACTER LIMITED RELEASE - BOURBON 60.65% 157326  $149.99 (Available at Craft Cellars)
+  https://liquorama.ca/product/157326/rare-character-limited-release-bourbon-6065
+- Liquorama | Whisky                               | RARE CHARACTER LIMITED RELEASE - RYE 58.30% 157325  $149.99 (Available at Craft Cellars)
+  https://liquorama.ca/product/157325/rare-character-limited-release-rye-5830
+- Liquorama | Whisky                               | RARE CHARACTER PRIDE OF ANDERSON COUNTRY 58.21% 157327  $399.99 (Available at The Crown Cellars)
+  https://liquorama.ca/product/157327/rare-character-pride-of-anderson-country-5821
+- Liquorama | Whisky                               | SKREWBALL PEANUT BUTTER WHISKEY 891139  $41.99 (Available at Borderline Bottles)
+  https://liquorama.ca/product/891139/skrewball-peanut
+- Liquorama | Whisky                               | THE FAMOUS GROUSE 741642  $43.99 (Available at CLB Spirits)
+  https://liquorama.ca/product/741642/famous-grouse-114l
+- Liquorama | Whisky                               | THE GLENLIVET 12 YEAR OLD PROVENCE 147647  $74.99 (Available at Liquor Barrel)
+  https://liquorama.ca/product/147647/the-glenlivet-12-year-old-provence
+- Liquorama | Whisky                               | TOMATIN 12 YEAR HIGHLAND SINGLE MALT 753645  $67.99 (Available at Highlander Wine & Spirits)
+  https://liquorama.ca/product/753645/tomatin-12-year-high
+- Liquorama | Whisky                               | WILD TURKEY RUSSELL'S RESERVE 10YO 742769  $74.99 (Available at John B Liquor)
+  https://liquorama.ca/product/742769/wild-turkey-russell
+- Malts & Grains | All Spirits                     | Ardnahoe 5 Year Old Cask Strength Batch2 61 150535  $144.79 (Available at Kensington Wine Market)
+  https://maltsandgrains.store/products/ardnahoe-5-year-old-cask-strength-batch-2-61
+- Malts & Grains | All Spirits                     | Benromach Tuscan 16 Year Old 58.7 137283  $190.37 (Available at Craft Cellars)
+  https://maltsandgrains.store/products/benromach-tuscan-16-year-old-58-7
+- Malts & Grains | All Spirits                     | G&M Spirit Of Scotland North British 1962 42.7 143997  $514.33 (Available at Kensington Wine Market)
+  https://maltsandgrains.store/products/g-m-spirit-of-scotland-north-british-1962-42-7
+- Malts & Grains | All Spirits                     | Garrison Brother Cowboy 2025 148901  $504.76
+  https://maltsandgrains.store/products/garrison-borther-cowboy-2025
+- Malts & Grains | All Spirits                     | Glenfarclas 15 Year Old 46 (750ml) 380717  $133.95 (Available at Every Wine & Spirits)
+  https://maltsandgrains.store/products/glenfarclas-15-year-old-46-750ml
+- Malts & Grains | All Spirits                     | Glenfarclas 190th Anniversary 51.4ABV 153771  $179.99 (Available at Vine Arts)
+  https://maltsandgrains.store/products/glenfarclas-190th-anniversary-51-4-abv
+- Malts & Grains | All Spirits                     | Kilchoman 18 Year Old Family Collection Ex- Bourbon 50 153354  $338.60 (Available at Keg N Cork)
+  https://maltsandgrains.store/products/kilchoman-18-year-old-family-collection-ex-bourbon-50
+- Malts & Grains | All Spirits                     | Penelope Rio 2026 49ABV (Cooper Series) 150257  $152.37
+  https://maltsandgrains.store/products/penelope-rio-2026-49-abv-cooper-series
+- Malts & Grains | All Spirits                     | Weller Antique 107 Kentucky Straight Bourbon Whiskey 53.5  $136.51
+  https://maltsandgrains.store/products/weller-antique-107-kentucky-straight-bourbon-whiskey-53-5
+- Rocky Mountain Wine Spirits Beer | World Whisky  | Alberta Distillers Limited Rare Batch NO. 2 (50 ABV) 750 ML 135267  $139.99 (Available at Gull Liquor)
+  https://www.rockymountainwinespiritsbeer.com/liquor/alberta-distiller-s-limited-rare-batch-no-2-50-abv-750-ml/8890
+- South Park Liquor | Whisky                       | Benriach 10 Year Old Speyside Single Malt Scotch Whisky 700 mL 793274  $72.00 (Available at Wine and Beyond)
+  https://spliquor.ca/products/benriach-10-yo
+- TBC Liquor Merchants | Scotch                    | DALMORE 15YR 642926  $238.99 (Available at Liquor Bank)
+  https://shop.tbcliquor.ca/products/3150059-dalmore-15yr
+- The Landing Liquor Store | Whisky                | FAMOUS GROUSE 052050  $29.49 (Available at Abasand Liquor)
+  https://shop.landingliquorstore.com/products/1537049-famous-grouse
+- Urban Liquor | Whiskey                           | LEGEND DISTILLING WYATT 6 YR 350499  $71.95 (Available at John B Liquor)
+  https://shop.urbanliquor.ca/products/4171949-legend-distilling-wyatt-6-yr
+- Vine Arts | Gin                                  | Eau Claire Christmas Gin 823736  $39.99 (Available at BCL)
+  https://vinearts.ca/products/eau-claire-christmas-gin
+- Vine Arts | Whiskey                              | Cadenhead MacDuff 13 Year 124371  $68.49
+  https://vinearts.ca/products/cadenhead-macduff-13-year
+- Vine Arts | Whiskey                              | Forty Creek Barrel Select Whiskey 550715  $32.49 (Available at BSW)
+  https://vinearts.ca/products/forty-creek-barrel-select-whisky
+
+PRICE CHANGES (46)
+~ Borderline Bottles | Rum                         | PLANTERAY XO 20TH ANN. GIFT BOX GLASSES 139448  $63.96 -> $60.00 [6% Off] (Cheaper at BSW)
+  https://borderlinebottles.ca/products/planteray-xo-20th-ann-gift-box-glasses-139448
+~ Borderline Bottles | Whisky                      | Highwood Whisky Ecotote 4.5L 894710  $118.03 -> $110.00 [7% Off]
+  https://borderlinebottles.ca/products/highwood-whisky-ecotote-4-5l-894710
+~ Borderline Bottles | Whisky                      | White Owl Whisky Ecotote 4.5L 103785  $236.49 -> $220.00 [7% Off]
+  https://borderlinebottles.ca/products/white-owl-whisky-ecotote-4-5l-103785
+~ Liberty Wine Merchants | Gin                     | Elena Spirits Elena Gin 700 mL 457700  $88.99 -> $94.99 (Cheaper at CLB Spirits)
+  https://www.libertywinemerchants.com/product/457700/
+~ Liberty Wine Merchants | Gin                     | Elephant London Dry Gin 750 mL 437353  $74.99 -> $81.99 (Cheaper at ARC Liquor Kelowna Guisachan)
+  https://www.libertywinemerchants.com/product/437353/
+~ Liberty Wine Merchants | Gin                     | Hayman’s London Dry Gin 168615  $47.99 -> $57.99 (Cheaper at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/168615/
+~ Liberty Wine Merchants | Gin                     | L.N. Mattei Distilled Dry Gin 700 mL 349922  $77.99 -> $78.99 (Cheaper at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/349922/
+~ Liberty Wine Merchants | Gin                     | Resurrection Spirits Dry Gin 162569  $43.99 -> $67.99 (Cheaper at West Coast Liquor Kerrisdale)
+  https://www.libertywinemerchants.com/product/162569/
+~ Liberty Wine Merchants | Gin                     | Tanqueray London Dry Gin 375 mL 032425  $15.99 -> $19.99 (Cheaper at Rocky Mountain Wine Spirits Beer)
+  https://www.libertywinemerchants.com/product/32425/
+~ Liberty Wine Merchants | Rum                     | Planteray 3 Stars White Rum 750 mL 070456  $51.99 -> $64.99 (Cheaper at BKL Wine Merchants)
+  https://www.libertywinemerchants.com/product/70456/
+~ Liberty Wine Merchants | Rum                     | Planteray Original Dark Rum 699116  $51.99 -> $54.99 (Cheaper at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/699116/
+~ Liberty Wine Merchants | Whisky                  | Ardbeg Wee Beastie 5 Year Old Islay Single Malt Scotch Whisky 057706  $98.99 -> $101.99 (Cheaper at Every Wine & Spirits)
+  https://www.libertywinemerchants.com/product/57706/
+~ Liberty Wine Merchants | Whisky                  | Arran 10 Year Old Single Malt Scotch Whisky 311001  $132.99 -> $136.99 (Cheaper at Willow Park)
+  https://www.libertywinemerchants.com/product/311001/
+~ Liberty Wine Merchants | Whisky                  | Arran Quarter Cask ‘The Bothy’ Island Single Malt Scotch Whisky 011364  $151.99 -> $156.99 (Cheaper at Canadian Liquor Store)
+  https://www.libertywinemerchants.com/product/11364/
+~ Liberty Wine Merchants | Whisky                  | Aultmore 18 Year Old Speyside Single Malt Scotch Whisky 662882  $154.99 -> $170.99 (Cheaper at Public Liquor)
+  https://www.libertywinemerchants.com/product/662882/
+~ Liberty Wine Merchants | Whisky                  | Ballantine’s Finest Blended Scotch Whisky 375 mL 005041  $14.99 -> $21.99 (Cheaper at John B Liquor)
+  https://www.libertywinemerchants.com/product/5041/
+~ Liberty Wine Merchants | Whisky                  | Benromach 10 Year Old Single Malt Scotch Whisky 074548  $74.99 -> $89.99 (Cheaper at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/74548/
+~ Liberty Wine Merchants | Whisky                  | Bruichladdich Port Charlotte 10 Year Old Second Limited Edition Islay Single Malt Scotch Whisky 002838  $141.99 -> $149.99 (Cheaper at Borderline Bottles)
+  https://www.libertywinemerchants.com/product/2838/
+~ Liberty Wine Merchants | Whisky                  | Càrn Mòr Strictly Limited Glenburgie 2012 8 Year Old Single Malt Scotch Whisky 424468  $136.99 -> $144.99 (Cheaper at Angry Otter Liquor)
+  https://www.libertywinemerchants.com/product/424468/
+~ Liberty Wine Merchants | Whisky                  | Casey Jones Small Batch Mash Bill 1 Kentucky Straight Bourbon Whiskey 750 mL 487408  $139.99 -> $141.99 (Cheaper at Burrard Liquor Store)
+  https://www.libertywinemerchants.com/product/487408/
+~ Liberty Wine Merchants | Whisky                  | Compass Box Great King Street Glasgow Blend 737239  $74.99 -> $84.99 (Cheaper at Wine and Beyond)
+  https://www.libertywinemerchants.com/product/737239/
+~ Liberty Wine Merchants | Whisky                  | Comte Louis de Lauriston Pomme Prisonnière Calvados  $129.99 -> $164.99
+  https://www.libertywinemerchants.com/product/8289304/
+~ Liberty Wine Merchants | Whisky                  | Glendalough 7 Year Old Single Malt Irish Whiskey 012904  $101.99 -> $119.99 (Cheaper at Abasand Liquor)
+  https://www.libertywinemerchants.com/product/12904/
+~ Liberty Wine Merchants | Whisky                  | Grace O’Malley Blended Irish Whiskey 491782  $39.99 -> $54.99 (Cheaper at Whisky Drop)
+  https://www.libertywinemerchants.com/product/491782/
+~ Liberty Wine Merchants | Whisky                  | Harleston Green Blended Scotch Whisky 355996  $71.99 -> $74.99 (Cheaper at LightHouse Bay Liquor)
+  https://www.libertywinemerchants.com/product/355996/
+~ Liberty Wine Merchants | Whisky                  | Highland Park Valknut Single Malt Scotch Whisky 203123  $89.99 -> $105.99 (Cheaper at ARC Liquor Vernon Square)
+  https://www.libertywinemerchants.com/product/203123/
+~ Liberty Wine Merchants | Whisky                  | Jura 12 Year Old Single Malt Scotch Whisky 772798  $86.99 -> $91.99 (Cheaper at Wow Liquor Discounter)
+  https://www.libertywinemerchants.com/product/772798/
+~ Liberty Wine Merchants | Whisky                  | Kings County Distillery Blended Bourbon Whiskey 750 mL 292902  $162.99 -> $164.99 (Cheaper at Value On Liquor)
+  https://www.libertywinemerchants.com/product/292902/
+~ Liberty Wine Merchants | Whisky                  | Kings County Distillery Straight Bourbon Whiskey 750 mL 450976  $199.99 -> $204.99 (Cheaper at Value On Liquor)
+  https://www.libertywinemerchants.com/product/450976/
+~ Liberty Wine Merchants | Whisky                  | Macaloney’s Invernahaven Single Malt Canadian Whisky 013514  $154.99 -> $157.99
+  https://www.libertywinemerchants.com/product/13514/
+~ Liberty Wine Merchants | Whisky                  | Okanagan Spirits BRBN Family Reserve Bourbon-Style Canadian Whisky 956953  $98.99 -> $99.99 (Cheaper at LightHouse Bay Liquor)
+  https://www.libertywinemerchants.com/product/956953/
+~ Liberty Wine Merchants | Whisky                  | Penderyn Madeira Finish Single Malt Welsh Whisky 088248  $152.99 -> $154.99 (Cheaper at Angry Otter Liquor)
+  https://www.libertywinemerchants.com/product/88248/
+~ Liberty Wine Merchants | Whisky                  | Penderyn Myth Single Malt Welsh Whisky 087847  $103.99 -> $114.99 (Cheaper at South Park Liquor)
+  https://www.libertywinemerchants.com/product/87847/
+~ Liberty Wine Merchants | Whisky                  | Seven Seals Sherry Wood Finish Single Malt Whisky 512205  $69.99 -> $79.99 (Cheaper at CLB Spirits)
+  https://www.libertywinemerchants.com/product/512205/
+~ Liberty Wine Merchants | Whisky                  | The GlenDronach 2009 10 Year Old Highland Single Malt Scotch Whisky 700 mL 437795  $114.99 -> $119.99 (Cheaper at Gull Liquor)
+  https://www.libertywinemerchants.com/product/437795/
+~ Liberty Wine Merchants | Whisky                  | The Macallan Sherry Oak 12 Year Old Single Malt Scotch Whisky 750 mL 112400  $214.99 -> $219.99 (Cheaper at 1933 Liquor Co)
+  https://www.libertywinemerchants.com/product/112400/
+~ Liberty Wine Merchants | Whisky                  | The Mikuni Blended Japanese Whisky 152585  $54.99 -> $69.99 (Cheaper at Angry Otter Liquor)
+  https://www.libertywinemerchants.com/product/152585/
+~ Liberty Wine Merchants | Whisky                  | Tomintoul With a Peaty Tang Speyside Single Malt Scotch Whisky 114900  $116.99 -> $119.99 (Cheaper at Petris Liquor Store)
+  https://www.libertywinemerchants.com/product/114900/
+~ Liberty Wine Merchants | Whisky                  | Two Stacks Dram in a Can Signature Blend Irish Whiskey 100 mL 431062  $12.99 -> $13.99 (Cheaper at Keg N Cork)
+  https://www.libertywinemerchants.com/product/431062/
+~ Liquor On McLeod | Gin                           | Bombay SAPPHIRE 316844  $34.49 -> $34.81 (Cheaper at Neighbourhood Liquor)
+  https://shop.liquoronmcleod.com/products/3970757-bombay-sapphire
+~ Liquor On McLeod | Scotch                        | Dalmore 12 YR SCOTCH SINGLE MALT 736561  $102.49 -> $107.19 (Cheaper at Liquor Bank)
+  https://shop.liquoronmcleod.com/products/3971469-dalmore-12-yr-scotch-single-malt
+~ Liquor On McLeod | Scotch                        | Glenlivet 12 YR OLD 021097  $80.99 -> $72.05 [11% Off] (Cheaper at Co-op World of Whisky)
+  https://shop.liquoronmcleod.com/products/3970564-glenlivet-12-yr-old
+~ Liquor On McLeod | Scotch                        | Johnnie Walker BLUE LABEL 745654  $324.49 -> $328.14 (Cheaper at Wine and Beyond)
+  https://shop.liquoronmcleod.com/products/3971628-johnnie-walker-blue-label
+~ Marine Gateway Liquor | Whisky                   | WISERS SPICD VANILLA | 750ML 502005  $28.49 -> $30.99 (Cheaper at John B Liquor)
+  https://marinegateway.preview.gulp.tech/product?store=RSMG&slug=wisers-spicd-vanilla-spirits-whiskey-scotch&variant=502005
+~ Market Wines | Spirits                           | CAPTAIN MORGAN SPICED 500512  $32.85 -> $33.85 (Cheaper at TAG Liquor)
+  https://marketwines.ca/products/captain-morgan-spiced
+~ West Coast Liquor Fraser | Scotch                | Johnnie Walker Black Label Blended Scotch Whisky | 750ML 007880  $59.99 -> $66.99 (Cheaper at Parkside Liquor)
+  https://www.westcoastliquor.com/FR/product/spirits/scotch/johnnie-walker-black-label-blended-scotch-whisky?variant=7880
+
+======== END REPORT ========
