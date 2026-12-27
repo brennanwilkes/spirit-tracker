@@ -31,6 +31,8 @@
  *   node tools/auto_link_classify.mjs --since 14 --relinked 1 --relinked-cap 2000
  *                                                     # also anchor older listings whose group got a link in the last day
  *   node tools/auto_link_classify.mjs --report r.json # near-misses, refused links and conflicting groups
+ *   node tools/auto_link_classify.mjs --v2 d.json     # write the links linker v2 decided (tools/linker_v2/run.sh); the ranker
+ *                                                     # below then only joins listings that already have links
  *   DATA_WORKTREE=/path/to/.worktrees/data node tools/auto_link_classify.mjs
  */
 
@@ -57,11 +59,11 @@ const argv = process.argv.slice(2);
 const NUM_FLAGS = ["--top", "--since", "--max-anchors", "--relinked", "--relinked-cap"];
 for (let i = 0; i < argv.length; i++) {
 	if (argv[i] === "--dry-run") continue;
-	if (NUM_FLAGS.includes(argv[i]) || (argv[i] === "--report" && argv[i + 1])) {
+	if (NUM_FLAGS.includes(argv[i]) || (["--report", "--v2"].includes(argv[i]) && argv[i + 1])) {
 		i++;
 		continue;
 	}
-	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run ${NUM_FLAGS.map((f) => `${f} N`).join(" ")} --report FILE)`);
+	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run ${NUM_FLAGS.map((f) => `${f} N`).join(" ")} --report FILE --v2 FILE)`);
 	process.exit(2);
 }
 const DRY_RUN = argv.includes("--dry-run");
@@ -78,6 +80,7 @@ const MAX_ANCHORS = argNum("--max-anchors", 0); // 0 = no cap
 const RELINKED_DAYS = argNum("--relinked", 0); // 0 = off
 const RELINKED_CAP = argNum("--relinked-cap", 2000);
 const REPORT_FILE = argv.includes("--report") ? argv[argv.indexOf("--report") + 1] : null;
+const V2 = argv.includes("--v2") ? readJson(argv[argv.indexOf("--v2") + 1]) : null;
 const NEAR_MISS_FLOOR = 0.9;
 
 const LINKS_FILE = path.join(WORKTREE, "data/sku_links.json");
@@ -259,6 +262,14 @@ if (SINCE_DAYS > 0 && RELINKED_DAYS > 0) {
 	);
 }
 
+// Linker v2 has compared these listings with all their candidates; the ranker must not add a link v2 turned down.
+const judgedByV2 = new Set(V2 ? V2.anchors.map(String) : []);
+if (V2) {
+	const n = anchors.length;
+	anchors = anchors.filter((it) => !judgedByV2.has(String(it.sku)));
+	console.log(`[auto-link] linker v2 judged ${judgedByV2.size} listings; ${anchors.length} of ${n} anchors left for the ranker`);
+}
+
 /* ---------------- candidate blocking index ---------------- */
 
 // A confident (>=0.95) match almost always shares a DISTINCTIVE token (e.g. "edradour", "1494") or
@@ -299,6 +310,7 @@ function candidatesForAnchor(anchor) {
 	set.delete(aSku);
 	const out = [anchor];
 	for (const x of set) {
+		if (judgedByV2.has(x)) continue;
 		const it = bySkuAgg.get(x);
 		if (it) out.push(it);
 	}
@@ -348,6 +360,31 @@ function noteBelowBar(f, t, score, why) {
 	const seen = belowBar.get(pk);
 	if (seen && seen.score >= score) return;
 	belowBar.set(pk, { a: f, b: t, score: Number(score.toFixed(4)), why, nameA: nameOf(f), nameB: nameOf(t) });
+}
+
+if (V2) {
+	// v2 weighs stated sizes itself (a store's wrong size in one title stopped more right links than wrong ones), so the
+	// size guard only applies once this run has added a listing to one of the two groups.
+	const grown = new Set();
+	const links = V2.links.slice().sort((a, b) => b.score - a.score);
+	for (const { from, to, score, rule } of links) {
+		if (!bySkuAgg.has(from) || !bySkuAgg.has(to)) throw new Error(`linker v2: unknown listing in ${from} -> ${to}`);
+		if (existingPairs.has(pairKey(from, to))) continue;
+		const roots = [liveRoot(from), liveRoot(to)];
+		const why = liveConflict(from, to);
+		if (why === "same") continue;
+		if (why === "ignored" || (why === "size" && roots.some((r) => grown.has(r)))) {
+			refused[why]++;
+			noteBelowBar(from, to, score, `refused-${why}`);
+			continue;
+		}
+		liveUnion(from, to);
+		grown.add(liveRoot(from));
+		emitted.add(pairKey(from, to));
+		newLinks.push({ fromSku: from, toSku: to, confidence: score, source: "linker-v2", ...(rule ? { rule } : {}), ts });
+	}
+	for (const { from, to, score } of V2.near) if (score >= NEAR_MISS_FLOOR) noteBelowBar(from, to, score, "near-miss");
+	console.log(`[auto-link] linker v2: ${newLinks.length} new links`);
 }
 
 let processed = 0;

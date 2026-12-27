@@ -131,6 +131,30 @@ jobs:
             echo "WARN: could not download release '$tag'; embedding re-encode will be skipped this run" >&2
           fi
 
+      # Linker v2 (~100 MB: tree models, word tables, title reader): same recipe, keyed on its own VERSION file.
+      - name: Restore linker v2 model (cache)
+        id: v2-cache
+        uses: actions/cache@v4
+        with:
+          path: tools/linker_v2/model
+          key: linker-v2-${{ hashFiles('tools/linker_v2/VERSION') }}
+
+      - name: Download linker v2 model from Release (on cache miss only)
+        if: steps.v2-cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Tolerant: without the model run_daily.sh warns and the previous linker does the work.
+        run: |
+          set -uo pipefail
+          tag="linker-v2-$(cat tools/linker_v2/VERSION)"
+          if gh release download "$tag" --pattern 'linker_v2.tar.gz' --output /tmp/linker_v2.tar.gz; then
+            mkdir -p tools/linker_v2/model
+            tar xzf /tmp/linker_v2.tar.gz -C tools/linker_v2/model
+          else
+            echo "WARN: could not download release '$tag'; linker v2 will be skipped this run" >&2
+          fi
+
       - name: Configure git author (for commits made by scripts/run_daily.sh)
         shell: bash
         run: |
