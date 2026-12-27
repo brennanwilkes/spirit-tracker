@@ -321,9 +321,28 @@ fi
 # concentrate (16 of 66 wrong on 2026-09-20). Dedup against
 # existing links/ignores makes re-runs a no-op, and the tool flushes every 400 anchors so a
 # cancelled/timed-out run keeps its progress and resumes cleanly.
-set +e
+#
+# Linker v2 (tools/linker_v2/) first judges the listings of the same 25 days that nothing links yet, each against all its
+# candidate groups at once. The ranker then only joins listings that already have links. Without the v2 model, or when v2
+# fails, the ranker does everything, as before.
 ALC_REPORT="$(mktemp -d)/auto_link_report.json"
-"$NODE_BIN" "$REPO_ROOT/tools/auto_link_classify.mjs" --top 10 --since 25 --relinked 1 --relinked-cap 2000 --report "$ALC_REPORT"
+V2_DIR="${LINKER_V2_DIR:-$REPO_ROOT/tools/linker_v2/model}"
+V2_DECISIONS="$(mktemp -d)/linker_v2_decisions.json"
+V2_ARGS=()
+set +e
+if [[ -x "$PYTHON_BIN" && -f "$V2_DIR/meta.json" ]]; then
+  LINKER_V2_DIR="$V2_DIR" PYTHON_BIN="$PYTHON_BIN" NODE_BIN="$NODE_BIN" \
+    timeout 2400 bash "$REPO_ROOT/tools/linker_v2/run.sh" "$WORKTREE_DIR" "$(mktemp -d)" "$V2_DECISIONS" 25
+  v2_rc=$?
+  if [[ $v2_rc -eq 0 && -s "$V2_DECISIONS" ]]; then
+    V2_ARGS=(--v2 "$V2_DECISIONS")
+  else
+    echo "WARN: linker v2 failed (rc=$v2_rc); the previous linker judges every listing this run" >&2
+  fi
+else
+  echo "WARN: linker v2 SKIPPED (no venv at $PYTHON_BIN or no model at $V2_DIR); the previous linker judges every listing this run" >&2
+fi
+"$NODE_BIN" "$REPO_ROOT/tools/auto_link_classify.mjs" --top 10 --since 25 --relinked 1 --relinked-cap 2000 --report "$ALC_REPORT" "${V2_ARGS[@]}"
 alc_rc=$?
 set -e
 [[ $alc_rc -ne 0 ]] && echo "WARN: auto-link classification failed (rc=$alc_rc); no pending links added this run" >&2

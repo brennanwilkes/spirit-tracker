@@ -93,7 +93,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
 			prob: prob.has(k) ? +prob.get(k).toFixed(4) : null,
 			...(pinned.has(k) ? { pin: 1 } : {}),
 			...(l.noTrain ? { noTrain: 1 } : {}),
-			...(autoSince && src === "auto-classify" ? { ts: l.ts } : {}),
+			...(autoSince && (src === "auto-classify" || src === "linker-v2") ? { ts: l.ts } : {}),
 		});
 	}
 
@@ -141,7 +141,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
 		b.groups.push(g);
 		b.bytes += JSON.stringify(g).length;
 	}
-	const legend = "groups[] are WHOLE canonical groups. members[].listings = [store,name,price,removed,url]. edges[] = EVERY link holding the group together; a/b are the exact stored fromSku/toSku (use them in unlink ops). src merge-auto = sku_links_auto.json (an in-place sku upgrade; remove a wrong one with op 'unlink-auto', not 'unlink'). pin = shared SMWS cask code (prob not calibrated). prob null = not re-scored (new link or absent partner). ts = when CI wrote an auto-classify edge (--auto-since slices only). A member with NO listings is a superseded key (the sku was upgraded in place; its merge-auto edge names the successor) or a vanished listing — judge its edges by the partner, never unlink it for lacking a name.";
+	const legend = "groups[] are WHOLE canonical groups. members[].listings = [store,name,price,removed,url]. edges[] = EVERY link holding the group together; a/b are the exact stored fromSku/toSku (use them in unlink ops). src merge-auto = sku_links_auto.json (an in-place sku upgrade; remove a wrong one with op 'unlink-auto', not 'unlink'). pin = shared SMWS cask code (prob not calibrated). prob null = not re-scored (new link or absent partner). ts = when CI wrote an auto-classify or linker-v2 edge (--auto-since slices only). A member with NO listings is a superseded key (the sku was upgraded in place; its merge-auto edge names the successor) or a vanished listing — judge its edges by the partner, never unlink it for lacking a name.";
 	batches.forEach((b, i) => {
 		const f = `${prefix}-b${String(i + 1).padStart(2, "0")}.json`;
 		const e = b.groups.reduce((s, g) => s + g.edges.length, 0);

@@ -194,6 +194,9 @@ const { pathToFileURL } = require("url");
 const { normalizeImplicitSkuKey, buildGroupsAndCanonicalMap } = require("../src/utils/sku_canonical");
 const { loadCollisionSplits } = require("../src/utils/sku_collisions");
 
+// Links the scrape writes by itself: the pair ranker and linker v2 (tools/linker_v2/).
+const CI_SOURCES = new Set(["auto-classify", "linker-v2"]);
+
 const SCRIPT_DIR = __dirname;
 const REPO_ROOT = path.dirname(SCRIPT_DIR);
 
@@ -710,7 +713,7 @@ function projectVerifiedLinks(l) {
 		let flag = "";
 		if (e.pinned) flag = "p";
 		else if (e.aboveBar === false) flag = "!";
-		const src = e.source === "auto-classify" ? "a" : e.source === "agent-audit" ? "g" : "m";
+		const src = CI_SOURCES.has(e.source) ? "a" : e.source === "agent-audit" ? "g" : "m";
 		out.push([partner, String(e.partnerName || "").slice(0, 60), prob, src, flag || undefined]);
 	}
 	return out.length ? out : undefined;
@@ -1514,7 +1517,7 @@ async function buildScorer(root, opts = {}) {
 		for (const lk of listing.links || []) {
 			if (lk.kind !== "explicit") continue;
 			const src = lk.entry && lk.entry.source;
-			if (src === "auto-classify") continue; // already covered via autoLinks
+			if (CI_SOURCES.has(src)) continue; // already covered via autoLinks
 			const partner = lk.sku;
 			const key = [me, partner].sort().join("|");
 			if (!pairMap.has(key))
@@ -1877,7 +1880,7 @@ async function main() {
 	// Auto-classify entries specifically (the classifier's own output).
 	const autoClassifyBySku = new Map();
 	for (const e of manualLinks) {
-		if (e.source !== "auto-classify") continue;
+		if (!CI_SOURCES.has(e.source)) continue;
 		const a = normalizeImplicitSkuKey(e.fromSku);
 		const b = normalizeImplicitSkuKey(e.toSku);
 		if (!a || !b) continue;
@@ -2239,7 +2242,7 @@ async function main() {
 		let hasManual = false;
 		for (const m of members) {
 			for (const rec of adjacency.get(m) || []) {
-				if (rec.entry?.source === "auto-classify") {
+				if (CI_SOURCES.has(rec.entry?.source)) {
 					hasAuto = true;
 				} else if (rec.kind === "merge-auto") {
 					hasMerge = true;
