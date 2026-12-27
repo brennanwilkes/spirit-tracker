@@ -1,0 +1,475 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=15 | Categories=58 | Unique=10122 | New=0 | Restored=0 | Removed=8 | PriceChanges=183 | Runtime=   719s
+
+FAILED CATEGORIES (12)
+  ✗ Horseman Liquor | Whisky: Empty scan: 0 discovered vs 269 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Rum: Empty scan: 0 discovered vs 110 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Gin: Empty scan: 0 discovered vs 49 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rye Whiskey: Empty scan: 0 discovered vs 55 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Whiskey Bourbon: Empty scan: 0 discovered vs 16 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Whiskey Irish: Empty scan: 0 discovered vs 7 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | World Whisky: Empty scan: 0 discovered vs 2 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum Flavored / Dark: Empty scan: 0 discovered vs 45 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum White / Light: Empty scan: 0 discovered vs 27 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Craft Spirits: Empty scan: 0 discovered vs 4 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Mickeys (whisky / rum / gin): Empty scan: 0 discovered vs 23 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Miniatures (whisky / rum / gin): Empty scan: 0 discovered vs 7 live listings (central finalize guard); refusing to mark the category removed
+
+MASS-REMOVAL GUARD TRIPPED (2)
+  ⚠ Liquor On McLeod | Scotch — scan found 7/31; DB preserved (central finalize guard)
+  ⚠ Liquor On McLeod | Gin — scan found 4/23; DB preserved (central finalize guard)
+
+Per-category summary:
+Store | Category                              Pages  Unique   New   Res   Rem   Upd      Sec
+--------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                    1      41     0     0     0     0     1.8s
+Color de Vino | Whisky SC SM                      1       9     0     0     0     0     3.0s
+Crestwood Fine Wines & Spirits | Whisky           2     181     0     0     1     0     5.5s
+Color de Vino | Rum                               1      18     0     0     0     0     3.7s
+Crestwood Fine Wines & Spirits | Rum              1      54     0     0     0     0     3.5s
+Color de Vino | Gin                               1      17     0     0     0     0     3.2s
+Crestwood Fine Wines & Spirits | Gin              1      44     0     0     0     0     3.1s
+Every Wine & Spirits | Whisky                     2     132     0     0     0     0     4.6s
+Always Liquor | Scotch                            2      26     0     0     0     0      17s
+Every Wine & Spirits | Rum                        1      12     0     0     0     0     3.2s
+Every Wine & Spirits | Gin                        1       7     0     0     0     0     3.2s
+Gull Liquor | Whisky                              4     373     0     0     3     0      11s
+Every Wine & Spirits | Fine & Rare                1       5     0     0     0     0     3.2s
+Every Wine & Spirits | Mickys                     1       2     0     0     0     0     3.2s
+Gull Liquor | Rum                                 2     125     0     0     0     0     6.5s
+Borderline Bottles | Whisky                      11    1641     0     0     0   130      32s
+Highlander Wine & Spirits | Whiskey               1      69     0     0     0     0     2.8s
+Highlander Wine & Spirits | Rum                   1      15     0     0     0     0     3.7s
+Gull Liquor | Gin                                 2     105     0     0     1     0     6.3s
+Highlander Wine & Spirits | Gin                   1       7     0     0     0     0     3.7s
+Always Liquor | Whisky                            2      53     0     0     0     0      26s
+Hinton Liquor Store | Whisky                      4     293     0     0     0     0      11s
+Hinton Liquor Store | Rum                         2     190     0     0     0     0     6.5s
+Hinton Liquor Store | Gin                         1      51     0     0     0     0     3.1s
+Always Liquor | Rum                               2      20     0     0     0     0      14s
+Liquor On McLeod | Scotch                         2      31     0     0     0     0     6.2s
+Always Liquor | Gin                               2      17     0     0     0     0     9.4s
+Sierra Springs | Scotch Whisky / Single Malt      5     354     0     0     0     0      19s
+Sierra Springs | Canadian Whiskey                 1      78     0     0     0     0     7.0s
+Sierra Springs | Irish Whiskey                    1      35     0     0     2     0     6.5s
+Liquor On McLeod | Gin                            2      23     0     0     0     0     8.2s
+Sierra Springs | American Whiskey                 3     179     0     0     0     0      13s
+Borderline Bottles | Rum                         29     466     0     0     0    36      83s
+Sierra Springs | World Whisky                     2      68     0     0     0     0     9.6s
+Silver Springs Liquor | Scotch Whisky             2     196     0     0     1     0     4.1s
+Silver Springs Liquor | US Whiskey                1      55     0     0     0     0     2.9s
+Silver Springs Liquor | Canadian Whiskey          1      40     0     0     0     0     2.9s
+Silver Springs Liquor | Irish Whiskey             1      13     0     0     0     0     2.8s
+Silver Springs Liquor | World Whisky              1      19     0     0     0     0     2.8s
+Silver Springs Liquor | Japanese Whisky           1       5     0     0     0     0     2.8s
+Silver Springs Liquor | Rum                       1      36     0     0     0     1     2.9s
+Sierra Springs | Spirits                          5     420     0     0     0     0      20s
+Silver Springs Liquor | Gin                       1      47     0     0     0     0     2.9s
+Sierra Springs | Other                            1      11     0     0     0     0     6.9s
+Sierra Springs | Gin                              1      50     0     0     0     0     6.4s
+Wow Liquor Discounter | Whisky                    3     240     0     0     0     0      11s
+Wow Liquor Discounter | Rum                       1      94     0     0     0     0     4.1s
+Wow Liquor Discounter | Gin                       1      47     0     0     0     0     3.8s
+The Crown Cellars | Scotch                      102     915     0     0     0     0      41s
+Borderline Bottles | Gin                         29     377     0     0     0    16      80s
+The Crown Cellars | Whisky                       80     869     0     0     0     0      33s
+The Crown Cellars | Rum                          41     472     0     0     0     0      16s
+Elbow Liquor | Whisky                            65      52     0     0     0     0     243s
+The Crown Cellars | Gin                          23     240     0     0     0     0     8.7s
+The Crown Cellars | Other spirits               397      54     0     0     0     0     182s
+Kensington Wine Market | Scotch                 111     998     0     0     0     0     569s
+Kensington Wine Market | Rum                      8      64     0     0     0     0      45s
+Kensington Wine Market | Gin                      8      67     0     0     0     0      59s
+
+NEW LISTINGS (0)
+
+RESTORED (0)
+
+REMOVED (8)
+- Crestwood Fine Wines & Spirits | Whisky | ARRAN AMERONE CASK 726110  $89.85 (Available at Willow Park)
+  https://crestwoodfinewines.com/product/arran-amerone-cask/
+- Gull Liquor | Gin                       | Sheringham Distillery – Seaside Gin 750ml 776724  $46.35 (Available at Neighbourhood Liquor)
+  https://gullliquorstore.com/product/sheringham-distillery-seaside-gin-750ml/
+- Gull Liquor | Whisky                    | Forty Creek – Barrel Select 375ml 047290  $15.60 (Available at ARC Liquor)
+  https://gullliquorstore.com/product/forty-creek-whisky-375m/
+- Gull Liquor | Whisky                    | Johnnie Walker – 15 Year Old Green Label 750ml 196188  $105.90 (Available at Every Wine & Spirits)
+  https://gullliquorstore.com/product/johnnie-walker-green-750m/
+- Gull Liquor | Whisky                    | SIGNATORY MACALLAN – 700M 649395  $143.99 (Available at ARC Liquor)
+  https://gullliquorstore.com/product/signatory-macallan-700m/
+- Sierra Springs | Irish Whiskey          | TEELING VINTAGE RESERVE 26YR 46%  $549.99
+  https://sierraspringsliquor.ca/shop/irish-whiskey/teeling-vintage-reserve-26yr-46/
+- Sierra Springs | Irish Whiskey          | VINTAGE RESERVE 30YR 46%  $749.99
+  https://sierraspringsliquor.ca/shop/irish-whiskey/vintage-reserve-30yr-46/
+- Silver Springs Liquor | Scotch Whisky   | GLEN SCOTIA ICONS CAMPBELTOWN SERIES #2 118209  $161.86 (Available at The Crown Cellars)
+  https://silverspringsls.com/product/glen-scotia-icons-campbeltown-series-2/
+
+PRICE CHANGES (183)
+~ Borderline Bottles | Gin                | AMERIS BLUE DRY GIN 100 ML 151412  $6.34 -> $5.83 [8% Off]
+  https://borderlinebottles.ca/products/ameris-blue-dry-gin-100-ml-151412
+~ Borderline Bottles | Gin                | AMERIS GRAPEFRUIT DRY GIN 100 ML 151414  $6.34 -> $5.83 [8% Off]
+  https://borderlinebottles.ca/products/ameris-grapefruit-dry-gin-100-ml-151414
+~ Borderline Bottles | Gin                | AMERIS LONDON DRY GIN 100 ML 151413  $6.34 -> $5.83 [8% Off]
+  https://borderlinebottles.ca/products/ameris-london-dry-gin-100-ml-151413
+~ Borderline Bottles | Gin                | BREAKER BOX DRY GIN CLS 148026  $42.35 -> $38.69 [9% Off] (Cheaper at Silver Springs Liquor)
+  https://borderlinebottles.ca/products/breaker-box-dry-gin-cls-148026
+~ Borderline Bottles | Gin                | DEF LEPPARD ANIMAL 126020  $75.76 -> $68.79 [9% Off]
+  https://borderlinebottles.ca/products/def-leppard-animal-126020
+~ Borderline Bottles | Gin                | DILLONS SPIRITS GIN CRANBERRY 127182  $36.55 -> $36.54 [0% Off]
+  https://borderlinebottles.ca/products/dillon-s-spirits-gin-cranberry-127182
+~ Borderline Bottles | Gin                | DUELLUM CLASSIC GIN 137483  $56.52 -> $55.89 [1% Off]
+  https://borderlinebottles.ca/products/duellum-classic-gin-137483
+~ Borderline Bottles | Gin                | DUELLUM DIA DE MUERTOS GIN 137484  $64.11 -> $64.49 (Cheaper at Lime Liquor)
+  https://borderlinebottles.ca/products/duellum-dia-de-muertos-gin-137484
+~ Borderline Bottles | Gin                | EMPRESS 1908 PREMIUM GIN COLLECTION 132403  $69.66 -> $76.94 (Cheaper at Angry Otter Liquor)
+  https://borderlinebottles.ca/products/empress-1908-premium-gin-collection-132403
+~ Borderline Bottles | Gin                | GINEBRA SAN MIGUEL BLUE POMELO 128774  $21.63 -> $23.21
+  https://borderlinebottles.ca/products/ginebra-san-miguel-blue-pomelo-128774
+~ Borderline Bottles | Gin                | KRANEBET ITALIAN BOTANICAL GIN 148573  $44.92 -> $41.27 [8% Off]
+  https://borderlinebottles.ca/products/kranebet-italian-botanical-gin-148573
+~ Borderline Bottles | Gin                | LADY TRIEU CONTEMPORARY VIETNAM GIN 140891  $57.49 -> $54.17 [6% Off]
+  https://borderlinebottles.ca/products/lady-trieu-contemporary-vietnam-gin-140891
+~ Borderline Bottles | Gin                | PRAIRIE GOLD GIN 122387  $35.41 -> $31.81 [10% Off]
+  https://borderlinebottles.ca/products/prairie-gold-gin-122387
+~ Borderline Bottles | Gin                | SATVRNAL EX TEQUILENO SINGLE CASK GIN 145864  $60.97 -> $55.89 [8% Off]
+  https://borderlinebottles.ca/products/satvrnal-ex-tequileno-single-cask-gin-145864
+~ Borderline Bottles | Gin                | SYLVAN CRAFT SPIRITS GIN CLS 148591  $48.88 -> $528.90 (Cheaper at Abasand Liquor)
+  https://borderlinebottles.ca/products/sylvan-craft-spirits-gin-cls-148591
+~ Borderline Bottles | Gin                | ZUIDAM RYE GENEVER 10YO SP40 140456  $115.49 -> $107.50 [7% Off]
+  https://borderlinebottles.ca/products/zuidam-rye-genever-10yo-sp40-140456
+~ Borderline Bottles | Rum                | 1731 DOMINICAN REPUBLIC 5 YR OLD 105062  $76.67 -> $70.51 [8% Off]
+  https://borderlinebottles.ca/products/1731-dominican-republic-5-yr-old-105062
+~ Borderline Bottles | Rum                | AMRUT OLD PORT RUM 142242  $27.61 -> $29.23 (Cheaper at Petris Liquor Store)
+  https://borderlinebottles.ca/products/amrut-old-port-rum-142242
+~ Borderline Bottles | Rum                | BACARDI GOLD PET 137535  $62.65 -> $55.89 [11% Off] (Cheaper at Twisted Spirits)
+  https://borderlinebottles.ca/products/bacardi-gold-pet-137535
+~ Borderline Bottles | Rum                | BELIZEAN BLUE RARE BLEND 105059  $86.00 -> $81.69 [5% Off]
+  https://borderlinebottles.ca/products/belizean-blue-rare-blend-105059
+~ Borderline Bottles | Rum                | BELIZEAN BLUE SIGNATURE BLEND 105058  $70.32 -> $64.49 [8% Off]
+  https://borderlinebottles.ca/products/belizean-blue-signature-blend-105058
+~ Borderline Bottles | Rum                | BELLVOYE WHITE TRIPLE MALT WHISKY 139174  $60.39 -> $55.89 [7% Off]
+  https://borderlinebottles.ca/products/bellvoye-white-triple-malt-whisky-139174
+~ Borderline Bottles | Rum                | BLACK TOT HISTORIC SOLERA RUM 124788  $94.60 -> $90.30 [5% Off]
+  https://borderlinebottles.ca/products/black-tot-historic-solera-rum-124788
+~ Borderline Bottles | Rum                | BLACK TOT MASTER BLENDERS RESERVE 2024 125050  $203.89 -> $189.20 [7% Off]
+  https://borderlinebottles.ca/products/black-tot-master-blender-s-reserve-2024-125050
+~ Borderline Bottles | Rum                | BUMBU ORIGINAL 151243  $10.21 -> $10.31 (Cheaper at Angry Otter Liquor)
+  https://borderlinebottles.ca/products/bumbu-original-151243
+~ Borderline Bottles | Rum                | CALICON BLANCO CARIBBEAN RUM 103803  $31.06 -> $30.09 [3% Off]
+  https://borderlinebottles.ca/products/calicon-blanco-caribbean-rum
+~ Borderline Bottles | Rum                | CANADA 39 AGUARDIENTE DE CANA 1 LT 139193  $70.24 -> $64.49 [8% Off]
+  https://borderlinebottles.ca/products/canada-39-aguardiente-de-cana-1-lt-139193
+~ Borderline Bottles | Rum                | CARAMEL COAST RUM 125235  $31.98 -> $41.27
+  https://borderlinebottles.ca/products/caramel-coast-rum-125235
+~ Borderline Bottles | Rum                | CARIBBEAN DARK RUM DEL DUENO 40 146632  $29.20 -> $27.51 [6% Off] (Cheaper at Silver Springs Liquor)
+  https://borderlinebottles.ca/products/caribbean-dark-rum-del-dueno-40-146632
+~ Borderline Bottles | Rum                | CARIBBEAN DEL DUENO SPICED RUM 40 146633  $29.20 -> $26.65 [9% Off]
+  https://borderlinebottles.ca/products/caribbean-del-dueno-spiced-rum-40-146633
+~ Borderline Bottles | Rum                | DEL DUENO SPICED RUM 40 100ML 151318  $6.34 -> $5.83 [8% Off]
+  https://borderlinebottles.ca/products/del-dueno-spiced-rum-40-100ml-151318
+~ Borderline Bottles | Rum                | DRAM MOR FIJI 13 YO 57.2 - CASK 38 135291  $137.93 -> $129.00 [6% Off]
+  https://borderlinebottles.ca/products/dram-mor-fiji-13-yo-57-2-cask-38-135291
+~ Borderline Bottles | Rum                | DRAM MOR FIJI 18 YO 58 135294  $199.15 -> $184.90 [7% Off]
+  https://borderlinebottles.ca/products/dram-mor-fiji-18-yo-58-135294
+~ Borderline Bottles | Rum                | GOOD CO. SPICED RUM-1.14LX1X12 (CLS) 147380  $31.34 -> $30.09 [4% Off]
+  https://borderlinebottles.ca/products/good-co-spiced-rum-1-14lx1x12-cls-147380
+~ Borderline Bottles | Rum                | GOOD CO. SPICED RUM-1.75LX1X6 (CLS) 147381  $47.21 -> $42.99 [9% Off]
+  https://borderlinebottles.ca/products/good-co-spiced-rum-1-75lx1x6-cls-147381
+~ Borderline Bottles | Rum                | GOOD CO. SPICED RUM-375MLX1X24 (CLS) 147377  $12.18 -> $12.03 [1% Off]
+  https://borderlinebottles.ca/products/good-co-spiced-rum-375mlx1x24-cls-147377
+~ Borderline Bottles | Rum                | Havana Club 7 Year Old Le 141179  $34.05 -> $35.68
+  https://borderlinebottles.ca/products/havana-club-7-year-old-le-141179
+~ Borderline Bottles | Rum                | JM RHUM - 2014 NEW OAK CASK 1409 102112  $128.14 -> $128.13 [0% Off]
+  https://borderlinebottles.ca/products/jm-rhum-2014-new-oak-cask-1409-102112
+~ Borderline Bottles | Rum                | KIRK & SWEENEY GRAN RESERVA SUPERIOR 128882  $55.85 -> $60.19 (Cheaper at Parkside Liquor)
+  https://borderlinebottles.ca/products/kirk-sweeney-gran-reserva-superior-128882
+~ Borderline Bottles | Rum                | KOHINOOR RESERVE INDIAN DARK RUM 138630  $67.94 -> $73.09
+  https://borderlinebottles.ca/products/kohinoor-reserve-indian-dark-rum-138630
+~ Borderline Bottles | Rum                | NAVAJAS SINGLE BARREL CASK STRENGTH RUM 145008  $61.66 -> $55.89 [9% Off]
+  https://borderlinebottles.ca/products/navajas-single-barrel-cask-strength-rum-145008
+~ Borderline Bottles | Rum                | NAVAJAS WHITE RUM 145009  $52.78 -> $48.15 [9% Off]
+  https://borderlinebottles.ca/products/navajas-white-rum-145009
+~ Borderline Bottles | Rum                | PERSIAN EMPIRE MANGO RUM 132397  $26.39 -> $26.65
+  https://borderlinebottles.ca/products/persian-empire-mango-rum-132397
+~ Borderline Bottles | Rum                | PLANTATION JAMAICA 5YR CURACAO LIQ. CASK 114480  $92.23 -> $102.40 (Cheaper at Lime Liquor)
+  https://borderlinebottles.ca/products/plantation-jamaica-5yr-curacao-liq-cask-114480
+~ Borderline Bottles | Rum                | PLANTERAY FIJI RUM 2017 (PAUILLAC CASK) 136930  $95.47 -> $85.99 [10% Off] (Cheaper at Sierra Springs)
+  https://borderlinebottles.ca/products/planteray-fiji-rum-2017-pauillac-cask-136930
+~ Borderline Bottles | Rum                | PLANTERAY XO 20TH ANN. GIFT BOX GLASSES 139448  $55.00 -> $58.47
+  https://borderlinebottles.ca/products/planteray-xo-20th-ann-gift-box-glasses-139448
+~ Borderline Bottles | Rum                | ROMERO SPICED RUM 149074  $47.57 -> $42.99 [10% Off]
+  https://borderlinebottles.ca/products/romero-spiced-rum-149074
+~ Borderline Bottles | Rum                | RON BOTRAN NO.18 129708  $57.62 -> $53.31 [7% Off]
+  https://borderlinebottles.ca/products/ron-botran-no-18-129708
+~ Borderline Bottles | Rum                | RON CARIBE EXTRA ANEJO 15 YEAR RUM 124607  $66.34 -> $60.19 [9% Off]
+  https://borderlinebottles.ca/products/ron-caribe-extra-anejo-15-year-rum-124607
+~ Borderline Bottles | Rum                | RUM NATION ENGENHO NOVO 6 Y.O. 144538  $239.23 -> $219.30 [8% Off]
+  https://borderlinebottles.ca/products/rum-nation-engenho-novo-6-y-o-144538
+~ Borderline Bottles | Rum                | SCN DIAMOND UITVLUGT 24 YR RUM 149241  $198.11 -> $232.20
+  https://borderlinebottles.ca/products/scn-diamond-uitvlugt-24-yr-rum-149241
+~ Borderline Bottles | Rum                | SIPPERS RUM 145513  $106.60 -> $98.90 [7% Off]
+  https://borderlinebottles.ca/products/sippers-rum-145513
+~ Borderline Bottles | Whisky             | A.D. RATTRAY SPEYSIDE 12YO 148728  $88.54 -> $79.97 [10% Off]
+  https://borderlinebottles.ca/products/a-d-rattray-speyside-12yo-148728
+~ Borderline Bottles | Whisky             | A.D. RATTRAY STRONACHIE 10 YEARS OLD 148723  $71.48 -> $64.49 [10% Off] (Cheaper at Abasand Liquor)
+  https://borderlinebottles.ca/products/a-d-rattray-stronachie-10-years-old-148723
+~ Borderline Bottles | Whisky             | ABERLOUR ABUNADH ALBA 108649  $146.20 -> $160.74 (Cheaper at CLB Spirits)
+  https://borderlinebottles.ca/products/aberlour-a-bunadh-alba-108649
+~ Borderline Bottles | Whisky             | ABERLOUR ABUNADH SHERRY CASK 139860  $192.37 -> $180.60 [6% Off] (Cheaper at Rocky Mountain Wine Spirits Beer)
+  https://borderlinebottles.ca/products/aberlour-abunadh-sherry-cask-139860
+~ Borderline Bottles | Whisky             | ADELPHI SPEYSIDE 149738  $78.71 -> $71.37 [9% Off]
+  https://borderlinebottles.ca/products/adelphi-speyside-149738
+~ Borderline Bottles | Whisky             | ADELPHI SPIRIT OF YORKSHIRE 103456  $158.72 -> $20.13 [87% Off]
+  https://borderlinebottles.ca/products/adelphi-spirit-of-yorkshire
+~ Borderline Bottles | Whisky             | ANGELS ENVY BOURBON 104025  $38.28 -> $44.63 (Cheaper at Wine and Beyond)
+  https://borderlinebottles.ca/products/angels-envy-bourbon-1
+~ Borderline Bottles | Whisky             | ARBIKIE 1749 HIGHLAND RYE SINGLE GRAIN 122530  $134.63 -> $122.12 [9% Off]
+  https://borderlinebottles.ca/products/arbikie-1749-highland-rye-single-grain-122530
+~ Borderline Bottles | Whisky             | ARDNAMURCHAN MADEIRA CASK RELEASE 124056  $105.38 -> $98.90 [6% Off]
+  https://borderlinebottles.ca/products/ardnamurchan-madeira-cask-release-124056
+~ Borderline Bottles | Whisky             | ARDNAMURCHAN TOKAJI CASK RELEASE 149726  $101.57 -> $94.60 [7% Off]
+  https://borderlinebottles.ca/products/ardnamurchan-tokaji-cask-release-149726
+~ Borderline Bottles | Whisky             | ARMORIK 15 YR OLD BRETON SINGLE MALT 135176  $127.61 -> $116.10 [9% Off]
+  https://borderlinebottles.ca/products/armorik-15-yr-old-breton-single-malt-135176
+~ Borderline Bottles | Whisky             | BARD BOURBON JOHN PRINE 142142  $128.14 -> $128.13 [0% Off] (Cheaper at Craft Cellars)
+  https://borderlinebottles.ca/products/bard-bourbon-john-prine-142142
+~ Borderline Bottles | Whisky             | BEN NEVIS 1996B 132810  $471.12 -> $528.90
+  https://borderlinebottles.ca/products/ben-nevis-1996b-132810
+~ Borderline Bottles | Whisky             | BENRIACH 2005 121 129017  $205.14 -> $223.60
+  https://borderlinebottles.ca/products/benriach-2005-121-129017
+~ Borderline Bottles | Whisky             | BENROMACH 21 YEARS OLD 750ML 146453  $225.32 -> $223.60 [1% Off] (Cheaper at Every Wine & Spirits)
+  https://borderlinebottles.ca/products/benromach-21-years-old-750ml-146453
+~ Borderline Bottles | Whisky             | BENROMACH CASK STRENGTH 2014 129028  $106.26 -> $96.32 [9% Off]
+  https://borderlinebottles.ca/products/benromach-cask-strength-2014-129028
+~ Borderline Bottles | Whisky             | BENROMACH SINGLE CASK 2014 437 143996  $127.06 -> $116.10 [9% Off] (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/benromach-single-cask-2014-437-143996
+~ Borderline Bottles | Whisky             | BENROMACH SINGLE2015 BOURBON BARREL 725 148963  $112.23 -> $103.20 [8% Off]
+  https://borderlinebottles.ca/products/benromach-single2015-bourbon-barrel-725-148963
+~ Borderline Bottles | Whisky             | BIG PEAT 15TH ANNIVERSARY 126070  $90.02 -> $129.00
+  https://borderlinebottles.ca/products/big-peat-15th-anniversary-126070
+~ Borderline Bottles | Whisky             | BITCOIN WHISKY 150306  $74.00 -> $67.93 [8% Off]
+  https://borderlinebottles.ca/products/bitcoin-whisky-150306
+~ Borderline Bottles | Whisky             | BITCOIN WHISKY 143259  $74.00 -> $67.93 [8% Off]
+  https://borderlinebottles.ca/products/bitcoin-whisky-143259
+~ Borderline Bottles | Whisky             | BOANN MADEIRA SINGLE CASK IRISH WHISKEY 140131  $88.87 -> $81.69 [8% Off]
+  https://borderlinebottles.ca/products/boann-madeira-single-cask-irish-whiskey-140131
+~ Borderline Bottles | Whisky             | BOANN MARSALA SINGLE CASK IRISH WHISKEY 140135  $88.87 -> $81.69 [8% Off]
+  https://borderlinebottles.ca/products/boann-marsala-single-cask-irish-whiskey-140135
+~ Borderline Bottles | Whisky             | BODC CINNAMON WHISKY 750 X 6 (CLS) 135767  $36.04 -> $34.39 [5% Off]
+  https://borderlinebottles.ca/products/bodc-cinnamon-whisky-750-x-6-cls-135767
+~ Borderline Bottles | Whisky             | BOURBON STYLE CLS 129609  $87.11 -> $79.11 [9% Off]
+  https://borderlinebottles.ca/products/bourbon-style-cls-129609
+~ Borderline Bottles | Whisky             | BRAVE NEW SPIRITS WH INCHMURRIN 10 YEAR 125998  $123.48 -> $111.80 [9% Off]
+  https://borderlinebottles.ca/products/brave-new-spirits-wh-inchmurrin-10-year-125998
+~ Borderline Bottles | Whisky             | BUNNAHABHAIN 15 YEAR OLD 2009 139755  $161.68 -> $159.10 [2% Off]
+  https://borderlinebottles.ca/products/bunnahabhain-15-year-old-2009-139755
+~ Borderline Bottles | Whisky             | CADENHEAD BENRINNES 11 YO 144297  $89.12 -> $81.69 [8% Off]
+  https://borderlinebottles.ca/products/cadenhead-benrinnes-11-yo-144297
+~ Borderline Bottles | Whisky             | CADENHEAD FETTERCAIRN 19 YO 150386  $176.52 -> $159.10 [10% Off]
+  https://borderlinebottles.ca/products/cadenhead-fettercairn-19-yo-150386
+~ Borderline Bottles | Whisky             | CADENHEAD GLENALLACHIE-GLENLIVET 17 YO 144300  $128.24 -> $116.10 [9% Off]
+  https://borderlinebottles.ca/products/cadenhead-glenallachie-glenlivet-17-yo-144300
+~ Borderline Bottles | Whisky             | CADENHEAD GLENLOSSIE-GLENLIVET 12 YO 150385  $85.67 -> $77.39 [10% Off]
+  https://borderlinebottles.ca/products/cadenhead-glenlossie-glenlivet-12-yo-150385
+~ Borderline Bottles | Whisky             | CC-CS GLEN SPEY 2008 CASK 16601706 148533  $188.62 -> $172.00 [9% Off]
+  https://borderlinebottles.ca/products/cc-cs-glen-spey-2008-cask-16601706-148533
+~ Borderline Bottles | Whisky             | Clydeside Fortnight Lowland Single Malt 148735  $57.65 -> $52.45 [9% Off]
+  https://borderlinebottles.ca/products/clydeside-fortnight-lowland-single-malt-148735
+~ Borderline Bottles | Whisky             | CLYNELISH 18YO (SR25) 131329  $329.78 -> $301.00 [9% Off]
+  https://borderlinebottles.ca/products/clynelish-18yo-sr25-131329
+~ Borderline Bottles | Whisky             | COLLECTIVE SERIES 4067 58.6 132411  $210.21 -> $202.10 [4% Off]
+  https://borderlinebottles.ca/products/collective-series-4067-58-6-132411
+~ Borderline Bottles | Whisky             | COLLECTIVE SERIES AG.19.05 58.3 132412  $149.06 -> $141.90 [5% Off]
+  https://borderlinebottles.ca/products/collective-series-ag-19-05-58-3-132412
+~ Borderline Bottles | Whisky             | CONNOISSEURS CHOICE BENRINNES 1994 1225 123343  $844.79 -> $903.00
+  https://borderlinebottles.ca/products/connoisseurs-choice-benrinnes-1994-1225-123343
+~ Borderline Bottles | Whisky             | CONNOISSEURS CHOICE LINKWOOD 1993 6184 123344  $1160.09 -> $1053.50 [9% Off]
+  https://borderlinebottles.ca/products/connoisseurs-choice-linkwood-1993-6184-123344
+~ Borderline Bottles | Whisky             | CRN57 18YO 137291  $132.32 -> $120.40 [9% Off] (Cheaper at BSW)
+  https://borderlinebottles.ca/products/crn57-18yo-137291
+~ Borderline Bottles | Whisky             | CRN57 25YO 137289  $264.02 -> $240.80 [9% Off] (Cheaper at The Crown Cellars)
+  https://borderlinebottles.ca/products/crn57-25yo-137289
+~ Borderline Bottles | Whisky             | CROW 86 KENTUCKY STRAIGHT BOURBON 132816  $28.88 -> $26.65 [8% Off]
+  https://borderlinebottles.ca/products/crow-86-kentucky-straight-bourbon-132816
+~ Borderline Bottles | Whisky             | DEVILS BLOOD WHISKEY 150304  $74.66 -> $68.79 [8% Off]
+  https://borderlinebottles.ca/products/devil-s-blood-whiskey-150304
+~ Borderline Bottles | Whisky             | DEVILS BRIGADE WHISKEY 150336  $78.98 -> $73.09 [7% Off]
+  https://borderlinebottles.ca/products/devil-s-brigade-whiskey-150336
+~ Borderline Bottles | Whisky             | DIAMOND S SINGLE MALT WHISKY (CLS) 148633  $82.68 -> $77.39 [6% Off] (Cheaper at The Crown Cellars)
+  https://borderlinebottles.ca/products/diamond-s-single-malt-whisky-cls-148633
+~ Borderline Bottles | Whisky             | FORTY CREEK - NIAGARA TRIPLE RESERVE 127327  $76.03 -> $85.99 (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/forty-creek-niagara-triple-reserve-127327
+~ Borderline Bottles | Whisky             | FRENCH WHISKY SINGLE MALT TOURBE 140028  $87.46 -> $79.11 [10% Off]
+  https://borderlinebottles.ca/products/french-whisky-single-malt-tourbe-140028
+~ Borderline Bottles | Whisky             | G & M DISCOVERY AUCHROISK 10 YEAR OLD 142852  $89.09 -> $81.69 [8% Off]
+  https://borderlinebottles.ca/products/g-m-discovery-auchroisk-10-year-old-142852
+~ Borderline Bottles | Whisky             | GLASGOW 1770 COGNAC CASK FINISH BATCH 2 145614  $121.23 -> $110.08 [9% Off]
+  https://borderlinebottles.ca/products/glasgow-1770-cognac-cask-finish-batch-2-145614
+~ Borderline Bottles | Whisky             | GLASGOW 1770 ORIGINAL 132082  $81.88 -> $73.95 [10% Off]
+  https://borderlinebottles.ca/products/glasgow-1770-original-132082
+~ Borderline Bottles | Whisky             | GLEN SCOTIA CAMPBELTOWN HARBOUR WHISKY 122061  $63.47 -> $58.47 [8% Off] (Cheaper at Sierra Springs)
+  https://borderlinebottles.ca/products/glen-scotia-campbeltown-harbour-whisky-122061
+~ Borderline Bottles | Whisky             | GLENFIDDICH 16YO ASTON MARTIN 154365  $160.50 -> $146.19 [9% Off]
+  https://borderlinebottles.ca/products/glenfiddich-16yo-aston-martin-154365
+~ Borderline Bottles | Whisky             | GLENGOYNE WHITE OAK SINGLE MALT 24 YO 128871  $699.58 -> $632.10 [10% Off]
+  https://borderlinebottles.ca/products/glengoyne-white-oak-single-malt-24-yo-128871
+~ Borderline Bottles | Whisky             | GLENROTHES - 17 YEAR OLD AND RARE 151299  $269.72 -> $309.60 (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/glenrothes-17-year-old-and-rare-151299
+~ Borderline Bottles | Whisky             | GLENTAUCHERS 1979 5339 131922  $1738.85 -> $1591.00 [9% Off]
+  https://borderlinebottles.ca/products/glentauchers-1979-5339-131922
+~ Borderline Bottles | Whisky             | GODAWAN SINGLE MALT WHISKY FRUIT N SPICE 136237  $73.85 -> $73.09 [1% Off] (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/godawan-single-malt-whisky-fruit-n-spice-136237
+~ Borderline Bottles | Whisky             | GOOD CO. WHISKY-1.75LX1X6 (CLS) 147388  $51.27 -> $47.29 [8% Off]
+  https://borderlinebottles.ca/products/good-co-whisky-1-75lx1x6-cls-147388
+~ Borderline Bottles | Whisky             | HIGH COAST WHISKY ALBA 2 109798  $177.04 -> $127.48 [28% Off]
+  https://borderlinebottles.ca/products/high-coast-whisky-alba-2-109798
+~ Borderline Bottles | Whisky             | HIGHBALL BLEND 8 138781  $163.77 -> $150.50 [8% Off] (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/highball-blend-8-138781
+~ Borderline Bottles | Whisky             | Highwood Whisky Ecotote 4.5L 894710  $110.00 -> $118.03
+  https://borderlinebottles.ca/products/highwood-whisky-ecotote-4-5l-894710
+~ Borderline Bottles | Whisky             | HNWS CAMERONBRIDGE SINGLE GRAIN 143737  $400.63 -> $404.20
+  https://borderlinebottles.ca/products/hnws-cameronbridge-single-grain-143737
+~ Borderline Bottles | Whisky             | HNWS TW GM ARDMORE SINGLE MALT SCOTCH 143738  $298.49 -> $283.80 [5% Off]
+  https://borderlinebottles.ca/products/hnws-tw-gm-ardmore-single-malt-scotch-143738
+~ Borderline Bottles | Whisky             | House Of Hazelwood The Tops 1989 105641  $2555.72 -> $2143.12 [16% Off]
+  https://borderlinebottles.ca/products/house-of-hazelwood-the-tops-1989-105641
+~ Borderline Bottles | Whisky             | J. HENRY LA FLAMME RESERVE 140115  $114.27 -> $107.50 [6% Off]
+  https://borderlinebottles.ca/products/j-henry-la-flamme-reserve-140115
+~ Borderline Bottles | Whisky             | J.P. WISERS DECADES SERIES 28 YEAR OLD 115701  $322.03 -> $334.73 (Cheaper at Tudor House)
+  https://borderlinebottles.ca/products/j-p-wiser-s-decades-series-28-year-old-115701
+~ Borderline Bottles | Whisky             | J.P. WISERS SPECIAL BLEND 112672  $60.03 -> $62.57 (Cheaper at Drinks 4 Less)
+  https://borderlinebottles.ca/products/j-p-wiser-s-special-blend-112672
+~ Borderline Bottles | Whisky             | JOHN SLEEMAN & SONS RYE WHISKY 126008  $41.39 -> $37.83 [9% Off]
+  https://borderlinebottles.ca/products/john-sleeman-sons-rye-whisky-126008
+~ Borderline Bottles | Whisky             | JOHNNIE WALKER RED LABEL 112896  $44.98 -> $56.76
+  https://borderlinebottles.ca/products/johnnie-walker-red-label-112896
+~ Borderline Bottles | Whisky             | KADAMBA AGAVA BARREL INDIAN SINGLE MALT 138624  $70.55 -> $64.49 [9% Off]
+  https://borderlinebottles.ca/products/kadamba-agava-barrel-indian-single-malt-138624
+~ Borderline Bottles | Whisky             | KADAMBA XR SMOKE BARREL SINGLE MALT 138622  $70.55 -> $64.49 [9% Off]
+  https://borderlinebottles.ca/products/kadamba-xr-smoke-barrel-single-malt-138622
+~ Borderline Bottles | Whisky             | KAVALAN CLASSIC 50ML SINGLE MALT WHISKY 131685  $10.19 -> $10.31 (Cheaper at Lime Liquor)
+  https://borderlinebottles.ca/products/kavalan-classic-50ml-single-malt-whisky-131685
+~ Borderline Bottles | Whisky             | KAVALAN SOLIST VIRGIN OAK TEAM CANADA R 142696  $287.69 -> $262.30 [9% Off]
+  https://borderlinebottles.ca/products/kavalan-solist-virgin-oak-team-canada-r-142696
+~ Borderline Bottles | Whisky             | KAVALAN SOLIST VIRIGN OAK TEAM CANADA L 142694  $287.81 -> $262.30 [9% Off]
+  https://borderlinebottles.ca/products/kavalan-solist-virign-oak-team-canada-l-142694
+~ Borderline Bottles | Whisky             | KILCHOMAN MACHIR BAY WHISKY 134592  $77.39 -> $94.60 (Cheaper at Sierra Springs)
+  https://borderlinebottles.ca/products/kilchoman-machir-bay-whisky-134592
+~ Borderline Bottles | Whisky             | KINGLASSIE RAW 142656  $119.54 -> $116.10 [3% Off]
+  https://borderlinebottles.ca/products/kinglassie-raw-142656
+~ Borderline Bottles | Whisky             | Kujira Single Grain 31Yo 139708  $2033.73 -> $1849.00 [9% Off] (Cheaper at Elbow Liquor)
+  https://borderlinebottles.ca/products/kujira-single-grain-31yo-139708
+~ Borderline Bottles | Whisky             | Laphroaig 15 Yr Old 150226  $146.47 -> $141.90 [3% Off] (Cheaper at The Crown Cellars)
+  https://borderlinebottles.ca/products/laphroaig-15-yr-old-150226
+~ Borderline Bottles | Whisky             | LINKWOOD 2002 17603501 129011  $306.83 -> $279.50 [9% Off]
+  https://borderlinebottles.ca/products/linkwood-2002-17603501-129011
+~ Borderline Bottles | Whisky             | LOCHLEA 7 YO 143813  $144.01 -> $130.72 [9% Off]
+  https://borderlinebottles.ca/products/lochlea-7-yo-143813
+~ Borderline Bottles | Whisky             | LOCHLEA SMOKE WITHOUT FIRE 136360  $79.72 -> $71.37 [10% Off]
+  https://borderlinebottles.ca/products/lochlea-smoke-without-fire-136360
+~ Borderline Bottles | Whisky             | LONGMORN 11 YO 132836  $153.57 -> $202.10
+  https://borderlinebottles.ca/products/longmorn-11-yo-132836
+~ Borderline Bottles | Whisky             | MACALONEYS ISLAND DISTILLERY - AN ABA 127859  $71.07 -> $66.21 [7% Off]
+  https://borderlinebottles.ca/products/macaloney-s-island-distillery-an-aba-127859
+~ Borderline Bottles | Whisky             | MACALONEYS ISLAND DISTILLERY - AN LOY 127857  $71.07 -> $79.11 (Cheaper at Canadian Liquor Store)
+  https://borderlinebottles.ca/products/macaloney-s-island-distillery-an-loy-127857
+~ Borderline Bottles | Whisky             | MACDUFF 2006 101693 129009  $211.35 -> $193.50 [8% Off]
+  https://borderlinebottles.ca/products/macduff-2006-101693-129009
+~ Borderline Bottles | Whisky             | MACINTYRES DROP 12 - 40 100 ML 151321  $6.21 -> $6.72
+  https://borderlinebottles.ca/products/macintyre-s-drop-12-40-100-ml-151321
+~ Borderline Bottles | Whisky             | MACINTYRES DROP 7 40 100 ML 151323  $5.83 -> $6.34
+  https://borderlinebottles.ca/products/macintyre-s-drop-7-40-100-ml-151323
+~ Borderline Bottles | Whisky             | MACINTYRES DROP10 40 100 ML 151322  $6.08 -> $6.59
+  https://borderlinebottles.ca/products/macintyre-s-drop10-40-100-ml-151322
+~ Borderline Bottles | Whisky             | MILLSTONE PEATED PX SINGLE CASK CDN R4 116816  $102.25 -> $94.60 [7% Off]
+  https://borderlinebottles.ca/products/millstone-peated-px-single-cask-cdn-r4-116816
+~ Borderline Bottles | Whisky             | MILLSTONE SM OLOSORO SHERRY 750ML 140568  $76.56 -> $68.79 [10% Off]
+  https://borderlinebottles.ca/products/millstone-sm-olosoro-sherry-750ml-140568
+~ Borderline Bottles | Whisky             | MILLSTONE SM WHISKY AMONTILLADO 4YO 140544  $104.10 -> $94.60 [9% Off]
+  https://borderlinebottles.ca/products/millstone-sm-whisky-amontillado-4yo-140544
+~ Borderline Bottles | Whisky             | MILLSTONE SM WHISKY PEATED RIVESALTES 6Y 140546  $95.64 -> $85.99 [10% Off]
+  https://borderlinebottles.ca/products/millstone-sm-whisky-peated-rivesaltes-6y-140546
+~ Borderline Bottles | Whisky             | NCNEAN QUIET REBELS AMY ORGANIC 128365  $156.65 -> $141.90 [9% Off]
+  https://borderlinebottles.ca/products/nc-nean-quiet-rebels-amy-organic-128365
+~ Borderline Bottles | Whisky             | NELSONS GREEN BRIER TENNESSEE WHISKEY 105041  $36.27 -> $45.16 (Cheaper at Parkside Liquor)
+  https://borderlinebottles.ca/products/nelson-s-green-brier-tennessee-whiskey-105041
+~ Borderline Bottles | Whisky             | NORTH STAR BENRIACH 10 YO 136927  $99.36 -> $90.30 [9% Off]
+  https://borderlinebottles.ca/products/north-star-benriach-10-yo-136927
+~ Borderline Bottles | Whisky             | OCEANUS HIBERNICUS BLENDED MALT 140862  $57.63 -> $54.17 [6% Off] (Cheaper at Keg N Cork)
+  https://borderlinebottles.ca/products/oceanus-hibernicus-blended-malt-140862
+~ Borderline Bottles | Whisky             | OLD MALT CASK - BENRINNES 14 YO 151459  $163.40 -> $175.62
+  https://borderlinebottles.ca/products/old-malt-cask-benrinnes-14-yo-151459
+~ Borderline Bottles | Whisky             | PC PULTENEY 1982 860 131915  $1617.80 -> $1457.70 [10% Off]
+  https://borderlinebottles.ca/products/pc-pulteney-1982-860-131915
+~ Borderline Bottles | Whisky             | QUESTS END N.P.C MASTER THIEVES GUILD 133944  $53.86 -> $77.39 (Cheaper at BSW)
+  https://borderlinebottles.ca/products/quest-s-end-n-p-c-master-thieves-guild-133944
+~ Borderline Bottles | Whisky             | RAASAY NA SIA UNPEAT BORDEAUX WINE CASK 123446  $127.47 -> $129.00 (Cheaper at BSW)
+  https://borderlinebottles.ca/products/raasay-na-sia-unpeat-bordeaux-wine-cask-123446
+~ Borderline Bottles | Whisky             | Recollection Convalmore 1984 123037  $3812.01 -> $3196.62 [16% Off]
+  https://borderlinebottles.ca/products/recollection-convalmore-1984-123037
+~ Borderline Bottles | Whisky             | Recollection Glenlochy 1979 123039  $5732.87 -> $4806.54 [16% Off]
+  https://borderlinebottles.ca/products/recollection-glenlochy-1979-123039
+~ Borderline Bottles | Whisky             | RED BANK SAILORS RESERVE 45 144112  $60.11 -> $55.03 [8% Off]
+  https://borderlinebottles.ca/products/red-bank-sailors-reserve-45-144112
+~ Borderline Bottles | Whisky             | ROPERS HOLD BOURBON WHISKY CLS 148029  $65.43 -> $60.19 [8% Off]
+  https://borderlinebottles.ca/products/ropers-hold-bourbon-whisky-cls-148029
+~ Borderline Bottles | Whisky             | ROSEISLE 14YO (SR25) 131338  $216.37 -> $202.10 [7% Off] (Cheaper at Angry Otter Liquor)
+  https://borderlinebottles.ca/products/roseisle-14yo-sr25-131338
+~ Borderline Bottles | Whisky             | SADASHI JAPANESE WHISKY MIZUNARA OAK 127042  $73.10 -> $73.09 [0% Off] (Cheaper at CLB Spirits)
+  https://borderlinebottles.ca/products/sadashi-japanese-whisky-mizunara-oak-127042
+~ Borderline Bottles | Whisky             | SCAPA 10 YEAR OLD SCOTCH WHISKY 140920  $79.32 -> $73.09 [8% Off]
+  https://borderlinebottles.ca/products/scapa-10-year-old-scotch-whisky-140920
+~ Borderline Bottles | Whisky             | SEVEN SEALS SINGLE MALT - AMARONE 148470  $99.54 -> $90.30 [9% Off]
+  https://borderlinebottles.ca/products/seven-seals-single-malt-amarone-148470
+~ Borderline Bottles | Whisky             | SHELTER POINT DISTILLERY RIPPLE ROCK 50 144213  $54.46 -> $51.59 [5% Off] (Cheaper at Sierra Springs)
+  https://borderlinebottles.ca/products/shelter-point-distillery-ripple-rock-50-144213
+~ Borderline Bottles | Whisky             | SHO 1607 WHISKY 131929  $63.06 -> $57.61 [9% Off]
+  https://borderlinebottles.ca/products/sho-1607-whisky-131929
+~ Borderline Bottles | Whisky             | SIGNAL HILL CANADIAN WHISKY 142643  $37.41 -> $38.69 (Cheaper at Langley Liquor Store)
+  https://borderlinebottles.ca/products/signal-hill-canadian-whisky-142643
+~ Borderline Bottles | Whisky             | SILVERBELLY WHISKEY 122343  $79.08 -> $73.09 [8% Off]
+  https://borderlinebottles.ca/products/silverbelly-whiskey-122343
+~ Borderline Bottles | Whisky             | SINGLE CASK NATION - BALMENACH 12 YR 149236  $127.50 -> $146.19
+  https://borderlinebottles.ca/products/single-cask-nation-balmenach-12-yr-149236
+~ Borderline Bottles | Whisky             | SINGLE CASK NATION - CAOL ILA 11 YR 149234  $137.31 -> $124.70 [9% Off] (Cheaper at Whisky Drop)
+  https://borderlinebottles.ca/products/single-cask-nation-caol-ila-11-yr-149234
+~ Borderline Bottles | Whisky             | SINGLE CASK NATION - CRAIGELLACHIE 18 YR 149233  $201.38 -> $215.00
+  https://borderlinebottles.ca/products/single-cask-nation-craigellachie-18-yr-149233
+~ Borderline Bottles | Whisky             | SMUGGLERS TRAIL PX CASK BLENDED WHISKY 140559  $66.37 -> $60.19 [9% Off]
+  https://borderlinebottles.ca/products/smuggler-s-trail-px-cask-blended-whisky-140559
+~ Borderline Bottles | Whisky             | THE ENGLISH SMOKEY SINGLE MALT WHISKY 116240  $99.92 -> $94.60 [5% Off]
+  https://borderlinebottles.ca/products/the-english-smokey-single-malt-whisky-116240
+~ Borderline Bottles | Whisky             | THE EPICUREAN CALVADOS FINISH 126063  $91.29 -> $129.00
+  https://borderlinebottles.ca/products/the-epicurean-calvados-finish-126063
+~ Borderline Bottles | Whisky             | The Glenlivet Small Batch 20 Yo 144680  $329.95 -> $339.70 (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/the-glenlivet-small-batch-20-yo-144680
+~ Borderline Bottles | Whisky             | THE GLENTURRET HIGHLAND 12 YEAR 137576  $96.99 -> $90.30 [7% Off] (Cheaper at BSW)
+  https://borderlinebottles.ca/products/the-glenturret-highland-12-year-137576
+~ Borderline Bottles | Whisky             | THE GLENTURRET HIGHLAND 7YR PEAT SMOKED 102282  $77.94 -> $71.37 [8% Off]
+  https://borderlinebottles.ca/products/the-glenturret-highland-7yr-peat-smoked
+~ Borderline Bottles | Whisky             | THE GLENTURRET HIGHLAND TRIPLE WOOD 137575  $72.24 -> $68.79 [5% Off] (Cheaper at BSW)
+  https://borderlinebottles.ca/products/the-glenturret-highland-triple-wood-137575
+~ Borderline Bottles | Whisky             | THE MAD MARQUESS 134302  $38.58 -> $42.99 (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/the-mad-marquess-134302
+~ Borderline Bottles | Whisky             | TRAILS END 8YR APPLE BRANDY FINISH BOURB 135895  $77.44 -> $70.51 [9% Off]
+  https://borderlinebottles.ca/products/trails-end-8yr-apple-brandy-finish-bourb-135895
+~ Borderline Bottles | Whisky             | TULLIBARDINE 18 YO 149043  $146.47 -> $137.60 [6% Off]
+  https://borderlinebottles.ca/products/tullibardine-18-yo-149043
+~ Borderline Bottles | Whisky             | UNCLE RYES WHISKY CLS 146777  $73.09 -> $67.07 [8% Off]
+  https://borderlinebottles.ca/products/uncle-rye-s-whisky-cls-146777
+~ Borderline Bottles | Whisky             | WAYNE GRETZKY FOUR GRAIN WHISKY 125059  $61.13 -> $48.43 [21% Off]
+  https://borderlinebottles.ca/products/wayne-gretzky-four-grain-whisky-125059
+~ Borderline Bottles | Whisky             | WAYNE GRETZKY SIGNATURE RYE 104332  $48.09 -> $35.39 [26% Off]
+  https://borderlinebottles.ca/products/wayne-gretzky-signature-rye
+~ Borderline Bottles | Whisky             | WFU - SAANICCH 137374  $83.85 -> $120.40 (Cheaper at Kensington Wine Market)
+  https://borderlinebottles.ca/products/wfu-saanicch-137374
+~ Borderline Bottles | Whisky             | WHISKYFIND BLENDED SCOTCH 18 YEAR OLD 140834  $148.16 -> $137.60 [7% Off]
+  https://borderlinebottles.ca/products/whiskyfind-blended-scotch-18-year-old-140834
+~ Borderline Bottles | Whisky             | White Owl Whisky Ecotote 4.5L 103785  $220.00 -> $236.49 (Cheaper at Elbow Liquor)
+  https://borderlinebottles.ca/products/white-owl-whisky-ecotote-4-5l-103785
+~ Borderline Bottles | Whisky             | WILDERNESS TRAIL PRIVATE BARREL 2024 115882  $89.19 -> $81.69 [8% Off]
+  https://borderlinebottles.ca/products/wilderness-trail-private-barrel-2024-115882
+~ Silver Springs Liquor | Rum             | APPLETON ESTATE V/X 177808  $28.52 -> $34.24 (Cheaper at Craft Cellars)
+  https://silverspringsls.com/product/appleton-estate-v-x/
+
+======== END REPORT ========
