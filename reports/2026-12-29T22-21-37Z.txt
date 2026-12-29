@@ -1,0 +1,122 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=13 | Categories=53 | Unique=7567 | New=3 | Restored=4 | Removed=11 | PriceChanges=4 | Runtime=  1305s
+
+FAILED CATEGORIES (6)
+  ✗ Borderline Bottles | Whisky: HTTP 429
+  ✗ Horseman Liquor | Whisky: HTTP 429
+  ✗ Horseman Liquor | Rum: Empty scan: 0 discovered vs 110 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Gin: Empty scan: 0 discovered vs 49 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Borderline Bottles | Rum: HTTP 429
+  ✗ Borderline Bottles | Gin: HTTP 429
+
+Per-category summary:
+Store | Category                              Pages  Unique   New   Res   Rem   Upd      Sec
+--------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                    1      38     0     0     1     0     1.9s
+Color de Vino | Whisky SC SM                      1       9     0     0     0     0     3.1s
+Crestwood Fine Wines & Spirits | Whisky           2     180     0     0     1     0     5.0s
+Crestwood Fine Wines & Spirits | Rum              1      54     0     0     0     0     3.2s
+Color de Vino | Rum                               1      18     0     0     0     0     3.4s
+Crestwood Fine Wines & Spirits | Gin              1      44     0     0     0     0     3.5s
+Color de Vino | Gin                               1      16     0     0     0     0     3.6s
+Every Wine & Spirits | Whisky                     2     132     0     0     0     0     5.8s
+Always Liquor | Scotch                            2      26     0     0     0     0      20s
+Every Wine & Spirits | Rum                        1      12     0     0     0     0     3.6s
+Every Wine & Spirits | Gin                        1       7     0     0     0     0     3.8s
+Gull Liquor | Whisky                              4     378     0     2     2     0      13s
+Every Wine & Spirits | Fine & Rare                1       5     0     0     0     0     3.7s
+Gull Liquor | Rum                                 2     125     0     0     1     0     6.6s
+Every Wine & Spirits | Mickys                     1       2     0     0     0     0     3.6s
+Highlander Wine & Spirits | Whiskey               1      68     0     0     0     0     3.2s
+Gull Liquor | Gin                                 2     105     0     0     2     0     6.8s
+Highlander Wine & Spirits | Rum                   1      15     0     0     0     0     5.0s
+Highlander Wine & Spirits | Gin                   1       8     0     0     0     0     3.8s
+Always Liquor | Whisky                            2      53     0     0     0     0      25s
+Hinton Liquor Store | Whisky                      4     293     0     0     0     0      11s
+Always Liquor | Rum                               2      20     0     0     0     0      12s
+Hinton Liquor Store | Rum                         2     190     0     0     0     0     6.7s
+Always Liquor | Gin                               2      17     0     0     0     0     3.1s
+Hinton Liquor Store | Gin                         1      51     0     0     0     0     3.2s
+Sierra Springs | Scotch Whisky / Single Malt      5     357     0     0     1     0      22s
+Sierra Springs | Canadian Whiskey                 1      79     0     0     0     0     7.6s
+Sierra Springs | Irish Whiskey                    1      36     0     0     0     0     8.5s
+Sierra Springs | American Whiskey                 3     179     0     0     0     0      14s
+Sierra Springs | World Whisky                     2      69     0     0     0     0     9.9s
+Sierra Springs | Spirits                          5     418     0     0     0     0      23s
+Sierra Springs | Other                            1      11     0     0     0     0     7.4s
+Sierra Springs | Gin                              1      50     0     0     0     0     7.1s
+Silver Springs Liquor | Scotch Whisky             3     203     2     2     0     0     7.2s
+Silver Springs Liquor | US Whiskey                1      55     0     0     0     0     3.1s
+Silver Springs Liquor | Canadian Whiskey          1      40     0     0     0     0     3.0s
+Silver Springs Liquor | Irish Whiskey             1      13     0     0     0     0     2.8s
+Silver Springs Liquor | World Whisky              1      19     0     0     0     0     2.9s
+Silver Springs Liquor | Japanese Whisky           1       6     0     0     0     0     2.8s
+Silver Springs Liquor | Rum                       1      35     0     0     0     0     2.9s
+Silver Springs Liquor | Gin                       1      47     0     0     0     0     3.0s
+The Crown Cellars | Scotch                      102     909     0     0     1     1      49s
+Elbow Liquor | Whisky                            65      52     0     0     0     0     256s
+Wow Liquor Discounter | Whisky                    3     240     0     0     0     0      11s
+Wow Liquor Discounter | Rum                       1      94     0     0     0     0     4.1s
+Wow Liquor Discounter | Gin                       1      47     0     0     0     0     3.8s
+The Crown Cellars | Whisky                       82     868     1     0     1     1      39s
+The Crown Cellars | Rum                          41     470     0     0     0     2      19s
+The Crown Cellars | Gin                          23     239     0     0     0     0      10s
+The Crown Cellars | Other spirits               397      54     0     0     0     0     211s
+Kensington Wine Market | Scotch                 110     982     0     0     1     0     572s
+Kensington Wine Market | Rum                      7      63     0     0     0     0      47s
+Kensington Wine Market | Gin                      8      66     0     0     0     0      60s
+
+NEW LISTINGS (3)
++ Silver Springs Liquor | Scotch Whisky        | SPRINGBANK 10 YEAR OLD 876891  $104.71
+  https://silverspringsls.com/product/springbank-10-yr-old/
++ Silver Springs Liquor | Scotch Whisky        | SPRINGBANK 15 YEAR OLD 876893  $142.81
+  https://silverspringsls.com/product/springbank-15-yr-old/
++ The Crown Cellars | Whisky                   | Wild Turkey Longbranch 750ml 807875  $39.99
+  https://www.thecrowncellars.com/liquor/wild-turkey-longbranch-750ml/577
+
+RESTORED (4)
+R Gull Liquor | Whisky                         | Nikka – From The Barrel 500ml 546366  $71.65 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/nikka-500m/
+R Gull Liquor | Whisky                         | SONS OF WHEATED RYE – 750M 230464  $91.99 (Cheaper at Mid Island Co-op)
+  https://gullliquorstore.com/product/sons-of-wheated-rye-750m/
+R Silver Springs Liquor | Scotch Whisky        | ABERFELDY 12 YEAR OLD 840932  $63.76 (Cheaper at Every Wine & Spirits)
+  https://silverspringsls.com/product/aberfeldy-12-year-old/
+R Silver Springs Liquor | Scotch Whisky        | MACLEANS NOSE BLENDED SCOTCH 893159  $52.33 (Cheaper at Lime Liquor)
+  https://silverspringsls.com/product/macleans-nose-blended-scotch/
+
+REMOVED (11)
+- Color de Vino | Whisky/Whiskey               | BEARFACE TRIPLE OAK CANADIAN WHISKY 807202  $43.80 (Available at Borderline Bottles)
+  https://colordevino.ca/product/bearface-triple-oak-canadian-whisky/
+- Crestwood Fine Wines & Spirits | Whisky      | CONNEMARA IRISH WHISKY 757333  $72.85 (Available at Borderline Bottles)
+  https://crestwoodfinewines.com/product/connemara-irish-whisky/
+- Gull Liquor | Gin                            | Gordons – London Dry 750ml 001040  $27.20 (Available at Every Wine & Spirits)
+  https://gullliquorstore.com/product/gordons-london-dry-750m/
+- Gull Liquor | Gin                            | Heights Of Arrows – Gin 700ml 436728  $77.99 (Available at CLB Spirits)
+  https://gullliquorstore.com/product/heights-of-arrows-gin-700ml/
+- Gull Liquor | Rum                            | Lemon Hart – 151 Demerara 750ml 472969  $64.90 (Available at Borderline Bottles)
+  https://gullliquorstore.com/product/lemon-hart-151-demerara-750ml/
+- Gull Liquor | Whisky                         | J.P. Wiser’s – 15 Yr Old 750ml 144860  $58.30 (Available at CLB Spirits)
+  https://gullliquorstore.com/product/j-p-wisers-15-yr-old-750ml/
+- Gull Liquor | Whisky                         | Lagavulin – 8 Year Old 750ml 665257  $109.99 (Available at Craft Cellars)
+  https://gullliquorstore.com/product/lagavulin-8-y-o-750m/
+- Kensington Wine Market | Scotch              | SMWS 53.457 COAL SHARDS ON CLOTTED CREAM 897565  $184.99
+  https://kensingtonwinemarket.com/product/897565/smws-53-457-coal-shards-on-clotted-cream
+- Sierra Springs | Scotch Whisky / Single Malt | KILCHOMAN 11 YEAR OLD SINGLE CASK ISLAY SINGLE MALT SCOTCH WHISKY | 59.3% ALC | 700ML  $75.99
+  https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/kilchoman-11-year-old-single-cask-islay-single-malt-scotch-whisky-59-3-alc-700ml/
+- The Crown Cellars | Scotch                   | Chivas Royal Salute 21yo 750ml 109711  $196.99 (Available at Liquor Bank)
+  https://www.thecrowncellars.com/liquor/chivas-royal-salute-21yo-750ml/6583
+- The Crown Cellars | Whisky                   | Jack Daniels Barrel Strength Rye 750ML 890593  $109.99
+  https://www.thecrowncellars.com/liquor/jack-daniels-barrel-strength-rye/9394
+
+PRICE CHANGES (4)
+~ The Crown Cellars | Rum                      | Cuvee Homere Rhum Agricole Vieux Dage 750ML 873741  $169.99 -> $149.99 [12% Off] (Cheaper at CLB Spirits)
+  https://www.thecrowncellars.com/liquor/cuvee-homere-rhum-agricole-vieux-dage/2954
+~ The Crown Cellars | Rum                      | Lambs Navy 750ML 002063  $26.49 -> $23.99 [9% Off] (Cheaper at ZYN The Wine Market)
+  https://www.thecrowncellars.com/liquor/lamb-s-navy/284
+~ The Crown Cellars | Scotch                   | Johnnie Walker Blue Label 750ML 745654  $294.99 -> $289.99 [2% Off] (Cheaper at Wine and Beyond)
+  https://www.thecrowncellars.com/liquor/johnnie-walker-blue-label/965
+~ The Crown Cellars | Whisky                   | Bard Muhlenberg Kentucky Bourbon Whiskey 700ML 874504  $78.99 -> $69.99 [11% Off]
+  https://www.thecrowncellars.com/liquor/bard-muhlenberg-kentucky-bourbon-whiskey/4470
+
+======== END REPORT ========
