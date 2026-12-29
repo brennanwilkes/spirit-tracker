@@ -81,7 +81,7 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 - Enforced in `viz/app/catalog.js` + each index-loading page (`search_page.js`, `store_page.js`, `shortlist_page.js`, `item_page.js`), `tools/build_viz_recent.js`, `tools/build_common_listings.js`, and `build_email_event_pack.js::ingestDbObject`.
 - `tools/build_viz_sku_cache.js` and the scraper are intentionally NOT filtered (data preservation). Hidden SKUs are excluded from linker ML training/eval.
 - `pages.yaml` stages `data/sku_hidden.json → viz/data/`.
-- Policy: off-category listings (tequila, mezcal, wine, cognac / brandy, liqueur incl. cream and rum liqueurs (but flavoured gins and gin liqueurs stay visible: "flavoured gin is still gin", owner 2026-12-20), RTDs and cocktail kits, soju, shochu, makgeolli, sake, baijiu (owner 2026-12-19), non-alcoholic, non-products) and **multi-dram sets** (advent calendars, tasting/sampler sets, Drinks by the Dram, SMWS outturn kits) are hidden at EVERY store carrying the sku — but check each store's row by name, the same sku can be a different product elsewhere. Brand gift packs of minis and packs of real bottles (incl. mixed-expression packs: Appleton 3×200, JW Family Collection 4×200) stay tracked. Flavoured whiskies (Fireball, Crown Royal Peach, Skrewball…) stay visible (owner 2026-10-16: no strong policy wanted). Moonshine (flavoured or not) and vodka are off-category: hidden (owner 2026-10-30). Malibu and similar "rums": leave as they are, hidden or visible, until the owner rules (2026-12-24). Manual; no name-pattern rule. KWM `PE …` listings are paid tasting events (non-products, hidden); nameless placeholder titles that only produce undecidable pairs are hidden on owner say-so (2026-10-23). Store price typos (Liquor Ex Outlet $0.45 Suntory AO, Horseman $8,100 Jameson) and case-of-N rows filed under the single bottle's code are hidden too; un-hide when the store fixes them. Count 1,770 on 2026-12-24 (949 before the 2026-12 launch). A numeric sku may be written `id:N` or `N`: `listingKey` folds both (until 2026-12-24 the `id:` form never matched on the site or API).
+- Policy: off-category listings (tequila, mezcal, wine, cognac / brandy, liqueur incl. cream and rum liqueurs (but flavoured gins and gin liqueurs stay visible: "flavoured gin is still gin", owner 2026-12-20), RTDs and cocktail kits, soju, shochu, makgeolli, sake, baijiu (owner 2026-12-19), non-alcoholic, non-products) and **multi-dram sets** (advent calendars, tasting/sampler sets, Drinks by the Dram, SMWS outturn kits) are hidden at EVERY store carrying the sku — but check each store's row by name, the same sku can be a different product elsewhere. Brand gift packs of minis and packs of real bottles (incl. mixed-expression packs: Appleton 3×200, JW Family Collection 4×200) stay tracked. Flavoured whiskies (Fireball, Crown Royal Peach, Skrewball…) stay visible (owner 2026-10-16: no strong policy wanted; being reconsidered together with spiced / flavoured rums, nothing built: `docs/handoffs/flavoured-spirits-filter.md`). Moonshine (flavoured or not) and vodka are off-category: hidden (owner 2026-10-30). Malibu and similar "rums": leave as they are, hidden or visible, until the owner rules (2026-12-24). Manual; no name-pattern rule. KWM `PE …` listings are paid tasting events (non-products, hidden); nameless placeholder titles that only produce undecidable pairs are hidden on owner say-so (2026-10-23). Store price typos (Liquor Ex Outlet $0.45 Suntory AO, Horseman $8,100 Jameson) and case-of-N rows filed under the single bottle's code are hidden too; un-hide when the store fixes them. Count 1,770 on 2026-12-24 (949 before the 2026-12 launch). A numeric sku may be written `id:N` or `N`: `listingKey` folds both (until 2026-12-24 the `id:` form never matched on the site or API).
 
 ## Public API
 
@@ -185,6 +185,12 @@ feed linking). Owner principle: prefer a broader match. Detail: `docs/gm-search-
 - **Node.js 18+** required (uses global `fetch`). No npm install needed — there are no npm dependencies.
 - **CommonJS** (`require`/`module.exports`) throughout the tracker source.
 - **No build step** for anything — tracker runs directly, viz SPA uses native ES modules.
+
+## Cloudflare connectors (MCP): personal account only
+
+Spirit Tracker's workers, KV and D1 are on the owner's PERSONAL account, id `a53d0d3cb40662b52e001ffd082d2f1f`. Use only the `cloudflare-personal` connector
+(`mcp__cloudflare-personal__*`, set up for this project 2026-12-29), and only to read: logs, CPU figures, D1 `SELECT`s. Deploys go through `~/spirit-tracker-api`'s GitHub workflow and
+the owner runs migrations. Never use the plugin's connector (`mcp__plugin_cloudflare_cloudflare__*`): it is the owner's WORK account (Text Groove).
 
 ## Two Subsystems
 
@@ -299,11 +305,11 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 
 Overview, harness description and history: `docs/linker-eval-and-ml-overview.md`.
 
-**Linker v2 (`tools/linker_v2/`, how it works and how to retrain: its `README.md`; built 2026-12-27, handed to the owner to upload and push):** judges every unlinked listing of the last 25 days
+**Linker v2 (`tools/linker_v2/`, how it works and how to retrain: its `README.md`; live since the 2026-12-27 11:25 run):** judges every unlinked listing of the last 25 days
 against all its candidate groups together, with a small title reader (MiniLM, ~91 MB). `run_daily.sh` runs it before `auto_link_classify.mjs --v2`, which writes the links (`source: "linker-v2"`)
 and keeps the old ranker for listings that already have links. Model = Release `linker-v2-<VERSION>`; upload it BEFORE pushing a new `VERSION`. No model or a crash = a `WARN` and the old linker does everything.
-Nov-Dec 2026 arrivals, trained only on older data, scrape conditions: 85.6% of the matches linked, 3 of 618 marked wrong (old linker 62.0%, 1). Adds ~6 min per run while the launch-week listings are
-younger than 25 days. Scoring runs twice, because unlinked copies of one new bottle otherwise look like rivals and stay under the bar (matters at store launches). Full history: `audit/linker-v2-2026-12-24/PROGRESS.md` (local).
+Nov-Dec 2026 arrivals, trained only on older data, scrape conditions: 85.6% of the matches linked, 3 of 618 marked wrong (old linker 62.0%, 1). Adds 3-4 min per run while the launch-week listings are
+younger than 25 days. Scoring runs twice, because unlinked copies of one new bottle otherwise look like rivals and stay under the bar (matters at store launches). **Next review due ~2027-01-04 to 01-10: `docs/handoffs/linker-v2-next-review.md`** (steps, baseline, waiting label fixes). Full history: `audit/linker-v2-2026-12-24/PROGRESS.md` (local).
 **No Claude or other agent in CI (owner, 2026-12-26):** the linker must do it alone; agents only label data and run hand-started reviews. Models that run in the scrape must be micro (MiniLM class; owner, same day). Lessons:
 - A new source name for CI links must be added to `CI_SOURCES` in `scripts/audit_new_listings.js` and to `tools/audit_link_group_slice.js`, or reviews take those links for hand-made ones.
 - Two blind judges can be wrong together. Check the store feed's ABV and a full-size label photo before a split or an ignore, and never split a code on a title alone.
