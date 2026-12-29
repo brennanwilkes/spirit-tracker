@@ -34,7 +34,7 @@ const CHOICES = {
 	by: ["index", "brand"],
 	map: ["a12", ...MAPS.filter((m) => m !== "a12")],
 	type: STORE_TYPES,
-	sell: ["Scotch", "Bourbon", "World", "Bottlers"],
+	sell: ["Core Scotch", "Limited Scotch", "World", "Allocated bourbon", "Classic bourbon", "Craft bourbon", "Bottlers"],
 };
 // which choices each tab puts in the URL
 const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["sell"] };
@@ -197,7 +197,7 @@ export async function renderStats($app) {
 				ceiling: "100% still in stock",
 				range: [Math.max(0, Math.floor((low - 3) / 10) * 10), 100],
 			});
-			return view(picker("sell", Object.keys(D.sell).map((x) => [x, x])), chart);
+			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
 		},
 	};
 

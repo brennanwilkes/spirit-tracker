@@ -381,9 +381,9 @@ Modelled on `~/meowmap`'s PWA, then hardened by an adversarial review. Files: `m
   never drives a reload. The `online` event reloads if account data was offline. HTTP errors, GETs
   with no copy, and all writes still throw. **Offline writes are not queued** (a score saved offline
   is dropped by a pre-existing `catch {}` in `item_page.js`).
-- **Installed-app chrome:** `black-translucent` status bar; `body` pads `env(safe-area-inset-top)` and
+- **Installed-app chrome:** `black-translucent` status bar; `body` pads `--top-space` (the top inset plus 16px: iOS fades and tints a strip just BELOW the status bar, and it swallows taps; same find as ~/movie-server's `--mn-fade`) and
   `body::before` paints `--statusbar-bg` (DARK in light themes too: that style always draws white text).
-  **Viewport-filling rules subtract `--chrome-space`** (= `--nav-space` + top inset), not `--nav-space`,
+  **Viewport-filling rules subtract `--chrome-space`** (= `--nav-space` + `--top-space`), not `--nav-space`,
   or the installed app scrolls by the status-bar height. **No `theme-color` meta** (manifest only): a media-keyed pair painted
   Safari's status strip light over the dark theme when the OS was light; without one Safari samples the
   page background. `overscroll-behavior-y: none` in `display-mode: standalone` stops iOS bouncing the

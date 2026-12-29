@@ -102,15 +102,19 @@ const INDIE = new RegExp([...BOTTLERS.map(([, re]) => re), SMALL_BOTTLERS].map((
 const bottlerOf = (names) => BOTTLERS.find(([, re]) => names.some((n) => re.test(n)))?.[0] ?? null;
 
 const BLEND = /johnnie walker|chivas|ballantine|royal salute|dewar|grant'?s|famous grouse|blended|whyte|islay mist|lismore|j&b|cutty|catto|old parr|buchanan|hankey|deluxe|bell'?s|scarabus|label/i;
-const NOT_SCOTCH = /gibson|crown royal|high west|crn57|irish|bourbon|rye|canad|japan|kavalan|amrut|paul john|welsh|penderyn|bushmills|redbreast|teeling|jameson|india|taiwan|australia|starward|midleton|rum\b|knappogue|writers|tullamore|kentucky|american|glen breton|shelter point|two brewers|lohin|macaloney|yamazaki|hakushu|hibiki|nikka|stalk|sweden|mackmyra|english|gold cock|armorik|kornog|breton|nomad outland|shinobu|masahiro|millstone|bimber|wiser|alberta|great plains|century reserve|whistle ?pig|barrell craft|knob creek|pike creek|el dorado|grace o|temple bar|dutch/i;
+const NOT_SCOTCH = /gibson|crown royal|high west|crn57|irish|bourbon|rye|canad|japan|kavalan|amrut|paul john|welsh|penderyn|bushmills|redbreast|teeling|jameson|india|taiwan|australia|starward|midleton|\brum\b(?! (cask|barrel|finish|wood))|knappogue|writers|tullamore|kentucky|american|glen breton|shelter point|two brewers|lohin|macaloney|yamazaki|hakushu|hibiki|nikka|stalk|sweden|mackmyra|english|gold cock|armorik|kornog|breton|nomad outland|shinobu|masahiro|millstone|bimber|wiser|alberta|great plains|century reserve|whistle ?pig|barrell craft|knob creek|pike creek|el dorado|grace o|temple bar|dutch/i;
 const OTHER_COUNTRY = /bourbon|tennessee|jack daniel|jim beam|maker'?s mark|buffalo trace|kentucky|american|bulleit|woodford|whistle ?pig|wild turkey|knob creek|straight rye|michter|weller|blanton|evan williams|elijah craig|canad|crown royal|wiser|forty creek|alberta|lot (no\.? ?)?40|gibson|black velvet|seagram|pendleton|shelter point|macaloney|two brewers|bearface|irish|jameson|bushmills|redbreast|tullamore|teeling|midleton|powers|(green|yellow|red|blue) spot|proper (no|twelve)|japan|suntory|nikka|yamazaki|hakushu|hibiki|chichibu|ichiro|toki|yoichi|miyagikyo|mars |akashi/i;
 const ODD_SIZE = /\b(50|100|200|350|375|500)\s*ml|mini|gift|\bset\b|pack|1\.14|1\.75|1\.5 ?l|\b1 ?l(itre|iter|t)?\b|1000 ?ml|1140|1750|combo|bundle/i;
 const CASK_STRENGTH = /cask strength|a'?bunadh|\b105\b|batch strength|natural strength|full proof|special release|lagavulin.*\b12\b.*20[12]\d|clynelish.*\b12\b.*2022|110 proof|\b(5[4-9]|6\d)(\.\d+)? ?%? ?abv/i;
 
-/** kind: "whisky" | "gin" | "rum". `scotch` = official single malt Scotch, i.e. not a blend or an indie bottling. */
+const AMERICAN = /bourbon|tennessee|kentucky|jack daniel|jim beam|maker'?s mark|buffalo trace|bulleit|woodford|whistle ?pig|wild turkey|russell'?s reserve|knob creek|michter|weller|blanton|evan williams|elijah craig|eagle rare|e\.? ?h\.? ?taylor|\bstagg\b|van winkle|larceny|bernheim|old forester|booker|little book|baker'?s|blood oath|penelope|four roses|old grand|high west|heaven hill|angel'?s envy|barrell|remus|1792|chicken cock|clyde may|smoke wagon|uncle nearest|blackened|silverbelly|basil hayden|rare character|bomberger|shenk|bardstown|westland|balcones/i;
+
+/** kind: "whisky" | "gin" | "rum". `scotch` = official single malt Scotch; `scotchBlend` = blended Scotch. Neither includes indie bottlings. */
 function classify(names, kind) {
 	const smws = share(names, SMWS) > 0.3;
 	const indie = smws || share(names, INDIE) > 0.15;
+	const fromScotland = kind === "whisky" && !indie && share(names, NOT_SCOTCH) < 0.2 && share(names, OTHER_COUNTRY) < 0.2;
+	const blend = share(names, BLEND) >= 0.3;
 	return {
 		brand: brandOf(names),
 		age: ageOf(names),
@@ -118,7 +122,9 @@ function classify(names, kind) {
 		indie,
 		odd: share(names, ODD_SIZE) > 0.34,
 		caskStrength: share(names, CASK_STRENGTH) > 0.4,
-		scotch: kind === "whisky" && !indie && share(names, BLEND) < 0.3 && share(names, NOT_SCOTCH) < 0.2 && share(names, OTHER_COUNTRY) < 0.2,
+		scotch: fromScotland && !blend,
+		scotchBlend: fromScotland && blend,
+		american: kind === "whisky" && share(names, AMERICAN) >= 0.5,
 	};
 }
 

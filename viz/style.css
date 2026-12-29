@@ -35,7 +35,10 @@
   --nav-space: 0px;
   /* What a viewport-filling rule must subtract: the tab bar plus the top inset body pads
    * for the installed iOS app's status bar. Use this, not --nav-space, in 100dvh/svh calcs. */
-  --chrome-space: calc(var(--nav-space) + env(safe-area-inset-top));
+  --chrome-space: calc(var(--nav-space) + var(--top-space));
+  /* The installed iOS app fades and tints whatever sits just below the status bar, and the fade eats
+   * taps, so content starts a little lower. min(): 0 wherever there is no inset (tabs, Android). */
+  --top-space: calc(env(safe-area-inset-top) + min(16px, env(safe-area-inset-top)));
 
   /* Radius scale. Unlike the color tokens below, these are theme-independent —
    * they are declared HERE ONLY, not repeated in the light/dark blocks.
@@ -110,7 +113,7 @@ body {
   margin: 0;
   /* Under `black-translucent` the installed iOS app draws the page beneath the status bar.
      0 everywhere else (browser tabs, Android, desktop). */
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--top-space);
   /* At least one screen tall (padding included: border-box). A shorter document lets the
      installed iOS app shift the fixed tab bar while a page is still loading. */
   min-height: 100vh;

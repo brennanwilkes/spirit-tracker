@@ -67,6 +67,11 @@ export function tokenizeQuery(q) {
 export function matchesAllTokens(hayNorm, tokens) {
 	if (!tokens.length) return true;
 	nextToken: for (const t of tokens) {
+		// an age: "12" finds "12yo" and "12 year", not every sku with a 12 in it
+		if (/^\d\d$/.test(t)) {
+			if (!new RegExp(`(?:^|\\D)${t}(?!\\d)`).test(hayNorm)) return false;
+			continue;
+		}
 		if (t.length > 1) {
 			if (!hayNorm.includes(t)) return false;
 			continue;

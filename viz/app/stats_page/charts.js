@@ -60,9 +60,9 @@ function curvePath(pts) {
 
 /**
  * Places the line labels on the plot, each just above or below its own line and as near its right end as fits.
- * lines: [{ text, at: x -> y, near: true = never further out }]. Returns [{ x, y }] for left-aligned text.
+ * lines: [{ text, at: x -> y, near: true = never further out }]. heading: { x2, y2 }, the text in the top left corner to keep clear of. Returns [{ x, y }] for left-aligned text.
  */
-function floatLabels(lines, { left, right, top, bottom, size }) {
+function floatLabels(lines, { left, right, top, bottom, size, heading }) {
 	const H = size + 3;
 	const choices = lines.map((line, i) => {
 		const tw = textWidth(line.text, size, true) + 11; // with its colour dot
@@ -73,7 +73,7 @@ function floatLabels(lines, { left, right, top, bottom, size }) {
 			const [hi, lo] = [Math.min(...own), Math.max(...own)];
 			// touching the line, or up to two labels further out when others sit there
 			for (const [y, far] of (line.near ? [0] : [0, 1, 2]).flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
-				if (y < top || y + H > bottom) continue;
+				if (y < top || y + H > bottom || (y < heading.y2 && x2 - tw < heading.x2)) continue;
 				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * 9;
 				for (const [j, other] of lines.entries()) {
 					if (j !== i) cost += 7 * xs.filter((x) => other.at(x) > y - 2 && other.at(x) < y + H + 2).length;
@@ -145,7 +145,7 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 	});
 	const size = 12.5;
 	const named = zero === null ? lines : [...lines, { text: zero, at: () => y(0), near: true }];
-	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size }).forEach((p, i) => {
+	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size, heading: { x2: ceiling === null ? 0 : textWidth(ceiling, 12.5) + 8, y2: ceiling === null ? 0 : T - 4 } }).forEach((p, i) => {
 		if (i === lines.length) {
 			g += `<text class="m halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${zero}</text>`;
 			return;
@@ -207,16 +207,18 @@ export function costDots(w, room, rows) {
 	const narrow = w < 560;
 	const top = 24;
 	const axis = 22;
-	const rowH = Math.max(44, Math.min(76, (room - top - axis) / rows.length));
+	const rowH = Math.max(82, Math.min(96, (room - top - axis) / rows.length)); // the page scrolls rather than squeeze these
 	const h = top + rows.length * rowH + axis;
-	const r = narrow ? 2.1 : 2.8;
+	const r = narrow ? 2.4 : 3;
 	const tagW = 42;
-	const tagH = rowH < 52 ? 14 : 16;
-	const half = Math.min(narrow ? 13 : 17, (rowH - 2 * tagH - 3) / 2); // height of one side's dots
+	const tagH = 16;
+	const half = narrow ? 18 : 20; // height of one side's dots
+	const nameSize = narrow ? 13.5 : 15;
+	const L = Math.ceil(Math.max(...rows.map((q) => textWidth(q.label, nameSize, true)))) + (narrow ? 8 : 16);
 	const all = rows.flatMap(({ cost }) => [...cost.bc.prices, ...cost.ab.prices]);
-	const lo = Math.log(0.85 * Math.min(...all)); // room for the first row's name beside its tag
+	const lo = Math.log(Math.min(...all));
 	const hi = Math.log(Math.max(...all));
-	const x = (price) => r + ((Math.log(price) - lo) / (hi - lo)) * (w - 2 * r);
+	const x = (price) => L + r + ((Math.log(price) - lo) / (hi - lo)) * (w - L - 2 * r);
 	let g = '<circle cx="5" cy="8" r="4.5" fill="var(--chart-bc)"/><text class="v b" x="14" y="12">BC</text><circle cx="47" cy="8" r="4.5" fill="var(--chart-ab)"/><text class="v b" x="56" y="12">Alberta</text>';
 	for (const v of [50, 100, 200, 400, 800]) {
 		g += `<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - axis + 4}" stroke="var(--border)"/><text class="m" x="${x(v)}" y="${h - 4}" text-anchor="middle">$${num(v)}</text>`;
@@ -230,19 +232,16 @@ export function costDots(w, room, rows) {
 			const line = c + s * (half / 2 + 0.5);
 			const end = c + s * (half + 1);
 			const px = x(mid);
-			const tag = Math.max(tagW / 2, Math.min(w - tagW / 2, px));
+			const tag = Math.max(L + tagW / 2, Math.min(w - tagW / 2, px));
 			const tagY = s < 0 ? end - tagH : end;
 			const dots = stackDots(prices.map(x), r, half / 2 - r).map((q) => `<circle cx="${q.x.toFixed(1)}" cy="${(line + q.y).toFixed(1)}" r="${r}" opacity=".75"/>`);
 			g += `<g fill="var(--chart-${k})">${dots.join("")}<rect x="${px - 1.5}" y="${Math.min(c + s * 0.5, end)}" width="3" height="${half + 0.5}" stroke="var(--panel)" stroke-width="1.5" paint-order="stroke"/>`;
 			g += `<rect x="${tag - tagW / 2}" y="${tagY}" width="${tagW}" height="${tagH}" rx="4"/></g><text class="tag ${k}" x="${tag}" y="${tagY + tagH / 2 + 4.6}" text-anchor="middle">${nearPrice(mid)}</text>`;
 		}
-		g += `<text class="v b halo" x="0" y="${c - half - 4}" style="font-size:15px">${esc(label)}</text>`;
+		g += `<text class="v b" x="0" y="${c}" dominant-baseline="central" style="font-size:${nameSize}px">${esc(label)}</text>`;
 	});
 	return svg(w, h, g, rows.map((q) => `${q.label}: BC ${nearPrice(q.cost.bc.mid)}, Alberta ${nearPrice(q.cost.ab.mid)}`).join("; "));
 }
-
-// SMWS tiles that are a kind of cask, not a distillery the search could look up
-const SMWS_KINDS = new Set(["Grain", "Bourbon", "Rum", "Rye", "Corn", "Gin"]);
 
 /** Squarified treemap: [{ v, ... }] -> the same rows with x, y, w, h. */
 function treemap(items, x, y, w, h) {
@@ -296,7 +295,7 @@ export function brandMap(w, h, rows, byBottles, fair) {
 		return `color-mix(in oklab,var(--map-${p < mid ? "low" : "high"}) ${Math.round(t * 100)}%,var(--map-mid))`;
 	};
 	let g = "";
-	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: r[3], share: r[4] })), 0, 0, w, h)) {
+	for (const c of treemap(tiles.map((r) => ({ name: r[0], v: r[1], price: r[3], share: r[4], find: r[5] })), 0, 0, w, h)) {
 		const cw = Math.max(0, c.w - 2);
 		const ch = Math.max(0, c.h - 2);
 		const words = c.name.split(" ");
@@ -314,7 +313,7 @@ export function brandMap(w, h, rows, byBottles, fair) {
 		const shown = Math.min(lines.length, Math.max(1, room - 1));
 		const figure = byBottles ? String(c.share) : `${c.share < 10 ? c.share.toFixed(1) : Math.round(c.share)}%${c.name === tiles[0][0] ? " of stock" : ""}`;
 		const at = (i) => c.y + 4 + size * (1 + i * 1.15);
-		g += `<g class="find" data-find="${esc(byBottles ? (SMWS_KINDS.has(c.name) ? "SMWS" : `SMWS ${c.name}`) : c.name)}"><rect x="${c.x}" y="${c.y}" width="${cw}" height="${ch}" rx="3" fill="${shade(c.price)}"/>`;
+		g += `<g class="find" data-find="${esc(c.find)}"><rect x="${c.x}" y="${c.y}" width="${cw}" height="${ch}" rx="3" fill="${shade(c.price)}"/>`;
 		if (chars < 4 || room < 1) {
 			g += "</g>";
 			continue;

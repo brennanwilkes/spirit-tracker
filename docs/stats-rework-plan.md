@@ -34,10 +34,10 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 | **Prices** | Bottles in stock for whisky, rum, gin. Below: percent price change since April, named by floating labels | Spirits; Whisky by age (10, 12, 15/16, 18, 21 - 24, 25 - 30); Islay; Other Scotch; Rum; Gin |
 | **BC vs AB** | Bars: how much cheaper the same bottles are in Alberta. Brighter = more of the bottles agree | Indexes; Brands (these go both ways) |
 | **Cost** | One row per index: every bottle a dot, BC over Alberta, stacked slightly where they pile up; a line through each side carries a tag with the typical price (picked 2026-12-23 after four rounds of prototypes) | None |
-| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price, one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups (the oldest age in the range), else the group's middle price. A tap searches the brand, in stock | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
+| **Brands** | Tile map: size and % = share of shelf spots, colour = typical price, one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups (the oldest age in the range), else the group's middle price. A tap searches the brand plus what its bottles on that map share ("Glenfiddich 12"). | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
-| **Rare** | Lines: share still on the shelf 0-90 days after arriving, the 8 fastest names plus a dashed "All others" | Scotch, Bourbon, World, Bottlers |
+| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 14 products plus a dashed "All others" | Core Scotch, Limited Scotch, World, Allocated bourbon, Classic bourbon, Craft bourbon, Bottlers |
 
 Series shown:
 
@@ -46,9 +46,13 @@ Series shown:
   Black Tot. **Gin:** Tanqueray, Bombay, Hendrick's, Botanist, Roku, Empress, Sheringham.
 - **BC vs AB brands:** the Scotch ones, the first four rums, Old Pulteney, Glen Scotia, Kavalan and Craigellachie. Craigellachie has 2 matched bottles, so no bar until it
   has 3. Kilkerran was wanted, but no Kilkerran bottle was sold in both provinces in the past year.
-- **Sell-out:** the names in `SELL_OUT` (`src/utils/stats_index.js`), limited releases only, never a whole ordinary brand (GlenAllachie as a
-  brand was wrong: even Glenlivet 12 leaves shelves). Of those with 10 arrivals at 3 stores, the 8 that sell out fastest are drawn. Bottlers are
-  a chosen eight; the Laings, Elixir, Rattray and Boutique-y sell slowly, Berry Bros and Carn Mor arrive too rarely. "All others" is all whisky that is not indie.
+- **Sell-out (reworked 2026-12-29):** one line per product. Editions of one release are one product; everything else is one canonical SKU, because "E.H. Taylor" had mixed
+  Small Batch (17 arrivals) with Barrel Proof (4) and "Longrow" a permanent bottle with rare ones. Owner's picks (`SELL_PINS` in `src/utils/stats_index.js`) are drawn once
+  3 arrivals have sold out or been watched for 60 days; 2 to 4 open slots per tab go to the owner's maybes and to other bottles with 3+ stores, 5+ arrivals, $50+ and in stock at most 70% of the time at settled stores, ranked by speed
+  with 6 average arrivals mixed in, so a small sample cannot top the list. Only bottles expected to come back: one-off releases go in `SELL_EXCLUDED`.
+  Tabs: Core Scotch (regular bottlings), Limited Scotch (annual releases), World, Allocated bourbon, Classic bourbon, Craft bourbon. An Islay tab and a "Not so rare" tab were tried and
+  dropped the same day (owner); famous bottles that in fact sell slowly (Yamazaki 12: 89% left after 90 days) are pinned among the others instead.
+  Bottlers are a chosen eight; the Laings, Elixir, Rattray and Boutique-y sell slowly, Berry Bros and Carn Mor arrive too rarely. "All others" is all whisky that is not indie.
   Single casks were tried for Kilchoman and Benromach and left out: about 66% remain after 90 days, no faster than ordinary whisky.
 - **Lines on Prices and Rare are lightly smoothed when drawn** (`charts.js`); both ends stay exact, so printed figures are the real ones.
 - **Named stores on the scatter (fixed, no picker):** the site's `FAVOURITE_STORE_IDS`, plus BSW, Craft Cellars, Co-op World of Whisky, Liberty, Sierra Springs, Vintage
@@ -106,8 +110,10 @@ Each rule fixes an error found while testing.
 9. **Store outages are not sell-outs.** A store is down from a 40%+ fall in its live count in one day until it is back to 80%; a 60%+ jump in a day is a
    catalogue coming back. Ignore arrivals in that window, and treat a bottle lost to one as "last seen", not sold. Dropped stores work the same way.
    This moved "All others" from 65% to 58% left after 90 days, and Booker's from 59% to 73%.
-10. **Sell-out curves** count each arrival at each store, including restocks, at least 14 days after that store was first tracked. Bottles still on the shelf are
-    handled as unfinished, not as survivors. A name needs 15+ arrivals at 5+ stores.
+10. **Sell-out curves** count each arrival at each store, including restocks, at least 14 days after that store was first tracked. A bottle back within 7 days never left:
+    many shops drop one for 4-7 days and relist it at the same price, and at the old 3-day limit BSW's flicker made Lagavulin Offerman read 0% (2026-12-29).
+    A bottle that comes and goes between two midnights counts too, unless more than 40 do so at one store that day (a glitch). Bottles still on the shelf are
+    handled as unfinished, not as survivors. Which products are drawn: the "Sell-out" bullet above.
 11. (Rare landing calendar: removed 2026-12-22.)
 12. **Site-wide rules still apply:** hidden listings, collision splits, canonical SKUs, changes of 2 days or less ignored, no data is `null` and never zero.
 

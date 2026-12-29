@@ -57,6 +57,7 @@ const SEARCH_ALIASES = [
 		token: "singlemaltsofscotland",
 		spellings: [/\b(?:the\s+)?single[\s-]+malts[\s-]+of[\s-]+scotland\b/i, /\bsmos\b/i, /\bs\.\s?m\.\s?o\.\s?s\b\.?/i],
 	},
+	{ token: "sonsofvancouver", spellings: [/\bsons[\s-]+of[\s-]+van(?:couver)?\b/i, /\bsov\b/i] },
 	{ token: "oldmaltcask", spellings: [/\bold[\s-]+malt[\s-]+cask\b/i, /\bomc\b/i] },
 	{ token: "xtraoldparticular", spellings: [/\be?xtra[\s-]+old[\s-]+particular\b/i, /\bxop\b/i] },
 	{
