@@ -20,6 +20,7 @@ import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_type
 import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
+import { storeLinkFiles } from "./lib/store_links.mjs";
 
 const [root, dbDir] = process.argv.slice(2);
 if (root === undefined || dbDir === undefined) {
@@ -382,6 +383,18 @@ for (const [stock, products] of [["in", inStock], ["out", soldOut]]) {
 const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds });
 checkMarket(market, marketFiles);
 fs.writeFileSync(path.join(outDir, "market.bin"), market);
+
+// Per store: is the bottle behind a link in stock there? Read by the drop watcher (spirit-tracker-api src/drops/), which has 10 ms of CPU.
+const linkRows = index.items.filter((r) => r.url).map((r) => {
+	const store = normalizeStoreId(r.storeLabel);
+	const sku = keySkuForRow(r);
+	const state = isHiddenListing(hiddenSet, store, sku) ? 2 : r.removed ? 0 : 1;
+	return { store, url: r.url, name: r.name, price: r.price, state, rarity: rarity.byCanon[canonical(sku)]?.r ?? null };
+});
+for (const [storeId, file] of storeLinkFiles(linkRows)) {
+	const text = JSON.stringify({ version: 1, generatedAt, rareMin: rarity.thresholds.rareMin, hosts: file.hosts, links: file.links });
+	fs.writeFileSync(path.join(outDir, "lookup", `store-${storeId}.json`), text);
+}
 fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ version: 1, generatedAt, files }));
 
 // The caller documentation, published next to the data it describes.
