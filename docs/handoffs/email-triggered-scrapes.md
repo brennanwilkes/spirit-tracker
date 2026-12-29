@@ -4,7 +4,7 @@ Written 2026-12-22, researched further 2026-12-23. **Status: built and deployed 
 background from before the build; where they differ, "As built" wins.** The
 base plan is `~/spirit-tracker-api/EMAIL_TRIGGER_PLAN.md` (July 2026, not committed). This file says what has changed since.
 
-## Next version: drop pipeline (design agreed in outline 2026-12-29, nothing built)
+## Next version: drop pipeline (design agreed 2026-12-29; the log-only watcher is live, the build is planned for Friday 2027-01-01)
 
 **Why:** Craft Cellars' "Limited Springbank Release" (mailed 17:18 UTC). The trigger dispatched at 17:19:27, but the run waited 96 min in `tracker-cron`, then took 20 min.
 Hazelburn 10 (live 17:17:57) was gone by the 17:29 scan. Springbank 12 CS went live at **18:21:46**, an hour after the mail (banner: "releases will be staggered"), and was gone by
@@ -48,9 +48,43 @@ follows; no per-store or per-newsletter code; robust and self-healing. A fast al
   `tools/lib/store_links.mjs`, called by `build_public_api.mjs`: `lookup/store-<id>.json`, 116 files, 6.2 MB in total, largest 0.5 MB, on the site only, never in git.
 - **Live check, 21:11-21:17 UTC:** the timer fires every minute, holds the 50 s Gmail connection, and Shopify answered all 7 looks at Springbank 12 with 200. First run started ~11 min after
   the deploy. **CPU 8-17 ms a run with no mail to read, over the free plan's 10 ms;** none was killed so far. The second Shopify request per look (`.json`) was then removed.
-- **Open:** CPU after that change and with real mails; whether shops refuse a longer list; how long drops last. A mail whose store file is still 404 is closed with an error and its links are never followed.
+- **After that change (31 runs, 21:29-21:59 UTC):** mean 6.7 ms, highest 12, two over 10, all `ok`. The store files went live at 21:58 UTC. No mail had been read yet.
+- **Second VPN key:** GitHub secret `PROTONVPN_WG_CONF_FAST` (Vancouver, CA#927) saved 2026-12-29. Nothing uses it and its connection is untested.
+- **Why the fast lane must skip the rebuild as well as the queue:** Strath's newsletter run 52613475077 was started 21:04:28 UTC, waited 26 min, then ran 27.5 min, of which the scrape was 3.
+- **First real newsletter (Franco's, 16 links, no products, 22:13:05 UTC):** read 21 s after it arrived; the runs around it used up to 36 ms CPU and Cloudflare let them finish. It took 6 min to
+  close, because an Instagram link behind a tracking address answered 429 and was retried. Fixed in `src/drops/links.ts`: social links are now also skipped after a redirect.
+- **Open:** CPU with more real mails; whether shops refuse a longer list; how long drops last. A mail whose store file is still 404 is closed with an error and its links are never followed.
 - **Drop filter:** rarity alone misses EH Taylor Small Batch (0.39; rare starts at 0.60). Decide from the log. KWM ballots never reach general sale: out of scope.
 - Later: push notifications, and rarity / allocated-drop filters in the notification settings.
+
+### Build session, Friday 2027-01-01 (start here)
+
+The owner wants to build on Friday, after the weekly usage reset, on data the watcher collects by itself until then.
+
+**Read first (about 10 minutes):**
+1. `cd ~/spirit-tracker-api && node scripts/drop_report.mjs 4`: every newsletter, its new or back-in-stock bottles, and each stock change on the pages it watched.
+2. CPU of the `*/1 * * * *` runs that read a mail (Worker logs, `cloudflare-personal` connector, read only). Cloudflare's free plan keeps logs about 3 days, so Tuesday's are gone by then.
+
+**What the data must answer:**
+
+| Question | Where | What it decides |
+|---|---|---|
+| Is every newsletter read, for the right store, without errors? | `drop_mail` against the Gmail label | whether the watcher can start real work |
+| Does a run with mail finish? | Worker logs: any outcome other than `ok` | reading and checking in one run, or in two |
+| How long from the mail's arrival to its first bottle check? | `drop_mail.received_at`, `seen_at`, first `drop_look` | what is left of the 2-3 min |
+| How long do linked bottles stay in stock? | `drop_look` changes | whether alert-last is fast enough |
+| Do shops refuse us at one look a minute? | `drop_look` status other than 200 | the pace |
+| Which mails were real drops? | read them by eye | the drop filter |
+
+Few drops in three days is likely. The filter can stay loose at first, because a wrong guess costs one small job; the steps below do not depend on it.
+
+**Build order:**
+1. Test `PROTONVPN_WG_CONF_FAST` from GitHub against the newsletter stores that need the VPN.
+2. Design, then build, the small job: standard commit on `data` for the mail's bottles only, links, their part of the site, alert last. Settle first: retry when a full run pushes first; a full run
+   that started earlier must not undo the new rows; no second alert from the next full run (the email pack compares a commit with its first parent, so pass both commits explicitly);
+   Release assets both jobs write; the site deploy. Time every stage against 2-3 min.
+3. Fast full-store scan behind it.
+4. Only then stop newsletters starting full runs, and remove `src/newsletter_trigger.ts`.
 
 ## As built (owner's scope, 2026-12-23): a newsletter email starts a normal scrape of that store
 
