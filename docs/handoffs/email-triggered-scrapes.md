@@ -8,7 +8,7 @@ base plan is `~/spirit-tracker-api/EMAIL_TRIGGER_PLAN.md` (July 2026, not commit
 
 **Why:** Craft Cellars' "Limited Springbank Release" (mailed 17:18 UTC). The trigger dispatched at 17:19:27, but the run waited 96 min in `tracker-cron`, then took 20 min.
 Hazelburn 10 (live 17:17:57) was gone by the 17:29 scan. Springbank 12 CS went live at **18:21:46**, an hour after the mail (banner: "releases will be staggered"), and was gone by
-~18:25. So one scan after the mail is not enough: the linked bottles must be WATCHED. Shopify's `updated_at` keeps moving, so it does not give a sell-out time.
+~18:25. So one scan after the mail is not enough: the linked bottles must be WATCHED. Shopify's public `updated_at` gives no sell-out time: at this shop it is the time of the request.
 
 **Owner's rules:** a normal-looking scrape commit (message says it came from an email), normal alert email, site updated, no separate "sighting" format; a fast full-store scan always
 follows; no per-store or per-newsletter code; robust and self-healing. A fast alert with a quick code / name match is good enough; linking may follow. Same code = same product.
@@ -44,11 +44,11 @@ follows; no per-store or per-newsletter code; robust and self-healing. A fast al
   ask the Worker for data, and the email keeps linking only to our site. Estimated 2-3 min from live to alert (not measured). If that proves too slow, the answer is push notifications.
 - **One Worker.** The watcher lives in the existing `spirit-tracker-api` worker on its own cron line (`*/1 * * * *`), so its CPU time and request limits are separate from the scrape
   clock's. It is the permanent first stage; only the log-only mode is temporary. It will replace `src/newsletter_trigger.ts`.
-- **Built, log-only, not deployed:** API repo `src/drops/`, `migrations/0002_drops.sql`, `scripts/check_drops.mjs` (offline test), `scripts/drop_report.mjs` (prints the log). Tracker repo
+- **Built and deployed 2026-12-29, log-only:** API repo `src/drops/`, `migrations/0002_drops.sql`, `scripts/check_drops.mjs` (offline test), `scripts/drop_report.mjs` (prints the log). Tracker repo
   `tools/lib/store_links.mjs`, called by `build_public_api.mjs`: `lookup/store-<id>.json`, 116 files, 6.2 MB in total, largest 0.5 MB, on the site only, never in git.
-- **To turn on:** push the tracker repo and wait for a tracker run plus its deploy (the files must exist); apply the migration; add `"*/1 * * * *"` to `crons` in the API repo's `wrangler.toml`; push.
-- **Open questions the log answers:** do Shopify shops refuse the Worker (429 / 403); does the free plan allow a 50 s IDLE run; CPU (the slowest exported mail took 7.8 ms to parse
-  on the laptop, the limit is 10 ms); how long drops last; what moves Springbank 12's `updated_at`.
+- **Live check, 21:11-21:17 UTC:** the timer fires every minute, holds the 50 s Gmail connection, and Shopify answered all 7 looks at Springbank 12 with 200. First run started ~11 min after
+  the deploy. **CPU 8-17 ms a run with no mail to read, over the free plan's 10 ms;** none was killed so far. The second Shopify request per look (`.json`) was then removed.
+- **Open:** CPU after that change and with real mails; whether shops refuse a longer list; how long drops last. A mail whose store file is still 404 is closed with an error and its links are never followed.
 - **Drop filter:** rarity alone misses EH Taylor Small Batch (0.39; rare starts at 0.60). Decide from the log. KWM ballots never reach general sale: out of scope.
 - Later: push notifications, and rarity / allocated-drop filters in the notification settings.
 

@@ -191,6 +191,7 @@ feed linking). Owner principle: prefer a broader match. Detail: `docs/gm-search-
 Spirit Tracker's workers, KV and D1 are on the owner's PERSONAL account, id `a53d0d3cb40662b52e001ffd082d2f1f`. Use only the `cloudflare-personal` connector
 (`mcp__cloudflare-personal__*`, set up for this project 2026-12-29), and only to read: logs, CPU figures, D1 `SELECT`s. Deploys go through `~/spirit-tracker-api`'s GitHub workflow and
 the owner runs migrations. Never use the plugin's connector (`mcp__plugin_cloudflare_cloudflare__*`): it is the owner's WORK account (Text Groove).
+If `cloudflare-personal` is missing or signed out, stop and ask the owner to run `/mcp`; do not fall back to the work one.
 
 ## Two Subsystems
 
