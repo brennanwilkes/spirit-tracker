@@ -3,7 +3,8 @@
  *
  * Returns { items, day0, days, dates, firstDay }: one item per canonical SKU, with item.st = Map(storeId -> Float32Array of
  * end-of-day prices, 0 = not in stock) over `days` Pacific days from DAY_ZERO. item.raw is the same before changes of two days
- * or less are smoothed out; only the sale finder wants it, since some storewide sales last a day.
+ * or less are smoothed out; only the sale finder wants it, since some storewide sales last a day. item.brief = Map(storeId -> Set of
+ * days) the bottle came and sold out between two midnights, which neither array shows; the sell-out curves count them.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,7 @@ export const DAY_ZERO = "2026-01-20"; // first day of usable price history
 const DAY = 864e5;
 const PACIFIC = 8 * 36e5;
 const MAX_AGE_MS = 48 * 36e5;
+const GLITCH = 40; // more bottles than this gone the day they came, at one store, is a catalogue blinking (137 at BSW on one day); a real drop is 10 to 15
 
 /**
  * Times WE changed the price we record at a store, as opposed to the store repricing. Earlier prices are restated on today's
@@ -200,20 +202,36 @@ export function loadHistory({ root, now, warn }) {
 	const day0 = Date.parse(`${DAY_ZERO}T00:00:00Z`) / DAY;
 	const days = Math.floor((now - PACIFIC) / DAY) - day0 + 1;
 	const groups = new Map();
+	const sameDay = [];
 	for (const [key, store, events] of parsed) {
 		const a = new Float32Array(days);
 		let v = 0;
 		let j = 0;
 		for (let i = 0; i < days; i++) {
 			const end = (day0 + i + 1) * DAY + PACIFIC;
-			while (j < events.length && events[j][0] < end) v = events[j++][1];
+			let on = false;
+			while (j < events.length && events[j][0] < end) {
+				v = events[j++][1];
+				if (v > 0) on = true;
+			}
 			a[i] = v;
+			if (on && !(v > 0)) sameDay.push([key, store, i]);
 		}
 		if (!groups.has(key)) groups.set(key, new Map());
 		const st = groups.get(key);
 		const seen = st.get(store);
 		if (seen === undefined) st.set(store, a);
 		else for (let i = 0; i < days; i++) if (a[i] > 0 && (!(seen[i] > 0) || a[i] < seen[i])) seen[i] = a[i];
+	}
+
+	const crowd = new Map();
+	for (const [, s, i] of sameDay) crowd.set(`${s} ${i}`, (crowd.get(`${s} ${i}`) || 0) + 1);
+	const brief = new Map();
+	for (const [key, s, i] of sameDay) {
+		if (crowd.get(`${s} ${i}`) > GLITCH) continue;
+		if (!brief.has(key)) brief.set(key, new Map());
+		const by = brief.get(key);
+		by.set(s, (by.get(s) || new Set()).add(i));
 	}
 
 	const items = [];
@@ -225,7 +243,7 @@ export function loadHistory({ root, now, warn }) {
 		const raw = new Map([...st].map(([s, a]) => [s, Float32Array.from(a)]));
 		for (const a of st.values()) healBlips(a);
 		const names = r.map((x) => fold(x.name));
-		items.push({ key, kind, names, ...classify(names, kind), st, raw });
+		items.push({ key, kind, names, ...classify(names, kind), st, raw, brief: brief.get(key) || new Map() });
 	}
 	rescaleUnlistedBasisChanges(items, warn);
 	const dates = Array.from({ length: days }, (_, i) => new Date((day0 + i) * DAY).toISOString().slice(0, 10));

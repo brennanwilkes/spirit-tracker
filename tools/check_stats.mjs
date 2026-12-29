@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { healBlips, firstDays, parseEvents, rescaleUnlistedBasisChanges, RESTATE, STEP } from "./lib/stats_history.mjs";
-import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves } from "./build_viz_stats.mjs";
+import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves, sellOut, sellProducts, brandSearch } from "./build_viz_stats.mjs";
+import { productLabel } from "./lib/product_label.mjs";
+import { matchesAllTokens } from "../viz/app/sku.js";
 import { foldYears, slot, ms } from "../viz/app/stats_page/year.js";
 import { STORES, storeById } from "../viz/app/stores.js";
 
@@ -22,7 +24,7 @@ function world(stores, bottles, price) {
 		const raw = new Map(stores.map((s) => [s, Float32Array.from({ length: DAYS }, (_, d) => price(s, b, d))]));
 		const st = new Map([...raw].map(([s, a]) => [s, Float32Array.from(a)]));
 		for (const a of st.values()) healBlips(a);
-		return { key: `b${b}`, kind: "whisky", names: [`b${b}`], st, raw };
+		return { key: `b${b}`, kind: "whisky", names: [`b${b}`], st, raw, brief: new Map() };
 	});
 	prepare(items, DAYS, () => "bc");
 	return items;
@@ -125,6 +127,60 @@ const tests = {
 	"a real sell-out counts, and bottles still there are not survivors"() {
 		assert.equal(shelfCurve([{ days: 10, gone: true }, { days: 40, gone: false }], 30)[2], 50);
 		assert.equal(shelfCurve([{ days: 10, gone: true }, { days: 5, gone: false }], 30)[2], 0);
+	},
+
+	"sell-outs: open slots go to bottles that keep selling out, not to staples or one-offs"() {
+		// 0 sells out ten days after each arrival, every 60 days; 1 arrived once and is still rare; 2 is a staple with one gap; 3 is 0 again, but excluded
+		const cycle = (d) => (d >= 60 && d % 60 < 10 ? 80 : 0);
+		const m = world(A, 30, (s, b, d) => (b === 0 || b === 3 ? cycle(d) : b === 1 ? (d >= 60 && d < 70 ? 80 : 0) : b === 2 ? (d >= 200 && d < 210 ? 0 : 80) : 80));
+		const names = ["Tobermory 23 Year Old", "Tobermory Festival", "Glenlivet 12", "Kilchoman Maury Cask"];
+		for (const [i, it] of m.entries()) Object.assign(it, { names: [names[i] ?? `Glen Grant ${i}`], brand: "Tobermory", american: false, indie: false, odd: false });
+		const first = firstDays(m.slice(4));
+		const rows = sellOut(m, { days: DAYS, firstDay: first, down: outages(m, DAYS, first) })["Core Scotch"].map((r) => r.label);
+		assert.deepEqual(rows, ["Tobermory 23", "Tobermory Festival", "All others"]);
+	},
+	"sell-outs: a pinned bottle appears by itself once it has arrived a few times"() {
+		const m = world(A, 30, (s, b, d) => (b === 0 ? (d >= 200 && d < 204 ? 150 : 0) : b === 1 && d < 100 ? 0 : 80));
+		for (const [i, it] of m.entries()) Object.assign(it, { names: [i === 0 ? "Springbank 12 Year Old Cask Strength" : `Glen Grant ${i}`], brand: "Springbank", american: false, indie: false, odd: false });
+		const first = firstDays(m.slice(1));
+		assert.equal(sellOut(m, { days: DAYS, firstDay: first, down: outages(m, DAYS, first) })["Core Scotch"][0].label, "Springbank 12 CS");
+	},
+	"sell-outs: a bottle flicking in and out of stock is one stay, not a run of sell-outs"() {
+		// BSW and Lagavulin Offerman, spring 2026: five spells of a few days, never more than six days apart
+		const m = world(A, 30, (s, b, d) => (b > 0 ? 80 : [[100, 101], [107, 109], [111, 112], [116, 118], [124, 130]].some(([x, y]) => d >= x && d <= y) ? 125 : 0));
+		const first = firstDays(m.slice(1));
+		const stays = arrivals([m[0]], DAYS, first, outages(m, DAYS, first)).filter((x) => x.store === [...m[0].st.keys()][0]);
+		assert.deepEqual(stays.map((x) => [x.start, x.days, x.gone]), [[100, 31, true]]);
+	},
+	"sell-outs: a bottle gone the day it came is an arrival that sold out"() {
+		const m = world(A, 30, (s, b) => (b === 0 ? 0 : 80));
+		m[0].brief.set(A[0], new Set([150]));
+		const first = firstDays(m.slice(1));
+		assert.deepEqual(arrivals([m[0]], DAYS, first, outages(m, DAYS, first)), [{ store: A[0], start: 150, days: 1, gone: true }]);
+	},
+	"sell-outs: editions are one product, different bottles are not"() {
+		const names = ["Laphroaig Cairdeas 2025", "Laphroaig Cairdeas 2026", "E.H. Taylor Small Batch", "E.H. Taylor Barrel Proof", "Blanton's Gold", "Blanton's Original", "Michter's 10 Year Rye", "Michter's 10 Year Bourbon", "Longrow Peated", "Longrow 18 Year Old"];
+		const p = sellProducts(names.map((n) => ({ kind: "whisky", indie: false, odd: false, names: [n] })));
+		assert.deepEqual(p.map((x) => x.items.length), [2, 1, 1, 1, 1, 1, 1, 1, 1]);
+	},
+	"a rum cask finish is still Scotch, a rum is not"() {
+		assert.ok(classify(["Glenfiddich 21 Year Old Gran Reserva Rum Cask Finish"], "whisky").scotch);
+		assert.ok(!classify(["Caribbean Rum 12 Year"], "whisky").scotch);
+	},
+	"product labels are short and readable"() {
+		assert.equal(productLabel(["EH TAYLOR SMALL BATCH", "E.H. Taylor Small Batch Bourbon 750ml", "E.H. Taylor, Jr. Small Batch"]), "E.H. Taylor Small Batch");
+		assert.equal(productLabel(["SPRINGBANK 10YO 700ML", "Springbank 10 Year Old Single Malt Scotch Whisky"]), "Springbank 10");
+	},
+	"a brand tile searches for what its bottles share"() {
+		const it = (age, ...names) => ({ age, names });
+		assert.equal(brandSearch("Glenfiddich", [it(12, "Glenfiddich 12 Year Old")], true), "Glenfiddich 12");
+		assert.equal(brandSearch("Glenfiddich", [it(15, "Glenfiddich 15yo"), it(16, "Glenfiddich 16yo")], true), "Glenfiddich");
+		assert.equal(brandSearch("Aberlour", [it(null, "Aberlour A'bunadh")], false), "Aberlour bunadh");
+		assert.equal(brandSearch("Aberlour", [it(null, "Aberlour A'bunadh"), it(null, "Aberlour Casg Annamh")], false), "Aberlour");
+	},
+	"search: an age is a whole number"() {
+		assert.ok(matchesAllTokens("glenfiddich 12yo 112400", ["12"]));
+		assert.ok(!matchesAllTokens("glenfiddich 15 112400", ["12"]));
 	},
 
 	"calendar: a sale fills its own weeks only"() {

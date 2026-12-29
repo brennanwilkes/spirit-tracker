@@ -9,7 +9,7 @@ in `~/spirit-tracker-api` (`src/tracker_schedule.ts`, `wrangler.toml` `crons = [
 which matches on Pacific wall time (DST-proof) and POSTs one `workflow_dispatch` per slot using
 the Worker secret `GH_DISPATCH_TOKEN` (fine-grained PAT, Actions r/w on this repo). No KV, no retries.
 - **Big** (all stores, direct): dispatched 23:25 / 11:25 PT (run ~30 min → email ~00:00 / 12:00 PT)
-- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander, whiskydrop, maltsandgrains, canadianliquor, bsw, thecrowncellars, liquorano, wowliquor, alwaysliquor, mixtale; VPN): dispatched
+- **Small** (sierra_springs, craft_cellars, colordevino, liquorama, zyn, highlander, whiskydrop, maltsandgrains, canadianliquor, bsw, thecrowncellars, liquorano, wowliquor, alwaysliquor, mixtale, beaconlanding, baseline, liquorexoutlet, silversprings, lime, vinearts; VPN): dispatched
   :48 before 03/06/09/15/18/21 PT (run ~10 min → email ~on the hour). 02:48 does not exist on the
   spring-forward day, so that one run is skipped once a year.
 
@@ -23,7 +23,8 @@ a run, if the tracker's `[[FAILED-STORES]]` sentinel is non-empty, `run_daily.sh
 those store keys as the `failed_stores` step output, and the workflow **re-dispatches
 itself** for exactly those stores (`-f stores=… -f mode=big -f is_retry=true -f vpn=<opposite>`) on a fresh
 runner with the other egress (direct ↔ VPN). `is_retry=true` makes the retry skip its own retry step (no recursion — exactly
-one retry), and `concurrency: tracker-cron` queues it until the first run fully completes.
+one retry), and `concurrency: tracker-cron` queues it until the first run fully completes (`queue: max` since
+2026-12-23; before that a newer run cancelled the waiting one, e.g. run 51000857263).
 
 Each run executes `scripts/run_daily.sh`, which:
 1. Sets up / repairs the `.worktrees/data/` worktree

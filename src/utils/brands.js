@@ -496,7 +496,7 @@ const BRANDS = [
 	["Odd Society", ["odd society"]],
 	["Victoria Distillers", ["victoria distillers"]],
 	["Long Table", ["long table"]],
-	["Sons Of Vancouver", ["sons of vancouver"]],
+	["Sons Of Vancouver", ["sons of vancouver", "sons of van", "sov"]],
 	["Stump", ["stump", "phillips stump"]],
 	["Fermentorium", ["fermentorium"]],
 	["Deep Cove", ["deep cove"]],

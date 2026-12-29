@@ -13,13 +13,16 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { storeById } from "../viz/app/stores.js";
+import { matchesAllTokens } from "../viz/app/sku.js";
+import { buildSearchText, searchTokens } from "../viz/app/search_text.js";
 import { smwsDistilleryName } from "../viz/app/smws.js";
+import { productLabel, productWords } from "./lib/product_label.mjs";
 import { loadHistory, median, mean } from "./lib/stats_history.mjs";
 
 const require = createRequire(import.meta.url);
-const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_OUT, SELL_LINES } = require("../src/utils/stats_index");
+const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_PINS, SELL_EDITIONS, SELL_EXCLUDED, SELL_BOTTLERS } = require("../src/utils/stats_index");
 const { SCOTCH_BRANDS } = require("../src/utils/brands");
-const { share, bottlerOf } = require("../src/utils/stats_classify");
+const { fold, share, bottlerOf } = require("../src/utils/stats_classify");
 
 const LINE_START = "2026-04-13"; // earlier data holds a Tudor sale, a Strath parser change and the arrival of gin
 const HOLD_DAYS = 35; // a price move counts once it has lasted this long
@@ -29,6 +32,7 @@ const STORE_CAP = 20; // bottles one store can weigh in a week's average
 const KINDS = ["whisky", "gin", "rum"];
 
 const round = (v, d) => Number(v.toFixed(d));
+const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clamp = (v, m) => Math.max(-m, Math.min(m, v));
 const pct = (log) => 100 * (Math.exp(log) - 1);
 const geomean = (v) => Math.exp(mean(v.map(Math.log)));
@@ -139,7 +143,7 @@ function costRow(items) {
 
 const indieWhisky = (it) => it.indie && !it.smws && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000;
 
-/** Per store: bottles, % against each bottle's middle price, per kind and per fixed index; plus bottles sold nowhere else. */
+/** Per store: bottles, % against each bottle's middle price, per kind and per index; plus bottles sold nowhere else. */
 function storeLevels(items, indexes) {
 	const out = {};
 	const at = (s) => (out[s] ??= { type: {}, only: 0 });
@@ -163,7 +167,7 @@ function storeLevels(items, indexes) {
 	const each = (m) => m.map((it) => ({ items: [it] }));
 	add("all", each(items), 5);
 	for (const k of KINDS) add(k, each(items.filter((it) => it.kind === k)), 5);
-	for (const x of indexes) if (x.fixed && !KINDS.includes(x.id)) add(x.id, x.groups, 3);
+	for (const x of indexes) if (x.byStore && !KINDS.includes(x.id)) add(x.id, x.groups, 3);
 	add("ib", each(items.filter(indieWhisky)), 3);
 	for (const it of items) if (it.live.length === 1) out[it.live[0][0]].only++;
 	return out;
@@ -190,27 +194,30 @@ export function outages(items, days, firstDay) {
 	return down;
 }
 
-/** Every arrival of a bottle at a store, restocks included: { store, start, days, gone }. */
+/** Every arrival of a bottle at a store, restocks and same-day sell-outs (item.brief) included: { store, start, days, gone }. */
 export function arrivals(items, days, firstDay, down) {
-	const GAP = 3; // days off the shelf that still count as the same stay
+	const GAP = 7; // days off the shelf that still count as the same stay: many shops drop a bottle for a few days and relist it
+	const settled = days - 1 - GAP; // the last week cannot tell a sell-out from a short gap, so the watch ends before it
 	const out = [];
 	for (const it of items) {
 		for (const [s, a] of it.st) {
+			const brief = it.brief.get(s);
+			const on = (d) => a[d] > 0 || (brief !== undefined && brief.has(d));
 			let i = 0;
 			while (i < days) {
-				if (!(a[i] > 0)) {
+				if (!on(i)) {
 					i++;
 					continue;
 				}
 				let end = i;
 				for (let j = i, off = 0; j < days && off <= GAP; j++) {
-					if (a[j] > 0) {
+					if (on(j)) {
 						end = j;
 						off = 0;
 					} else off++;
 				}
-				const open = end >= days - 1 - GAP || down[s].has(end) || down[s].has(end + 1);
-				if (i > firstDay[s] + 14 && i >= 35 && !down[s].has(i)) out.push({ store: s, start: i, days: end - i + 1, gone: !open });
+				const open = end >= settled || down[s].has(end) || down[s].has(end + 1);
+				if (i > firstDay[s] + 14 && i >= 35 && i < settled && !down[s].has(i)) out.push({ store: s, start: i, days: Math.min(end, settled) - i + 1, gone: !open });
 				i = end + 1;
 			}
 		}
@@ -237,27 +244,110 @@ export function shelfCurve(stays, n) {
 	return out;
 }
 
-/** Under this a sell-out curve is noise. */
+/** Under this a bottler's sell-out curve is noise. */
 export const enoughStays = (v) => v.length >= 10 && new Set(v.map((x) => x.store)).size >= 3;
 
-const nameMatch = (re, wantIndie) => (it) => !it.odd && (wantIndie || !it.indie) && share(it.names, re) >= 0.5;
+const SELL_LINES = 12;
+const MOST_LINES = 13; // colours in stats_page.css
+const HARD_TO_FIND = 0.7; // on the shelf at most this share of the time at the stores that carry it
+const SELL_FLOOR = 50; // dollars: a cheap everyday bottle slipping off a shelf is not news
+const RETURN_GAP = 60; // days between the first and the last arrival that count as having come back
+const PRIOR_STAYS = 6; // average arrivals mixed into every ranking, so five lucky ones cannot top the chart
 
-function sellOut(items, ctx) {
-	const stays = (f) => arrivals(items.filter(f), ctx.days, ctx.firstDay, ctx.down);
-	const others = stays((it) => it.kind === "whisky" && !it.indie && !it.odd);
-	const out = {};
-	const waiting = [];
-	for (const [tab, names] of Object.entries(SELL_OUT)) {
-		const rows = [];
-		for (const { label, match } of names) {
-			const v = stays(nameMatch(match, tab === "Bottlers"));
-			if (!enoughStays(v)) waiting.push(`${label} ${v.length}`);
-			else rows.push({ label, left: shelfCurve(v, 90), n: v.length });
+/** Share of days a product, any edition of it, was in stock since each settled store first had it. Null without a settled store. */
+export function onShelf(group, { days, firstDay, down }) {
+	const byStore = new Map();
+	for (const it of group) for (const [s, a] of it.st) if (days - firstDay[s] >= SETTLE_DAYS) (byStore.get(s) ?? byStore.set(s, []).get(s)).push(a);
+	let on = 0;
+	let all = 0;
+	for (const [s, arrays] of byStore) {
+		const first = Math.min(...arrays.map((a) => a.findIndex((x) => x > 0)).filter((i) => i >= 0));
+		for (let i = first; i < days; i++) {
+			if (down[s].has(i)) continue;
+			all++;
+			if (arrays.some((a) => a[i] > 0)) on++;
 		}
-		out[tab] = rows.sort((a, b) => mean(a.left) - mean(b.left)).slice(0, SELL_LINES);
-		out[tab].push({ label: "All others", left: shelfCurve(others, 90), n: others.length });
 	}
-	console.log(`sell-out names without enough arrivals yet: ${waiting.join(", ") || "none"}`);
+	return all === 0 ? null : on / all;
+}
+
+/** Whisky by product: { label, tab, items }. A pinned product has its tab; for the rest the tab is null. Indie bottlings have their own tab. */
+export function sellProducts(items) {
+	const known = [...Object.entries(SELL_PINS).flatMap(([tab, rows]) => rows.map((r) => ({ ...r, tab }))), ...SELL_EDITIONS.map((r) => ({ ...r, tab: null }))];
+	const seen = new Map();
+	const out = [];
+	for (const it of items) {
+		if (it.kind !== "whisky" || it.indie || it.odd) continue;
+		const row = known.find(({ match }) => share(it.names, match) >= 0.5);
+		if (seen.has(row)) {
+			seen.get(row).items.push(it);
+			continue;
+		}
+		const p = { label: row === undefined ? null : row.label, tab: row === undefined ? null : row.tab, home: row === undefined ? null : row.home, items: [it] };
+		if (row !== undefined) seen.set(row, p);
+		out.push(p);
+	}
+	return out;
+}
+
+const typicalPrice = (group) => median(group.flatMap((it) => [...it.st.values()].filter((a) => a.some((x) => x > 0)).map((a) => a[a.findLastIndex((x) => x > 0)])));
+
+const HOUSES = /eagle rare|taylor|blanton|weller|stagg|van winkle|buffalo trace|michter|bomberger|shenk/i;
+const BIG = /jack daniel|old forester|woodford|elijah craig|larceny|bernheim|evan williams|heaven hill|old grand|booker|baker'?s|knob creek|jim beam|little book|basil hayden|maker'?s mark|angel'?s envy|four roses|wild turkey|russell|1792|bulleit/i;
+const tabOf = ({ home, items: [it] }) => {
+	if (home !== null) return home;
+	if (it.american) return share(it.names, HOUSES) >= 0.5 ? "Allocated bourbon" : share(it.names, BIG) >= 0.5 ? "Classic bourbon" : "Craft bourbon";
+	return it.scotchBlend || SCOTCH_BRANDS.has(it.brand) ? "Core Scotch" : "World";
+};
+
+/**
+ * Per tab: every pinned product with 3+ known outcomes, plus the hardest others to get, 2 to 4 of them. Those need 5+ arrivals, $50 or more and
+ * not to be a one-off release (SELL_EXCLUDED); unless they are in SELL_EDITIONS, also 3+ stores and to be often sold out. They are ranked by how fast an arrival goes; speed alone
+ * would pick Glenlivet 12, which now and then slips off a shelf but is nearly always in stock. The log marks a bottle that has not come
+ * back yet, at any store or as a new edition: it may just be rare, or it is a one-off to exclude.
+ */
+export function sellOut(items, ctx) {
+	const stays = (m) => arrivals(m, ctx.days, ctx.firstDay, ctx.down);
+	const others = stays(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd));
+	const usual = shelfCurve(others, 90);
+	const tabs = Object.fromEntries(Object.keys(SELL_PINS).map((tab) => [tab, { pinned: [], open: [] }]));
+	const waiting = [];
+	for (const p of sellProducts(items)) {
+		const v = stays(p.items);
+		// with fewer answers one sale swings the line: 2 of 6 Barrell Dovetails sold once read "0% left"
+		const known = v.filter((x) => x.gone || x.days >= 60).length >= 3;
+		if (p.tab !== null) {
+			const left = shelfCurve(v, 90);
+			if (known) tabs[p.tab].pinned.push({ label: p.label, left, n: v.length });
+			else waiting.push(`${p.label} (${v.length})`);
+			continue;
+		}
+		if (!known || v.length < 5 || typicalPrice(p.items) < SELL_FLOOR || p.items.some((it) => share(it.names, SELL_EXCLUDED) >= 0.5)) continue;
+		if (p.label === null) {
+			if (new Set(p.items.flatMap((it) => [...it.st.keys()])).size < 3) continue;
+			const shelf = onShelf(p.items, ctx);
+			if (shelf === null || shelf > HARD_TO_FIND) continue;
+		}
+		const left = shelfCurve(v, 90);
+		if (mean(left) >= mean(usual) || left.at(-1) >= usual.at(-1)) continue;
+		const speed = (v.length * mean(left) + PRIOR_STAYS * mean(usual)) / (v.length + PRIOR_STAYS);
+		tabs[tabOf(p)].open.push({ label: p.label ?? productLabel(p.items[0].names), left, n: v.length, speed, back: Math.max(...v.map((x) => x.start)) - Math.min(...v.map((x) => x.start)) >= RETURN_GAP });
+	}
+	const out = {};
+	for (const [tab, { pinned, open }] of Object.entries(tabs)) {
+		open.sort((a, b) => a.speed - b.speed);
+		const free = Math.min(clampTo(SELL_LINES - pinned.length, 3, 4), MOST_LINES - pinned.length);
+		console.log(`sell-outs, ${tab}: ${pinned.length} pinned; by themselves: ${open.map((r, i) => `${i === free ? "| next: " : ""}${r.label} (${r.n} arrivals${r.back ? "" : ", not back yet"})`).join(", ") || "none"}`);
+		out[tab] = [...pinned, ...open.slice(0, free)].map(({ label, left, n }) => ({ label, left, n }));
+	}
+	console.log(`sell-out pins not known well enough yet: ${waiting.join(", ") || "none"}`);
+	out.Bottlers = SELL_BOTTLERS.map(({ label, match }) => ({ label, v: stays(items.filter((it) => !it.odd && share(it.names, match) >= 0.5)) }))
+		.filter(({ v }) => enoughStays(v))
+		.map(({ label, v }) => ({ label, left: shelfCurve(v, 90), n: v.length }));
+	for (const rows of Object.values(out)) {
+		rows.sort((a, b) => mean(a.left) - mean(b.left));
+		rows.push({ label: "All others", left: usual, n: others.length });
+	}
 	return out;
 }
 
@@ -331,8 +421,18 @@ export function findSales(items, { days, dates, firstDay, live }) {
 
 // the price that is neither cheap nor pricey on the brand map of an age group (owner's rule of thumb)
 const FAIR_PER_YEAR = 10;
-/** [name, size, bottles, typical price, % of shelf spots], biggest first. */
-function brandMap(items, nameOf) {
+/** What a tap on a brand's tile searches for: the brand, plus every word its bottles on this map have in common. */
+export function brandSearch(brand, items, byAge) {
+	// some shops write a brand differently ("Spey" for Speyside Distillery): then only the plain brand is safe
+	const finds = (query) => (items.every((it) => matchesAllTokens(buildSearchText(it.names.join(" | ")), searchTokens(query))) ? query : brand);
+	if (byAge) return items.every((it) => it.age === items[0].age) ? finds(`${brand} ${items[0].age}`) : brand;
+	const own = new Set(productWords([fold(brand)]));
+	const [first, ...rest] = items.map((it) => productWords(it.names));
+	return finds([brand, ...first.filter((w) => !own.has(w) && rest.every((r) => r.includes(w)))].join(" ").replaceAll("_", " "));
+}
+
+/** [name, size, bottles, typical price, % of shelf spots, search], biggest first. */
+function brandMap(items, nameOf, searchOf) {
 	const by = new Map();
 	let spots = 0;
 	let unnamed = 0;
@@ -343,17 +443,19 @@ function brandMap(items, nameOf) {
 			unnamed += it.live.length;
 			continue;
 		}
-		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [] });
+		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [], items: [] });
 		const b = by.get(k);
 		b.spots += it.live.length;
 		b.n++;
+		b.items.push(it);
 		b.logs.push(Math.log(it.mid));
 	}
-	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1)]);
+	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1), searchOf(k, b.items)]);
 	return { rows: rows.sort((x, y) => y[1] - x[1]).slice(0, 40), unnamed: spots === 0 ? 0 : unnamed / spots };
 }
 
 const SMWS_CASKS = { G: "Grain", B: "Bourbon", R: "Rum", RW: "Rye", CW: "Corn", GN: "Gin" };
+const SMWS_KINDS = new Set(Object.values(SMWS_CASKS));
 export function smwsMaker(names) {
 	for (const n of names) {
 		const m = n.match(/(?:^|[^\d.$])((?:RW|CW|GN|[RGB])?\d{1,3})\.(\d{1,3})(?![\d%.])/i) || n.match(/smws (\d{1,3}) (?!ml|yo|year)/i);
@@ -369,15 +471,16 @@ function brandMaps(live) {
 	const age = (from, to) => (it) => it.scotch && !it.caskStrength && !it.odd && it.age >= from && it.age <= to;
 	const maps = {};
 	const unnamed = {};
-	const add = (id, f, nameOf) => {
-		const m = brandMap(live.filter(f), nameOf);
+	const brandOnly = (brand) => brand;
+	const add = (id, f, nameOf, searchOf = brandOnly) => {
+		const m = brandMap(live.filter(f), nameOf, searchOf);
 		maps[id] = m.rows;
 		unnamed[id] = m.unnamed;
 	};
 	for (const k of KINDS) add(k, (it) => it.kind === k && !it.odd, byBrand);
-	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd, byBrand);
-	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand);
-	add("cs", (it) => it.scotch && it.caskStrength && !it.odd, byBrand);
+	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd, byBrand, (k, m) => brandSearch(k, m, false));
+	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand, (k, m) => brandSearch(k, m, true));
+	add("cs", (it) => it.scotch && it.caskStrength && !it.odd, byBrand, (k, m) => brandSearch(k, m, false));
 	add("ib", indieWhisky, (it) => bottlerOf(it.names));
 	// one tile per distillery, sized by bottles: an SMWS bottle is a single cask, sold at one or two stores
 	const smws = new Map();
@@ -385,11 +488,11 @@ function brandMaps(live) {
 		const k = smwsMaker(it.names);
 		if (k !== null) (smws.get(k) ?? smws.set(k, []).get(k)).push(it.mid);
 	}
-	maps.smws = [...smws].map(([k, v]) => [k, v.length, v.length, Math.round(geomean(v)), v.length]).sort((a, b) => b[1] - a[1]);
+	maps.smws = [...smws].map(([k, v]) => [k, v.length, v.length, Math.round(geomean(v)), v.length, SMWS_KINDS.has(k) ? "SMWS" : `SMWS ${k}`]).sort((a, b) => b[1] - a[1]);
 	return { maps, unnamed };
 }
 
-/** The bottles behind each index: fixed lists by SKU, the rest by rule. */
+/** The bottles behind each index: hand-picked lists by SKU, the rest by rule. */
 function resolveIndexes(items, canon) {
 	const byKey = new Map(items.map((it) => [it.key, it]));
 	const rules = {
@@ -398,9 +501,10 @@ function resolveIndexes(items, canon) {
 	return INDEXES.map((x) => {
 		let groups;
 		if (x.bottles) groups = x.bottles.map((b) => ({ items: [...new Set(b.skus.map(canon))].map((k) => byKey.get(k)).filter((it) => it !== undefined) })).filter((g) => g.items.length > 0);
+		else if (x.age) groups = items.filter((it) => it.scotch && !it.caskStrength && !it.odd && it.age >= x.age[0] && it.age <= x.age[1] && it.st.size >= 3).map((it) => ({ items: [it] }));
 		else if (rules[x.id]) groups = items.filter(rules[x.id]).map((it) => ({ items: [it] }));
 		else groups = null; // brand map only
-		return { id: x.id, label: x.label, age: x.age, fixed: Boolean(x.bottles), cost: x.cost === true, groups, items: groups === null ? [] : [...new Set(groups.flatMap((g) => g.items))] };
+		return { id: x.id, label: x.label, age: x.age, byStore: Boolean(x.bottles || x.age), cost: x.cost === true, groups, items: groups === null ? [] : [...new Set(groups.flatMap((g) => g.items))] };
 	});
 }
 

@@ -10,6 +10,12 @@ bottles quickly enough that two big runs a day are not enough.
 - **Launch stores:** the data cannot support adding any yet (under two days of history). The owner chose on 2026-12-22 to add
   five that have allocated bottles in stock: `thecrowncellars`, `liquorano`, `wowliquor`, `alwaysliquor`, `mixtale`. Re-run after
   about 2027-01-10 to decide whether they stay.
+- **2026-12-24:** `beaconlanding`, `baseline` and `liquorexoutlet` added (owner), on stock and arrivals, not sell-through. Beacon: a
+  Thomas H. Handy arrived that day (~118 s per scrape). Baseline: Blanton's Gold and Eagle Rare both arrived 12-22 (60 s). Liquor Ex
+  Outlet: 8 core bottles at the lowest prices (14 s). No VPN run seen for any of the three yet. Next candidate: `liquorbarrel` (21 s).
+- **2026-12-29:** `lime` (52 s) and `vinearts` (9 s) added: a `#/stats` sell-out bottle went within 3 days at each (Michter's 10 Rye 48 h, Bunnahabhain 12 CS
+  58 h). Not seen on the VPN yet. Left on the big run: `kegncork` (Elijah Craig Barrel Proof 12 h; 42 s) and `bcl` (Bruichladdich 18 24 h; 98 s), both by owner
+  ruling; `kwm` (four such bottles in 11-49 h, but an 11 min scrape); `strath` (one Chichibu cask, 3 min).
 
 `.github/workflows/cron_tracker.yaml`, line 155:
 
@@ -109,7 +115,7 @@ shows how fast they sell. This is a list to check, not a ranking.
 
 | Store | Core in stock now | Sold-out core titles found | Scrape s | Note |
 |---|---|---|---|---|
-| `liquorexoutlet` | 8 | 2 (Blanton's Green, Weller SR) | 14 | First to check. Rock Hill Farms $111.75, Blanton's $87.40, Eagle Rare $80.75 |
+| `liquorexoutlet` | 8 | 2 (Blanton's Green, Weller SR) | 14 | On the small run since 2026-12-24 (owner). Rock Hill Farms $111.75, Blanton's $87.40, Eagle Rare $80.75 |
 | `legacyliquorab` | 7 | 5 | 27 | Check. Some sold-out titles are bundles |
 | `tagliquor` | 0 | 10 | 11 | Check. Everything allocated is sold out, so either it sells fast or the listings are old |
 | `horsemanliquor` | 2 | 3 | 6 | Check. Cheapest scrape; Kilkerran Heavily Peated $71 / $79 |
@@ -118,8 +124,8 @@ shows how fast they sell. This is a list to check, not a ranking.
 | `liquorbarrel` | 4 | 0 | 21 | Check |
 | `alwaysliquor` | 5 | not searched (bot wall) | 75 | Check. VPN store |
 | `mixtale` | 5 | not searched (no simple search) | 73 | Check. Michter's 10 at $289 |
-| `baseline` | 4 | 0 | 61 | Check |
-| `beaconlanding` | 3 | 3 | 118 | Check, slow |
+| `baseline` | 4 | 0 | 61 | On the small run since 2026-12-24 (owner). |
+| `beaconlanding` | 3 | 3 | 118 | On the small run since 2026-12-24 (owner) |
 | `johnb` | 3 | 0 | 170 | Check, slow. EH Taylor $100, Eagle Rare $69.91, Weller SR $43.39 |
 | `southparkliquor` | 1 | 4 | 41 | Check |
 | `francosliquor` | 0 | 3 | 49 | Check |
