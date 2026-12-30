@@ -236,13 +236,13 @@ export function costDots(w, room, rows) {
 	const narrow = w < 560;
 	const top = 24;
 	const axis = 22;
-	const rowH = Math.max(82, Math.min(96, (room - top - axis) / rows.length)); // the page scrolls rather than squeeze these
+	const rowH = Math.max(106, Math.min(116, (room - top - axis) / rows.length)); // the page scrolls rather than squeeze these
 	const h = top + rows.length * rowH + axis;
-	const r = narrow ? 2.4 : 3;
-	const tagW = 42;
-	const tagH = 16;
-	const half = narrow ? 18 : 20; // height of one side's dots
-	const nameSize = narrow ? 13.5 : 15;
+	const r = narrow ? 2.8 : 3.2;
+	const tagW = 44;
+	const tagH = 18;
+	const half = narrow ? 24 : 26; // height of one side's dots
+	const nameSize = narrow ? 14.5 : 15.5;
 	const all = rows.flatMap(({ cost }) => [...cost.bc.prices, ...cost.ab.prices]);
 	const lo = Math.log(Math.min(...all));
 	const hi = Math.log(Math.max(...all));
