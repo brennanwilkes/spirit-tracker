@@ -125,7 +125,7 @@ fi
 if [[ $rc -eq 3 ]]; then
   echo "No meaningful changes; resetting worktree and skipping commit." >&2
   git reset --hard -q
-  git clean -fdq -- reports data/db data/db_last_scraped.json viz/data
+  git clean -fdq -- reports data/db data/db_last_scraped.json data/db_scrape_gaps.json viz/data
   exit 0
 fi
 if [[ $rc -ne 0 ]]; then
@@ -411,6 +411,7 @@ git add -A \
   data/db \
   data/db_last_scraped.json \
   reports
+git add -A -- data/db_scrape_gaps.json
 # Monthly #/stats copies (absent until the first one is written).
 git add -A -- data/stats_history 2>/dev/null || true
 # Auto-generated SKU links (written by the tracker when pickBetterSku upgrades a record's SKU).

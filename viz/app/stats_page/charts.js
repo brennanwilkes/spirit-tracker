@@ -64,63 +64,68 @@ function curvePath(pts) {
 }
 
 /**
- * Places the line labels on the plot, each just above or below its own line and as near its right end as fits.
- * taken: [{ x, x2, y, y2 }], small print to keep clear of.
- * lines: [{ text, at: x -> y, near: true = never further out }]. heading: { x2, y2 }, the text in the top left corner to keep clear of. Returns [{ x, y }] for left-aligned text.
+ * Places the line labels on the plot, each beside its own line and as near its right end as fits.
+ * lines: [{ text, at: x -> y }]. Returns [{ x, y }] for left-aligned text.
  */
-function floatLabels(lines, { left, right, top, bottom, size, heading, taken }) {
+function floatLabels(lines, { left, right, top, bottom, size }) {
 	const H = size + 3;
+	const STEP = 6;
+	const spots = Math.floor((right - left) / STEP);
+	const heights = lines.map((l) => Array.from({ length: spots + 1 }, (_, k) => l.at(right - k * STEP))); // from the right end leftwards
 	const choices = lines.map((line, i) => {
 		const tw = textWidth(line.text, size, true) + 11; // with its colour dot
+		const wide = Math.ceil(tw / STEP);
 		const out = [{ x: left, x2: left + tw, y: top, cost: 1e6 }]; // only when nothing fits
-		for (let x2 = right; x2 - tw >= left; x2 -= 10) {
-			const xs = Array.from({ length: Math.ceil(tw / 6) + 1 }, (_, k) => Math.min(x2, x2 - tw + k * 6));
-			const own = xs.map(line.at);
-			const [hi, lo] = [Math.min(...own), Math.max(...own)];
-			// touching the line, or up to two labels further out when others sit there
-			for (const [y, far] of (line.near ? [0] : [0, 1, 2, 3, 4, 5, 6]).flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
-				if (y < top || y + H > bottom || (y < heading.y2 && x2 - tw < heading.x2)) continue;
-				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * far * 9;
-				for (const [j, other] of lines.entries()) {
-					if (j !== i) cost += 7 * xs.filter((x) => other.at(x) > y - 2 && other.at(x) < y + H + 2).length;
-				}
-				cost += 60 * taken.filter((t) => x2 - tw < t.x2 + 2 && x2 + 2 > t.x && y < t.y2 && y + H > t.y).length;
-				out.push({ x: x2 - tw, x2, y, cost });
+		for (let k = 0; k + wide <= spots; k += 2) {
+			for (let y = top; y + H <= bottom; y += 3) {
+				const gap = (ys, n) => {
+					let sum = 0;
+					for (let q = k; q < k + n; q++) sum += Math.max(y - ys[q], ys[q] - y - H, 0);
+					return sum / n;
+				};
+				const end = Math.ceil(wide * 0.4); // the eye follows a name to the line next to its right end
+				const mine = gap(heights[i], end);
+				let cost = k * STEP * 0.2 + mine * 1.5;
+				heights.forEach((ys, j) => {
+					for (let q = k; q <= k + wide; q++) if (ys[q] > y - 2 && ys[q] < y + H + 2) cost += j === i ? 4 : 6;
+					if (j !== i && gap(ys, end) < mine) cost += 60; // reads as that line's name
+				});
+				out.push({ x: right - k * STEP - tw, x2: right - k * STEP, y, cost });
 			}
 		}
 		return out;
 	});
-	const picked = choices.map((c) => c[0]);
 	const clash = (a, b) => a.x < b.x2 + 6 && a.x2 + 6 > b.x && a.y < b.y + H && a.y + H > b.y;
-	for (let round = 0; round < 12; round++) {
-		choices.forEach((c, i) => {
-			const total = (q) => q.cost + 4000 * picked.filter((p, j) => j !== i && (j < i || round > 0) && clash(p, q)).length;
-			picked[i] = c.reduce((a, b) => (total(b) < total(a) ? b : a));
-		});
-	}
+	// one label at a time gets stuck when two should swap, so several orders are tried and the best result kept
+	const order = lines.map((_, i) => i).sort((a, b) => heights[a][0] - heights[b][0]);
+	const tries = order.flatMap((_, n) => [[...order.slice(n), ...order.slice(0, n)], [...order.slice(n), ...order.slice(0, n)].reverse()]).map((turns) => {
+		const at = [];
+		for (let round = 0; round < 4; round++) {
+			for (const i of turns) {
+				const others = at.filter((p, j) => j !== i && p !== undefined);
+				let best = Infinity;
+				let spot;
+				for (const q of choices[i]) {
+					if (q.cost >= best) continue;
+					const cost = q.cost + 4000 * others.filter((p) => clash(p, q)).length;
+					if (cost < best) [best, spot] = [cost, q];
+				}
+				at[i] = spot;
+			}
+		}
+		const cost = at.reduce((sum, p, i) => sum + p.cost + 4000 * at.filter((q, j) => j > i && clash(p, q)).length, 0);
+		return { at, cost };
+	});
+	const picked = tries.reduce((a, b) => (b.cost < a.cost ? b : a)).at;
 	return picked.map((p) => ({ x: p.x, y: p.y + size }));
 }
 
-/** A short upright mark on each line where it reaches its last value, with that figure in small print where there is room. */
-function notches(marks, bottom) {
-	const taken = [];
-	const body = marks.map(({ x, y, text, color }) => {
-		const half = textWidth(text, 10) / 2;
-		const spot = [[0, -8], [half + 4, -8], [-half - 4, -8], [0, 17], [0, -19], [0, -30]]
-			.map(([dx, dy]) => ({ cx: x + dx, base: y + dy, x: x + dx - half, x2: x + dx + half, y: y + dy - 9, y2: y + dy + 1 }))
-			.find((q) => q.y2 < bottom && taken.every((t) => q.x > t.x2 + 2 || q.x2 + 2 < t.x || q.y > t.y2 || q.y2 < t.y));
-		if (spot !== undefined) taken.push(spot);
-		return `<line x1="${x}" x2="${x}" y1="${y - 5}" y2="${y + 5}" stroke="${color}" stroke-width="2"/>${spot === undefined ? "" : `<text class="halo" x="${spot.cx}" y="${spot.base}" text-anchor="middle" style="font-size:10px">${text}</text>`}`;
-	});
-	return { body: body.join(""), taken };
-}
-
 /**
- * scale: value -> height, for an axis that is not even. at: its gridlines. notch: value, series -> small print where a line goes flat.
- * series: [{ label, color, values, dashed, quiet: true = drawn faint, without its name }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
- * zero: a name for the zero line. ceiling: the top gridline's label, written out above it in place of its tick.
+ * at: the gridlines. notches: a short upright mark where a line reaches its last value.
+ * series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
+ * ceiling: the top gridline's label, written out above it in place of its tick.
  */
-export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, zero = null, ceiling = null, scale = (v) => v, at: gridAt = null, notch = null, nameFirst = false }) {
+export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, ceiling = null, at: gridAt = null, notches = false, nameFirst = false }) {
 	const last = xs.length - 1;
 	const endLabel = (s) => (nameFirst ? `${s.label} ${format(s.values[last], s)}` : `${format(s.values[last], s)} ${s.label}`);
 	const T = ceiling === null ? 10 : 22;
@@ -141,7 +146,7 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 	const decimals = yTicks.some((t) => t % 1) ? 1 : 0;
 	const L = Math.ceil(Math.max(...yTicks.map((t) => textWidth(tickFormat(t, decimals), 11)))) + 7;
 	const x = (p) => L + p * (w - L - R);
-	const y = (v) => T + ((scale(hi) - scale(v)) * (h - T - B)) / (scale(hi) - scale(lo));
+	const y = (v) => T + ((hi - v) * (h - T - B)) / (hi - lo);
 	let g = yTicks
 		.map((t) => `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/>${ceiling !== null && t === hi ? `<text class="m" x="0" y="${y(t) - 7}">${ceiling}</text>` : `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`}`)
 		.join("");
@@ -154,7 +159,6 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		.join("");
 
 	const lines = series.map((s) => {
-		// smoothed as drawn: an uneven axis would put waves back into values smoothed before it
 		const pts = smooth(s.values.map(y), gridAt === null ? 2 : 5).map((v, i) => [x(xs[i]), v]);
 		const at = (px) => {
 			const i = Math.max(1, pts.findIndex((p) => p[0] >= px - 1e-6));
@@ -164,22 +168,17 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		return { pts, at, text: endLabel(s) };
 	});
 	series.forEach((s, i) => {
-		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="${s.quiet ? 1.75 : 2.5}"${s.quiet ? ' stroke-opacity=".45"' : ""} stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="${s.quiet ? 3 : 4}" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
+		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
 	});
-	const flatFrom = (s) => s.values.indexOf(s.values[last]);
-	const marks = notch === null ? [] : series.filter((s) => !s.quiet && flatFrom(s) > 0 && flatFrom(s) < last).map((s) => ({ x: x(xs[flatFrom(s)]), y: y(s.values[last]), text: notch(s.values[last], s), color: s.color }));
-	const small = notches(marks, h - B);
-	g += small.body;
-	const size = 12.5;
-	const loud = series.filter((s) => !s.quiet);
-	const loudLines = lines.filter((_, i) => !series[i].quiet);
-	const named = zero === null ? loudLines : [...loudLines, { text: zero, at: () => y(0), near: true }];
-	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size, taken: small.taken, heading: { x2: ceiling === null ? 0 : textWidth(ceiling, 12.5) + 8, y2: ceiling === null ? 0 : T - 4 } }).forEach((p, i) => {
-		if (i === loud.length) {
-			g += `<text class="m halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${zero}</text>`;
-			return;
+	if (notches) {
+		for (const s of series) {
+			const flat = s.values.indexOf(s.values[last]);
+			if (flat > 0 && flat < last) g += `<line x1="${x(xs[flat])}" x2="${x(xs[flat])}" y1="${y(s.values[last]) - 5}" y2="${y(s.values[last]) + 5}" stroke="${s.color}" stroke-width="2"/>`;
 		}
-		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${loud[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(loud[i]))}</text>`;
+	}
+	const size = 12.5;
+	floatLabels(lines, { left: L, right: x(1), top: ceiling === null ? 0 : T, bottom: h - B, size }).forEach((p, i) => {
+		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${series[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(series[i]))}</text>`;
 	});
 	return svg(w, h, g, series.map(endLabel).join(", "));
 }
