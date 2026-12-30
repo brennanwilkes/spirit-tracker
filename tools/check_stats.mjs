@@ -199,7 +199,7 @@ const tests = {
 		assert.equal(corePrice([it(72, 81), it(1, 470)]), 81);
 		assert.equal(corePrice([it(10, 80), it(10, 300, true)]), 80);
 		assert.equal(corePrice([it(2, 100, true)]), 100);
-		assert.equal(corePrice([it(1, 100), it(1, 400)]), 200);
+		assert.equal(corePrice([it(58, 71), it(13, 712)]), 71);
 	},
 	"an odd size counts as one even when most stores leave the size out"() {
 		const odd = (...names) => classify(names, "whisky").odd;

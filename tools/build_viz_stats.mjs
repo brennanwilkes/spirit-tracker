@@ -455,7 +455,7 @@ export function brandSearch(brand, items, byAge) {
 
 /**
  * [name, size, bottles, typical price, % of shelf spots, search], biggest first. The price is that of the core range: independent bottlings (unless the tile has nothing else) and special releases
- * (at under CORE_REACH of the shops the brand's widest bottle on the map reaches) are left out, and the rest count once per shop.
+ * (at under CORE_REACH of the shops the brand's widest bottle on the map reaches) are left out, and the price is the middle one of all shops' prices for the rest.
  * A $470 Highland Park 12 at one shop once made the $81 one at 72 shops read $195.
  */
 const CORE_REACH = 0.15;
@@ -464,7 +464,7 @@ export const corePrice = (all) => {
 	const items = own.length > 0 ? own : all;
 	const widest = Math.max(...items.map((it) => it.live.length));
 	const core = items.filter((it) => it.live.length >= CORE_REACH * widest);
-	return Math.round(Math.exp(core.reduce((q, it) => q + it.live.length * Math.log(it.mid), 0) / core.reduce((q, it) => q + it.live.length, 0)));
+	return Math.round(median(core.flatMap((it) => it.live.map((x) => x[1]))));
 };
 function brandMap(items, nameOf, searchOf) {
 	const by = new Map();
