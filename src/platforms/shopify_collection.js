@@ -55,11 +55,12 @@ async function fetchCollectionProductsJson(ctx, collectionHandle, opts) {
 	while (true) {
 		if (page > 1 && opts.perPageDelayMs > 0) await sleep(opts.perPageDelayMs);
 
-		const url = `https://${host}/collections/${collectionHandle}/products.json?limit=${limit}&page=${page}`;
+		const url = `https://${host}/collections/${collectionHandle}/products.json?limit=${limit}&page=${page}${opts.country ? `&country=${opts.country}` : ""}`;
 		const r = await ctx.http.fetchJsonWithRetry(
 			url,
 			`${ctx.store.key}:coljson:${ctx.cat.key}:p${page}`,
 			ctx.store.ua,
+			opts.country ? { headers: { cookie: `localization=${opts.country}` } } : undefined,
 		);
 		const products = Array.isArray(r?.json?.products) ? r.json.products : [];
 		pagesFetched++;
@@ -197,6 +198,8 @@ function resolveShopifyProductSku(p, variant, url, ctx) {
  *  - ageGate: boolean (default false) — currently advisory; not yet enforced via cookies.
  *  - perPageDelayMs: number (default 0)
  *  - jsonPageLimit: number (default 250)
+ *  - country: string (collection mode only) — ask for this country's catalog, for a shop that publishes
+ *      different products per country (CI runners are in the US).
  *  - gstIncluded: boolean (default false) — the store shows prices with the 5% GST in; record them without it.
  */
 function createShopifyCollectionAdapter(opts) {
@@ -211,6 +214,7 @@ function createShopifyCollectionAdapter(opts) {
 		jsonPageLimit = 250,
 		allowProduct = null,
 		gstIncluded = false,
+		country = null,
 	} = opts || {};
 
 	void ageGate; // reserved; some Shopify stores may need cookie handshake in future
@@ -222,7 +226,11 @@ function createShopifyCollectionAdapter(opts) {
 		throw new Error("shopify_collection: classify(product) required when useGlobalProductsJson=true");
 	}
 
-	const adapterOpts = { perPageDelayMs, jsonPageLimit };
+	if (useGlobalProductsJson && country) {
+		throw new Error("shopify_collection: country is not supported with useGlobalProductsJson=true");
+	}
+
+	const adapterOpts = { perPageDelayMs, jsonPageLimit, country };
 
 	return async function scanCategory(ctx, prevDb, report) {
 		const t0 = Date.now();
