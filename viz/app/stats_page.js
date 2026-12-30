@@ -27,6 +27,9 @@ const STORE_TYPES = ["all", "whisky", "gin", "rum", "nas", "a10", "a12", "a15", 
 // the stores named on the scatter; the rest are dots
 const NAMED_STORES = new Set([...FAVOURITE_STORE_IDS, "bsw", "craftcellars", "coop", "liberty", "sierrasprings", "vintage", "arc", "whiskydrop"]);
 
+const NAMED_LINES = 5;
+const MORE_ROW = 22; // height of a .statsMore row in stats_page.css
+
 // every choice and its allowed values, first = default
 const CHOICES = {
 	tab: TABS.map((t) => t[0]),
@@ -190,10 +193,14 @@ export async function renderStats($app) {
 			// tanh, not a hard edge: a sudden change of scale puts a kink in every line that crosses it
 			const reach = (100 - floor) / 6;
 			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + Math.tanh((v - r.left.at(-1)) / reach) / 2, 0) / rows.length;
-			const chart = (w, h) => lineChart(w, between(250, h, 520), {
+			// a phone has room for a few names on the chart (rows come rarest first); the others are drawn faint and listed under it
+			const listed = narrow() ? rows.slice(NAMED_LINES, -1) : [];
+			const value = (r) => (r.left.at(-1) === 0 ? `${r.gone}d` : `${Math.round(r.left.at(-1))}%`);
+			const list = listed.length === 0 ? "" : `<div class="statsMore">${[...listed].sort((a, b) => a.left.at(-1) - b.left.at(-1)).map((r) => `<span><i style="background:${color(rows.indexOf(r))}"></i><span>${esc(r.label)}</span><b>${value(r)}</b></span>`).join("")}</div>`;
+			const chart = (w, h) => lineChart(w, between(250, h - Math.ceil(listed.length / 2) * MORE_ROW, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
-					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, gone: r.gone, dashed: others };
+					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, gone: r.gone, dashed: others, quiet: listed.includes(r) };
 				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
 				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "Day 90"]],
@@ -205,7 +212,7 @@ export async function renderStats($app) {
 				at: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
 				ceiling: "100% still in stock",
 				range: [floor, 100],
-			});
+			}) + list;
 			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
 		},
 	};

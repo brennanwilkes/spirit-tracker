@@ -117,7 +117,7 @@ function notches(marks, bottom) {
 
 /**
  * scale: value -> height, for an axis that is not even. at: its gridlines. notch: value, series -> small print where a line goes flat.
- * series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
+ * series: [{ label, color, values, dashed, quiet: true = drawn faint, without its name }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
  * zero: a name for the zero line. ceiling: the top gridline's label, written out above it in place of its tick.
  */
 export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, zero = null, ceiling = null, scale = (v) => v, at: gridAt = null, notch = null, nameFirst = false }) {
@@ -164,20 +164,22 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		return { pts, at, text: endLabel(s) };
 	});
 	series.forEach((s, i) => {
-		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
+		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="${s.quiet ? 1.75 : 2.5}"${s.quiet ? ' stroke-opacity=".45"' : ""} stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="${s.quiet ? 3 : 4}" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
 	});
 	const flatFrom = (s) => s.values.indexOf(s.values[last]);
-	const marks = notch === null ? [] : series.filter((s) => flatFrom(s) > 0 && flatFrom(s) < last).map((s) => ({ x: x(xs[flatFrom(s)]), y: y(s.values[last]), text: notch(s.values[last], s), color: s.color }));
+	const marks = notch === null ? [] : series.filter((s) => !s.quiet && flatFrom(s) > 0 && flatFrom(s) < last).map((s) => ({ x: x(xs[flatFrom(s)]), y: y(s.values[last]), text: notch(s.values[last], s), color: s.color }));
 	const small = notches(marks, h - B);
 	g += small.body;
 	const size = 12.5;
-	const named = zero === null ? lines : [...lines, { text: zero, at: () => y(0), near: true }];
+	const loud = series.filter((s) => !s.quiet);
+	const loudLines = lines.filter((_, i) => !series[i].quiet);
+	const named = zero === null ? loudLines : [...loudLines, { text: zero, at: () => y(0), near: true }];
 	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size, taken: small.taken, heading: { x2: ceiling === null ? 0 : textWidth(ceiling, 12.5) + 8, y2: ceiling === null ? 0 : T - 4 } }).forEach((p, i) => {
-		if (i === lines.length) {
+		if (i === loud.length) {
 			g += `<text class="m halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${zero}</text>`;
 			return;
 		}
-		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${series[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(series[i]))}</text>`;
+		g += `<circle cx="${p.x + 4}" cy="${p.y - 4}" r="4" fill="${loud[i].color}" stroke="var(--panel)" stroke-width="3" paint-order="stroke"/><text class="v b halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${esc(endLabel(loud[i]))}</text>`;
 	});
 	return svg(w, h, g, series.map(endLabel).join(", "));
 }
@@ -241,10 +243,18 @@ export function costDots(w, room, rows) {
 	const tagH = 16;
 	const half = narrow ? 18 : 20; // height of one side's dots
 	const nameSize = narrow ? 13.5 : 15;
-	const L = Math.ceil(Math.max(...rows.map((q) => textWidth(q.label, nameSize, true)))) + (narrow ? 8 : 16);
 	const all = rows.flatMap(({ cost }) => [...cost.bc.prices, ...cost.ab.prices]);
 	const lo = Math.log(Math.min(...all));
 	const hi = Math.log(Math.max(...all));
+	// each name only has to clear its own row's dots: the long names belong to the dear rows, which start further right
+	const L = Math.ceil(
+		Math.max(
+			...rows.map(({ label, cost }) => {
+				const at = (Math.log(Math.min(...cost.bc.prices, ...cost.ab.prices)) - lo) / (hi - lo);
+				return (textWidth(label, nameSize, true) + (narrow ? 8 : 16) - at * (w - 2 * r)) / (1 - at);
+			}),
+		),
+	);
 	const x = (price) => L + r + ((Math.log(price) - lo) / (hi - lo)) * (w - L - 2 * r);
 	let g = '<circle cx="5" cy="8" r="4.5" fill="var(--chart-bc)"/><text class="v b" x="14" y="12">BC</text><circle cx="47" cy="8" r="4.5" fill="var(--chart-ab)"/><text class="v b" x="56" y="12">Alberta</text>';
 	for (const v of [50, 100, 200, 400, 800]) {
@@ -265,7 +275,7 @@ export function costDots(w, room, rows) {
 			g += `<g fill="var(--chart-${k})">${dots.join("")}<rect x="${px - 1.5}" y="${Math.min(c + s * 0.5, end)}" width="3" height="${half + 0.5}" stroke="var(--panel)" stroke-width="1.5" paint-order="stroke"/>`;
 			g += `<rect x="${tag - tagW / 2}" y="${tagY}" width="${tagW}" height="${tagH}" rx="4"/></g><text class="tag ${k}" x="${tag}" y="${tagY + tagH / 2 + 4.6}" text-anchor="middle">${nearPrice(mid)}</text>`;
 		}
-		g += `<text class="v b" x="0" y="${c}" dominant-baseline="central" style="font-size:${nameSize}px">${esc(label)}</text>`;
+		g += `<text class="v b halo" x="0" y="${c}" dominant-baseline="central" style="font-size:${nameSize}px">${esc(label)}</text>`;
 	});
 	return svg(w, h, g, rows.map((q) => `${q.label}: BC ${nearPrice(q.cost.bc.mid)}, Alberta ${nearPrice(q.cost.ab.mid)}`).join("; "));
 }

@@ -107,6 +107,8 @@ const OTHER_COUNTRY = /bourbon|tennessee|jack daniel|jim beam|maker'?s mark|buff
 /** Says so, or is bottled under 40%, which whisky may not be. "46.25%" and "35% Sherry + 65% Bourbon" are neither. */
 const FLAVOURED = /flavou?red|(?<![\d.])[1-3]\d(\.\d+)?\s*(%|abv\b)(?=\s*($|[^a-z\s]|abv|alc|vol))/i;
 const ODD_SIZE = /\b(50|100|200|350|375|500)\s*ml|mini|gift|\bset\b|pack|1\.14|1\.75|1\.5 ?l|\b1 ?l(itre|iter|t)?\b|1000 ?ml|1140|1750|combo|bundle/i;
+const ODD_VOLUME = /\b(50|100|200|350|375|500|1000|1140|1750)\s*ml|1\.14|1\.75|1\.5 ?l|\b1 ?l(itre|iter|t)?\b/i;
+const FULL_BOTTLE = /\b7[05]0\s*ml|\b70 ?cl|\b0?\.7[05]? ?l\b/i;
 const CASK_STRENGTH = /cask strength|a'?bunadh|\b105\b|batch strength|natural strength|full proof|special release|lagavulin.*\b12\b.*20[12]\d|clynelish.*\b12\b.*2022|110 proof|\b(5[4-9]|6\d)(\.\d+)? ?%? ?abv/i;
 
 const AMERICAN = /bourbon|tennessee|kentucky|jack daniel|jim beam|maker'?s mark|buffalo trace|bulleit|woodford|whistle ?pig|wild turkey|russell'?s reserve|knob creek|michter|weller|blanton|evan williams|elijah craig|eagle rare|e\.? ?h\.? ?taylor|\bstagg\b|van winkle|larceny|bernheim|old forester|booker|little book|baker'?s|blood oath|penelope|four roses|old grand|high west|heaven hill|angel'?s envy|barrell|remus|1792|chicken cock|clyde may|smoke wagon|uncle nearest|blackened|silverbelly|basil hayden|rare character|bomberger|shenk|bardstown|westland|balcones|rossville|puncher'?s chance|mot[oö]rhead|rittenhouse|sazerac|sagamore|new riff|templeton|pikesville|redemption|redwood empire|rabbit hole|peerless|overholt|old ezra|ezra brooks|yellowstone|james e\.? pepper|old ?pepper|buzzard'?s roo|boulder (spirits|american|bottled)|copperworks|catoctin|stellum|still austin|lost lantern|wilderness trail|woody creek|laws (rye|san luis)|blue run|brothers bond|doc swin|dry fly|koval|kings county|jaywalk|ragtime|nelson bros|minor case|milam|j\. henry|old potrero|rogue straight|rebel yell|bull run|st\.? george|the senator|yellow rose|rough rider|reservoir|cedar ridge|courage (&|and) conviction|tin ?cup|amador|wheelhorse|cooperstown|slaughter house|hirsch|291 colorado|creek water|casey jones/i;
@@ -122,7 +124,8 @@ function classify(names, kind) {
 		age: ageOf(names),
 		smws,
 		indie,
-		odd: share(names, ODD_SIZE) > 0.34,
+		// most stores leave the size out, so the names that do state one decide
+		odd: share(names, ODD_SIZE) > 0.34 || share(names, ODD_VOLUME) > share(names, FULL_BOTTLE),
 		flavoured: names.some((n) => FLAVOURED.test(n)),
 		caskStrength: share(names, CASK_STRENGTH) > 0.4,
 		scotch: fromScotland && !blend,

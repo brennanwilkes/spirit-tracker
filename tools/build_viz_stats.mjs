@@ -141,7 +141,7 @@ function costRow(items) {
 	return { bc: side("bc"), ab: side("ab") };
 }
 
-const indieWhisky = (it) => it.indie && !it.smws && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000;
+const indieWhisky = (it) => it.indie && !it.smws && !it.odd && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000;
 
 /** Per store: bottles, % against each bottle's middle price, per kind and per index; plus bottles sold nowhere else. */
 function storeLevels(items, indexes) {
@@ -453,7 +453,19 @@ export function brandSearch(brand, items, byAge) {
 	return finds([brand, ...first.filter((w) => !own.has(w) && rest.every((r) => r.includes(w)))].join(" ").replaceAll("_", " "));
 }
 
-/** [name, size, bottles, typical price, % of shelf spots, search], biggest first. */
+/**
+ * [name, size, bottles, typical price, % of shelf spots, search], biggest first. The price is that of the core range: independent bottlings (unless the tile has nothing else) and special releases
+ * (at under CORE_REACH of the shops the brand's widest bottle on the map reaches) are left out, and the rest count once per shop.
+ * A $470 Highland Park 12 at one shop once made the $81 one at 72 shops read $195.
+ */
+const CORE_REACH = 0.15;
+export const corePrice = (all) => {
+	const own = all.filter((it) => !it.indie);
+	const items = own.length > 0 ? own : all;
+	const widest = Math.max(...items.map((it) => it.live.length));
+	const core = items.filter((it) => it.live.length >= CORE_REACH * widest);
+	return Math.round(Math.exp(core.reduce((q, it) => q + it.live.length * Math.log(it.mid), 0) / core.reduce((q, it) => q + it.live.length, 0)));
+};
 function brandMap(items, nameOf, searchOf) {
 	const by = new Map();
 	let spots = 0;
@@ -465,14 +477,13 @@ function brandMap(items, nameOf, searchOf) {
 			unnamed += it.live.length;
 			continue;
 		}
-		if (!by.has(k)) by.set(k, { spots: 0, n: 0, logs: [], items: [] });
+		if (!by.has(k)) by.set(k, { spots: 0, n: 0, items: [] });
 		const b = by.get(k);
 		b.spots += it.live.length;
 		b.n++;
 		b.items.push(it);
-		b.logs.push(Math.log(it.mid));
 	}
-	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, Math.round(Math.exp(mean(b.logs))), round((100 * b.spots) / spots, 1), searchOf(k, b.items)]);
+	const rows = [...by].map(([k, b]) => [k, b.spots, b.n, corePrice(b.items), round((100 * b.spots) / spots, 1), searchOf(k, b.items)]);
 	return { rows: rows.sort((x, y) => y[1] - x[1]).slice(0, 40), unnamed: spots === 0 ? 0 : unnamed / spots };
 }
 
@@ -518,7 +529,7 @@ function brandMaps(live) {
 function resolveIndexes(items, canon) {
 	const byKey = new Map(items.map((it) => [it.key, it]));
 	const rules = {
-		whisky: (it) => it.kind === "whisky" && !it.odd && it.live.length >= 3 && it.mid >= 50 && it.mid <= 1000,
+		whisky: (it) => it.kind === "whisky" && !it.indie && !it.odd && it.live.length >= 3 && it.mid >= 50 && it.mid <= 1000,
 	};
 	return INDEXES.map((x) => {
 		let groups;

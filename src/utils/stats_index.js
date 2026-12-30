@@ -43,7 +43,7 @@ const BOTTLES = {
 		["Edinburgh", ["746650"]],
 		["Broker's", ["359125"]],
 		["Eau Claire Parlour", ["766512"]],
-		["Wallflower", ["406579","618850","707144"]],
+		["Wallflower", ["406579"]],
 		["Tanqueray Rangpur", ["760609"]],
 		["Citadelle Jardin", ["424245"]],
 	],

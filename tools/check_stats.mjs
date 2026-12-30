@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { healBlips, firstDays, parseEvents, rescaleUnlistedBasisChanges, RESTATE, STEP } from "./lib/stats_history.mjs";
-import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves, sellOut, sellProducts, brandSearch } from "./build_viz_stats.mjs";
+import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves, sellOut, sellProducts, brandSearch, corePrice } from "./build_viz_stats.mjs";
 import { productLabel } from "./lib/product_label.mjs";
 import { matchesAllTokens } from "../viz/app/sku.js";
 import { foldYears, slot, ms } from "../viz/app/stats_page/year.js";
@@ -193,6 +193,20 @@ const tests = {
 	"calendar: a sale fills its own weeks only"() {
 		const y = foldYears([{ from: "2026-05-04", to: "2026-05-10", strength: 1 }], [], "2026-01-01", "2026-12-31");
 		assert.equal(y.filter((v) => v > 0).length, 2);
+	},
+	"a brand tile's price is its core range: no special release, no indie bottling beside official ones"() {
+		const it = (stores, mid, indie = false) => ({ live: Array.from({ length: stores }, (_, i) => [`s${i}`, mid]), mid, indie });
+		assert.equal(corePrice([it(72, 81), it(1, 470)]), 81);
+		assert.equal(corePrice([it(10, 80), it(10, 300, true)]), 80);
+		assert.equal(corePrice([it(2, 100, true)]), 100);
+		assert.equal(corePrice([it(1, 100), it(1, 400)]), 200);
+	},
+	"an odd size counts as one even when most stores leave the size out"() {
+		const odd = (...names) => classify(names, "whisky").odd;
+		assert.ok(odd("Aberfeldy 16", "Aberfeldy 16 Madeira", "Aberfeldy 16 yo", "Aberfeldy 16 Year Old Madeira Cask 1L"));
+		assert.ok(odd("Highland Park 12", "Highland Park 12yo", "Highland Park 12 yr", "Highland Park 12 375ml"));
+		assert.ok(!odd("Knob Creek 12", "Knob Creek 12 750ml", "Knob Creek 12 700 mL", "Knob Creek 12 375ml"));
+		assert.ok(!odd("Highland Park 12", "Highland Park 12 750ML 43%"));
 	},
 	"calendar: two years on the same week stay at full strength"() {
 		const y = foldYears([{ from: "2026-05-15", to: "2026-05-16", strength: 1 }, { from: "2027-05-15", to: "2027-05-16", strength: 1 }], [], "2026-01-01", "2027-12-31");
