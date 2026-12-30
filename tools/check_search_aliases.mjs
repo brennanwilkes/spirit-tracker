@@ -13,7 +13,7 @@ import { aggregateBySku } from "../viz/app/catalog.js";
 import { isHiddenListing } from "../viz/app/hidden.js";
 import { normalizeStoreId } from "../viz/app/stores.js";
 import { keySkuForRow, matchesAllTokens, normSearchText } from "../viz/app/sku.js";
-import { searchTokens } from "../viz/app/search_text.js";
+import { findItems, searchTokens } from "../viz/app/search_text.js";
 
 const require = createRequire(import.meta.url);
 const { loadSkuMap } = require("../src/utils/sku_map.js");
@@ -47,7 +47,7 @@ const names = (sku) => [...(namesBySku.get(sku) || [])];
 
 function search(q) {
 	const tokens = searchTokens(q);
-	return new Set(groups.filter((g) => matchesAllTokens(g.searchText, tokens)).map((g) => g.sku));
+	return new Set(findItems(groups, tokens).map((g) => g.sku));
 }
 
 // Independent yardstick: the doc's "explicit G&M group" (a listing name names the bottler).
@@ -183,9 +183,15 @@ checkAbsent(`"douglas laing" has no Micro-Provenance`, dl, /micro-?\s?provenance
 checkAbsent(`"berry bros" has no berry gin or Beachbum Berry`, search("berry bros"), /beachbum|berry gin/i);
 checkAbsent(`"gordons" (the gin) has no Gordon & MacPhail`, new Set([...search("gordons")].filter((s) => gm.has(s) && !names(s).some((n) => /gordons/i.test(n)))), /./);
 for (const [parent] of FAMILY) {
-	if (parent === "highland park") continue; // the Willow Park store label already puts "park" beside any "highland"
 	checkAbsent(`"${parent}" has no Secret Speyside`, search(parent), /secret speyside/i, new RegExp(parent.split(" ")[0], "i"));
 }
+
+console.log("\nStore names find a store's bottles and never pad a bottle search");
+checkAbsent(`"highland park 12" has only Highland Park and Orkney`, search("highland park 12"), /./, /highland park|orkney/i);
+checkAbsent(`"crown royal" has only Crown Royal`, search("crown royal"), /./, /crown royal/i);
+const atWillow = groups.filter((g) => g.searchStores.includes("willow park"));
+checkCovers(`"willow park" finds everything at Willow Park`, search("willow park"), atWillow.map((g) => g.sku));
+check(search("kensington springbank").size > 0, `"kensington springbank" finds bottles by the start of a store's name`);
 
 console.log("\nThe stats page's bottlers (src/utils/stats_classify.js) agree with search");
 const SHARED = { "Hunter Laing": "hunter laing", "Douglas Laing": "douglas laing", "Boutique-y": "boutique-y", "Berry Bros": "berry bros", "Single Cask Nation": "scn", "Gordon & MacPhail": "g&m" };

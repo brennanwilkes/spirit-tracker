@@ -26,6 +26,10 @@ runner with the other egress (direct ↔ VPN). `is_retry=true` makes the retry s
 one retry), and `concurrency: tracker-cron` queues it until the first run fully completes (`queue: max` since
 2026-12-23; before that a newer run cancelled the waiting one, e.g. run 51000857263).
 
+**Stores a run hands over without trying (2026-12-29).** A scheduled direct big run skips `VPN_FIRST_STORES`; a scheduled VPN small run skips
+`DIRECT_FIRST_STORES` (zyn, whiskydrop, canadianliquor, lime, vinearts: Shopify answered 429 to the VPN address on all of them, and the
+waits kept that run scraping ~20 min longer). The retry run carries them, so one follows every scheduled run. Runs with a `stores` override skip nothing.
+
 Each run executes `scripts/run_daily.sh`, which:
 1. Sets up / repairs the `.worktrees/data/` worktree
 2. Pulls latest `data` branch and merges `main` into it

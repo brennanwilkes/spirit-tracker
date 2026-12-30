@@ -194,9 +194,14 @@ export function outages(items, days, firstDay) {
 	return down;
 }
 
-/** Every arrival of a bottle at a store, restocks and same-day sell-outs (item.brief) included: { store, start, days, gone }. */
+/**
+ * Every stay of a bottle on a store's shelf, restocks and same-day sell-outs (item.brief) included: { store, start, days, gone }.
+ * Stock that was there before the store could be watched (or that came back from an outage) is followed from the first good day: with new
+ * arrivals only, a shop that never runs out would never count, and Canadian Club 40s read 11% left with 11 shops holding one.
+ */
 export function arrivals(items, days, firstDay, down) {
 	const GAP = 7; // days off the shelf that still count as the same stay: many shops drop a bottle for a few days and relist it
+	const watchFrom = (s) => Math.max(35, firstDay[s] + 15);
 	const settled = days - 1 - GAP; // the last week cannot tell a sell-out from a short gap, so the watch ends before it
 	const out = [];
 	for (const it of items) {
@@ -217,7 +222,9 @@ export function arrivals(items, days, firstDay, down) {
 					} else off++;
 				}
 				const open = end >= settled || down[s].has(end) || down[s].has(end + 1);
-				if (i > firstDay[s] + 14 && i >= 35 && i < settled && !down[s].has(i)) out.push({ store: s, start: i, days: Math.min(end, settled) - i + 1, gone: !open });
+				let start = Math.max(i, watchFrom(s));
+				while (down[s].has(start)) start++;
+				if (start <= end && start < settled) out.push({ store: s, start, days: Math.min(end, settled) - start + 1, gone: !open });
 				i = end + 1;
 			}
 		}
@@ -225,7 +232,8 @@ export function arrivals(items, days, firstDay, down) {
 	return out;
 }
 
-/** Kaplan-Meier: % still on the shelf every 5 days up to `n`. Stays that have not ended leave the count when last seen. */
+/** Kaplan-Meier: % still on the shelf every 5 days up to `n`. Stays that have not ended leave the count when last seen.
+ * 0% means every single one sold: while any was still there when last seen, the last one watched cannot take the line to zero. */
 export function shelfCurve(stays, n) {
 	const ends = new Map();
 	const gone = new Map();
@@ -236,12 +244,20 @@ export function shelfCurve(stays, n) {
 	let left = 1;
 	let atRisk = stays.length;
 	const out = [100];
+	const allGone = stays.every((x) => x.gone);
 	for (let d = 1; d <= n; d++) {
-		if (atRisk > 0) left *= 1 - (gone.get(d) || 0) / atRisk;
+		const sold = gone.get(d) || 0;
+		if (atRisk > 0 && (allGone || sold < atRisk)) left *= 1 - sold / atRisk;
 		atRisk -= ends.get(d) || 0;
 		if (d % 5 === 0) out.push(round(100 * left, 1));
 	}
 	return out;
+}
+
+/** One sell-out line. gone: the day the last one sold, only when none was left within the 90 days. */
+function sellLine(label, stays) {
+	const left = shelfCurve(stays, 90);
+	return { label, left, n: stays.length, ...(left.at(-1) === 0 ? { gone: Math.max(...stays.map((x) => x.days)) } : {}) };
 }
 
 /** Under this a bottler's sell-out curve is noise. */
@@ -277,7 +293,7 @@ export function sellProducts(items) {
 	const seen = new Map();
 	const out = [];
 	for (const it of items) {
-		if (it.kind !== "whisky" || it.indie || it.odd) continue;
+		if (it.kind !== "whisky" || it.indie || it.odd || it.flavoured) continue;
 		const row = known.find(({ match }) => share(it.names, match) >= 0.5);
 		if (seen.has(row)) {
 			seen.get(row).items.push(it);
@@ -308,17 +324,22 @@ const tabOf = ({ home, items: [it] }) => {
  */
 export function sellOut(items, ctx) {
 	const stays = (m) => arrivals(m, ctx.days, ctx.firstDay, ctx.down);
-	const others = stays(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd));
+	const others = stays(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd && !it.flavoured));
 	const usual = shelfCurve(others, 90);
 	const tabs = Object.fromEntries(Object.keys(SELL_PINS).map((tab) => [tab, { pinned: [], open: [] }]));
+	const labels = new Set(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd).map((it) => productLabel(it.names)));
+	// "Chicken Cock" alone would read as the whole brand, not its standard bottle
+	const nameOf = (names) => {
+		const label = productLabel(names);
+		return [...labels].some((x) => x.startsWith(`${label} `)) ? `${label} (standard)` : label;
+	};
 	const waiting = [];
 	for (const p of sellProducts(items)) {
 		const v = stays(p.items);
 		// with fewer answers one sale swings the line: 2 of 6 Barrell Dovetails sold once read "0% left"
 		const known = v.filter((x) => x.gone || x.days >= 60).length >= 3;
 		if (p.tab !== null) {
-			const left = shelfCurve(v, 90);
-			if (known) tabs[p.tab].pinned.push({ label: p.label, left, n: v.length });
+			if (known) tabs[p.tab].pinned.push(sellLine(p.label, v));
 			else waiting.push(`${p.label} (${v.length})`);
 			continue;
 		}
@@ -328,25 +349,26 @@ export function sellOut(items, ctx) {
 			const shelf = onShelf(p.items, ctx);
 			if (shelf === null || shelf > HARD_TO_FIND) continue;
 		}
-		const left = shelfCurve(v, 90);
+		const line = sellLine(p.label ?? nameOf(p.items[0].names), v);
+		const left = line.left;
 		if (mean(left) >= mean(usual) || left.at(-1) >= usual.at(-1)) continue;
 		const speed = (v.length * mean(left) + PRIOR_STAYS * mean(usual)) / (v.length + PRIOR_STAYS);
-		tabs[tabOf(p)].open.push({ label: p.label ?? productLabel(p.items[0].names), left, n: v.length, speed, back: Math.max(...v.map((x) => x.start)) - Math.min(...v.map((x) => x.start)) >= RETURN_GAP });
+		tabs[tabOf(p)].open.push({ ...line, speed, back: Math.max(...v.map((x) => x.start)) - Math.min(...v.map((x) => x.start)) >= RETURN_GAP });
 	}
 	const out = {};
 	for (const [tab, { pinned, open }] of Object.entries(tabs)) {
 		open.sort((a, b) => a.speed - b.speed);
 		const free = Math.min(clampTo(SELL_LINES - pinned.length, 3, 4), MOST_LINES - pinned.length);
 		console.log(`sell-outs, ${tab}: ${pinned.length} pinned; by themselves: ${open.map((r, i) => `${i === free ? "| next: " : ""}${r.label} (${r.n} arrivals${r.back ? "" : ", not back yet"})`).join(", ") || "none"}`);
-		out[tab] = [...pinned, ...open.slice(0, free)].map(({ label, left, n }) => ({ label, left, n }));
+		out[tab] = [...pinned, ...open.slice(0, free).map(({ speed, back, ...line }) => line)];
 	}
 	console.log(`sell-out pins not known well enough yet: ${waiting.join(", ") || "none"}`);
 	out.Bottlers = SELL_BOTTLERS.map(({ label, match }) => ({ label, v: stays(items.filter((it) => !it.odd && share(it.names, match) >= 0.5)) }))
 		.filter(({ v }) => enoughStays(v))
-		.map(({ label, v }) => ({ label, left: shelfCurve(v, 90), n: v.length }));
+		.map(({ label, v }) => sellLine(label, v));
 	for (const rows of Object.values(out)) {
 		rows.sort((a, b) => mean(a.left) - mean(b.left));
-		rows.push({ label: "All others", left: usual, n: others.length });
+		rows.push({ label: "Market average", left: usual, n: others.length });
 	}
 	return out;
 }

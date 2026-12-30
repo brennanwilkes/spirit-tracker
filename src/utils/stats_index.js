@@ -274,12 +274,16 @@ const SELL_PINS = {
 		["Van Winkle", /van winkle/i],
 		["Michter's 10", /michter.*\b10\b(?!.*rye)/i],
 		["Michter's Toasted Barrel", /michter.*toasted/i],
+		["Michter's BS Rye", /michter.*barrel strength.*rye/i],
+		["Rock Hill Farms", /rock hill farms/i],
 		["Michter's Sour Mash", /^(?!.*(barrel strength|shenk|bomberger)).*michter.*sour mash/i],
 	],
 	"Classic bourbon": [
 		["Jack Daniel's 10", /jack daniel.*\b10 ?y/i],
+		["Jack Daniel's BP Rye", /jack daniel.*(barrel (proof|strength).*rye|rye.*barrel (proof|strength))/i], // the plain Barrel Proof is a staple
 		["Jack Daniel's 12", /jack daniel.*\b12 ?y/i],
 		["Jack Daniel's 14", /jack daniel.*\b14 ?y/i],
+		["Heaven Hill BiB", /heaven hill.*bottled.in.bond/i],
 		["Old Forester 1924", /old forester.*1924/i],
 		["Old Forester 1897", /old forester.*1897/i],
 		["Woodford Master's", /woodford.*master/i],

@@ -1,10 +1,13 @@
 # Search aliasing: Gordon & MacPhail first, then other bottlers and distilleries
 
-Status: **G&M built 2026-10-12** (approach A + the one-letter-token fix). Table:
+Status: **distilleries, the bigger bottlers and the spelling fixes built 2026-12-23** (code: `viz/app/search_aliases.js`, `viz/app/search_text.js`). House brands count under
+their bottler, and Inchfad, Old Rhosdhu, Staoisha and Ruadh Mhor are tagged too (owner, 2026-12-23). The sections below are the research from before the build.
+
+**G&M built 2026-10-12** (approach A + the one-letter-token fix). Table:
 `viz/app/search_aliases.js`; acceptance check: `node tools/check_search_aliases.mjs [--index <file>] [--list]`.
 On the 2026-10-12 index every spelling returns the same 202 groups (198 explicit + the 4 marker-less
 ones), with no Gordon's Gin, Invergordon or Benromach. Other bottlers and distillery aliases (below)
-remain future scope. The measurements below were taken 2026-10-09 (34,800 listings, 8,434 canonical
+were future scope then. The measurements below were taken 2026-10-09 (34,800 listings, 8,434 canonical
 groups), before the build.
 
 ## The ask
@@ -226,7 +229,7 @@ Whisky, Wemyss, Samaroli. SMWS (248) already has its own handling in `smws.js` a
 Range names collide with other products, so each needs its own rule. All of these were checked
 against the live catalog:
 
-- **`First Edition(s)`**: every live hit is Hunter Laing, always followed by a distillery. Safe.
+- **`First Edition(s)`**: Hunter Laing, except Kilchoman Family Collection, Mackmyra and Bowmore Vault (found 2026-12-23).
 - **`Provenance`**: Douglas Laing when it starts the name (`PROVENANCE GLENTAUCHERS 7 YO`). Not
   Bruichladdich `Micro-Provenance` (7 groups).
 - **`Octave`**: Duncan Taylor for `The Octave <distillery>`. Not `Aberlour Octave`, and not Murray
@@ -375,3 +378,8 @@ most: >60% of their listings show only a range name) and a one-way, search-only 
 class (Springbank→Longrow, Tobermory→Ledaig, Highland Park→Orkney …). Same distillery is not the
 same product, so that table must never feed linking. Owner principle: **prefer a broader match
 over a tighter one**. `stats_page.js` keeps its own tokenizer and gets none of this.
+
+## 2026-12-29: store names moved out of the search text
+
+`searchText` holds sku, names and url paths only. Store labels and hosts are in `searchStores`, matched by `search_text.js::findItems` as whole words from the start of the store's name. "highland park 12"
+went from 64 groups to 6; "willow park" still finds all 463 at the store. `check_search_aliases.mjs` covers both.

@@ -126,7 +126,14 @@ const tests = {
 	},
 	"a real sell-out counts, and bottles still there are not survivors"() {
 		assert.equal(shelfCurve([{ days: 10, gone: true }, { days: 40, gone: false }], 30)[2], 50);
-		assert.equal(shelfCurve([{ days: 10, gone: true }, { days: 5, gone: false }], 30)[2], 0);
+		const sold = [{ days: 10, gone: true }, { days: 20, gone: true }];
+		assert.deepEqual([shelfCurve([...sold, { days: 5, gone: false }], 30)[4], shelfCurve(sold, 30)[4]], [50, 0]);
+	},
+	"stock that was there before the watch began is followed too"() {
+		const m = world(["old0"], 80, (s, b, d) => (b === 0 && d >= 100 ? 0 : 50 + b));
+		const first = firstDays(m);
+		const v = arrivals(m, DAYS, first, outages(m, DAYS, first));
+		assert.deepEqual([v.length, v.filter((x) => x.gone).map((x) => x.start + x.days)], [80, [100]]);
 	},
 
 	"sell-outs: open slots go to bottles that keep selling out, not to staples or one-offs"() {
@@ -137,7 +144,7 @@ const tests = {
 		for (const [i, it] of m.entries()) Object.assign(it, { names: [names[i] ?? `Glen Grant ${i}`], brand: "Tobermory", american: false, indie: false, odd: false });
 		const first = firstDays(m.slice(4));
 		const rows = sellOut(m, { days: DAYS, firstDay: first, down: outages(m, DAYS, first) })["Core Scotch"].map((r) => r.label);
-		assert.deepEqual(rows, ["Tobermory 23", "Tobermory Festival", "All others"]);
+		assert.deepEqual(rows, ["Tobermory 23", "Tobermory Festival", "Market average"]);
 	},
 	"sell-outs: a pinned bottle appears by itself once it has arrived a few times"() {
 		const m = world(A, 30, (s, b, d) => (b === 0 ? (d >= 200 && d < 204 ? 150 : 0) : b === 1 && d < 100 ? 0 : 80));

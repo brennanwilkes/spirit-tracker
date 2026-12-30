@@ -1,12 +1,11 @@
 // viz/app/search_page.js
 import { esc, renderThumbHtml, prettyTs } from "./dom.js";
 import {
-	matchesAllTokens,
 	displaySku,
 	keySkuForRow,
 	parsePriceToNumber,
 } from "./sku.js";
-import { searchTokens } from "./search_text.js";
+import { findItems, searchTokens } from "./search_text.js";
 import { listingsLoadingHtml } from "./components/status.js";
 import { loadRecent, loadRarity, loadSavedQuery, saveQuery } from "./state.js";
 import { aggregateBySku, sortByNameThenSku, pacer, forEachPaced } from "./catalog.js";
@@ -1137,7 +1136,7 @@ export function renderSearch($app) {
 		}
 
 		const typeFiltered = selectedTypeSet.size ? allAgg.filter(passesType) : allAgg;
-		const matches = typeFiltered.filter((it) => matchesAllTokens(it.searchText, tokens));
+		const matches = findItems(typeFiltered, tokens);
 
 		const wantCodes = new Set(smwsDistilleryCodesForQueryPrefix($q.value.replace(/^\s*smws\s+/i, "")));
 		if (!wantCodes.size) {

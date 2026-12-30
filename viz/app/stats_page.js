@@ -188,14 +188,18 @@ export async function renderStats($app) {
 			const chart = (w, h) => lineChart(w, between(250, h, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
-					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, dashed: others };
+					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, gone: r.gone, dashed: others };
 				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
-				xTicks: [[0, "Arrives"], [1 / 3, "30 days later"], [2 / 3, "60"], [1, "90"]],
-				format: (v) => `${Math.round(v)}%`,
+				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "Day 90"]],
+				format: (v, r) => (v === 0 ? `gone in ${r.gone}d` : `${Math.round(v)}% left`),
+				nameFirst: true,
+				notch: (v, r) => (v === 0 ? `${r.gone}d` : `${Math.round(v)}%`),
 				tickFormat: (t) => `${t}%`,
+				scale: (v) => v ** 0.65, // more room for the rare end
+				at: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
 				ceiling: "100% still in stock",
-				range: [Math.max(0, Math.floor((low - 3) / 10) * 10), 100],
+				range: [low === 0 ? 0 : Math.max(5, Math.floor((low - 2) / 5) * 5), 100],
 			});
 			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
 		},
