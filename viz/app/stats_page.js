@@ -27,6 +27,7 @@ const STORE_TYPES = ["all", "whisky", "gin", "rum", "nas", "a10", "a12", "a15", 
 // the stores named on the scatter; the rest are dots
 const NAMED_STORES = new Set([...FAVOURITE_STORE_IDS, "bsw", "craftcellars", "coop", "liberty", "sierrasprings", "vintage", "arc", "whiskydrop"]);
 
+
 // every choice and its allowed values, first = default
 const CHOICES = {
 	tab: TABS.map((t) => t[0]),
@@ -124,7 +125,7 @@ export async function renderStats($app) {
 	const width = () => $body.clientWidth - 26; // card padding and border
 	const card = (html) => `<section class="card">${html}</section>`;
 	// a view is its fixed part plus plot(width, height left on the screen)
-	const view = (before, plot, above = "") => ({ html: `${above}${card(`${before}<div class="statsPlot"></div>`)}`, plot });
+	const view = (before, plot, above = "", legend = "") => ({ html: `${above}${card(`${before}<div class="statsPlot"></div>${legend}`)}`, plot });
 	const between = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
 	const key = '<div class="statsKey"><span><i style="background:var(--chart-bc)"></i>BC</span><span><i style="background:var(--chart-ab)"></i>Alberta</span></div>';
 
@@ -190,10 +191,16 @@ export async function renderStats($app) {
 			// tanh, not a hard edge: a sudden change of scale puts a kink in every line that crosses it
 			const reach = (100 - floor) / 6;
 			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + Math.tanh((v - r.left.at(-1)) / reach) / 2, 0) / rows.length;
+			// named on the chart: the rarest (rows come rarest first) and, of the rest, those seen on the most shelves; the legend has them all
+			const each = narrow() ? 3 : 4;
+			const unnamed = rows.slice(each, -1).sort((a, b) => b.n - a.n).slice(each);
+			const lineColor = (i) => (i === rows.length - 1 ? "var(--muted)" : color(i));
+			const value = (r) => (r.left.at(-1) === 0 ? `${r.gone}d` : `${Math.round(r.left.at(-1))}%`);
+			const legend = `<div class="chartLegendList statsLegend">${rows.map((r, i) => `<span class="chartLegendItem"><span class="chartLegendSwatch" style="background:${lineColor(i)}"></span><span class="chartLegendLabel">${esc(r.label)} <b>${value(r)}</b></span></span>`).join("")}</div>`;
 			const chart = (w, h) => lineChart(w, between(250, h, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
-					return { label: r.label, color: others ? "var(--muted)" : color(i), values: r.left, gone: r.gone, dashed: others };
+					return { label: r.label, color: lineColor(i), values: r.left, gone: r.gone, dashed: others, quiet: unnamed.includes(r) };
 				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
 				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "Day 90"]],
@@ -206,7 +213,7 @@ export async function renderStats($app) {
 				ceiling: "100% still in stock",
 				range: [floor, 100],
 			});
-			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
+			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart, "", legend);
 		},
 	};
 
@@ -228,7 +235,9 @@ export async function renderStats($app) {
 		const $plot = $body.querySelector(".statsPlot");
 		const nav = parseFloat(getComputedStyle(document.body).paddingBottom);
 		const above = $plot.getBoundingClientRect().top + window.scrollY;
-		$plot.innerHTML = plot($plot.clientWidth, window.innerHeight - nav - above - 25);
+		const $legend = $body.querySelector(".statsLegend");
+		const below = $legend === null ? 0 : $legend.offsetHeight;
+		$plot.innerHTML = plot($plot.clientWidth, window.innerHeight - nav - above - below - 25);
 	};
 
 	$page.addEventListener("click", (e) => {
