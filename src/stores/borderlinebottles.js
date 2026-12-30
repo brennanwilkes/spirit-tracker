@@ -13,12 +13,15 @@ const { createShopifyCollectionAdapter } = require("../platforms/shopify_collect
  *
  * Price: Dawn theme; the cart prints "Taxes, discounts and shipping calculated at checkout", so
  * prices are pre-tax.
+ *
+ * Since 2026-12-26 the US market holds only 3 whisky products, so the scan asks as Canada.
  */
 
 function createStore(defaultUa) {
 	const scan = (collectionHandle, ptype) => createShopifyCollectionAdapter({
 		collectionHandle,
 		skuFallback: "none",
+		country: "CA",
 		allowProduct: (p) => p.tags.includes(ptype) && !isNonSpiritName(p.title),
 	});
 	return {
