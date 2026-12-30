@@ -32,15 +32,15 @@ function ticks(lo, hi, most = 5) {
 	return out;
 }
 
-/** Light 1-2-1 average, twice. Both ends stay exact, and so does a flat tail, so the printed figure is always the real one. */
-function smooth(values) {
+/** Light 1-2-1 average, `passes` times. Both ends stay exact, and so does a flat tail, so the printed figure is always the real one. */
+function smooth(values, passes) {
 	const flat = values.indexOf(values[values.length - 1]);
-	if (values.slice(flat).every((q) => q === values[flat])) return [...smoothAll(values.slice(0, flat + 1)), ...values.slice(flat + 1)];
-	return smoothAll(values);
+	if (values.slice(flat).every((q) => q === values[flat])) return [...smoothAll(values.slice(0, flat + 1), passes), ...values.slice(flat + 1)];
+	return smoothAll(values, passes);
 }
-function smoothAll(values) {
+function smoothAll(values, passes) {
 	let v = values;
-	for (let pass = 0; pass < 2; pass++) v = v.map((q, i) => (i === 0 || i === v.length - 1 ? q : (v[i - 1] + 2 * q + v[i + 1]) / 4));
+	for (let pass = 0; pass < passes; pass++) v = v.map((q, i) => (i === 0 || i === v.length - 1 ? q : (v[i - 1] + 2 * q + v[i + 1]) / 4));
 	return v;
 }
 
@@ -154,7 +154,8 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		.join("");
 
 	const lines = series.map((s) => {
-		const pts = smooth(s.values).map((v, i) => [x(xs[i]), y(v)]);
+		// smoothed as drawn: an uneven axis would put waves back into values smoothed before it
+		const pts = smooth(s.values.map(y), gridAt === null ? 2 : 5).map((v, i) => [x(xs[i]), v]);
 		const at = (px) => {
 			const i = Math.max(1, pts.findIndex((p) => p[0] >= px - 1e-6));
 			const [a, b] = [pts[i - 1], pts[i]];

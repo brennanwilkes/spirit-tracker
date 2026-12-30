@@ -187,8 +187,9 @@ export async function renderStats($app) {
 			const low = Math.min(...rows.flatMap((r) => r.left));
 			const floor = low === 0 ? 0 : Math.max(5, Math.floor((low - 2) / 5) * 5);
 			// half an even axis, half stretched around the levels where lines end, so the crowded part of any tab gets the room
-			const reach = (100 - floor) / 7;
-			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + between(0, (v - r.left.at(-1) + reach) / (2 * reach), 1), 0) / rows.length;
+			// tanh, not a hard edge: a sudden change of scale puts a kink in every line that crosses it
+			const reach = (100 - floor) / 6;
+			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + Math.tanh((v - r.left.at(-1)) / reach) / 2, 0) / rows.length;
 			const chart = (w, h) => lineChart(w, between(250, h, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
