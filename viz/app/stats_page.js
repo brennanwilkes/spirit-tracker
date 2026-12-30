@@ -185,6 +185,10 @@ export async function renderStats($app) {
 		rare() {
 			const rows = D.sell[s.sell];
 			const low = Math.min(...rows.flatMap((r) => r.left));
+			const floor = low === 0 ? 0 : Math.max(5, Math.floor((low - 2) / 5) * 5);
+			// half an even axis, half stretched around the levels where lines end, so the crowded part of any tab gets the room
+			const reach = (100 - floor) / 7;
+			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + between(0, (v - r.left.at(-1) + reach) / (2 * reach), 1), 0) / rows.length;
 			const chart = (w, h) => lineChart(w, between(250, h, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
@@ -196,10 +200,10 @@ export async function renderStats($app) {
 				nameFirst: true,
 				notch: (v, r) => (v === 0 ? `${r.gone}d` : `${Math.round(v)}%`),
 				tickFormat: (t) => `${t}%`,
-				scale: (v) => v ** 0.65, // more room for the rare end
+				scale: crowded,
 				at: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
 				ceiling: "100% still in stock",
-				range: [low === 0 ? 0 : Math.max(5, Math.floor((low - 2) / 5) * 5), 100],
+				range: [floor, 100],
 			});
 			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
 		},
