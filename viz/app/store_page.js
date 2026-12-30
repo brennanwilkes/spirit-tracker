@@ -4,7 +4,6 @@ import { spiritFilterHtml, installSpiritFilter } from "./components/spirit_filte
 import { filterToggleHtml, installFilterCollapse } from "./components/filter_collapse.js";
 import { decorateRarity } from "./rarity_decorate.js";
 import {
-	matchesAllTokens,
 	displaySku,
 	keySkuForRow,
 	parsePriceToNumber,
@@ -16,7 +15,7 @@ import { aggregateBySku, forEachPaced } from "./catalog.js";
 import { loadSkuRules } from "./mapping.js";
 import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
 import { normalizeStoreId, storeById } from "./stores.js";
-import { buildSearchText, searchTokens } from "./search_text.js";
+import { buildSearchText, findItems, searchTokens } from "./search_text.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { createPriceScale } from "./components/price_slider.js";
 import { effectiveRarity } from "./rarity.js";
@@ -771,7 +770,7 @@ export async function renderStore($app, storeLabelRaw) {
 				return false;
 			});
 		}
-		if (tokens.length) base = base.filter((it) => matchesAllTokens(searchTextOf(it), tokens));
+		if (tokens.length) base = findItems(base, tokens, searchTextOf);
 		if (pageMax !== null && Number.isFinite(selectedMaxPrice)) {
 			const cap = selectedMaxPrice + 0.0001;
 			base = base.filter((it) => {

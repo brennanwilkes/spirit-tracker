@@ -3,7 +3,7 @@ import { parsePriceToNumber, keySkuForRow } from "./sku.js";
 import { resolveItemSpiritTypes } from "./spirit_types.js";
 import { normalizeStoreId } from "./stores.js";
 import { isHiddenListing } from "./hidden.js";
-import { buildSearchText } from "./search_text.js";
+import { buildSearchText, storeNames, urlPath } from "./search_text.js";
 
 // Display priority for name/photo selection across the site.
 // Photo bumps a store up one tier (floored at 0) — so a BCL record with a photo
@@ -107,6 +107,7 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 				spiritTypes: new Set(), // normalized spirit type ids from all rows
 				_searchParts: [],
 				searchText: "",
+				searchStores: new Set(), // see search_text.js::findItems
 				_rows: [],
 			};
 			bySku.set(sku, agg);
@@ -138,8 +139,8 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 		agg._searchParts.push(sku);
 		if (rawSku && rawSku !== sku) agg._searchParts.push(rawSku);
 		if (name) agg._searchParts.push(name);
-		if (url) agg._searchParts.push(url);
-		if (storeLabel) agg._searchParts.push(storeLabel);
+		if (url) agg._searchParts.push(urlPath(url));
+		for (const x of storeNames(storeLabel, url)) agg.searchStores.add(x);
 		if (removed) agg._searchParts.push("removed");
 	}
 
@@ -151,14 +152,13 @@ export function aggregateBySku(listings, canonicalizeSkuFn, hiddenSet) {
 		it.img = bestImg;
 		delete it._rows;
 
+		it.searchStores = [...it.searchStores];
 		it.storeCount = it.stores.size;
 		it.storeCountEver = it.storesEver.size;
 		it.removedEverywhere = it.storeCount === 0;
 
 		it._searchParts.push(it.sku);
 		it._searchParts.push(it.name || "");
-		it._searchParts.push(it.sampleUrl || "");
-		it._searchParts.push(it.cheapestStoreLabel || "");
 		let parts = it._searchParts;
 		delete it._searchParts;
 		// Worked out on first read: it is the slowest part of a group, and only a typed search needs it.

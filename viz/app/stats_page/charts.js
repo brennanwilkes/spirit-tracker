@@ -32,8 +32,13 @@ function ticks(lo, hi, most = 5) {
 	return out;
 }
 
-/** Light 1-2-1 average, twice. Both ends stay exact, so the printed figure is always the real one. */
+/** Light 1-2-1 average, twice. Both ends stay exact, and so does a flat tail, so the printed figure is always the real one. */
 function smooth(values) {
+	const flat = values.indexOf(values[values.length - 1]);
+	if (values.slice(flat).every((q) => q === values[flat])) return [...smoothAll(values.slice(0, flat + 1)), ...values.slice(flat + 1)];
+	return smoothAll(values);
+}
+function smoothAll(values) {
 	let v = values;
 	for (let pass = 0; pass < 2; pass++) v = v.map((q, i) => (i === 0 || i === v.length - 1 ? q : (v[i - 1] + 2 * q + v[i + 1]) / 4));
 	return v;
@@ -60,9 +65,10 @@ function curvePath(pts) {
 
 /**
  * Places the line labels on the plot, each just above or below its own line and as near its right end as fits.
+ * taken: [{ x, x2, y, y2 }], small print to keep clear of.
  * lines: [{ text, at: x -> y, near: true = never further out }]. heading: { x2, y2 }, the text in the top left corner to keep clear of. Returns [{ x, y }] for left-aligned text.
  */
-function floatLabels(lines, { left, right, top, bottom, size, heading }) {
+function floatLabels(lines, { left, right, top, bottom, size, heading, taken }) {
 	const H = size + 3;
 	const choices = lines.map((line, i) => {
 		const tw = textWidth(line.text, size, true) + 11; // with its colour dot
@@ -72,12 +78,13 @@ function floatLabels(lines, { left, right, top, bottom, size, heading }) {
 			const own = xs.map(line.at);
 			const [hi, lo] = [Math.min(...own), Math.max(...own)];
 			// touching the line, or up to two labels further out when others sit there
-			for (const [y, far] of (line.near ? [0] : [0, 1, 2]).flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
+			for (const [y, far] of (line.near ? [0] : [0, 1, 2, 3, 4, 5, 6]).flatMap((k) => [[hi - 6 - H - k * H, k], [lo + 6 + k * H, k]])) {
 				if (y < top || y + H > bottom || (y < heading.y2 && x2 - tw < heading.x2)) continue;
-				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * 9;
+				let cost = (right - x2) * 0.25 + (lo - hi) * 0.4 + far * far * 9;
 				for (const [j, other] of lines.entries()) {
 					if (j !== i) cost += 7 * xs.filter((x) => other.at(x) > y - 2 && other.at(x) < y + H + 2).length;
 				}
+				cost += 60 * taken.filter((t) => x2 - tw < t.x2 + 2 && x2 + 2 > t.x && y < t.y2 && y + H > t.y).length;
 				out.push({ x: x2 - tw, x2, y, cost });
 			}
 		}
@@ -85,22 +92,37 @@ function floatLabels(lines, { left, right, top, bottom, size, heading }) {
 	});
 	const picked = choices.map((c) => c[0]);
 	const clash = (a, b) => a.x < b.x2 + 6 && a.x2 + 6 > b.x && a.y < b.y + H && a.y + H > b.y;
-	for (let round = 0; round < 6; round++) {
+	for (let round = 0; round < 12; round++) {
 		choices.forEach((c, i) => {
-			const total = (q) => q.cost + 400 * picked.filter((p, j) => j !== i && (j < i || round > 0) && clash(p, q)).length;
+			const total = (q) => q.cost + 4000 * picked.filter((p, j) => j !== i && (j < i || round > 0) && clash(p, q)).length;
 			picked[i] = c.reduce((a, b) => (total(b) < total(a) ? b : a));
 		});
 	}
 	return picked.map((p) => ({ x: p.x, y: p.y + size }));
 }
 
+/** A short upright mark on each line where it reaches its last value, with that figure in small print where there is room. */
+function notches(marks, bottom) {
+	const taken = [];
+	const body = marks.map(({ x, y, text, color }) => {
+		const half = textWidth(text, 10) / 2;
+		const spot = [[0, -8], [half + 4, -8], [-half - 4, -8], [0, 17], [0, -19], [0, -30]]
+			.map(([dx, dy]) => ({ cx: x + dx, base: y + dy, x: x + dx - half, x2: x + dx + half, y: y + dy - 9, y2: y + dy + 1 }))
+			.find((q) => q.y2 < bottom && taken.every((t) => q.x > t.x2 + 2 || q.x2 + 2 < t.x || q.y > t.y2 || q.y2 < t.y));
+		if (spot !== undefined) taken.push(spot);
+		return `<line x1="${x}" x2="${x}" y1="${y - 5}" y2="${y + 5}" stroke="${color}" stroke-width="2"/>${spot === undefined ? "" : `<text class="halo" x="${spot.cx}" y="${spot.base}" text-anchor="middle" style="font-size:10px">${text}</text>`}`;
+	});
+	return { body: body.join(""), taken };
+}
+
 /**
+ * scale: value -> height, for an axis that is not even. at: its gridlines. notch: value, series -> small print where a line goes flat.
  * series: [{ label, color, values, dashed }], xs: position of each value from 0 to 1, xTicks: [[position, text]].
  * zero: a name for the zero line. ceiling: the top gridline's label, written out above it in place of its tick.
  */
-export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, zero = null, ceiling = null }) {
+export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range = null, zero = null, ceiling = null, scale = (v) => v, at: gridAt = null, notch = null, nameFirst = false }) {
 	const last = xs.length - 1;
-	const endLabel = (s) => `${format(s.values[last])} ${s.label}`;
+	const endLabel = (s) => (nameFirst ? `${s.label} ${format(s.values[last], s)}` : `${format(s.values[last], s)} ${s.label}`);
 	const T = ceiling === null ? 10 : 22;
 	const B = 22;
 	const R = 5;
@@ -115,11 +137,11 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 		lo -= pad;
 		hi += pad;
 	}
-	const yTicks = ticks(lo, hi);
+	const yTicks = gridAt === null ? ticks(lo, hi) : gridAt.filter((t) => t >= lo && t <= hi);
 	const decimals = yTicks.some((t) => t % 1) ? 1 : 0;
 	const L = Math.ceil(Math.max(...yTicks.map((t) => textWidth(tickFormat(t, decimals), 11)))) + 7;
 	const x = (p) => L + p * (w - L - R);
-	const y = (v) => T + ((hi - v) * (h - T - B)) / (hi - lo);
+	const y = (v) => T + ((scale(hi) - scale(v)) * (h - T - B)) / (scale(hi) - scale(lo));
 	let g = yTicks
 		.map((t) => `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--${t ? "border" : "dot"})" stroke-width="${t ? 1 : 1.5}"/>${ceiling !== null && t === hi ? `<text class="m" x="0" y="${y(t) - 7}">${ceiling}</text>` : `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tickFormat(t, decimals)}</text>`}`)
 		.join("");
@@ -143,9 +165,13 @@ export function lineChart(w, h, { series, xs, xTicks, format, tickFormat, range 
 	series.forEach((s, i) => {
 		g += `<path d="${curvePath(lines[i].pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="6 5"' : ""}/><circle cx="${x(1)}" cy="${y(s.values[last])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="1.5"/>`;
 	});
+	const flatFrom = (s) => s.values.indexOf(s.values[last]);
+	const marks = notch === null ? [] : series.filter((s) => flatFrom(s) > 0 && flatFrom(s) < last).map((s) => ({ x: x(xs[flatFrom(s)]), y: y(s.values[last]), text: notch(s.values[last], s), color: s.color }));
+	const small = notches(marks, h - B);
+	g += small.body;
 	const size = 12.5;
 	const named = zero === null ? lines : [...lines, { text: zero, at: () => y(0), near: true }];
-	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size, heading: { x2: ceiling === null ? 0 : textWidth(ceiling, 12.5) + 8, y2: ceiling === null ? 0 : T - 4 } }).forEach((p, i) => {
+	floatLabels(named, { left: L, right: x(1), top: 0, bottom: h - B, size, taken: small.taken, heading: { x2: ceiling === null ? 0 : textWidth(ceiling, 12.5) + 8, y2: ceiling === null ? 0 : T - 4 } }).forEach((p, i) => {
 		if (i === lines.length) {
 			g += `<text class="m halo" x="${p.x + 11}" y="${p.y}" style="font-size:${size}px">${zero}</text>`;
 			return;

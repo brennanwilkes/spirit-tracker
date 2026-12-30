@@ -173,6 +173,8 @@ jobs:
       # colordevino) and bigs with vpn=false; the retry flips whichever was used. A scheduled direct
       # big run skips VPN_FIRST_STORES (challenged on every runner IP; all 13 failed direct and passed
       # on the VPN at the 2026-12 launch) and hands them to the retry run, which goes through the VPN.
+      # A scheduled VPN small run does the reverse with DIRECT_FIRST_STORES: Shopify answers 429 to
+      # the shared VPN address, so the direct retry run scrapes them.
       - name: Decide big vs small
         id: plan
         shell: bash
@@ -183,6 +185,7 @@ jobs:
           INPUT_VPN: ${{ inputs.vpn }}
           INPUT_IS_RETRY: ${{ inputs.is_retry }}
           VPN_FIRST_STORES: "elbowliquor,colordevino,gull,highlander,thecrowncellars,everywinespirits,kwm,silversprings,wowliquor,crestwood,hintonliquor,alwaysliquor,sierrasprings"
+          DIRECT_FIRST_STORES: "zyn,whiskydrop,canadianliquor,lime,vinearts"
         run: |
           set -euo pipefail
 
@@ -192,11 +195,14 @@ jobs:
           [[ "$mode" == "big" || "$mode" == "small" ]] || { echo "::error::bad mode '$mode'"; exit 1; }
           [[ "$vpn" == "true" || "$vpn" == "false" ]] || { echo "::error::bad vpn '$vpn'"; exit 1; }
 
+          exclude=""
           if [[ -z "$stores" && "$mode" == "small" ]]; then
             stores="$STORES_SMALL_DEFAULT"
+            if [[ "$vpn" == "true" && "$INPUT_IS_RETRY" != "true" ]]; then
+              exclude="$DIRECT_FIRST_STORES"
+            fi
           fi
 
-          exclude=""
           if [[ "$mode" == "big" && -z "$stores" && "$vpn" == "false" && "$INPUT_IS_RETRY" != "true" ]]; then
             exclude="$VPN_FIRST_STORES"
           fi
@@ -284,7 +290,7 @@ jobs:
       # stores on a fresh runner with the OPPOSITE egress (direct <-> VPN). Guarded by is_retry
       # so the retry can never spawn another retry, and gated on a non-empty failed list.
       # Concurrency (group: tracker-cron, cancel-in-progress: false) makes the new run queue
-      # until this one fully completes. The stores a direct big run skipped (plan.exclude) ride along.
+      # until this one fully completes. The stores this run skipped (plan.exclude) ride along.
       - name: Retry failed stores once with the other egress
         if: ${{ github.event.inputs.is_retry != 'true' && (steps.daily.outputs.failed_stores != '' || steps.plan.outputs.exclude != '') }}
         shell: bash
@@ -296,7 +302,7 @@ jobs:
         run: |
           set -euo pipefail
           stores="$(printf '%s\n' "$FAILED_STORES" "$SKIPPED_STORES" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)"
-          echo "Retrying failed + VPN-first stores (vpn=${RETRY_VPN}): ${stores}"
+          echo "Retrying failed + skipped stores (vpn=${RETRY_VPN}): ${stores}"
           gh workflow run "Tracker cron (updates data branch)" --ref main \
             -f mode=big -f is_retry=true -f vpn="${RETRY_VPN}" -f stores="${stores}"
 
