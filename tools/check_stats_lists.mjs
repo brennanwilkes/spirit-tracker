@@ -3,6 +3,7 @@
  * Hand-run check of the curated #/stats lists (src/utils/stats_index.js, src/utils/brands.js). Run from the data worktree:
  *
  *   node tools/check_stats_lists.mjs            what is missing, stale or ambiguous
+ *   node tools/check_stats_lists.mjs --since YYYY-MM-DD    also: which bottles first seen since then the name rules may have misread
  *   node tools/check_stats_lists.mjs --draft    a full fresh draft of `BOTTLES`, to read and merge by hand
  *
  * The name patterns below only DRAFT the lists; the page uses the SKUs. A pattern is [name, must match, must not match] and
@@ -14,7 +15,7 @@ import { loadHistory } from "./lib/stats_history.mjs";
 
 const require = createRequire(import.meta.url);
 const { INDEXES, NOT_IN_INDEX } = require("../src/utils/stats_index");
-const { BRANDS } = require("../src/utils/brands");
+const { BRANDS, SCOTCH_BRANDS } = require("../src/utils/brands");
 
 const PATTERNS = {
 	gin: [
@@ -224,7 +225,7 @@ const PATTERNS = {
 const i = process.argv.indexOf("--root");
 const root = path.resolve(i < 0 ? process.cwd() : process.argv[i + 1]);
 const n = process.argv.indexOf("--now");
-const { items, days, canon } = loadHistory({ root, now: n < 0 ? Date.now() : Date.parse(process.argv[n + 1]), warn: console.error });
+const { items, days, dates, canon } = loadHistory({ root, now: n < 0 ? Date.now() : Date.parse(process.argv[n + 1]), warn: console.error });
 for (const it of items) it.stores = [...it.st.values()].filter((a) => a[days - 1] > 0).length;
 const shortest = (it) => [...it.names].sort((a, b) => Number(a === a.toUpperCase()) - Number(b === b.toUpperCase()) || a.length - b.length).find((x) => x.length > 10) ?? it.names[0];
 
@@ -267,6 +268,31 @@ for (const x of INDEXES.filter((q) => q.bottles && q.id !== "gin" && q.id !== "r
 }
 
 const live = items.filter((it) => it.stores > 0 && !it.odd && !it.indie);
+const print = (title, m) => {
+	console.log(`${title}: ${m.length}`);
+	for (const it of m.sort((a, b) => b.stores - a.stores)) console.log(`  ${it.key}  ${it.stores} stores  "${shortest(it)}"`);
+};
+
+// The patterns above only know bottles that are already listed. These are the common ones no list has.
+const listed = new Set(INDEXES.filter((x) => x.bottles).flatMap((x) => x.bottles.flatMap((b) => b.skus.map(canon))));
+const unlisted = (min, rule) => live.filter((it) => it.stores >= min && rule(it) && !it.special && !listed.has(it.key) && !rejected.has(it.key));
+const malt = (it) => it.scotch && SCOTCH_BRANDS.has(it.brand);
+print("NEW? gin on no list, 20+ stores", unlisted(20, (it) => it.kind === "gin"));
+print("NEW? rum on no list, 20+ stores", unlisted(20, (it) => it.kind === "rum"));
+print("NEW? NAS on no list, 10+ stores", unlisted(10, (it) => malt(it) && it.age === null && !it.caskStrength));
+print("NEW? cask strength on no list, 8+ stores", unlisted(8, (it) => malt(it) && it.caskStrength));
+
+const s = process.argv.indexOf("--since");
+if (s >= 0) {
+	const from = dates.findIndex((d) => d >= process.argv[s + 1]);
+	if (from < 0) throw new Error(`--since ${process.argv[s + 1]}: the history ends ${dates[days - 1]}`);
+	const fresh = live.filter((it) => [...it.st.values()].every((a) => a.findIndex((v) => v > 0) === -1 || a.findIndex((v) => v > 0) >= from));
+	const says = (re) => (it) => it.names.some((x) => re.test(x));
+	print("ONE-OFF? add to SPECIAL if so", fresh.filter((it) => it.scotch && !it.special && says(/edition|limited|release|collection|series|festival|celebrat|tribute|\bx\b/i)(it)));
+	print("INDIE? add to BOTTLERS or SMALL_BOTTLERS if so", fresh.filter((it) => it.scotch && ((it.brand === null && it.stores > 1) || says(/\bcask (no|#|\d)|\bbarrel (no|#)|#\s?\d{3,}|hogshead|\b\d+ bottles/i)(it))));
+	print("BLEND? add to BLEND if so", fresh.filter((it) => it.scotch && says(/blend/i)(it)));
+}
+
 for (const kind of ["whisky", "gin", "rum"]) {
 	const m = live.filter((it) => it.kind === kind);
 	const spots = (v) => v.reduce((q, it) => q + it.stores, 0);

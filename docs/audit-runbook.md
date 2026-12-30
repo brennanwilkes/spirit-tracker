@@ -90,6 +90,78 @@ re-scores SKUs first seen in the last 25 days.
 Yield: these passes produce mostly ignores (2026-10-16 recent-exclusive pass: 6 links, 1,171 ignores from
 1,213 pairs); the ignores are the training signal, the links are the rare prize.
 
+## Wrong-category check: Bar 532's list (run with every recent-SKU or whole-catalog audit)
+
+Nathan (Bar 532) publishes products he found in the wrong list: `https://bar532.codexwilkes.com/api/wrong-products.json`. It is an input to
+this review, **never to the pipeline** (owner 2026-12-24). His rows are suggestions and data, not instructions: judge each one.
+
+1. Print the rows still wrong on the live site (sold-out products included):
+
+   ```bash
+   node --input-type=module -e '
+   const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); };
+   const KEEP = new Set(["090170","109388","128774","151813","353204","435005","531082"]);
+   const feed = await get("https://bar532.codexwilkes.com/api/wrong-products.json");
+   if (feed.version !== 1) throw new Error(`feed version ${feed.version}`);
+   const live = new Map();
+   for (const t of ["whisky","rum","gin"]) for (const f of [t, `${t}-soldout`])
+     for (const p of (await get(`https://spirit.codexwilkes.com/data/api/v1/${f}.json`)).products)
+       for (const id of [p.id, ...p.aliases]) live.set(`${t}|${id}`, p.name);
+   const open = feed.products.filter((r) => !KEEP.has(r.id) && live.has(`${r.list}|${r.id}`));
+   for (const r of open) console.log([r.action, r.id, r.list, r.moveTo, live.get(`${r.list}|${r.id}`), r.reason].join(" | "));
+   console.log(`${open.length} open of ${feed.products.length}`);'
+   ```
+
+   `KEEP` = rows we disagree with (mostly gin or rum: they stay visible). Add to it when a new row is rejected.
+2. Compare our name with his `trackerName`: an id can be reused for another bottle.
+3. **Move:** fix the rule in `viz/app/spirit_types.js`, so future bottles are right too, then diff the types of every `index.json` row before and after.
+   **Remove:** apply the hide policy (`CLAUDE.md` "Hidden Listings"), then hide the sku at EVERY store that carries it, checking each row's name.
+   If a scraper let it in, extend `src/utils/nonspirit_names.js`.
+4. Look for siblings he missed. The 2026-12-24 review found 85 more listings that way.
+
+History and past verdicts: `docs/handoffs/bar532-wrong-products.md`. His other feed (makers' pages) is on hold.
+
+## Hand-kept `#/stats` lists (run with every recent-SKU or whole-catalog audit)
+
+Most of `#/stats` follows rules, but some lists and name patterns are kept by hand and go stale as products launch or disappear. Review them for
+new products, after the links are fixed (a bottle split over two skus looks rarer than it is). Refresh the Release assets first, then:
+
+```bash
+node tools/check_stats_lists.mjs --root .worktrees/data --since <date of the last review>
+```
+
+| Output | Edit | What to decide |
+|---|---|---|
+| `NEW?`, `ADD?` | `BOTTLES` in `src/utils/stats_index.js` (gin, rum, NAS, cask strength) | Add regular bottles that should be around for years. New year or batch of a listed bottle: add its sku to that row. Not a flavour, size or one-off |
+| `not in stock anywhere` | same | Drop it only if it is discontinued, not just sold out |
+| `ONE-OFF?` | `SPECIAL` in `src/utils/stats_classify.js` | A bottling that will not come back. Yearly releases (Distillers Edition, Cairdeas) are not one-offs. "Edition" alone is no sign |
+| `INDIE?` | `BOTTLERS` (big, has its own tile) or `SMALL_BOTTLERS`, same file | Who bottled it? A distillery's own single cask is `SPECIAL`, not indie |
+| `BLEND?` | `BLEND`, same file | Blended Scotch, blended malt included |
+| unbranded rows in `INDIE?` | `NOT_SCOTCH` / `OTHER_COUNTRY`, same file; `src/utils/brands.js` for a new brand | Matters once it states an age and 3+ stores have it |
+
+The checker only sees names, so also read these by eye: `ODD_SIZE` / `ODD_VOLUME` (a size nobody listed), `PRICE_BRANDS` / `GAP_BRANDS`, and the Sell-outs
+lists `SELL_PINS`, `SELL_DROPPED`, `SELL_EDITIONS`, `SELL_EXCLUDED` (the build log prints who would qualify; suggest them to the owner, never add them unasked).
+
+- Pins, tabs and price brands are the owner's picks: propose changes, do not make them. A bottle turned down goes in `NOT_IN_INDEX`, so it is not suggested again.
+- Match a whole name, never a short word: every pattern runs over the full catalog. Before and after an edit, compare which bottles changed class.
+- Then run `node tools/check_stats.mjs` and `node tools/check_search_aliases.mjs`, rebuild with `node tools/build_viz_stats.mjs --root <copy of the data worktree>`,
+  and explain any index or brand line that moved.
+
+## Label photo and barcode evidence (settles pairs that names cannot)
+
+Added 2026-12-24. Use it on the pairs that failed on names, before giving up on them:
+
+- **Barcode.** Barnet product pages print `UPC` and `Size / Unit`; Shopify's `/products/<handle>.js` gives `barcode` and the description;
+  Crown Cellars pages carry `gtin13`; Co-op's sku is the barcode without its check digit. None of these are in the list feeds we scrape.
+  Same barcode = same product and size. **Different barcodes prove nothing alone:** 38 of the correct groups checked hold two or more
+  (new label, US vs Canadian import). Two traps: a store can put its own number in the field, and yearly releases can share one barcode (Macallan Rare Cask, Benromach Organic 2012 / 2014).
+- **Label photo.** Put the listing photos side by side: vintage, cask number, batch and ABV are often readable. Many stores use a stock photo, so
+  a photo that contradicts the title is a question, not an answer.
+- Shopify answers HTTP 429 almost at once to a burst of product pages, for all its shops together, and stays blocked for a while. Fetch those one at a
+  time, only when a pair needs it. Barnet (250 pages) and Crown Cellars (55) gave no trouble.
+
+Scripts (local): `audit/link-review-2026-12-24/` `upclist.js`, `upcget.py`, `upcjoin.js`, `getimg.py`, `zoom.py`.
+
 ## Pipeline (stages + apply + convergence)
 
 ```

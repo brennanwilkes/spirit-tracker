@@ -37,7 +37,7 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 | **Brands** | Tile map: size and % = share of shelf spots, colour = typical price of the core range (no special releases, no indie bottlings, 700/750 mL only, the middle one of all shops' prices: `corePrice`), one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups (the oldest age in the range), else the group's middle price. A tap searches the brand plus what its bottles on that map share ("Glenfiddich 12"). | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
-| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 14 products plus a dashed "Market average" | Core Scotch, Limited Scotch, World, Allocated bourbon, Classic bourbon, Craft bourbon, Bottlers |
+| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 9 products, each named on its line, plus a dashed "Market average"; Campbeltown over 30 days | Campbeltown, Scotch, World, Allocated bourbon, Classic bourbon, Craft bourbon, Bottlers |
 
 Series shown:
 
@@ -48,10 +48,9 @@ Series shown:
   has 3. Kilkerran was wanted, but no Kilkerran bottle was sold in both provinces in the past year.
 - **Sell-out (reworked 2026-12-29):** one line per product. Editions of one release are one product; everything else is one canonical SKU, because "E.H. Taylor" had mixed
   Small Batch (17 arrivals) with Barrel Proof (4) and "Longrow" a permanent bottle with rare ones. Owner's picks (`SELL_PINS` in `src/utils/stats_index.js`) are drawn once
-  3 arrivals have sold out or been watched for 60 days; 2 to 4 open slots per tab go to the owner's maybes and to other bottles with 3+ stores, 5+ arrivals, $50+ and in stock at most 70% of the time at settled stores, ranked by speed
-  with 6 average arrivals mixed in, so a small sample cannot top the list. Only bottles expected to come back: one-off releases go in `SELL_EXCLUDED`.
-  Tabs: Core Scotch (regular bottlings), Limited Scotch (annual releases), World, Allocated bourbon, Classic bourbon, Craft bourbon. An Islay tab and a "Not so rare" tab were tried and
-  dropped the same day (owner); famous bottles that in fact sell slowly (Yamazaki 12: 89% left after 90 days) are pinned among the others instead.
+  3 arrivals have sold out or been watched for 60 days. A line is one product or one collection of editions, never two bottles under one label.
+  Reworked again the same day: 12-13 lines per tab, a legend and a stretched axis were too busy, and four rounds of other chart types were rejected. The owner chose every bottle (at most 9 per tab),
+  with names on the lines and an even axis. Spots that filled themselves (3+ stores, 5+ arrivals, $50+, in stock at most 70% of the time, fastest first) are switched off (`SELL_OPEN`); the build log lists who would qualify.
   Bottlers are a chosen eight; the Laings, Elixir, Rattray and Boutique-y sell slowly, Berry Bros and Carn Mor arrive too rarely. "All others" is all whisky that is not indie.
   Single casks were tried for Kilchoman and Benromach and left out: about 66% remain after 90 days, no faster than ordinary whisky.
 - **Lines on Prices and Rare are lightly smoothed when drawn** (`charts.js`); both ends stay exact, so printed figures are the real ones.

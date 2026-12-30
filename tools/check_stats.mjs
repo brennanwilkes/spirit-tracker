@@ -2,8 +2,8 @@
 /** Hand-run tests for the #/stats rules (docs/stats-rework-plan.md §4). `node tools/check_stats.mjs` */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { healBlips, firstDays, parseEvents, rescaleUnlistedBasisChanges, RESTATE, STEP } from "./lib/stats_history.mjs";
-import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves, sellOut, sellProducts, brandSearch, corePrice } from "./build_viz_stats.mjs";
+import { healBlips, firstDays, parseEvents, frozenDays, rescaleUnlistedBasisChanges, RESTATE, STEP } from "./lib/stats_history.mjs";
+import { prepare, priceLine, findSales, outages, arrivals, shelfCurve, lastingMoves, sellOut, sellProducts, brandSearch, corePrice, coreRange } from "./build_viz_stats.mjs";
 import { productLabel } from "./lib/product_label.mjs";
 import { matchesAllTokens } from "../viz/app/sku.js";
 import { foldYears, slot, ms } from "../viz/app/stats_page/year.js";
@@ -121,7 +121,7 @@ const tests = {
 	"an outage is neither a sell-out nor a wave of arrivals"() {
 		const m = world(["old0"], 80, (s, b, d) => (d >= 100 && d < 110 ? 0 : b < 40 && d < 60 ? 0 : 50 + b));
 		const first = firstDays(m);
-		const v = arrivals(m, DAYS, first, outages(m, DAYS, first));
+		const v = arrivals(m, DAYS, first, outages(m, DAYS, first), {});
 		assert.ok(v.every((x) => !x.gone && x.start !== 110));
 	},
 	"a real sell-out counts, and bottles still there are not survivors"() {
@@ -132,7 +132,7 @@ const tests = {
 	"stock that was there before the watch began is followed too"() {
 		const m = world(["old0"], 80, (s, b, d) => (b === 0 && d >= 100 ? 0 : 50 + b));
 		const first = firstDays(m);
-		const v = arrivals(m, DAYS, first, outages(m, DAYS, first));
+		const v = arrivals(m, DAYS, first, outages(m, DAYS, first), {});
 		assert.deepEqual([v.length, v.filter((x) => x.gone).map((x) => x.start + x.days)], [80, [100]]);
 	},
 
@@ -143,32 +143,40 @@ const tests = {
 		const names = ["Tobermory 23 Year Old", "Tobermory Festival", "Glenlivet 12", "Kilchoman Maury Cask"];
 		for (const [i, it] of m.entries()) Object.assign(it, { names: [names[i] ?? `Glen Grant ${i}`], brand: "Tobermory", american: false, indie: false, odd: false });
 		const first = firstDays(m.slice(4));
-		const rows = sellOut(m, { days: DAYS, firstDay: first, down: outages(m, DAYS, first) })["Core Scotch"].map((r) => r.label);
+		const rows = sellOut(m, { days: DAYS, firstDay: first, frozen: {}, down: outages(m, DAYS, first) }, 9).Scotch.map((r) => r.label);
 		assert.deepEqual(rows, ["Tobermory 23", "Tobermory Festival", "Market average"]);
+	},
+	"sell-outs: a tab never has more than 9 bottles, and one the owner dropped stays out"() {
+		const m = world(A, 30, (s, b, d) => (b < 12 ? (d >= 60 && (d + 4 * b) % 60 < 10 ? 80 : 0) : 80));
+		for (const [i, it] of m.entries()) Object.assign(it, { names: [i === 0 ? "Royal Brackla 25 Year Old" : `Tobermory ${20 + i} Year Old`], brand: "Tobermory", american: false, indie: false, odd: false });
+		const first = firstDays(m.slice(12));
+		const rows = sellOut(m, { days: DAYS, firstDay: first, frozen: {}, down: outages(m, DAYS, first) }, 9).Scotch.map((r) => r.label);
+		assert.equal(rows.length, 10); // with the average
+		assert.ok(!rows.some((l) => /brackla/i.test(l)));
 	},
 	"sell-outs: a pinned bottle appears by itself once it has arrived a few times"() {
 		const m = world(A, 30, (s, b, d) => (b === 0 ? (d >= 200 && d < 204 ? 150 : 0) : b === 1 && d < 100 ? 0 : 80));
 		for (const [i, it] of m.entries()) Object.assign(it, { names: [i === 0 ? "Springbank 12 Year Old Cask Strength" : `Glen Grant ${i}`], brand: "Springbank", american: false, indie: false, odd: false });
 		const first = firstDays(m.slice(1));
-		assert.equal(sellOut(m, { days: DAYS, firstDay: first, down: outages(m, DAYS, first) })["Core Scotch"][0].label, "Springbank 12 CS");
+		assert.equal(sellOut(m, { days: DAYS, firstDay: first, frozen: {}, down: outages(m, DAYS, first) }).Campbeltown[0].label, "Springbank 12 CS");
 	},
 	"sell-outs: a bottle flicking in and out of stock is one stay, not a run of sell-outs"() {
 		// BSW and Lagavulin Offerman, spring 2026: five spells of a few days, never more than six days apart
 		const m = world(A, 30, (s, b, d) => (b > 0 ? 80 : [[100, 101], [107, 109], [111, 112], [116, 118], [124, 130]].some(([x, y]) => d >= x && d <= y) ? 125 : 0));
 		const first = firstDays(m.slice(1));
-		const stays = arrivals([m[0]], DAYS, first, outages(m, DAYS, first)).filter((x) => x.store === [...m[0].st.keys()][0]);
+		const stays = arrivals([m[0]], DAYS, first, outages(m, DAYS, first), {}).filter((x) => x.store === [...m[0].st.keys()][0]);
 		assert.deepEqual(stays.map((x) => [x.start, x.days, x.gone]), [[100, 31, true]]);
 	},
 	"sell-outs: a bottle gone the day it came is an arrival that sold out"() {
 		const m = world(A, 30, (s, b) => (b === 0 ? 0 : 80));
 		m[0].brief.set(A[0], new Set([150]));
 		const first = firstDays(m.slice(1));
-		assert.deepEqual(arrivals([m[0]], DAYS, first, outages(m, DAYS, first)), [{ store: A[0], start: 150, days: 1, gone: true }]);
+		assert.deepEqual(arrivals([m[0]], DAYS, first, outages(m, DAYS, first), {}), [{ store: A[0], start: 150, days: 1, gone: true }]);
 	},
 	"sell-outs: editions are one product, different bottles are not"() {
-		const names = ["Laphroaig Cairdeas 2025", "Laphroaig Cairdeas 2026", "E.H. Taylor Small Batch", "E.H. Taylor Barrel Proof", "Blanton's Gold", "Blanton's Original", "Michter's 10 Year Rye", "Michter's 10 Year Bourbon", "Longrow Peated", "Longrow 18 Year Old"];
+		const names = ["Laphroaig Cairdeas 2025", "Laphroaig Cairdeas 2026", "E.H. Taylor Small Batch", "E.H. Taylor Barrel Proof", "Blanton's Gold", "Blanton's Original", "Michter's 10 Year Rye", "Michter's 10 Year Bourbon", "Longrow Peated", "Longrow 18 Year Old", "OO - Jack Daniels BP Rye", "Jack Daniel's Barrel Proof Rye"];
 		const p = sellProducts(names.map((n) => ({ kind: "whisky", indie: false, odd: false, names: [n] })));
-		assert.deepEqual(p.map((x) => x.items.length), [2, 1, 1, 1, 1, 1, 1, 1, 1]);
+		assert.deepEqual(p.map((x) => x.items.length), [2, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
 	},
 	"a rum cask finish is still Scotch, a rum is not"() {
 		assert.ok(classify(["Glenfiddich 21 Year Old Gran Reserva Rum Cask Finish"], "whisky").scotch);
@@ -200,6 +208,25 @@ const tests = {
 		assert.equal(corePrice([it(10, 80), it(10, 300, true)]), 80);
 		assert.equal(corePrice([it(2, 100, true)]), 100);
 		assert.equal(corePrice([it(58, 71), it(13, 712)]), 71);
+	},
+	"a shelf nobody could read is not stock that failed to sell"() {
+		// unreadable from day 118 to 170: 0 was gone when the store came back, 1 was still there and sold later
+		const m = world(A, 40, (s, b, d) => (b > 1 ? 80 : s === "old0" && d >= 100 && d < (b === 0 ? 171 : 180) ? 150 : 0));
+		const first = firstDays(m.slice(2));
+		const frozen = { old0: new Set(Array.from({ length: 53 }, (_, i) => 118 + i)) };
+		const stays = (f) => arrivals(m.slice(0, 2), DAYS, first, outages(m, DAYS, first), f).map((x) => [x.start, x.days, x.gone]);
+		assert.deepEqual(stays(frozen), [[100, 18, true], [100, 80, true]]);
+		const blocked = { old0: new Set(Array.from({ length: DAYS - 118 }, (_, i) => 118 + i)) };
+		assert.deepEqual(stays(blocked), [[100, 18, false], [100, 18, false]]);
+		assert.deepEqual([...frozenDays({ x: [["2026-01-22", "2026-01-25"]] }, (d) => Number(d.slice(-2))).x], [23, 24]);
+	},
+	"special editions stay out of the regular range"() {
+		const special = (...names) => classify(names, "whisky").special;
+		assert.ok(special("Highland Park Fire Edition 15", "Glenfiddich 16 Aston Martin"));
+		assert.ok(!special("Lagavulin Distillers Edition 2022") && !special("Planteray XO 20th Anniversary") && !special("Planteray PXXO (20th) Anniversary"));
+		assert.ok(!classify(["Barr An Uisce 10 Year Old Single Malt"], "whisky").scotch && !classify(["White Heather 15 yo"], "whisky").scotch);
+		const range = coreRange([{ n: 60 }, { n: 5 }, { n: 20 }, { n: 40, special: true }], (it) => it.n);
+		assert.deepEqual(range.map((it) => it.n), [60, 20]);
 	},
 	"an odd size counts as one even when most stores leave the size out"() {
 		const odd = (...names) => classify(names, "whisky").odd;

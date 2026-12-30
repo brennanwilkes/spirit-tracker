@@ -11,6 +11,7 @@ import { goBack, peekBack } from "./nav.js";
 import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costDots, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
 
+const LAST_DAY = { Campbeltown: 30 }; // SELL_SPAN in the build tool
 const TABS = [["prices", "Price trends"], ["gap", "BC vs AB"], ["cost", "Cost"], ["brands", "Brands"], ["stores", "Stores"], ["sales", "Sales"], ["rare", "Sell-outs"]];
 const LINES = {
 	spirits: ["Spirits", ["whisky", "gin", "rum"]],
@@ -35,7 +36,7 @@ const CHOICES = {
 	by: ["index", "brand"],
 	map: ["a12", ...MAPS.filter((m) => m !== "a12")],
 	type: STORE_TYPES,
-	sell: ["Core Scotch", "Limited Scotch", "World", "Allocated bourbon", "Classic bourbon", "Craft bourbon", "Bottlers"],
+	sell: ["Campbeltown", "Scotch", "World", "Allocated bourbon", "Classic bourbon", "Craft bourbon", "Bottlers"],
 };
 // which choices each tab puts in the URL
 const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["sell"] };
@@ -125,7 +126,7 @@ export async function renderStats($app) {
 	const width = () => $body.clientWidth - 26; // card padding and border
 	const card = (html) => `<section class="card">${html}</section>`;
 	// a view is its fixed part plus plot(width, height left on the screen)
-	const view = (before, plot, above = "", legend = "") => ({ html: `${above}${card(`${before}<div class="statsPlot"></div>${legend}`)}`, plot });
+	const view = (before, plot, above = "") => ({ html: `${above}${card(`${before}<div class="statsPlot"></div>`)}`, plot });
 	const between = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
 	const key = '<div class="statsKey"><span><i style="background:var(--chart-bc)"></i>BC</span><span><i style="background:var(--chart-ab)"></i>Alberta</span></div>';
 
@@ -142,7 +143,6 @@ export async function renderStats($app) {
 				if (d.getTime() > t[t.length - 1]) break;
 				months.push([pos(d.getTime()), MONTHS[d.getUTCMonth()] === "Jan" ? `${d.getUTCFullYear()}` : MONTHS[d.getUTCMonth()]]);
 			}
-			const start = new Date(t[0]).toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", ...(D.points[0].slice(0, 4) === D.asof.slice(0, 4) ? {} : { year: "numeric" }) });
 			const every = Math.ceil(months.length / (narrow() ? 4 : 9));
 			return (
 				view(picker("line", Object.entries(LINES).map(([k, v]) => [k, v[0]])), (w, h) =>
@@ -152,7 +152,6 @@ export async function renderStats($app) {
 						xTicks: months.filter((_, i) => i % every === 0),
 						format: percentEnd,
 						tickFormat: percentTick,
-						zero: `${start} prices`,
 					}),
 					card(stock),
 				)
@@ -186,34 +185,25 @@ export async function renderStats($app) {
 		rare() {
 			const rows = D.sell[s.sell];
 			const low = Math.min(...rows.flatMap((r) => r.left));
-			const floor = low === 0 ? 0 : Math.max(5, Math.floor((low - 2) / 5) * 5);
-			// half an even axis, half stretched around the levels where lines end, so the crowded part of any tab gets the room
-			// tanh, not a hard edge: a sudden change of scale puts a kink in every line that crosses it
-			const reach = (100 - floor) / 6;
-			const crowded = (v) => (v - floor) / (100 - floor) + rows.reduce((q, r) => q + Math.tanh((v - r.left.at(-1)) / reach) / 2, 0) / rows.length;
-			// named on the chart: the rarest (rows come rarest first) and, of the rest, those seen on the most shelves; the legend has them all
-			const each = narrow() ? 3 : 4;
-			const unnamed = rows.slice(each, -1).sort((a, b) => b.n - a.n).slice(each);
+			const floor = low > 45 ? Math.floor((low - 2) / 5) * 5 : 0; // all lines high up: give them the whole height
 			const lineColor = (i) => (i === rows.length - 1 ? "var(--muted)" : color(i));
-			const value = (r) => (r.left.at(-1) === 0 ? `${r.gone}d` : `${Math.round(r.left.at(-1))}%`);
-			const legend = `<div class="chartLegendList statsLegend">${rows.map((r, i) => `<span class="chartLegendItem"><span class="chartLegendSwatch" style="background:${lineColor(i)}"></span><span class="chartLegendLabel">${esc(r.label)} <b>${value(r)}</b></span></span>`).join("")}</div>`;
+			const days = LAST_DAY[s.sell] ?? 90;
 			const chart = (w, h) => lineChart(w, between(250, h, 520), {
 				series: rows.map((r, i) => {
 					const others = i === rows.length - 1;
-					return { label: r.label, color: lineColor(i), values: r.left, gone: r.gone, dashed: others, quiet: unnamed.includes(r) };
+					return { label: r.label, color: lineColor(i), values: r.left, gone: r.gone, dashed: others };
 				}),
 				xs: rows[0].left.map((_, i, a) => i / (a.length - 1)),
-				xTicks: [[0, "Day 0"], [1 / 3, "30"], [2 / 3, "60"], [1, "Day 90"]],
+				xTicks: [[0, "Day 0"], [1 / 3, days / 3], [2 / 3, (2 * days) / 3], [1, `Day ${days}`]],
 				format: (v, r) => (v === 0 ? `gone in ${r.gone}d` : `${Math.round(v)}% left`),
 				nameFirst: true,
-				notch: (v, r) => (v === 0 ? `${r.gone}d` : `${Math.round(v)}%`),
+				notches: true,
 				tickFormat: (t) => `${t}%`,
-				scale: crowded,
-				at: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+				at: [0, 25, 50, 75, 100],
 				ceiling: "100% still in stock",
 				range: [floor, 100],
 			});
-			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart, "", legend);
+			return view(picker("sell", CHOICES.sell.map((x) => [x, x])), chart);
 		},
 	};
 
@@ -235,9 +225,7 @@ export async function renderStats($app) {
 		const $plot = $body.querySelector(".statsPlot");
 		const nav = parseFloat(getComputedStyle(document.body).paddingBottom);
 		const above = $plot.getBoundingClientRect().top + window.scrollY;
-		const $legend = $body.querySelector(".statsLegend");
-		const below = $legend === null ? 0 : $legend.offsetHeight;
-		$plot.innerHTML = plot($plot.clientWidth, window.innerHeight - nav - above - below - 25);
+		$plot.innerHTML = plot($plot.clientWidth, window.innerHeight - nav - above - 25);
 	};
 
 	$page.addEventListener("click", (e) => {

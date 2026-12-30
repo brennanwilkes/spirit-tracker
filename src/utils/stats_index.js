@@ -153,11 +153,6 @@ const BOTTLES = {
 		["Ncnean Organic", ["893293"]],
 		["Glenmorangie X", ["110282"]],
 		["Old Pulteney Harbour", ["121691"]],
-		["Compass Box Peat Monster", ["604470"]],
-		["Compass Box Orchard House", ["407390"]],
-		["Compass Box Nectarosity", ["114837"]],
-		["Compass Box Crimson Casks", ["114839"]],
-		["Compass Box Spice Tree", ["205135"]],
 	],
 	cs: [
 		["Aberlour A'bunadh", ["573352","139860","u:d86ee58f"]],
@@ -233,118 +228,102 @@ const GAP_BRANDS = [
  * Sell-out curves, one line per product. Rows match store names, so a new year, batch or cask joins its line without an edit. Never put
  * two bottles that are sold side by side in one row (Springbank 10 and 15); in a tab the first matching row wins.
  *
- * SELL_PINS: picked by the owner, per tab. Drawn once 3 arrivals have sold out or been watched for 60 days, so rows without that (Springbank 12 CS) are
- * waiting, not mistakes. Some are there because they are NOT rare, whatever their name (Yamazaki 12, Booker's).
- * Every tab keeps 2 to 4 slots open for SELL_EDITIONS and for products that qualify by themselves: see sellOut in tools/build_viz_stats.mjs.
+ * SELL_PINS: picked by the owner, per tab, in order of importance: a tab draws at most 9 lines (SELL_LINES in tools/build_viz_stats.mjs), its first
+ * rows first. A row is drawn once 3 arrivals have sold out or been watched for 60 days, so rows without that (Springbank 12 CS) are waiting, not
+ * mistakes. A row is one product or one collection of editions (Cairdeas), never two bottles under one label (owner).
+ * Products that qualify by themselves can take spots left over (SELL_OPEN there, 0 = off): see sellOut.
  */
 const SELL_PINS = {
-	"Core Scotch": [
-		["Springbank 12 CS", /springbank.*\b12\b.*(cask strength|\bcs\b)/i],
+	Campbeltown: [
 		["Springbank 5", /springbank.*\b5 ?y/i],
 		["Springbank 10", /springbank.*\b10 ?y(?!.*(cask matured|local))/i],
 		["Springbank 15", /springbank.*\b15 ?y/i],
-		["Springbank 18", /springbank.*\b18 ?y/i],
 		["Kilkerran 8 CS", /kilkerran 8\b/i],
-		["Bruichladdich 18", /bruichladdich\W*18\b/i],
-		["GlenAllachie 10 CS", /glenallachie.*\b10\b.*(cask strength|batch)/i],
-		["Aberlour A'bunadh", /bunadh/i],
+		["Kilkerran Heavily Peated", /kilkerran.*(heavily peated|\bhp\b)/i],
+		["Longrow 100 Proof", /longrow.*100 proof/i],
+		["Springbank 12 CS", /springbank.*\b12\b.*(cask strength|\bcs\b)/i],
+		["Springbank 18", /springbank.*\b18 ?y/i],
 	],
-	"Limited Scotch": [
+	Scotch: [
 		["Laphroaig Cairdeas", /cairdeas/i],
 		["Octomore", /octomore/i],
-		["Traigh Bhan", /traigh bhan/i],
-		["Bunnahabhain 12 CS", /bunnahabhain.*\b12\b.*cask strength/i],
-		["Lagavulin Offerman", /lagavulin.*offerman/i],
+		["Ardbeg 19", /traigh bhan|ardbeg.*\b19 ?y/i],
+		["Loch Gorm", /loch gorm/i],
 		["Glenfarclas Family Casks", /glenfarclas.*family cask/i],
 		["GlenAllachie Sinteis", /sinteis/i],
 		["Arran Barley", /arran.*\bbarley\b/i],
+		["Bruichladdich 18", /bruichladdich\W*18\b/i],
 		["Springbank Local Barley", /springbank.*local barley/i],
-		["Laphroaig Elements", /laphroaig.*elements/i],
-		["Diageo Special Releases", /special release/i],
-	],
-	"Allocated bourbon": [
-		["Eagle Rare 10", /eagle rare(?!.*\b17\b)/i],
-		["E.H. Taylor Small Batch", /taylor.*small batch/i],
-		["E.H. Taylor Barrel Proof", /taylor.*barrel proof/i],
-		["Blanton's Gold", /blanton.*gold/i],
-		["Blanton's Green", /blanton.*(green|special reserve)/i],
-		["Blanton's Original", /blanton.*original(?!.*collector)/i],
-		["Weller Antique 107", /weller.*(antique|107)/i],
-		["Weller 12", /weller.*\b12 ?y/i],
-		["Stagg", /\bstagg\b/i],
-		["Van Winkle", /van winkle/i],
-		["Michter's 10", /michter.*\b10\b(?!.*rye)/i],
-		["Michter's Toasted Barrel", /michter.*toasted/i],
-		["Michter's BS Rye", /michter.*barrel strength.*rye/i],
-		["Rock Hill Farms", /rock hill farms/i],
-		["Michter's Sour Mash", /^(?!.*(barrel strength|shenk|bomberger)).*michter.*sour mash/i],
-	],
-	"Classic bourbon": [
-		["Jack Daniel's 10", /jack daniel.*\b10 ?y/i],
-		["Jack Daniel's BP Rye", /jack daniel.*(barrel (proof|strength).*rye|rye.*barrel (proof|strength))/i], // the plain Barrel Proof is a staple
-		["Jack Daniel's 12", /jack daniel.*\b12 ?y/i],
-		["Jack Daniel's 14", /jack daniel.*\b14 ?y/i],
-		["Heaven Hill BiB", /heaven hill.*bottled.in.bond/i],
-		["Old Forester 1924", /old forester.*1924/i],
-		["Old Forester 1897", /old forester.*1897/i],
-		["Woodford Master's", /woodford.*master/i],
-		["Woodford Double Oaked", /woodford(?!.*double double).*double o/i],
-		["Elijah Craig Barrel Proof", /elijah craig.*barrel proof/i],
-		["Elijah Craig Toasted", /elijah craig.*toasted(?!.*rye)/i],
-		["Booker's", /^(?!.*little book).*booker/i],
-		["Maker's Mark Cellar Aged", /maker'?s mark.*cellar/i],
-		["Maker's Private Select", /maker'?s mark.*(private select|community selection|wood finish)/i],
-	],
-	"Craft bourbon": [
-		["Penelope Cooper Series", /penelope.*(cooper|\brio\b|valencia|riviera|\brose\b)/i],
-		["Barrell Seagrass", /barrell.*seagrass/i],
-		["Barrell Dovetail", /barrell.*dovetail/i],
-		["Rare Character", /rare character/i],
 	],
 	World: [
 		["Chichibu single casks", /chichibu.*single cask/i],
 		["Chichibu II", /chichibu ii\b(?!.*sherry)/i],
-		["Chichibu Peated / Sherry", /chichibu.*(peated|sherry)/i],
 		["Ichiro's Malt & Grain", /ichiro.*(grain|world)/i],
 		["Canadian Club 40s", /(canadian club|chronicles).*\b4\d\b/i],
-		["SoV Wheated Rye", /(sons of van|\bsov\b).*wheated/i],
-		["SoV limited releases", /(sons of van|\bsov\b)(?!.*(liqu|coconut))/i],
-		["Two Brewers", /two brewers/i],
+		["SoV limited releases", /(sons of van|\bsov\b)(?!.*(liqu|coconut|wheated))/i],
 		["Kavalan Solist", /solist/i],
-		["Yamazaki 12", /yamazaki.*\b12\b/i],
-		["Hakushu 12", /hakushu.*\b12\b/i],
-		["Midleton Very Rare", /midleton.*very rare/i],
+	],
+	"Allocated bourbon": [
+		["Eagle Rare 10", /eagle rare(?!.*\b17\b)/i],
+		["E.H. Taylor Small Batch", /taylor.*small batch/i],
+		["Weller Antique 107", /weller.*(antique|107)/i],
+		["Blanton's Gold", /blanton.*gold/i],
+		["Blanton's Green", /blanton.*(green|special reserve)/i],
+		["Blanton's Original", /blanton.*original(?!.*collector)/i],
+		["Michter's 10", /michter.*\b10\b(?!.*rye)/i],
+		["Michter's 10 Rye", /michter.*\b10\b.*rye/i],
+		["Michter's BS Rye", /michter.*barrel strength.*rye/i],
+		["E.H. Taylor Barrel Proof", /taylor.*barrel proof/i],
+		["Weller 12", /weller.*\b12 ?y/i],
+		["Stagg", /\bstagg\b/i],
+		["Van Winkle", /van winkle/i],
+		["Rock Hill Farms", /rock hill farms/i],
+	],
+	"Classic bourbon": [
+		["Jack Daniel's 10", /jack daniel.*\b10 ?y/i],
+		["Jack Daniel's BP Rye", /jack daniel.*((barrel (proof|strength)|\bbp\b).*rye|rye.*barrel (proof|strength))/i], // the plain Barrel Proof is a staple
+		["Old Forester 1924", /old forester.*1924/i],
+		["Elijah Craig Barrel Proof", /elijah craig.*barrel proof/i],
+		["Old Grand-Dad 114", /old grand.?dad.*114/i],
+		["Woodford Master's", /woodford.*master/i],
+		["Woodford Double Oaked", /woodford(?!.*double double).*double o/i],
+		["Jack Daniel's 12", /jack daniel.*\b12 ?y/i],
+		["Jack Daniel's 14", /jack daniel.*\b14 ?y/i],
+		["Maker's Mark Cellar Aged", /maker'?s mark.*cellar/i],
+	],
+	"Craft bourbon": [
+		["Penelope Cooper Series", /penelope.*(cooper|\brio\b|valencia|riviera|\brose\b)/i],
+		["Penelope Toasted", /penelope.*toasted/i],
+		["Blood Oath", /blood oath/i],
+		["Barrell Seagrass", /barrell.*seagrass/i],
+		["Barrell Dovetail", /barrell.*dovetail/i],
+		["Rare Character", /rare character/i],
 	],
 };
-/**
- * The owner's maybes, and other releases whose editions count as one product. They compete for the open slots, and may be at two stores
- * or often in stock, as long as an arrival goes faster than average. Third column: the tab, where it is not the usual one for its kind.
- */
+/** Other releases whose editions count as one product. They compete for the spots left over, and may be at two stores or often in stock, as long as an arrival goes faster than average. */
 const SELL_EDITIONS = [
 	["Indri Dru", /\bindri dru\b/i],
 	["Alberta Premium CS", /alberta premium.*cask strength/i],
-	["Loch Gorm", /loch gorm/i, "Limited Scotch"],
-	["Larceny Barrel Proof", /larceny.*barrel proof/i],
-	["Michter's 10 Rye", /michter.*\b10\b.*rye/i],
-	["Old Grand-Dad 114", /old grand.?dad.*114/i],
 	["Angel's Envy CS", /angel'?s envy.*cask strength/i],
-	["Shenk's Homestead", /shenk/i],
-	["Penelope Toasted", /penelope.*toasted/i],
-	["Blood Oath", /blood oath/i],
-	["Kilkerran Heavily Peated", /kilkerran.*(heavily peated|\bhp\b)/i],
-	["Longrow 100 Proof", /longrow.*100 proof/i],
-	["Bomberger's", /bomberger/i],
 	["Bernheim Barrel Proof", /bernheim.*barrel proof/i],
-	["Macallan Classic Cut", /macallan.*classic cut/i, "Limited Scotch"],
 	["Laphroaig 10 CS", /laphroaig.*\b10\b.*cask strength/i],
 ];
+/** Taken off the page by the owner (2026-12-29) to keep every tab readable. They sell fast enough to come back by themselves, so they are named here. */
+const SELL_DROPPED = [
+	/royal brackla\W*25/i, /lochlea.*fallow/i, /glenallachie.*\b10\b.*(cask strength|batch)/i, /bunadh/i, /bunnahabhain.*\b12\b.*cask strength/i,
+	/lagavulin.*offerman/i, /laphroaig.*elements/i, /special release/i, /macallan.*classic cut/i,
+	/chichibu.*(peated|sherry)/i, /(sons of van|\bsov\b).*wheated/i, /two brewers/i, /yamazaki.*\b12\b/i, /hakushu.*\b12\b/i, /midleton.*very rare/i, /hinch/i,
+	/michter.*(toasted|sour mash)/i, /bomberger/i, /shenk/i,
+	/heaven hill.*bottled.in.bond/i, /old forester.*1897/i, /elijah craig.*toasted/i, /larceny.*barrel proof/i, /booker/i, /maker'?s mark.*(private select|community selection|wood finish)/i,
+	/penelope.*wheated/i, /chicken cock/i,
+];
 /**
- * Never drawn: one-off releases, which will not be made again, and bottles the owner turned down. A one-off cannot be told from the data
- * (Kilchoman Maury came back at two stores; a rare bottle may not have come back yet), so a new one that takes an open slot is added here.
+ * One-off releases, which will not be made again, and bottles the owner turned down: never drawn either. A one-off cannot be told from the data
+ * (Kilchoman Maury came back at two stores; a rare bottle may not have come back yet), so a new one that takes a spot is added here.
  */
 const SELL_EXCLUDED =
 	/basil hayden|kilchoman.*(maury|\b11\b.*sherry)|diamonds are|glenfarclas.*1[789][05]th|harrison ford|mei?kle toir.*\bpx\b|glendronach.*\b(ode|hielan)|time\W*space|aberfeldy\W*45|launois|glencadam\W*10|highland park.*cask strength|benromach.*virgin oak|macallan.*(110|sherry oak)|royal brackla\W*12|tomatin\W*18|tomatin.*\b18 y|nine decades|barrell.*cigar|concertmaster/i;
-const rows = (list) => list.map(([label, match, home = null]) => ({ label, match, home }));
+const rows = (list) => list.map(([label, match]) => ({ label, match }));
 for (const tab of Object.keys(SELL_PINS)) SELL_PINS[tab] = rows(SELL_PINS[tab]);
 /** Chosen, not ranked: Berry Bros and Carn Mor arrive too rarely; the Laings, Elixir, Rattray and Boutique-y sell slowly. */
 const SELL_BOTTLERS = [
@@ -355,4 +334,4 @@ const SELL_BOTTLERS = [
 	})),
 ];
 
-module.exports = { INDEXES, NOT_IN_INDEX, PRICE_BRANDS, GAP_BRANDS, SELL_PINS, SELL_EDITIONS: rows(SELL_EDITIONS), SELL_EXCLUDED, SELL_BOTTLERS };
+module.exports = { INDEXES, NOT_IN_INDEX, PRICE_BRANDS, GAP_BRANDS, SELL_PINS, SELL_EDITIONS: rows(SELL_EDITIONS), SELL_DROPPED, SELL_EXCLUDED, SELL_BOTTLERS };

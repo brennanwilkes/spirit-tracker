@@ -4,10 +4,23 @@ const fs = require("fs");
 const path = require("path");
 const { listDbFiles, writeJsonAtomic } = require("./db");
 
+const GAP_MS = 48 * 36e5;
+
 /**
  * data/db_last_scraped.json: db file name -> time of its last clean scan. A failed or guarded category keeps
  * its old time. tools/build_public_api.mjs reads it.
+ *
+ * data/db_scrape_gaps.json: store -> [[last clean scan, next one]], when no category of the store was read for two days or more.
+ * Its listings stood still meanwhile, so #/stats must not take them for bottles sitting on a shelf.
  */
+const storeTimes = (byFile) => {
+	const out = {};
+	for (const [name, iso] of Object.entries(byFile)) {
+		const store = name.split("__")[0];
+		if (out[store] === undefined || iso > out[store]) out[store] = iso;
+	}
+	return out;
+};
 function recordLastScraped({ dbDir, report }) {
 	const file = path.join(dbDir, "..", "db_last_scraped.json");
 	const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
@@ -25,6 +38,15 @@ function recordLastScraped({ dbDir, report }) {
 		else next[name] = JSON.parse(fs.readFileSync(dbFile, "utf8")).updatedAt;
 	}
 	writeJsonAtomic(file, next);
+
+	const gapFile = path.join(dbDir, "..", "db_scrape_gaps.json");
+	const gaps = fs.existsSync(gapFile) ? JSON.parse(fs.readFileSync(gapFile, "utf8")) : {};
+	const before = storeTimes(prev);
+	for (const [store, iso] of Object.entries(storeTimes(next))) {
+		if (before[store] === undefined || Date.parse(iso) - Date.parse(before[store]) < GAP_MS) continue;
+		(gaps[store] ??= []).push([before[store], iso]);
+	}
+	writeJsonAtomic(gapFile, gaps);
 }
 
 module.exports = { recordLastScraped };

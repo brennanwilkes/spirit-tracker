@@ -5,6 +5,7 @@
  * end-of-day prices, 0 = not in stock) over `days` Pacific days from DAY_ZERO. item.raw is the same before changes of two days
  * or less are smoothed out; only the sale finder wants it, since some storewide sales last a day. item.brief = Map(storeId -> Set of
  * days) the bottle came and sold out between two midnights, which neither array shows; the sell-out curves count them.
+ * frozen: storeId -> Set of days the store could not be read, so its shelf stood still in our data.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -47,6 +48,25 @@ export const STEP = [
 	// its old Barnet feed gave about 100 bottles tax-in and the rest pre-tax; the launch scraper made them all tax-in
 	{ store: "silversprings", from: "2026-12-20T01:30:00Z", until: "2026-12-20T04:00:00Z", ratios: [1 / 1.05] },
 ];
+
+/** Stores that blocked the scraper before data/db_scrape_gaps.json began (2026-12-29): last clean scan, next one. From the commit history of data/db. */
+const OLD_GAPS = {
+	colordevino: [["2026-06-26", "2026-08-21"], ["2026-09-09", "2026-10-05"], ["2026-10-26", "2026-12-18"]],
+	elbowliquor: [["2026-08-26", "2026-10-06"], ["2026-10-25", "2026-12-18"]],
+	gull: [["2026-09-09", "2026-10-06"], ["2026-10-25", "2026-12-18"]],
+	highlander: [["2026-07-05", "2026-07-09"], ["2026-08-20", "2026-08-23"], ["2026-08-24", "2026-08-31"], ["2026-09-25", "2026-10-05"], ["2026-10-28", "2026-12-18"]],
+	rmwsb: [["2026-08-11", "2026-08-24"], ["2026-11-18", "2026-12-20"]],
+};
+
+/** gaps: store -> [[from, to]], both ends good days. */
+export function frozenDays(gaps, dayOf) {
+	const out = {};
+	for (const [store, spans] of Object.entries(gaps)) {
+		const set = (out[store] ??= new Set());
+		for (const [from, to] of spans) for (let d = dayOf(from) + 1; d < dayOf(to); d++) set.add(d);
+	}
+	return out;
+}
 
 export function median(a) {
 	if (a.length === 0) throw new Error("median of nothing");
@@ -247,5 +267,15 @@ export function loadHistory({ root, now, warn }) {
 	}
 	rescaleUnlistedBasisChanges(items, warn);
 	const dates = Array.from({ length: days }, (_, i) => new Date((day0 + i) * DAY).toISOString().slice(0, 10));
-	return { items, days, dates, firstDay: firstDays(items), canon };
+
+	const gaps = structuredClone(OLD_GAPS);
+	for (const [s, spans] of Object.entries(read("data/db_scrape_gaps.json"))) (gaps[normalizeStoreId(s)] ??= []).push(...spans);
+	const last = {};
+	for (const [f, iso] of Object.entries(read("data/db_last_scraped.json"))) {
+		const s = normalizeStoreId(f.split("__")[0]);
+		if (last[s] === undefined || iso > last[s]) last[s] = iso;
+	}
+	for (const [s, iso] of Object.entries(last)) if (now - Date.parse(iso) >= MAX_AGE_MS) (gaps[s] ??= []).push([iso, new Date(now + DAY).toISOString()]);
+	const dayOf = (iso) => Math.floor((Date.parse(iso) - (iso.length > 10 ? PACIFIC : 0)) / DAY) - day0;
+	return { items, days, dates, firstDay: firstDays(items), canon, frozen: frozenDays(gaps, dayOf) };
 }
