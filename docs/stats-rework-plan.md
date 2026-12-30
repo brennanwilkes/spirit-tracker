@@ -527,4 +527,4 @@ Macallan; Glenfiddich; Glenlivet; Balvenie; Lagavulin; Laphroaig; Ardbeg; Bowmor
 - **Bug:** only arrivals seen during the watch counted. A shop that always has a bottle never "receives" one, so it was invisible, while a shop that sells out and restocks counted
   every time. Now stock already there is followed from the first day a store can be watched (day 35, or 15 days after the store's first scrape), sold or not.
 - **0%** needs every stay sold; while any was still there when last seen, the last one watched cannot take the line to zero.
-- **Chart:** height = share ** 0.65 (more room low down), axis starts just under the lowest line, a notch where a line reaches its last value, "gone in Nd" for 0% lines (`gone` in the file).
+- **Chart:** height = half an even axis, half stretched around the levels where that tab's lines end (`crowded`; a fixed power curve squeezed Bottlers, whose lines all end at 50-80%), axis starts just under the lowest line, a notch where a line reaches its last value, "gone in Nd" for 0% lines (`gone` in the file).
