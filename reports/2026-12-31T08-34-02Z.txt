@@ -1,0 +1,215 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=13 | Categories=53 | Unique=7605 | New=0 | Restored=28 | Removed=6 | PriceChanges=29 | Runtime=  1327s
+
+FAILED CATEGORIES (17)
+  ✗ Liquor On McLeod | Scotch: Empty scan: 0 discovered vs 28 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rye Whiskey: Empty scan: 0 discovered vs 55 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Shop N Save Liquor | Whisky: HTTP 404 bodyHead=<html> <head><title>404 Not Found</title></head> <body> <center><h1>404 Not Found</h1></center> <hr><center>nginx/1.28.3 (Ubuntu)</center> </body> </html>
+  ✗ Liquor On McLeod | Whiskey Bourbon: Empty scan: 0 discovered vs 16 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Shop N Save Liquor | Rum: HTTP 404 bodyHead=<html> <head><title>404 Not Found</title></head> <body> <center><h1>404 Not Found</h1></center> <hr><center>nginx/1.28.3 (Ubuntu)</center> </body> </html>
+  ✗ Shop N Save Liquor | Gin: HTTP 404 bodyHead=<html> <head><title>404 Not Found</title></head> <body> <center><h1>404 Not Found</h1></center> <hr><center>nginx/1.28.3 (Ubuntu)</center> </body> </html>
+  ✗ Liquor On McLeod | Whiskey Irish: Empty scan: 0 discovered vs 6 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | World Whisky: Empty scan: 0 discovered vs 2 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum Flavored / Dark: Empty scan: 0 discovered vs 45 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum White / Light: Empty scan: 0 discovered vs 27 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Gin: Empty scan: 0 discovered vs 19 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Craft Spirits: Empty scan: 0 discovered vs 4 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Mickeys (whisky / rum / gin): Empty scan: 0 discovered vs 23 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Miniatures (whisky / rum / gin): Empty scan: 0 discovered vs 7 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Horseman Liquor | Whisky: HTTP 429
+  ✗ Horseman Liquor | Rum: HTTP 429
+  ✗ Horseman Liquor | Gin: Empty scan: 0 discovered vs 49 live listings (central finalize guard); refusing to mark the category removed
+
+Per-category summary:
+Store | Category                              Pages  Unique   New   Res   Rem   Upd      Sec
+--------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                    1      44     0     0     0     1     1.9s
+Crestwood Fine Wines & Spirits | Whisky           2     180     0     0     0     0     3.4s
+Color de Vino | Whisky SC SM                      1       9     0     0     0     0     3.4s
+Crestwood Fine Wines & Spirits | Rum              1      54     0     0     0     0     2.6s
+Every Wine & Spirits | Whisky                     2     132     0     0     0     0     6.2s
+Crestwood Fine Wines & Spirits | Gin              1      44     0     0     0     0     2.7s
+Color de Vino | Rum                               1      17     0     0     0     0     3.7s
+Every Wine & Spirits | Rum                        1      12     0     0     0     0     3.7s
+Color de Vino | Gin                               1      19     0     0     0     0     3.5s
+Every Wine & Spirits | Gin                        1       7     0     0     0     0     3.7s
+Always Liquor | Scotch                            2      26     0     0     0     0      16s
+Highlander Wine & Spirits | Whiskey               1      67     0     0     0     0     3.5s
+Every Wine & Spirits | Fine & Rare                1       5     0     0     0     0     3.6s
+Highlander Wine & Spirits | Rum                   1      14     0     0     0     0     4.1s
+Gull Liquor | Whisky                              4     376     0     6     3    13      12s
+Every Wine & Spirits | Mickys                     1       2     0     0     0     0     3.7s
+Highlander Wine & Spirits | Gin                   1       7     0     0     0     0     3.8s
+Gull Liquor | Rum                                 2     130     0     5     0    11     6.5s
+Hinton Liquor Store | Whisky                      4     293     0     0     0     0      11s
+Gull Liquor | Gin                                 2     107     0     3     0     2     6.2s
+Always Liquor | Whisky                            2      53     0     0     0     0      22s
+Hinton Liquor Store | Rum                         2     190     0     0     0     0     7.2s
+Hinton Liquor Store | Gin                         1      51     0     0     0     0     3.5s
+Always Liquor | Rum                               2      20     0     0     0     0      13s
+Always Liquor | Gin                               2      17     0     0     0     0     3.3s
+Sierra Springs | Scotch Whisky / Single Malt      5     356     0     1     0     0      18s
+Sierra Springs | Canadian Whiskey                 1      78     0     0     0     0     6.5s
+Sierra Springs | Irish Whiskey                    1      36     0     0     0     0     6.3s
+Sierra Springs | American Whiskey                 3     178     0     0     0     0      13s
+Silver Springs Liquor | Scotch Whisky             3     200     0     0     0     0     7.1s
+Silver Springs Liquor | US Whiskey                1      55     0     0     0     0     3.1s
+Sierra Springs | World Whisky                     2      69     0     0     0     0     9.3s
+Silver Springs Liquor | Canadian Whiskey          1      40     0     0     0     0     3.0s
+Silver Springs Liquor | Irish Whiskey             1      13     0     0     0     0     2.8s
+Silver Springs Liquor | World Whisky              1      19     0     0     0     0     2.9s
+Silver Springs Liquor | Japanese Whisky           1       6     0     0     0     0     2.9s
+Silver Springs Liquor | Rum                       1      35     0     0     0     0     3.0s
+Silver Springs Liquor | Gin                       1      46     0     0     0     0     2.9s
+Sierra Springs | Spirits                          5     420     0     3     0     0      20s
+Sierra Springs | Other                            1      11     0     0     0     0     6.6s
+Sierra Springs | Gin                              1      51     0     1     0     0     6.5s
+Wow Liquor Discounter | Whisky                    3     240     0     0     0     0      10s
+Wow Liquor Discounter | Rum                       1      94     0     0     0     0     4.0s
+Wow Liquor Discounter | Gin                       1      47     0     0     0     0     3.8s
+The Crown Cellars | Scotch                      101     915     0     0     0     1      50s
+The Crown Cellars | Whisky                       82     874     0     0     0     0      43s
+The Crown Cellars | Rum                          42     470     0     0     0     1      21s
+The Crown Cellars | Gin                          23     240     0     0     0     0      11s
+Elbow Liquor | Whisky                            65      52     0     0     0     0     257s
+The Crown Cellars | Other spirits               399      54     0     0     0     0     237s
+Kensington Wine Market | Scotch                 112     999     0     9     3     0     568s
+Kensington Wine Market | Rum                      8      65     0     0     0     0      47s
+Kensington Wine Market | Gin                      8      66     0     0     0     0      59s
+
+NEW LISTINGS (0)
+
+RESTORED (28)
+R Gull Liquor | Gin                            | Drumshanbo – Gunpowder Irish Gin Sardinian Citrus 700ml 250095  $59.40 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/drumshanbo-gun-gin-700m/
+R Gull Liquor | Gin                            | Maison Ferrand – Citadelle Jardin D Ete Gin 750ml 424245  $41.60 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/citadelle-jardin-det-750m/
+R Gull Liquor | Gin                            | Sheringham Distillery – Seaside Gin 750ml 776724  $51.85 (Cheaper at Neighbourhood Liquor)
+  https://gullliquorstore.com/product/sheringham-distillery-seaside-gin-750ml/
+R Gull Liquor | Rum                            | Bacardi – Gold 1.75l 085811  $57.10 (Cheaper at Twisted Spirits)
+  https://gullliquorstore.com/product/bacardi-gold-1-75l/
+R Gull Liquor | Rum                            | English Harbour – 5 Year Old Antigua 750ml 391078  $51.75 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/english-harbour-5yr-750m/
+R Gull Liquor | Rum                            | Flor De Cana – 12 Year Old Centenario 750ml 134692  $50.00 (Cheaper at BSW)
+  https://gullliquorstore.com/product/flor-de-cana-12-y-o-750m/
+R Gull Liquor | Rum                            | KRAKEN 375M * – 375M 677727  $21.85 (Cheaper at Petris Liquor Store)
+  https://gullliquorstore.com/product/kraken-375m-375m/
+R Gull Liquor | Rum                            | Mount Gay – Black Barrel Double Cask Blend 750ml 762229  $69.40 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/mount-gay-black-barrel-750ml/
+R Gull Liquor | Whisky                         | Glendalough – Double Barrel 750ml 012912  $57.05 (Cheaper at Wow Liquor Discounter)
+  https://gullliquorstore.com/product/glendalough-dbl-bar-750m/
+R Gull Liquor | Whisky                         | Glenlivet – Caribbean Reserve 750ml 059077  $73.80 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/glenlivet-caribbean-750m/
+R Gull Liquor | Whisky                         | Johnnie Walker – 15 Year Old Green Label 750ml 196188  $105.90 (Cheaper at Every Wine & Spirits)
+  https://gullliquorstore.com/product/johnnie-walker-green-750m/
+R Gull Liquor | Whisky                         | Johnnie Walker – Blue Label 750ml 308155  $334.99 (Cheaper at Wine and Beyond)
+  https://gullliquorstore.com/product/johnnie-walker-blue-750m/
+R Gull Liquor | Whisky                         | Matthew Gloag – The Famous Grouse 1.14l 035238  $45.05 (Cheaper at CLB Spirits)
+  https://gullliquorstore.com/product/the-famous-grouse-1-14l/
+R Gull Liquor | Whisky                         | Nikka – From The Barrel 500ml 546366  $71.65 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/nikka-500m/
+R Kensington Wine Market | Scotch              | Aberfeldy 16 Year 864254  $119.99 (Cheaper at CLB Spirits)
+  https://kensingtonwinemarket.com/product/864254/aberfeldy-16-year
+R Kensington Wine Market | Scotch              | Clermont Steep American Single Malt 117718  $79.99 (Cheaper at Lime Liquor)
+  https://kensingtonwinemarket.com/product/117718/clermont-steep-american-single-malt
+R Kensington Wine Market | Scotch              | Fruitful Spirits Craigellachie 22 Year 156011  $239.99 (Cheaper at Borderline Bottles)
+  https://kensingtonwinemarket.com/product/156011/fruitful-spirits-craigellachie-22-year
+R Kensington Wine Market | Scotch              | G&M CC Caol Ila 2002 KWM Cask 8384 118536  $349.99
+  https://kensingtonwinemarket.com/product/118536/g-m-cc-caol-ila-2002-kwm-cask-8384
+R Kensington Wine Market | Scotch              | Kilchoman Machir Bay 749725  $92.99 (Cheaper at Sierra Springs)
+  https://kensingtonwinemarket.com/product/749725/kilchoman-machir-bay
+R Kensington Wine Market | Scotch              | SCN Glen Garioch 12 Year Indie Film Cask 137478  $126.39
+  https://kensingtonwinemarket.com/product/137478/scn-glen-garioch-12-year-indie-film-cask
+R Kensington Wine Market | Scotch              | SMWS 138.19 A RIVER OF COMPLEXITY 103996  $134.99
+  https://kensingtonwinemarket.com/product/103996/smws-138-19-a-river-of-complexity
+R Kensington Wine Market | Scotch              | Tamdhu 18 Year 880959  $306.99 (Cheaper at Borderline Bottles)
+  https://kensingtonwinemarket.com/product/880959/tamdhu-18-year
+R Kensington Wine Market | Scotch              | Tomintoul 14 Year 755211  $114.99 (Cheaper at CLB Spirits)
+  https://kensingtonwinemarket.com/product/755211/tomintoul-14-year
+R Sierra Springs | Gin                         | Empress 1908 Cucumber Lemon Gin 750ml 42.5% 102439  $52.27 (Cheaper at Borderline Bottles)
+  https://sierraspringsliquor.ca/shop/spirits/gin/empress-1908-cucumber-lemon-gin-750ml-42-5/
+R Sierra Springs | Scotch Whisky / Single Malt | CHIVAS REGAL 12 YEAR OLD 750ML 40% 007617  $54.99 (Cheaper at Parkside Liquor)
+  https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/blended/chivas-regal-12-year-old-750ml-40/
+R Sierra Springs | Spirits                     | BLACKPOOL SPICED RUM 780994  $37.99 (Cheaper at Parkside Liquor)
+  https://sierraspringsliquor.ca/shop/spirits/rum/hart-son-blackpool-spiced-rum-lemon-hart-43-abv/
+R Sierra Springs | Spirits                     | Empress 1908 Cucumber Lemon Gin 750ml 42.5% 102439  $52.27 (Cheaper at Borderline Bottles)
+  https://sierraspringsliquor.ca/shop/spirits/gin/empress-1908-cucumber-lemon-gin-750ml-42-5/
+R Sierra Springs | Spirits                     | McGuinness Orange & Brandy 750ml 35% 053611  $22.75
+  https://sierraspringsliquor.ca/shop/spirits/brandy-cognac/mcguinness-orange-brandy-750ml-35/
+
+REMOVED (6)
+- Gull Liquor | Whisky                         | G&M CLYNELISH 2008 – 700M 667439  $259.99 (Available at ARC Liquor)
+  https://gullliquorstore.com/product/gm-clynelish-2008-700m/
+- Gull Liquor | Whisky                         | JAMESON TRIPLE TRIPL – 750M 326807  $44.40 (Available at Sierra Springs)
+  https://gullliquorstore.com/product/jameson-triple-tripl-750m/
+- Gull Liquor | Whisky                         | Tamnavulin – Sherry Cask Speyside Single Malt Scotch Whisky 750ml 441488  $57.80 (Available at Liquor Ex Outlet)
+  https://gullliquorstore.com/product/tamnavulin-sherry-750m/
+- Kensington Wine Market | Scotch              | Dewars Double Double 27 Year 375ml 881613  $87.74 (Available at Liquor Bank)
+  https://kensingtonwinemarket.com/product/881613/dewar-s-double-double-27-year-375ml
+- Kensington Wine Market | Scotch              | Ichiros Malt Chichibu AB Cask II 16044 151778  $259.99
+  https://kensingtonwinemarket.com/product/151778/ichiro-s-malt-chichibu-ab-cask-ii-16044
+- Kensington Wine Market | Scotch              | KWM 12 Days of Holiday Cheer  $115.00
+  https://kensingtonwinemarket.com/product/KWM003/kwm-12-days-of-holiday-cheer
+
+PRICE CHANGES (29)
+~ Color de Vino | Whisky/Whiskey               | ARDBEG 10 YEARS OLD 560474  $103.80 -> $104.85 (Cheaper at CLB Spirits)
+  https://colordevino.ca/product/ardbeg-10-years-old/
+~ Gull Liquor | Gin                            | Bombay Sapphire – London Dry 1.14l 404723  $37.99 -> $43.55 (Cheaper at LightHouse Bay Liquor)
+  https://gullliquorstore.com/product/bombay-sapphire-1-14l/
+~ Gull Liquor | Gin                            | Gordons – London Dry 1.75l 111021  $58.05 -> $56.70 [2% Off] (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/gordons-dry-gin-1-75l/
+~ Gull Liquor | Rum                            | Bacardi – Gold 1.14l 002220  $37.75 -> $35.75 [5% Off] (Cheaper at The Landing Liquor Store)
+  https://gullliquorstore.com/product/bacardi-gold-1-14l/
+~ Gull Liquor | Rum                            | Bacardi – Superior White 750ml 000117  $24.95 -> $27.05 (Cheaper at Petris Liquor Store)
+  https://gullliquorstore.com/product/bacardi-white-750m/
+~ Gull Liquor | Rum                            | BACARDI SPICED PET – 750M 725315  $27.25 -> $31.35 (Cheaper at Horseman Liquor)
+  https://gullliquorstore.com/product/bacardi-spiced-pet-750m/
+~ Gull Liquor | Rum                            | Brugal – Anejo Superior 750ml 468736  $28.80 -> $32.90 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/brugal-ron-anejo-750m/
+~ Gull Liquor | Rum                            | Bumbu – Craft Rum 750ml 281451  $58.55 -> $62.65 (Cheaper at Wow Liquor Discounter)
+  https://gullliquorstore.com/product/bumbu-craft-rum-750m/
+~ Gull Liquor | Rum                            | Captain Morgan – Spiced Pet 1.14l 187532  $42.80 -> $46.85 (Cheaper at Wine and Beyond)
+  https://gullliquorstore.com/product/captain-morgan-spiced-pet-1-14l/
+~ Gull Liquor | Rum                            | Flor De Cana – 18 Year Old Centenario Single Estate 750ml 773549  $60.05 -> $73.75 (Cheaper at Liquor Ex Outlet)
+  https://gullliquorstore.com/product/flor-de-cana-18-y-o-750m/
+~ Gull Liquor | Rum                            | Mount Gay – Eclipse 750ml 123422  $30.85 -> $36.35 (Cheaper at Maco Liquor)
+  https://gullliquorstore.com/product/mount-gay-rum-750m/
+~ Gull Liquor | Rum                            | SAILOR JERRY SPICED – 750M 723224  $30.30 -> $32.35 (Cheaper at Sundance Liquor)
+  https://gullliquorstore.com/product/sailor-jerry-spiced-750m-2/
+~ Gull Liquor | Rum                            | Stiggins’ – Fancy Plantation Pineapple Rum 750ml 213573  $47.10 -> $54.15 (Cheaper at Petris Liquor Store)
+  https://gullliquorstore.com/product/plantation-pineapple-750m/
+~ Gull Liquor | Rum                            | Zaya – Gran Reserva 750ml 916718  $75.50 -> $89.20 (Cheaper at CLB Spirits)
+  https://gullliquorstore.com/product/zaya-gran-reserva-750ml/
+~ Gull Liquor | Whisky                         | Auchentoshan – 12 Year Old 750ml 667014  $51.70 -> $59.95 (Cheaper at BSW)
+  https://gullliquorstore.com/product/auchentoshan-12-yea-750m/
+~ Gull Liquor | Whisky                         | Ballantine’s – Finest 750ml 001610  $31.45 -> $33.50 (Cheaper at Borderline Bottles)
+  https://gullliquorstore.com/product/ballantines-750m/
+~ Gull Liquor | Whisky                         | BULLEIT OLD FASHIONE – 375M 290092  $22.35 -> $23.80 (Cheaper at Tudor House)
+  https://gullliquorstore.com/product/bulleit-old-fashione-375m/
+~ Gull Liquor | Whisky                         | Crown Royal – Black 750ml 641175  $35.00 -> $32.25 [8% Off] (Cheaper at BCL)
+  https://gullliquorstore.com/product/crown-royal-black-750m/
+~ Gull Liquor | Whisky                         | Crown Royal – Northern Harvest Rye 750ml 429704  $33.15 -> $37.25 (Cheaper at Northgate Liquor Store)
+  https://gullliquorstore.com/product/crown-northern-harve-750m/
+~ Gull Liquor | Whisky                         | Crown Royal 1.75l 114694  $61.50 -> $65.55 (Cheaper at Value On Liquor)
+  https://gullliquorstore.com/product/crown-royal-1-75l/
+~ Gull Liquor | Whisky                         | Forty Creek – Barrel Select 1.14l 605733  $37.80 -> $41.85 (Cheaper at Langley Liquor Store)
+  https://gullliquorstore.com/product/forty-creek-whisky-1-14l/
+~ Gull Liquor | Whisky                         | Forty Creek – Barrel Select 750ml 550715  $30.50 -> $28.45 [7% Off] (Cheaper at Mid Island Co-op)
+  https://gullliquorstore.com/product/forty-creek-whisky-750m/
+~ Gull Liquor | Whisky                         | Gibsons Finest Sterling 750ml 189217  $31.10 -> $28.35 [9% Off] (Cheaper at BCL)
+  https://gullliquorstore.com/product/gibsons-finest-sterling-750ml/
+~ Gull Liquor | Whisky                         | Glenlivet – 12 Year Old 750ml 021097  $74.95 -> $80.55 (Cheaper at Co-op World of Whisky)
+  https://gullliquorstore.com/product/glenlivet-12yr-750m/
+~ Gull Liquor | Whisky                         | Grant’s – Triple Wood 1.14l 129031  $40.15 -> $42.80 (Cheaper at Wine and Beyond)
+  https://gullliquorstore.com/product/grants-family-reserv-1-14l/
+~ Gull Liquor | Whisky                         | J. P. Wiser’s Deluxe 1.14l 001800  $38.05 -> $42.15 (Cheaper at Northgate Liquor Store)
+  https://gullliquorstore.com/product/wisers-deluxe-1-14l/
+~ Gull Liquor | Whisky                         | Spicebox – Chocolate Whisky 750ml 774497  $26.50 -> $30.60 (Cheaper at Langley Liquor Store)
+  https://gullliquorstore.com/product/spicebox-chocolate-whisky-750ml/
+~ The Crown Cellars | Rum                      | El Dorado 21 Yr. Rum 750ML 730868  $84.99 -> $108.99 (Cheaper at Legacy Liquor AB)
+  https://www.thecrowncellars.com/liquor/el-dorado-21-yr-rum/2492
+~ The Crown Cellars | Scotch                   | Johnnie Walker Family Collection 4x200ml 809107  $99.99 -> $149.99 (Cheaper at Legacy Liquor AB)
+  https://www.thecrowncellars.com/liquor/johnnie-walker-family-collection-4x200ml/4917
+
+======== END REPORT ========
