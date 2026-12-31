@@ -1,0 +1,135 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=13 | Categories=50 | Unique=7477 | New=2 | Restored=2 | Removed=10 | PriceChanges=13 | Runtime=   719s
+
+FAILED CATEGORIES (12)
+  ✗ Co-op World of Whisky | Canadian Whisky: HTTP 404 bodyHead={"errors":[{"message":"Not Found","locations":[{"line":2,"column":3}],"path":["defaultShop"]}],"data":null}
+  ✗ Co-op World of Whisky | Bourbon Whiskey: HTTP 400 bodyHead={"errors":[{"message":"Must specify one of shop_id or retailer_inventory_session_token","locations":[{"line":2,"column":3}],"path":["collectionSubjectProducts"]
+  ✗ Co-op World of Whisky | Scottish Single Malts: HTTP 400 bodyHead={"errors":[{"message":"Must specify one of shop_id or retailer_inventory_session_token","locations":[{"line":2,"column":3}],"path":["collectionSubjectProducts"]
+  ✗ Every Wine & Spirits | Whisky: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Co-op World of Whisky | American Whiskey: HTTP 400 bodyHead={"errors":[{"message":"Must specify one of shop_id or retailer_inventory_session_token","locations":[{"line":2,"column":3}],"path":["collectionSubjectProducts"]
+  ✗ Every Wine & Spirits | Rum: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Gin: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Fine & Rare: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Co-op World of Whisky | Other Whisky: HTTP 400 bodyHead={"errors":[{"message":"Must specify one of shop_id or retailer_inventory_session_token","locations":[{"line":2,"column":3}],"path":["collectionSubjectProducts"]
+  ✗ Every Wine & Spirits | Mickys: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Co-op World of Whisky | Chain Whisky: coop: chain-whisky needs the World of Whisky category canadian-whisky scanned first in this run
+  ✗ Co-op World of Whisky | Chain Rum: coop: chain-rum needs the World of Whisky category canadian-whisky scanned first in this run
+
+Per-category summary:
+Store | Category                              Pages  Unique   New   Res   Rem   Upd      Sec
+--------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                    1      44     0     0     0     0     1.8s
+Crestwood Fine Wines & Spirits | Whisky           2     181     2     0     1     0     5.2s
+Color de Vino | Whisky SC SM                      1       9     0     0     0     0     3.5s
+Crestwood Fine Wines & Spirits | Rum              1      52     0     0     2     0     3.2s
+Color de Vino | Rum                               1      17     0     0     0     0     3.3s
+Crestwood Fine Wines & Spirits | Gin              1      44     0     0     0     0     3.2s
+Color de Vino | Gin                               1      19     0     0     0     0     3.4s
+Always Liquor | Scotch                            2      26     0     0     0     0      15s
+Gull Liquor | Whisky                              4     376     0     0     0     0      12s
+Highlander Wine & Spirits | Whiskey               1      67     0     0     0     0     2.9s
+Co-op World of Whisky | Rum                       1      22     0     0     0     0     7.0s
+Highlander Wine & Spirits | Rum                   1      14     0     0     0     0     3.6s
+Gull Liquor | Rum                                 2     129     0     0     1     0     6.5s
+Highlander Wine & Spirits | Gin                   1       7     0     0     0     0     3.5s
+Co-op World of Whisky | Gin                       1      13     0     0     0     0     6.6s
+Gull Liquor | Gin                                 2     106     0     1     2     0     6.3s
+Always Liquor | Whisky                            2      53     0     0     0     0      23s
+Hinton Liquor Store | Whisky                      4     293     0     0     0     0      12s
+Always Liquor | Rum                               2      20     0     0     0     0      13s
+Hinton Liquor Store | Rum                         2     190     0     0     0     0     6.7s
+Always Liquor | Gin                               2      17     0     0     0     0     3.2s
+Hinton Liquor Store | Gin                         1      51     0     0     0     0     3.3s
+Sierra Springs | Scotch Whisky / Single Malt      5     358     0     1     0     1      19s
+Silver Springs Liquor | Scotch Whisky             3     200     0     0     0     0     7.1s
+Sierra Springs | Canadian Whiskey                 1      78     0     0     0     0     6.7s
+Silver Springs Liquor | US Whiskey                1      55     0     0     0     0     3.1s
+Silver Springs Liquor | Canadian Whiskey          1      40     0     0     0     0     3.0s
+Sierra Springs | Irish Whiskey                    1      36     0     0     0     0     6.7s
+Silver Springs Liquor | Irish Whiskey             1      13     0     0     0     0     2.8s
+Silver Springs Liquor | World Whisky              1      19     0     0     0     0     2.9s
+Silver Springs Liquor | Japanese Whisky           1       6     0     0     0     0     2.9s
+Silver Springs Liquor | Rum                       1      35     0     0     0     0     2.9s
+Silver Springs Liquor | Gin                       1      46     0     0     0     0     3.0s
+Sierra Springs | American Whiskey                 3     178     0     0     0     0      13s
+Sierra Springs | World Whisky                     2      69     0     0     0     0     9.6s
+Wow Liquor Discounter | Whisky                    3     240     0     0     0     0      11s
+Wow Liquor Discounter | Rum                       1      94     0     0     0     0     4.0s
+Wow Liquor Discounter | Gin                       1      47     0     0     0     0     3.8s
+The Crown Cellars | Scotch                      101     914     0     0     1     3      46s
+Sierra Springs | Spirits                          5     420     0     0     0     0      21s
+Sierra Springs | Other                            1      11     0     0     0     0     6.8s
+Sierra Springs | Gin                              1      51     0     0     0     0     6.5s
+The Crown Cellars | Whisky                       82     874     0     0     0     3      38s
+The Crown Cellars | Rum                          42     470     0     0     0     5      19s
+The Crown Cellars | Gin                          23     240     0     0     0     0      10s
+Elbow Liquor | Whisky                            65      52     0     0     0     0     258s
+The Crown Cellars | Other spirits               399      54     0     0     0     0     206s
+Kensington Wine Market | Scotch                 111     998     0     0     1     1     579s
+Kensington Wine Market | Rum                      8      65     0     0     0     0      48s
+Kensington Wine Market | Gin                      8      64     0     0     2     0      58s
+
+NEW LISTINGS (2)
++ Crestwood Fine Wines & Spirits | Whisky      | GLENALLACHIE 12 YERAS OLD 805309  $97.85 (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenallachie-12-yeras-old/
++ Crestwood Fine Wines & Spirits | Whisky      | MONKEY SHOULDER 783842  $67.85 (Cheaper at Parkside Liquor)
+  https://crestwoodfinewines.com/product/monkey-shoulder/
+
+RESTORED (2)
+R Gull Liquor | Gin                            | Copperpenny Distilling – No. 005 Social Project Gin 750ml 412715  $54.45 (Cheaper at Angry Otter Liquor)
+  https://gullliquorstore.com/product/copperpenny-gin-005-750m/
+R Sierra Springs | Scotch Whisky / Single Malt | Bunnahabhain 12 Yr Cask Strength 2026 55.8% 152218  $125.99
+  https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/islay/bunnahabhain-12-yr-cask-strength-2026-55-8/
+
+REMOVED (10)
+- Crestwood Fine Wines & Spirits | Rum         | BUMBU CRAFT RUM 281451  $55.85 (Available at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/bumbu-craft-rum/
+- Crestwood Fine Wines & Spirits | Rum         | RUM NATION SOLERA 746477  $69.85 (Available at CLB Spirits)
+  https://crestwoodfinewines.com/product/rum-nation-solera/
+- Crestwood Fine Wines & Spirits | Whisky      | BUFFALO TRACE KENTUCKY BOURBON 714233  $47.85 (Available at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/buffalo-trace-kentucky-bourbon/
+- Gull Liquor | Gin                            | Pimms – No. 1 Cup 750ml 282277  $30.50 (Available at Petris Liquor Store)
+  https://gullliquorstore.com/product/pimms-no-1-cup-750m/
+- Gull Liquor | Gin                            | Resurrection Spirits – Lavender Gin 750ml 372175  $37.00 (Available at West Coast Liquor Fraser)
+  https://gullliquorstore.com/product/resurrection-lavendr-750m/
+- Gull Liquor | Rum                            | Plantation – Guatemala Vsor Red Pineau Finish Rum 750ml 498855  $139.99 (Available at BSW)
+  https://gullliquorstore.com/product/plantation-pineau-fi-750m/
+- Kensington Wine Market | Gin                 | Burwood Crackers Gin 116647  $24.99 (Available at Borderline Bottles)
+  https://kensingtonwinemarket.com/product/116647/burwood-crackers-gin
+- Kensington Wine Market | Gin                 | Burwood Honey Blossom Gin 109010  $39.99 (Available at Borderline Bottles)
+  https://kensingtonwinemarket.com/product/109010/burwood-honey-blossom-gin
+- Kensington Wine Market | Scotch              | Penelope Wheated 95 Proof 139415  $81.99 (Available at Wine and Beyond)
+  https://kensingtonwinemarket.com/product/139415/penelope-wheated-95-proof
+- The Crown Cellars | Scotch                   | Johnnie Walker Red Label-1.75l 112896  $59.99 (Available at Borderline Bottles)
+  https://www.thecrowncellars.com/liquor/johnnie-walker-red-label-1-75l/2754
+
+PRICE CHANGES (13)
+~ Kensington Wine Market | Scotch              | Godawan Series 02 Fruit & Spice 136237  $63.99 -> $79.99 (Cheaper at Sierra Springs)
+  https://kensingtonwinemarket.com/product/136237/godawan-series-02-fruit-spice
+~ Sierra Springs | Scotch Whisky / Single Malt | GLENLIVET 21YR 43% 720526  $350.00 -> $299.99 [14% Off] (Cheaper at Liquor Ex Outlet)
+  https://sierraspringsliquor.ca/shop/scotch-whisky-single-malt/speyside/glenlivet-21yr-43/
+~ The Crown Cellars | Rum                      | 1731 Mauritius 7 Year Old 700ML 853132  $81.99 -> $73.99 [10% Off] (Cheaper at CLB Spirits)
+  https://www.thecrowncellars.com/liquor/1731-mauritius-7-year-old/2762
+~ The Crown Cellars | Rum                      | Appleton Estate Signature Blend 1.14L 742717  $46.99 -> $37.99 [19% Off]
+  https://www.thecrowncellars.com/liquor/appleton-estate-signature-blend/320
+~ The Crown Cellars | Rum                      | Appleton Estate Signature Blend 750ml 177808  $32.99 -> $26.99 [18% Off] (Cheaper at BSW)
+  https://www.thecrowncellars.com/liquor/appleton-estate-signature-blend-750ml/321
+~ The Crown Cellars | Rum                      | Don Papa Rum 750ML 823006  $53.99 -> $49.99 [7% Off] (Cheaper at Petris Liquor Store)
+  https://www.thecrowncellars.com/liquor/don-papa-rum/308
+~ The Crown Cellars | Rum                      | Flor De Cana Centenario 12 750ML 715387  $42.99 -> $39.99 [7% Off] (Cheaper at BSW)
+  https://www.thecrowncellars.com/liquor/flor-de-cana-centenario-12/4555
+~ The Crown Cellars | Scotch                   | Dewars 15 Year Old 1.75 L 833766  $74.99 -> $69.99 [7% Off]
+  https://www.thecrowncellars.com/liquor/dewar-s-15-year-old/1749
+~ The Crown Cellars | Scotch                   | The Glenlivet 12 Year Old Provence 750ML 147647  $81.99 -> $49.99 [39% Off] (Cheaper at ZYN The Wine Market)
+  https://www.thecrowncellars.com/liquor/the-glenlivet-12-year-old-provence/11883
+~ The Crown Cellars | Scotch                   | The Glenlivet 14 Yo 750ML 857605  $59.99 -> $58.99 [2% Off] (Cheaper at Liquor Barrel)
+  https://www.thecrowncellars.com/liquor/the-glenlivet-14-yo/945
+~ The Crown Cellars | Whisky                   | Dewars White Label Scotch Whisky-1.75l 783464  $57.99 -> $52.99 [9% Off] (Cheaper at Wine and Beyond)
+  https://www.thecrowncellars.com/liquor/dewar-s-white-label-scotch-whisky-1-75l/2071
+~ The Crown Cellars | Whisky                   | Knob Creek 750ML 326009  $56.99 -> $44.99 [21% Off] (Cheaper at CLB Spirits)
+  https://www.thecrowncellars.com/liquor/knob-creek/149
+~ The Crown Cellars | Whisky                   | Michters Us 1 Small Batch Bourbon 750ML 760843  $88.99 -> $77.99 [12% Off] (Cheaper at Borderline Bottles)
+  https://www.thecrowncellars.com/liquor/michter-s-us-1-small-batch-bourbon/592
+
+======== END REPORT ========
