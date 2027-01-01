@@ -18,7 +18,7 @@ function buildCommitPayloadForFiles({ repoRoot, relFiles, maxRawPerFile, maxDays
 		let txt = "";
 		try {
 			// %H = sha, %cI = committer date strict ISO 8601 (includes time + tz)
-			txt = runGit(["log", "--format=%H %cI", `-${maxRawPerFile}`, "--", rel]);
+			txt = runGit(["log", "--first-parent", "--format=%H %cI", `-${maxRawPerFile}`, "--", rel]);
 		} catch {
 			continue;
 		}

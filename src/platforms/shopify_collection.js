@@ -200,7 +200,8 @@ function resolveShopifyProductSku(p, variant, url, ctx) {
  *  - jsonPageLimit: number (default 250)
  *  - country: string (collection mode only) — ask for this country's catalog, for a shop that publishes
  *      different products per country (CI runners are in the US).
- *  - gstIncluded: boolean (default false) — the store shows prices with the 5% GST in; record them without it.
+ *
+ * A store with `gstIncluded: true` shows prices with the 5% GST in: they are recorded without it, here and in tools/apply_sightings.mjs.
  */
 function createShopifyCollectionAdapter(opts) {
 	const {
@@ -213,7 +214,6 @@ function createShopifyCollectionAdapter(opts) {
 		perPageDelayMs = 0,
 		jsonPageLimit = 250,
 		allowProduct = null,
-		gstIncluded = false,
 		country = null,
 	} = opts || {};
 
@@ -291,7 +291,7 @@ function createShopifyCollectionAdapter(opts) {
 			let price = "";
 			if (typeof priceRaw === "number") price = shopifyPriceFromCents(priceRaw);
 			else if (priceRaw) price = priceFromShopifyDollarsStr(priceRaw);
-			if (gstIncluded) price = removeGst(price);
+			if (ctx.store.gstIncluded) price = removeGst(price);
 
 			const prev = prevDb?.byUrl?.get(url) || null;
 			let sku = resolveShopifyProductSku(p, variant, url, ctx);

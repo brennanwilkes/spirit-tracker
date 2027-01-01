@@ -844,6 +844,33 @@ input[type="search"].input::-webkit-search-cancel-button { -webkit-appearance: n
 .storeSetOption.favStore .storeSetOptionLabel { font-weight: 700; }
 .storeSetOption.favStore input:not(:checked) ~ .storeSetOptionLabel { color: var(--rarity-staple-border); }
 
+/* A store we could not read lately (app/store_status.js). Dark on amber in both themes. */
+.storeMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f5b93f;
+  color: #241a02;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1;
+}
+.storeBanner {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #c98a12;
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+.storeBanner[hidden] { display: none; }
+
 .storeSetActions {
   display: flex;
   align-items: center;

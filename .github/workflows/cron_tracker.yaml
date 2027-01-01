@@ -212,14 +212,6 @@ jobs:
           echo "vpn=$vpn" >> "$GITHUB_OUTPUT"
           echo "exclude=$exclude" >> "$GITHUB_OUTPUT"
 
-      - name: Capture data SHA before
-        id: before
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin data
-          echo "sha=$(git rev-parse origin/data)" >> "$GITHUB_OUTPUT"
-
       # ProtonVPN WireGuard tunnel for runs whose plan says vpn=true. Routes ALL egress through
       # Proton so Cloudflare-fronted stores (highlander, colordevino, gull, sherbrooke, …) stop
       # being challenged on the runner's Azure IP. Best-effort: on any failure the run proceeds
@@ -256,34 +248,13 @@ jobs:
           set -euo pipefail
           bash scripts/run_daily.sh
 
-      - name: Detect whether data changed
-        id: changed
-        shell: bash
-        env:
-          BEFORE: ${{ steps.before.outputs.sha }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin data
-          after="$(git rev-parse origin/data)"
-          if [[ "$after" != "$BEFORE" ]]; then
-            echo "data_changed=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "data_changed=0" >> "$GITHUB_OUTPUT"
-          fi
-
+      # data_sha is this run's own commit: the branch tip may already be another run's.
       - name: Trigger Pages deploy + email pack workflows
-        if: steps.changed.outputs.data_changed == '1'
+        if: steps.daily.outputs.data_sha != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          # after SHA on origin/data
-          git fetch --no-tags origin data
-          after="$(git rev-parse origin/data)"
-
-          gh workflow run "Deploy visualizer to GitHub Pages" --ref main
-          gh workflow run "Send email pack" --ref main -f data_sha="$after"
+        run: bash scripts/ship_data.sh "${{ steps.daily.outputs.data_sha }}"
 
       # One-shot retry: if any stores failed (usually Cloudflare challenging this run's egress IP
       # — see CLAUDE.md §"Datacenter-IP Blocking"), re-dispatch THIS workflow for just those

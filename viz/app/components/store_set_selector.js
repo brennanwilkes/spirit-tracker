@@ -5,6 +5,7 @@
 
 import { esc } from "../dom.js";
 import { STORES, storesByRegion, FAVOURITE_STORE_IDS } from "../stores.js";
+import { loadStoreStatus, storeMark } from "../store_status.js";
 import {
 	builtInPresets,
 	storeSearchKey,
@@ -103,6 +104,12 @@ export function installStoreSetSelector({ $container, spec, myStores = null, aut
 	const $clear = $container.querySelector(".storeSetClear");
 	const $count = $container.querySelector(".storeSetCount");
 	const checkboxes = [...$panel.querySelectorAll('input[type="checkbox"]')];
+
+	loadStoreStatus().then((status) => {
+		for (const cb of checkboxes) {
+			cb.closest(".storeSetOption").insertAdjacentHTML("beforeend", storeMark(status, cb.value));
+		}
+	});
 
 	// Build preset chips. "My Stores" is a live reference editable in Settings, so
 	// it's offered to any signed-in user even before they've defined the set

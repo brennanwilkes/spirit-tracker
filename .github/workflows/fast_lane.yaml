@@ -1,0 +1,98 @@
+name: Fast lane (one store, from a newsletter)
+
+# Started by the drop watcher in spirit-tracker-api (src/drops/handoff.ts). Does not wait for the tracker-cron queue:
+# tools/push_data_commit.js merges with whatever else is saving.
+run-name: "Fast lane: ${{ inputs.store }}${{ inputs.sightings != '[]' && ' (bottle in stock)' || '' }}${{ inputs.vpn && ' via VPN' || '' }}${{ inputs.is_retry && ' retry' || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        description: "Store key, e.g. craftcellars"
+        type: string
+        required: true
+      sightings:
+        description: "JSON list of bottles seen in stock; see tools/apply_sightings.mjs"
+        type: string
+        default: "[]"
+      vpn:
+        description: "Scrape through the second VPN connection (shops that refuse datacenter addresses)"
+        type: boolean
+        default: false
+      is_retry:
+        description: "Internal: the scan already failed once the other way"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+# One connection per VPN key, so VPN jobs share a queue; otherwise one queue per store.
+concurrency:
+  group: fast-lane-${{ inputs.vpn && 'vpn' || inputs.store }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      STORE: ${{ inputs.store }}
+      GH_TOKEN: ${{ github.token }}
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+
+      - name: Checkout data
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: .worktrees/data
+          fetch-depth: 1
+          lfs: false
+
+      - name: Configure git author
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Save the bottles seen in stock
+        id: seen
+        if: inputs.sightings != '[]'
+        env:
+          SIGHTINGS: ${{ inputs.sightings }}
+        run: bash scripts/fast_lane.sh sightings
+
+      - name: Deploy and alert
+        if: steps.seen.outputs.data_sha != ''
+        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}"
+
+      - name: Connect the second VPN
+        id: wg
+        if: inputs.vpn && !cancelled()
+        env:
+          WG_CONF: ${{ secrets.PROTONVPN_WG_CONF_FAST }}
+          PROBE_URL: "https://highlanderwine.com/wp-json/wc/store/v1/products?category=200&per_page=3"
+        run: bash scripts/vpn_up.sh
+
+      # Runs even if saving the bottles failed: it is the second chance to catch them.
+      - name: Scan the whole store
+        id: scan
+        if: ${{ !cancelled() }}
+        env:
+          VPN_DIAG_FILE: ${{ steps.wg.outputs.vpn_diag_file }}
+        run: bash scripts/fast_lane.sh scan
+
+      - name: Deploy and alert (scan)
+        if: ${{ !cancelled() && steps.scan.outputs.data_sha != '' }}
+        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}"
+
+      - name: Try a failed scan once the other way
+        if: ${{ !cancelled() && !inputs.is_retry && (steps.scan.outputs.failed != '' || steps.scan.outcome == 'failure') }}
+        run: gh workflow run fast_lane.yaml --ref main -f store="$STORE" -f is_retry=true -f vpn=${{ inputs.vpn && 'false' || 'true' }}

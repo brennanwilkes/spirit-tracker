@@ -69,6 +69,7 @@ const CATEGORY_TO_TYPES = {
 	"rum-dark":                     ["rum"],
 	"rum-flavoured":                ["rum"],
 	"chain-rum":                    ["rum"],
+	"chain-gin":                    ["gin"],
 
 	// ── Whisky-only catch-all DBs (confirmed by scraper filters or content) ──
 	"fine-rare":                    ["whisky"], // sierrasprings fine & rare = premium whisky

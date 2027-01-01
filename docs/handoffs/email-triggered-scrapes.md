@@ -4,6 +4,25 @@ Written 2026-12-22, researched further 2026-12-23. **Status: built and deployed 
 background from before the build; where they differ, "As built" wins.** The
 base plan is `~/spirit-tracker-api/EMAIL_TRIGGER_PLAN.md` (July 2026, not committed). This file says what has changed since.
 
+## As built, 2027-01-01 (this section wins over the design below)
+
+Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, page a 404 for 63 min, on sale ~3 min). Replayed offline end to end; not yet seen on a real drop.
+
+1. **Watcher** (API repo `src/drops/`, every minute): reads the mail, follows each link, looks at every linked bottle we do not have in stock once a minute for 6 h. Wine is dropped after one look.
+2. **Hand-off** (`handoff.ts`): a bottle coming in stock gets a `drop_handoff` row, retried every minute until GitHub accepts it. It carries the price and time SEEN, so a bottle that has sold out meanwhile
+   is still saved. Every newsletter also gets one store scan; after a drop, scans every 15 min for 2 h, then hourly to 24 h. A shop that answers 403 goes through the VPN.
+3. **Fast lane** (`fast_lane.yaml`, `scripts/fast_lane.sh`; outside the `tracker-cron` queue, one queue per store, one for the VPN): `tools/apply_sightings.mjs` writes the bottles, commit `run: <ts> | EMAIL: <Store>`,
+   push, deploy, alert; then a scan of the whole store, same path. A failed scan is tried once with the other egress. Only Shopify pages give a price; for other shops the scan is the save.
+4. **Merging** (`tools/push_data_commit.js`, used by `run_daily.sh` too): listing by listing, other run's tip as first parent. Test: `node tools/check_push_merge.js`.
+5. **Site**: the deploy replays `| EMAIL: ` commits of the last 4 days into the price history and `index.json` (`build_viz_sku_cache.js --replay-only`, `patch_index.js`); the next full run does the same first.
+6. **Alerts** (`scripts/ship_data.sh`): dispatches retried, sent for the run's own commit, queued (`queue: max`), and held until the deploy is done (at most 5 min).
+7. **Why was it missed?** `node scripts/why_missed.mjs <part of the address | store key>` in the API repo: mail, links, looks, gaps, hand-offs, refusals, data commits, and a one-line verdict. Kept in D1 for good.
+8. **Quiet drops, log-only** (`quiet.ts`): finds the Shopify shops by itself, asks each for its 20 newest products every 10 min, logs `new page` / `restock` / `quiet start` (is the list newest first?) in `drop_log`.
+
+Open: measure mail-to-alert on a real drop (target 2-3 min); test the second VPN key; then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). Not built: linking by NAME in the fast
+lane (the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then); quiet checks for Barnet and WooCommerce; letting quiet finds start the fast lane;
+full runs side by side (the merge is ready, but they still share one queue and overwrite each other's Release files); push notifications.
+
 ## Next version: drop pipeline (design agreed 2026-12-29; the log-only watcher is live, the build is planned for Friday 2027-01-01)
 
 **Why:** Craft Cellars' "Limited Springbank Release" (mailed 17:18 UTC). The trigger dispatched at 17:19:27, but the run waited 96 min in `tracker-cron`, then took 20 min.
@@ -85,6 +104,124 @@ Few drops in three days is likely. The filter can stay loose at first, because a
    Release assets both jobs write; the site deploy. Time every stage against 2-3 min.
 3. Fast full-store scan behind it.
 4. Only then stop newsletters starting full runs, and remove `src/newsletter_trigger.ts`.
+5. Drop detection without an email: workshop and experiment first, see "Detecting drops without an email" below. The replay of past arrivals needs nothing from steps 1-4 and can be done first.
+6. Runs side by side and a faster rebuild for every run, see the next section. Its merge rules are the same ones step 2 has to settle, so design them once, for all runs.
+
+### Daily check, 2026-12-30 (covers Dec 29 22:45 to Dec 31 00:47 UTC)
+
+Seven newsletters, all read for the right store with no error; a normal scrape was triggered at the same minute as each. No linked page changed stock while it was watched, so there is still no measured drop.
+
+| Mail (UTC) | Store | Read after | First bottle check after | Links | CPU | What it held |
+|---|---|---|---|---|---|---|
+| 15:45:37 | bsw | 20 s | 22 s | 29 | 54 ms | 5 known bottles in stock; 2 Penelopes new to us, both sold out at the first check; tequila, cognac |
+| 16:10:03 | thecrowncellars | 24 s | 25 s | 13 | 24 ms | 9 known in stock; 3 others, all 403 |
+| 16:31:59 | wineandbeyond | 27 s | none | 9 | 28 ms | no product links |
+| 16:45:51 | highlander | 6 s | none | 5 | 23 ms | no product links |
+| 16:50:25 | thecrowncellars | 32 s | 33 s | 13 | 40 ms | 5 known in stock; Eagle Rare 10 and Jack Daniel's Barrel Strength Rye, sold out in our data; 5 others; all 7 checks 403 |
+| 17:16:21 | bcl | 8 s | 67 s | 66 | 34 ms | no whisky, rum or gin: wine, tequila, cognac, liqueur |
+| 19:04:02 | canadianliquor | 25 s | 26 s | 27 | 39 ms | 5 wines; Laphroaig 10, known in stock |
+
+- **Worker runs:** 1,546 logged, all `ok`. CPU mean 7 ms, median 5, 99th percentile 22, max 54 (the bsw mail).
+- **Crown Cellars refuses the Worker:** 403 on all 10 pages it tried. The Worker cannot check bottles there, so step 2 needs a VPN job for such stores. Expect the same at the other stores that block data centres.
+- **A linked bottle is not always a drop:** our scans had Eagle Rare as sold out since Dec 30 01:48 and the Jack Daniel's since Dec 29 22:40, and the 22:55 scan on Dec 30 still did. Whether either came back briefly
+  is unknown. The two Penelopes were sold out 22 s after the mail; whether they had ever been on sale is unknown too.
+- **Two of seven mails had no product links,** so only the full-store scan can cover those.
+- **Off-category pages:** nearly every page watched for 6 h was wine, tequila or cognac. Filter on the page's type before watching.
+- **Pace:** bsw (7 pages), bcl (7) and canadianliquor (5) were checked every minute without a refusal.
+- **Scrapes:** the one red run was the Borderline alarm, fixed the same day (`run-failures-2026-12-30.md`). The current VPN address got 429 from Shopify stores in several runs, so test the second key early on Friday.
+
+**Lost alert email, 2026-12-31 08:48 UTC (run 52928954855).** The scrape saved its data and the site deployed, but GitHub answered HTTP 500 when the run
+tried to start "Send email pack", and nothing retried. The pack compares one commit with its parent, so later runs do not make up for it: commit
+`bfd2ac0f52` got no alerts. (Sent by hand 19:16 UTC: 2 emails.) The fast lane (and `cron_tracker.yaml`) must retry that dispatch, and notice a data commit that never got its email.
+
+**First measured drop: Craft Cellars, 2026-12-31 (times UTC, from `drop_mail` / `drop_look`, one look a minute).** Mail received 16:44:00, read
+16:44:27, first look 16:44:28. The shop called it "3 limited releases", one per household:
+
+| Bottle | Went on sale | Sold out (first seen) | On sale for |
+|---|---|---|---|
+| Cadenhead Laphroaig 10, $124.99 | 16:44:19 | still in stock 19:16 | 2.5 h + |
+| Weller Antique 107, $129.99 | 16:53:55 | 17:26 | ~32 min |
+| Cadenhead Enigma Speyside 17, $239.99 | 16:53:58 | 17:28 | ~34 min |
+
+- The mail came BEFORE two of the three were on sale: their pages were 404 for about 10 minutes after it. Keep re-checking a linked 404 page; one look at
+  mail time would have missed both. The mail's Hazelburn 10 link was 404 throughout (to 19:16).
+- The newsletter-triggered scrape (run 53002047101) committed at 17:12:30 with all three in stock; its email job finished 17:13:56, about 20 minutes after
+  Weller and Enigma went live and 12-14 minutes before they sold out. The watcher had seen both live at 16:54:26, 28 seconds after they went on sale.
+- That job sent three emails: all had Enigma, one also had the Laphroaig, Balmenach and Glen Spey. Weller was in the pack (as `776239`, a return to
+  stock) but matched nobody's rule: nine other stores already had it.
+
+### Answers from the week's data, 2027-01-01 (Dec 29 22:13 to Jan 1 19:00 UTC)
+
+| Question | Answer |
+|---|---|
+| Is every newsletter read, for the right store, without errors? | 20 mails from 11 stores, all filed under the right store, read 4-32 s after arrival. Two closed with an error: Franco's (Instagram link, fixed) and Baseline, Jan 1 16:01: `TypeError: Invalid URL string`. That was one malformed link; the other links were still followed, but the mail was retried until it gave up. Fixed in `links.ts`. Not compared with the Gmail label. |
+| Does a run with mail finish? | Yes. Dec 31 00:45 to Jan 1 19:00: 2,484 runs logged (about 2,539 minutes), all `ok`. CPU mean 5.8 ms, median 4, 99th percentile 19, max 46; 371 over the 10 ms limit, none killed. |
+| Mail to first bottle check? | Typically 20-35 s. |
+| How long do linked bottles stay in stock? | One real drop, two sell-outs: ~32 and ~34 min. Springbank 12 on Dec 29 lasted ~3 min at most by inference (published 18:21:46, owner saw it gone ~18:25); **no scan ever saw it in stock**. A 2-3 min alert suits the first kind and only just the second. |
+| Do shops refuse one look a minute? | Shopify shops and BCL: no refusal. Crown Cellars: 403 on all 10 pages, so it needs the VPN. |
+| Which mails were real drops? | 1 of 20 (Craft Cellars, Dec 31). The rest were sales, wine or tequila. |
+
+- **Emails cover only part of it.** Since Dec 29 22:13 the price history shows 58 arrivals that are rare (0.60+) or carry an allocated name; 48 were at stores we get newsletters from, but only
+  Craft Cellars' five are known to have been linked in a mail. Crown Cellars' two mails had 8 links we could not open or match, so that count is a minimum. BSW's four Octomore / Laddie 10 listings
+  arrived two hours after a BSW mail that linked only wine.
+- **Timed scans are too sparse for short drops:** the middle gap between two scans before such an arrival was 3.7 h (a quarter were 12 h or more). A 30-minute drop is mostly missed.
+- **Drops seen to go within 3 h since Dec 24:** Craft Cellars Dec 29 (mail), Craft Cellars Dec 31 (mail), Silver Springs Dec 29 (no mail). Crown Cellars' Tamnavulin and Fujis also went in one 2.1 h gap; not checked
+  whether that was a real sell-out. Times are scan times, so drops that came and went between scans are not in this list.
+- **Stores do follow each other:** Cadenhead Balmenach 15 and Glen Spey 16 were at Crown Cellars on Dec 30 21:09 and at Craft Cellars on Dec 31 17:12, 20 h later. One case, not proof.
+- **The queue is still the biggest delay:** the run dispatched Jan 1 17:04 finished 18:09, 65 min later.
+- Script: scratch `week/replay.js` (41 s), a starting point for the quiet-drop experiment.
+
+**Newly failing stores (not part of the pipeline):** Co-op World of Whisky moved, Every Wine & Spirits is down: `docs/handoffs/coop-everywine-failures-2027-01-01.md` (another agent).
+
+**The benchmark (owner, 2027-01-01): Springbank 12 CS, Craft Cellars, 2026-12-29.** The next one must end up as a commit on `data`. If we ever miss one, the log must PROVE why, so that it can be fixed.
+- Its page WAS linked in the 17:18 mail (checked by following the mail's links), 63 min before it went live and ~3 min before it was gone. The watcher re-checks a dead link every minute for 6 h, so it should
+  have seen it. `scripts/check_drops.mjs` in the API repo replays this case.
+- Proof needed for every drop: mail arrived, mail read, each link and where it led, every gap in the watching, each stock change, hand-off to GitHub, commit, deploy, email. Worker logs last 3 days, so keep this in D1.
+- Commit the sighting FIRST, with the price and time seen, even when the bottle is already gone. Linking and the store scan come after.
+
+**Which stores matter most (owner, 2027-01-01):** general code for all, tuned for stores that really sell rare bottles: Sierra Springs, Craft Cellars, Liquorama, Color de Vino, Silver Springs, Whisky Drop, probably Crown Cellars.
+Rank by history (`docs/small-scrape-candidates.md`: Craft Cellars, 23 of 41 sold-out allocated bottles gone within 13 h; Sierra Springs 14 of 66; then Liquorama, BSW, Whisky Drop, ZYN), not by a fixed list. KWM and Strath: 5-10 min is fine.
+
+**Trimmed build order (owner agreed 2027-01-01, usage is tight; each step is useful alone):**
+1. Small fixes: one bad link must not end a mail; retry a failed email dispatch.
+2. Small GitHub job for the mail's bottles, outside the queue, started by the Worker when a linked spirit is in stock and new to that store: commit, link, deploy, alert. Keep re-checking linked 404 pages.
+3. Fast full scan of that one store behind it, then stop newsletters starting full runs.
+4. Quiet drops: a cheap "what is new" check, log-only first, on the Shopify stores (new listings by `published_at`; a restock will not show), then look for the Barnet equivalent.
+5. Later: runs side by side and a faster rebuild for every run, VPN for Crown Cellars, learned timing, push.
+
+### Runs side by side, and faster runs in general (owner, 2026-12-30)
+
+**Owner's request:** runs must be able to run at the same time, so that no backlog builds up. A speed-up with no downside goes into ALL scrapes, not only the fast lane. A speed-up with a
+downside is fine for the fast lane alone.
+
+**The backlog, morning of 2026-12-30:** seven runs were started between 16:32 and 17:43 UTC and ran one after another until 18:21. Started to finished:
+
+| Run | Started (UTC) | Waited | Ran |
+|---|---|---|---|
+| 52792540721 | 16:32 | 0 min | 24 min |
+| 52795050440 | 16:46 | 10 min | 21 min |
+| 52795402466 | 16:48 | 29 min | 25 min |
+| 52795943346 | 16:51 | 52 min | 7 min |
+| 52796859255 | 16:56 | 54 min | 2 min |
+| 52800488651 | 17:16 | 37 min | 4 min |
+| 52805168393 | 17:43 | 14 min | 25 min |
+
+Three short runs (2 to 7 min) waited 37 to 54 min each. Those are the ones that gain most from running side by side.
+
+**What overlapping runs share, each needs a rule:**
+- **`data/db/*.json`:** one file per store and category, so runs on different stores do not touch the same file. The same store in two runs does: the newer scan must win, and an older one must not undo it.
+- **Files every run writes:** `sku_links.json`, `sku_links_auto.json`, `db_last_scraped.json`. Re-apply this run's additions on top of the latest version instead of overwriting the file.
+- **Release assets (index, recent, rarity, stats, embeddings, skus):** the last upload wins, even when it was built from older data. Idea to test: runs only scrape, link and commit, and ONE rebuild job
+  makes the assets from the latest commit; commits that land during a rebuild share the next one.
+- **Alert emails:** the email pack compares a commit with its first parent. Pass both commits explicitly, so each run reports its own changes exactly once.
+- **Push:** when another run pushed first, fetch, re-apply, push again.
+- **VPN:** one job per key. Two keys now allow two VPN jobs, once the second is tested.
+- **Shops:** never two runs on the same store at once, and all Shopify shops count as one limit per address.
+
+**Speed for every run:** the scrape is the small part (3 of Strath's 27.5 min on 2026-12-29). Time each stage of a big and a small run first, then take the largest. Known large ones: `build_viz_index` (7 to 10 min),
+two later builds (about 2 and 5 min), linker v2 (3 to 4 min until the launch listings pass 25 days). Rebuilding only what changed is the first idea; its output must equal a full rebuild on the same data before it ships.
+
+**Order:** time the stages, agree the rules above, speed up the rebuild, then remove the single queue last. Test overlap on a copy of the data branch first: same store twice, two stores, a push race, a run that dies halfway.
 
 ## As built (owner's scope, 2026-12-23): a newsletter email starts a normal scrape of that store
 
@@ -179,3 +316,41 @@ If building: accept known store keys only, and ignore repeats for the same store
 - GitHub queue setting: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency and
   https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues
 - Cloudflare subdomain zones: https://developers.cloudflare.com/dns/zone-setups/subdomain-setup/ and https://developers.cloudflare.com/email-routing/setup/subdomains/
+
+## Quiet drops: no newsletter at all (Silver Springs, 2026-12-29)
+
+- Springbank 10 / 15 appeared with no email. Scanned 22:02:38Z (by luck, in a big run's VPN retry), saved 22:40, alert job done 22:42: 40 min from scan to alert. The previous clean scan was 08:34Z.
+- Stock data is not proof the public can buy: at 22:52Z the API said 6 of the 15 in stock and purchasable, but it is in category `whisky-club-exclusives` (43 members, full, wait list) and its page redirects visitors to the homepage. The 10 (4 left, limit 1) and Longrow were public. Unknown whether the 15 was public at 22:02Z and moved later. Owner (2026-12-29): club-only bottles may show up and alert; no filter and no page check wanted.
+- `silversprings` was missing from the live `STORES_SMALL_DEFAULT`; the line adding it (with kegncork, lime, vinearts, bcl) was still uncommitted.
+- Signed up (`docs/newsletter-signups.md`), but no mail from them in the export or in `drop_mail`.
+
+### Detecting drops without an email (owner wants this in the plan)
+
+**Status: NOT designed. Friday starts with workshopping, experiments and Q/A with the owner, before any build.**
+
+Owner's requirements (2026-12-29): dynamic and generic enough for all, or at least most, stores; efficient and clever; explicitly NOT "search for Springbank every 5 minutes". No hand-kept bottle or store lists.
+
+Ideas to test against each other (none tried):
+- **Cheap "did anything change" signal per platform**, full read only when it moves: item counts, in-stock counts, ETag / Last-Modified, sitemap dates, newest product id. Belongs in the platform modules, so one build covers all of that platform's stores (Barnet first: 45).
+- **Adaptive pace:** a fixed request budget, spent where a rare arrival is most likely now, learned from each store's own history (day, hour, time since last drop) and from what it just did.
+- **Cross-store signal:** a rare bottle landing at one store raises the pace at others that have carried it (same distributor shipment). Check in the history whether arrivals really cluster.
+- **Unlisted pages:** product pages that exist before they go on sale (Springbank 12's was created 7 weeks earlier) as an early warning.
+
+Owner's reactions (2026-12-29), which set the order:
+1. **Unlisted pages: "critical", definitely workshop and experiment.** Per platform: can we see a page before it is on sale, and does something flip at the drop (published, stock, price, category)?
+2. **Cheap change signals: "great idea"**, maybe run by the Worker and triggering the same fast scrape as a newsletter. Must not get us rate limited: stores on one platform can share one limit (all Shopify shops share a 429 block per address), so budget requests per host address, not per store; back off on the first 403 / 429; keep these checks from using up the allowance the real scrapes need.
+3. **Cross-store signal:** owner sees Springbank drops cluster. On 2026-12-29: KWM (ballot), Craft Cellars (missed), Silver Springs (caught; a Springbank 10 was bought from the alert). The owner said Lime for the third, but our data has no Springbank arrival there; confirm.
+4. **Learned timing:** maybe, looks harder. Later, on top of 2.
+
+Experiment: replay the price history to score each idea on rare arrivals caught, minutes of delay, and requests per day; then a log-only trial on a few stores per platform. Scrape times limit how finely the replay can see.
+
+A third trigger besides timed scrapes and newsletters, feeding the same fast save + alert job. First thoughts, as building blocks only:
+
+1. **Rare-bottle check:** ask the store only about names worth catching (rare tier, shortlisted, Springbank-type allocated names) and compare with the last known stock. Silver Springs answers `products?search=springbank` in one request.
+2. **Shelf check:** re-read just the whisky shelf. Silver Springs Scotch is 3 requests, ~7 s through the VPN, against a 40 min full pass.
+3. **New-arrivals check (Shopify, 21 stores):** newest published first. Springbank 12's `published_at` was its drop time. Untested; a restock of an already published page would not show.
+- **"Last modified first" is no good alone:** the sort works on the Woo Store API (0.5 s), but Silver Springs' stock sync touched 100+ products within 2.5 min, so a restock drowns.
+- Adapters by platform: Barnet 45, Shopify 21, Woo Store API 9, gulp 7, Wix 6. Barnet covers the most stores; its cheap query is still to be found.
+- Pace by history: every few minutes at stores with past allocated drops, in opening hours; slower elsewhere; back off on 403 / 429. Learn each store's usual drop days and times from the price history.
+- Open: who polls. The Worker is on time but has 50 requests a run and a datacenter address (Imunify360 at Silver Springs refuses GitHub's direct one, the Worker's is untested); a GitHub job has the VPN but takes a minute or two to start.
+- Test first: replay past rare-bottle arrivals from the history to pick the stores and names.

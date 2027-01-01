@@ -269,7 +269,10 @@ export function loadHistory({ root, now, warn }) {
 	const dates = Array.from({ length: days }, (_, i) => new Date((day0 + i) * DAY).toISOString().slice(0, 10));
 
 	const gaps = structuredClone(OLD_GAPS);
-	for (const [s, spans] of Object.entries(read("data/db_scrape_gaps.json"))) (gaps[normalizeStoreId(s)] ??= []).push(...spans);
+	for (const [s, spans] of Object.entries(read("data/db_scrape_gaps.json"))) {
+		if (s.endsWith(".json")) continue; // one category's gaps, for the item chart
+		(gaps[normalizeStoreId(s)] ??= []).push(...spans);
+	}
 	const last = {};
 	for (const [f, iso] of Object.entries(read("data/db_last_scraped.json"))) {
 		const s = normalizeStoreId(f.split("__")[0]);

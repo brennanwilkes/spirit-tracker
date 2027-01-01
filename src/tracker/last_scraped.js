@@ -12,6 +12,8 @@ const GAP_MS = 48 * 36e5;
  *
  * data/db_scrape_gaps.json: store -> [[last clean scan, next one]], when no category of the store was read for two days or more.
  * Its listings stood still meanwhile, so #/stats must not take them for bottles sitting on a shelf.
+ * The same file also has db file name -> gaps of that one category, which the item chart draws dashed: a store can be half down
+ * (Co-op's World of Whisky, 2026-12-31). Readers tell the two kinds of key apart by the ".json" ending.
  */
 const storeTimes = (byFile) => {
 	const out = {};
@@ -45,6 +47,10 @@ function recordLastScraped({ dbDir, report }) {
 	for (const [store, iso] of Object.entries(storeTimes(next))) {
 		if (before[store] === undefined || Date.parse(iso) - Date.parse(before[store]) < GAP_MS) continue;
 		(gaps[store] ??= []).push([before[store], iso]);
+	}
+	for (const [name, iso] of Object.entries(next)) {
+		if (prev[name] === undefined || Date.parse(iso) - Date.parse(prev[name]) < GAP_MS) continue;
+		(gaps[name] ??= []).push([prev[name], iso]);
 	}
 	writeJsonAtomic(gapFile, gaps);
 }

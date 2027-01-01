@@ -207,6 +207,10 @@
   color: var(--muted);
 }
 
+/* A store we could not read lately: its "last checked" note drops to a second line when the phone is too narrow. */
+.sqlInfoWrap { flex-wrap: wrap; row-gap: 2px; }
+.sqlFrozen { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+
 /* Toggle reads as a button: bordered row, label left, rotating chevron right. */
 .storeLinksMore > summary {
   display: flex;

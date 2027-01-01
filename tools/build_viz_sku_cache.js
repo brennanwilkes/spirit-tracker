@@ -8,6 +8,7 @@
 // Modes:
 //   node tools/build_viz_sku_cache.js             — incremental: compare disk vs last cached event
 //   node tools/build_viz_sku_cache.js --full-reindex — walk full git history per db file
+//   node tools/build_viz_sku_cache.js --replay-only — only add what recent fast lane commits saw (pages.yaml)
 
 const fs = require("fs");
 const path = require("path");
@@ -16,8 +17,10 @@ const { listDbFiles } = require("./lib/db");
 const { dateOnly } = require("./lib/sku");
 const { normalizeImplicitSkuKey } = require("../src/utils/sku_canonical");
 const { loadCollisionSplits, storeIdFromDbPath } = require("../src/utils/sku_collisions");
+const { emailCommitFiles } = require("./lib/email_commits");
 
 const FULL_REINDEX = process.argv.includes("--full-reindex");
+const REPLAY_ONLY = process.argv.includes("--replay-only");
 const splits = loadCollisionSplits(path.join(process.cwd(), "data"));
 // Not *.json: build_viz_rarity.js and the orphan sweep treat every *.json here as a sku.
 const STAMP_FILE = "_collisions.stamp";
@@ -39,9 +42,10 @@ function gitShowJson(sha, relPath) {
 }
 
 function getCommitsForFile(relPath) {
-	// Returns oldest-first array of { sha, ts }
+	// Returns oldest-first array of { sha, ts }. First parents only: when two runs overlapped, the other side of their merge has not seen
+	// this side's listings, and walking both would record them as sold out and back.
 	try {
-		const txt = execFileSync("git", ["log", "--format=%H %cI", "--", relPath], {
+		const txt = execFileSync("git", ["log", "--first-parent", "--format=%H %cI", "--", relPath], {
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "pipe"],
 		}).trimEnd();
@@ -155,6 +159,39 @@ function itemsToSkuMap(items, storeId, onlyNorm) {
 		}
 	}
 	return result;
+}
+
+// ---- Fast lane replay ----
+// The incremental pass only sees the state at the end, so a bottle that came and went between two full runs would be missing.
+
+// Puts an event at its place in time. Safe to repeat: nothing changes when the history already says so.
+function insertEvent(events, ts, price, removed) {
+	const ms = Date.parse(ts);
+	let i = events.length;
+	while (i > 0 && Date.parse(events[i - 1].ts) > ms) i--;
+	const added = [];
+	if (!addEventIfChanged(added, getLastState(events.slice(0, i)), price, removed, ts)) return false;
+	const next = events[i];
+	const repeats = next !== undefined && "p" in next === !removed && next.p === (removed ? undefined : price);
+	events.splice(i, repeats ? 1 : 0, added[0]);
+	return true;
+}
+
+function replayEmailCommits(skuCacheDir) {
+	const caches = new Map();
+	let added = 0;
+	for (const { relPath, before, after } of emailCommitFiles()) {
+		const storeId = storeIdFromDbPath(relPath);
+		const was = itemsToSkuMap(before.items, storeId);
+		for (const [sku, cur] of itemsToSkuMap(after.items, storeId)) {
+			const old = was.get(sku);
+			if (old !== undefined && old.price === cur.price && old.removed === cur.removed) continue;
+			if (!caches.has(sku)) caches.set(sku, loadCache(skuCacheDir, sku));
+			if (insertEvent(getOrInitStore(caches.get(sku), relPath, after.storeLabel).events, after.updatedAt, cur.price, cur.removed)) added++;
+		}
+	}
+	for (const [sku, data] of caches) writeCache(skuCacheDir, sku, data);
+	process.stdout.write(`Fast lane replay: ${added} events added across ${caches.size} SKUs\n`);
 }
 
 // ---- Incremental mode ----
@@ -442,11 +479,17 @@ function main() {
 		process.exit(1);
 	}
 
+	if (REPLAY_ONLY) {
+		replayEmailCommits(skuCacheDir);
+		return;
+	}
+
 	if (FULL_REINDEX) {
 		process.stdout.write(`Full reindex: ${dbFilePaths.length} store files\n`);
 		runFullReindex(skuCacheDir, dbFilePaths);
 		writeStamp(skuCacheDir);
 	} else {
+		replayEmailCommits(skuCacheDir);
 		runIncremental(skuCacheDir, dbFilePaths);
 		reconcileCollisionSplits(skuCacheDir, dbFilePaths);
 	}
