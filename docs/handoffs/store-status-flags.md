@@ -1,6 +1,6 @@
 # Store status flags: "!" and "?" on stores that need a caution
 
-**Status 2027-01-01: "!" pushed, "?" built.** The December idea (five hand-set flags) is replaced: the owner wants
+**Status 2027-01-01: "!" and "?" live; live check DONE (owner).** The December idea (five hand-set flags) is replaced: the owner wants
 only flags an automatic signal can back up. Shipping and "known bad data" are dropped, since both need hand-kept lists.
 
 ## "!" = we cannot read it (built)

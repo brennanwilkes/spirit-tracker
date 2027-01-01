@@ -2,6 +2,7 @@
 const { parseWooStoreProductsJson } = require("../utils/woocommerce");
 const { isNonSpiritName } = require("../utils/nonspirit_names");
 const { finalizeCategoryScan } = require("../tracker/finalize");
+const { removeGst } = require("../utils/price");
 
 // Bin 104 (Edmonton): WooCommerce, Store API. One flat SPIRITS category holds every spirit (408 rows: vodka,
 // tequila, cognac, grappa ...), with no sub-categories; the split lives in the product attribute TYPES
@@ -9,9 +10,8 @@ const { finalizeCategoryScan } = require("../tracker/finalize");
 // the API itself and keeps a row when TYPES is WHISKY / RUM / GIN or when TYPES is missing (21 of 274 in-stock
 // rows have none and 14 of those are whisky or rum: Glenmorangie 12, Michter's, Alberta Premium, Captain Morgan;
 // the rest leak as hide candidates). Out-of-stock rows are listed (flagged) and dropped by the parser. Skus are 6-digit AGLC-style
-// codes. Price = the shown number: JSON-LD says valueAddedTaxIncluded=true but the page shows no suffix or tax
-// text, and every price ends in .85 / .75 (looks like a .75 list price + 0.10 deposit), so the tax basis is
-// ambiguous and nothing is adjusted.
+// codes. Shown prices include the 5% GST (cart, 2027-01-01: $81.85 = $77.95 + $3.90 GST, deposit added on top), so
+// it is taken off here.
 // Measured 2026-10-21: 103 whisky + 40 rum + 25 gin typed, 21 untyped.
 const PER_PAGE = 100;
 const KEEP_TYPES = new Set(["WHISKY", "RUM", "GIN"]);
@@ -45,6 +45,7 @@ async function scanSpirits(ctx, prevDb, report) {
 
 	const discovered = new Map();
 	for (const it of parseWooStoreProductsJson(JSON.stringify(wanted), ctx, { skuFromPostId: false })) {
+		it.price = removeGst(it.price);
 		discovered.set(it.url, it);
 	}
 	ctx.logger.ok(`${ctx.catPrefixOut} | woo mode=store-api pages=${page} kept=${discovered.size}`);

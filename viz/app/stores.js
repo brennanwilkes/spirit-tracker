@@ -6,8 +6,10 @@
  * number the store's page shows. Left out when not known: never guess it. The evidence is in the adapter's header
  * comment, except for these, read off the store's cart page on 2026-12-21: craftcellars, canadianliquor,
  * clbspirits, liquorwarehouse, zyn, willowpark ("taxes calculated at checkout"); and bcl, gull, strath, marquis,
- * kegncork, kwm, liquorama, sierrasprings, checked 2026-12-22. Five Alberta stores show GST-in prices and record them
- * with the 5% taken off (`gstIncluded` / `removeGst`): silversprings, maltsandgrains, whiskydrop, mixtale, devine.
+ * kegncork, kwm, liquorama, sierrasprings, checked 2026-12-22; and, 2027-01-01, bsw and coop (the owner's receipts), liberty
+ * ("All listed prices are before tax") and colordevino (its page data and mini cart). Seven Alberta stores show GST-in prices
+ * and record them with the 5% taken off (`gstIncluded` / `removeGst`): silversprings, maltsandgrains, whiskydrop, mixtale,
+ * devine, bin104, crestwood.
  *
  * liquorConnect: how the store's outlets are named at Liquor Connect (each entry is the start of the name, upper case).
  * Every Alberta store needs it (tools/check_store_registry.mjs); [] when it is not listed there. It feeds
@@ -121,6 +123,7 @@ export const STORES = [
 		logo: "./img/stores/liberty.jpeg",
 		url: "",
 		aliases: ["libertywinemerchants"],
+		priceBasis: "pre-tax",
 	},
 	{
 		// Dropped 2026-12-12 (web prices disabled): no adapter; the entry stays so its history still renders.
@@ -629,6 +632,7 @@ export const STORES = [
 		logo: "https://www.bswliquor.com/cdn/shop/files/bsw-logo.png?v=1699261679&width=100",
 		url: "",
 		aliases: [],
+		priceBasis: "pre-tax",
 	},
 	{
 		id: "coop",
@@ -639,6 +643,7 @@ export const STORES = [
 		logo: "https://www.coopwinespiritsbeer.com/wp-content/themes/calgarycoop/src/images/cc-black-desktop-logo.svg",
 		url: "",
 		aliases: ["coopworldofwhisky"],
+		priceBasis: "pre-tax",
 	},
 	{
 		id: "craftcellars",
@@ -820,6 +825,7 @@ export const STORES = [
 		logo: "./img/stores/colordevino.jpeg",
 		url: "",
 		aliases: ["colordevino"],
+		priceBasis: "pre-tax",
 	},
 	{
 		id: "liquorama",
@@ -863,6 +869,7 @@ export const STORES = [
 			logo: "./img/stores/bin104.svg",
 			url: "https://www.bin104.com/",
 			aliases: [],
+			priceBasis: "pre-tax",
 		},
 		{
 			id: "bklwinemerchants",
@@ -906,6 +913,7 @@ export const STORES = [
 			logo: "./img/stores/crestwood.png",
 			url: "https://crestwoodfinewines.com/",
 			aliases: ["crestwoodfinewinesspirits"],
+			priceBasis: "pre-tax",
 		},
 		{
 			id: "everywinespirits",

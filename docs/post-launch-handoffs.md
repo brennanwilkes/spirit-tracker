@@ -49,7 +49,7 @@ hand the owner `git add` commands; read the usage meters before any agent; headl
 > `STORES_SMALL_DEFAULT` change; re-run the new-store half after ~2027-01-10 when they have 3 weeks of history.
 > Don't edit the workflow yourself; give the owner the change.
 
-## 3. Device check of the post-launch UI
+## 3. Device check of the post-launch UI (DONE, owner 2027-01-01)
 
 > Verify spirit-tracker's post-launch UI on the live site (https://spirit.codexwilkes.com) at desktop
 > (1280 px, mouse), iPad (820 px, coarse pointer) and iPhone (390 px, coarse pointer), light and dark themes.
