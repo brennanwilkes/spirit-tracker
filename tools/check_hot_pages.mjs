@@ -7,18 +7,26 @@
  * per-store: for shops read page by page. github-output: gets scan=<store,store>, the shops with many listed bottles whose pages do not tell;
  * the workflow reads those with their own scraper (tools/check_hot_scan.mjs)
  *
+ * WooCommerce shops are also asked for their 50 newest products: a whisky, rum or gin in stock that our data does not have is a "hot new" line.
+ *
  * Keeps no state: once a scan has saved a restock, the bottle leaves the list at the next deploy. */
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
 
-const { createHttpClient } = createRequire(import.meta.url)("../src/core/http.js");
+import { linkKey } from "./lib/store_links.mjs";
+import { resolveItemSpiritTypes } from "../viz/app/spirit_types.js";
+
+const require = createRequire(import.meta.url);
+const { createHttpClient } = require("../src/core/http.js");
+const { isNonSpiritName } = require("../src/utils/nonspirit_names.js");
 
 const { values } = parseArgs({ options: { skip: { type: "string", default: "" }, "per-store": { type: "string", default: "12" }, "github-output": { type: "string" } } });
-const LIST = "https://spirit.codexwilkes.com/data/api/v1/lookup/hot.json";
+const LOOKUP = "https://spirit.codexwilkes.com/data/api/v1/lookup";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36"; // as in src/main.js
 const IN_ONE_REQUEST = 90; // WooCommerce returns at most 100
 const SCAN_FROM = 10; // listed bottles that make a whole scan worth it
+const PRODUCT_PAGE = /\/(product|shop)\//; // as WooCommerce writes them
 const perStore = Number(values["per-store"]);
 if (!(perStore > 0)) throw new Error("--per-store must be a positive number");
 const skip = new Set(values.skip.split(",").filter(Boolean));
@@ -29,11 +37,23 @@ const slugOf = (url) => decodeURIComponent(new URL(url).pathname.replace(/\/+$/,
 
 /** WooCommerce answers for all pages in one request. null = not a WooCommerce shop, its API is closed, or it does not take a list. */
 async function askWoo(urls) {
-	if (!urls.every((u) => /\/(product|shop)\//.test(u))) return null;
+	if (!urls.every((u) => PRODUCT_PAGE.test(u))) return null;
 	const { json: rows } = await http.fetchJsonWithRetry(`${new URL(urls[0]).origin}/wp-json/wc/store/v1/products?per_page=100&slug=${urls.map((u) => encodeURIComponent(slugOf(u))).join(",")}`, "woo");
 	if (!Array.isArray(rows)) return null;
 	const bySlug = new Map(rows.map((r) => [decodeURIComponent(r.slug), r.is_in_stock]));
 	return new Map(urls.map((u) => [u, { inStock: String(bySlug.get(slugOf(u)) ?? false) }]));
+}
+
+/** Newest first is WooCommerce's own order; a bottle put on sale without an email shows up here. */
+async function newestWoo(store, origin) {
+	const { json: rows } = await http.fetchJsonWithRetry(`${origin}/wp-json/wc/store/v1/products?per_page=50&orderby=date&order=desc`, "woo newest");
+	if (!Array.isArray(rows)) throw new Error("no product list");
+	const { links } = (await http.fetchJsonWithRetry(`${LOOKUP}/store-${store}.json`, "store file")).json;
+	const unknown = rows.filter((r) => {
+		if (!r.is_in_stock || links[linkKey(r.permalink)] !== undefined || isNonSpiritName(r.name)) return false;
+		return resolveItemSpiritTypes("", r.permalink, `${r.name} ${r.categories.map((c) => c.name).join(" ")}`) !== null;
+	});
+	return { read: rows.length, unknown: unknown.map((r) => ({ name: r.name, url: r.permalink })) };
 }
 
 /** The signs on a page that may tell stock from no stock. null = the page is gone or leads elsewhere: many shops take sold-out bottles down. */
@@ -88,6 +108,7 @@ async function checkStore(store, listed, known) {
 			}
 		}
 	}
+	const newest = refused === null && PRODUCT_PAGE.test(urls[0]) ? await newestWoo(store, new URL(urls[0]).origin).catch((e) => ({ error: e.message.slice(0, 60) })) : null;
 	const there = (list) => list.map((u) => seen.get(u)).filter((s) => s !== undefined && s !== null);
 	const inStock = there(known.in);
 	// The listed bottles were sold out at the last scan, so nearly all of them still show what "sold out" looks like.
@@ -98,11 +119,11 @@ async function checkStore(store, listed, known) {
 	if (signs.length === 0 && inStock.length === 2 && JSON.stringify(inStock[0]) === JSON.stringify(inStock[1]) && down >= 4 && soldOut.length <= 0.2 * down) signs.push("page is up");
 	const gone = pages.filter((p) => seen.get(p.url) === null).length;
 	const live = signs.length === 0 ? [] : pages.filter((p) => seen.get(p.url) && (signs[0] === "page is up" ? Object.keys(inStock[0]) : signs).every((k) => seen.get(p.url)[k] === inStock[0][k]));
-	return { store, pages: pages.length, gone, live, signs, how, refused, seconds: Math.round((Date.now() - started) / 1000) };
+	return { store, pages: pages.length, gone, live, signs, how, refused, newest, seconds: Math.round((Date.now() - started) / 1000) };
 }
 
 const byStore = new Map();
-const { pages: listed, examples } = (await http.fetchJsonWithRetry(LIST, "list")).json;
+const { pages: listed, examples } = (await http.fetchJsonWithRetry(`${LOOKUP}/hot.json`, "list")).json;
 for (const [store, url, name, score] of listed) {
 	if (skip.has(store)) continue;
 	if (!byStore.has(store)) byStore.set(store, []);
@@ -113,8 +134,10 @@ results.sort((a, b) => b.pages - a.pages);
 for (const r of results) {
 	const verdict = r.refused !== null ? `REFUSED (${r.refused})` : r.signs.length > 0 ? `ok by ${r.signs.join(" + ")}` : "CANNOT TELL";
 	console.log(`${r.store}: ${verdict}; ${r.pages} pages, ${r.gone} taken down, ${r.live.length} in stock; ${r.how}, ${r.seconds} s`);
+	if (r.newest !== null) console.log(`  newest products: ${r.newest.error ?? `${r.newest.read} read, ${r.newest.unknown.length} not in our data`}`);
 }
 for (const r of results) for (const p of r.live) console.log(`hot restock ${JSON.stringify({ at: new Date().toISOString(), store: r.store, name: p.name, url: p.url, score: p.score })}`);
+for (const r of results) for (const p of r.newest?.unknown ?? []) console.log(`hot new ${JSON.stringify({ at: new Date().toISOString(), store: r.store, name: p.name, url: p.url })}`);
 const scan = results.filter((r) => (r.refused !== null || r.signs.length === 0) && byStore.get(r.store).length >= SCAN_FROM).map((r) => r.store);
 if (scan.length > 0) console.log(`to be read by their own scraper: ${scan.join(", ")}`);
 if (values["github-output"] !== undefined) fs.appendFileSync(values["github-output"], `scan=${scan.join(",")}\n`);

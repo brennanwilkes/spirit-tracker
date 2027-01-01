@@ -2,7 +2,7 @@ name: Hot pages (log-only)
 
 # Started every 15 minutes by the drop watcher in spirit-tracker-api (src/drops/hot.ts), which reads the Shopify shops itself.
 # Own VPN key and own queue: never waits for a scrape or a fast lane run, and never holds one up.
-# What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock".
+# What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock" and "hot new".
 
 on:
   workflow_dispatch:

@@ -31,8 +31,10 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
      A shop it cannot judge with 10+ listed bottles (liquorama, legacyliquor) is read by its own scraper in the same job (67 s and 33 s, side by side), which also shows new bottles: `tools/check_hot_scan.mjs`.
      Trial from the home IP 2027-01-01: reads sierrasprings, highlander, colordevino, crestwood, gull, strath, liberty, bcl, kegncork, thecrowncellars, silversprings, arc, fivevineswildwood; cannot tell for
      coop, rmwsb, devine and some Barnet shops with 1-3 listed bottles; KWM unsteady (it sells its rare bottles by ballot, so the owner does not mind).
+   - Brand-new bottles at WooCommerce shops (added 2027-01-01): the same job asks each for its 50 newest products and logs `hot new` for a whisky, rum or gin in stock that our store file lacks. Covers
+     Sierra Springs, Silver Springs, Color de Vino, Highlander, Crestwood and Strath. Checked by hiding our data from it: 14 real bottles at Sierra Springs. Repeats every 15 min until a scan saves the bottle.
    - `hot.json` is made by the deploy and never committed; D1 holds only the 100 working rows, written when a page changes, not at every look.
-   - Cannot see: brand-new pages (Springbank 12 was one).
+   - Cannot see: brand-new pages at shops that are neither Shopify (`quiet.ts` sees those), WooCommerce, nor read by their own scraper.
    - Arrivals cluster in the same scan, not over the next days: when a sought-after bottle came back, another one had at the same store in the same scan 43% of the time (chance ~0%); within the next
      2 days 12%, no better than chance. So scan the whole store at once, which the fast lane does.
 
@@ -45,9 +47,15 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
   on title, type and tags first. No commits or alerts came from it.
 - **Not proven:** the save of a single emailed bottle on GitHub (offline replay only). It needs a real drop.
 
-Open: measure mail-to-alert on a real drop (target 2-3 min); then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). Not built: linking by NAME in the fast
-lane (the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then); quiet checks for Barnet and WooCommerce; letting quiet finds start the fast lane;
-full runs side by side (the merge is ready, but they still share one queue and overwrite each other's Release files); push notifications.
+Open, in this order:
+1. **A real drop:** measure mail-to-alert (target 2-3 min), then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). The two "bottle in stock" runs of 2027-01-01 20:55 UTC were
+   tequila and cognac, sent before the fix `e32a4fb` (21:00), so they measure nothing.
+2. **Quiet finds start the fast lane** (from ~2027-01-05): compare `new page` / `restock` / `hot restock` / `hot new` with the data commits first. Small for the Worker (a `drop_handoff` row); the GitHub job
+   must start `fast_lane.yaml` itself, once per bottle, and it keeps no state today.
+3. **Linking by name in the fast lane** (medium): the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then. Linker v2 and the classifier
+   need the index, embeddings and a model download, so it takes either a light single-bottle path or that setup time.
+4. **Full runs side by side** (medium): the merge is ready, but they share one queue and overwrite each other's Release files; needs one rebuild job for the latest commit.
+5. New products at Barnet shops, and the ~15 small shops the restock check cannot read. Push notifications.
 
 ## Next version: drop pipeline (design agreed 2026-12-29; the log-only watcher is live, the build is planned for Friday 2027-01-01)
 
