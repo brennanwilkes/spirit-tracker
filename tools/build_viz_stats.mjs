@@ -152,10 +152,10 @@ export const coreRange = (items, reach) => {
 
 const indieWhisky = (it) => it.indie && !it.smws && !it.odd && it.kind === "whisky" && it.mid >= 50 && it.mid <= 1000;
 
-/** Per store, full-size bottles only: bottles, % against each bottle's middle price, per kind and per index; plus bottles sold nowhere else. */
+/** Per store, full-size bottles only: bottles, % against each bottle's middle price, per kind and per index; of them, sold nowhere else. */
 function storeLevels(items, indexes) {
 	const out = {};
-	const at = (s) => (out[s] ??= { type: {}, only: 0 });
+	const at = (s) => (out[s] ??= { type: {} });
 	const add = (id, group, min) => {
 		const acc = {};
 		for (const { items: m } of group) {
@@ -179,7 +179,23 @@ function storeLevels(items, indexes) {
 	for (const k of KINDS) add(k, each(official.filter((it) => it.kind === k)), 5);
 	for (const x of indexes) if (x.byStore && !KINDS.includes(x.id)) add(x.id, x.groups, 3);
 	add("ib", each(items.filter(indieWhisky)), 3);
-	for (const it of official) if (it.live.length === 1) out[it.live[0][0]].only++;
+	// exclusives count the whole category: a price group holds widely carried bottles, so none of them can be one
+	const category = { all: (it) => !it.indie, ib: indieWhisky };
+	for (const k of KINDS) category[k] = (it) => !it.indie && it.kind === k;
+	for (const x of indexes) {
+		if (!x.byStore || KINDS.includes(x.id)) continue;
+		if (x.age) category[x.id] = (it) => !it.indie && it.scotch && !it.caskStrength && it.age >= x.age[0] && it.age <= x.age[1];
+		else if (x.id === "nas") category[x.id] = (it) => !it.indie && it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength;
+		else {
+			const listed = new Set(x.items);
+			category[x.id] = (it) => listed.has(it);
+		}
+	}
+	const alone = items.filter((it) => it.live.length === 1 && it.st.size === 1);
+	for (const [s, v] of Object.entries(out)) {
+		const mine = alone.filter((it) => it.live[0][0] === s);
+		for (const [id, row] of Object.entries(v.type)) row.push(mine.filter(category[id]).length);
+	}
 	return out;
 }
 
