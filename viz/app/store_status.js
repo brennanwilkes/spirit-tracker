@@ -1,7 +1,8 @@
 // viz/app/store_status.js
 //
 // Stores and shelves the tracker has not read for 48 hours (data/store_status.json, tools/build_store_status.mjs).
-// Their listings stand still, so they get a "!". Prices still count as usual (owner, 2027-01-01).
+// Their listings stand still, so they get a "!". A "?" is a store we can read but that may not have what it lists.
+// Prices still count as usual (owner, 2027-01-01).
 import { fetchJson } from "./api.js";
 import { esc } from "./dom.js";
 import { normalizeStoreId } from "./stores.js";
@@ -12,10 +13,14 @@ let STATUS = null;
 // A page must work without its marks, so a failed load is logged and leaves them out.
 export function loadStoreStatus() {
 	if (STATUS === null) {
-		STATUS = fetchJson("./data/store_status.json").catch((err) => {
+		STATUS = fetchJson("./data/store_status.json").then((status) => {
+			// An installed app can still hold the copy of an older deploy.
+			if (status.doubts === undefined) throw new Error("store_status.json has no doubts");
+			return status;
+		}).catch((err) => {
 			console.error("store status did not load", err);
 			STATUS = null;
-			return { stores: {}, shelves: {}, gaps: {} };
+			return { stores: {}, shelves: {}, gaps: {}, doubts: {} };
 		});
 	}
 	return STATUS;
@@ -27,10 +32,41 @@ export function storeMarkHtml(title) {
 	return `<span class="storeMark" role="img" aria-label="${esc(title)}" title="${esc(title)}">!</span>`;
 }
 
+const DOUBT = "May not have every bottle it lists";
+
+/** "?" for a store that may not have what it lists, else "". */
+export function doubtMarkHtml(status, storeId) {
+	if (status.doubts[storeId] === undefined) return "";
+	return `<span class="storeMark storeMarkDoubt" role="img" aria-label="${DOUBT}" title="${DOUBT}">?</span>`;
+}
+
+/** What a store is marked with and why, or null. "!" wins: it is the more urgent one. */
+export function storeNote(status, storeId) {
+	const s = status.stores[storeId];
+	if (s !== undefined && s.marked) return { mark: "!", text: `Not checked since ${shortDay(s.since)}` };
+	return status.doubts[storeId] === undefined ? null : { mark: "?", text: DOUBT };
+}
+
 /** The mark beside a store's name, "" when the store is fine. */
 export function storeMark(status, storeId) {
-	const s = status.stores[storeId];
-	return s !== undefined && s.marked ? storeMarkHtml(`Not checked since ${shortDay(s.since)}`) : "";
+	const note = storeNote(status, storeId);
+	if (note === null) return "";
+	return note.mark === "!" ? storeMarkHtml(note.text) : doubtMarkHtml(status, storeId);
+}
+
+export function doubtText(status, storeId) {
+	const d = status.doubts[storeId];
+	if (d === undefined) return null;
+	const lead = "We can't confirm this store has every bottle it lists.";
+	const ask = "Ask the store before you order.";
+	if (d.kind === "still") {
+		const n = d.changed === 0 ? "Nothing" : `Only ${d.changed} ${d.changed === 1 ? "thing" : "things"}`;
+		return `${lead} ${n} changed on its shelf of ${d.live.toLocaleString("en-CA")} bottles in the last ${d.days} days. ${ask}`;
+	}
+	if (d.kind === "unconfirmed") {
+		return `${lead} Alberta's wholesale records show it carrying ${d.rareConfirmed} of the ${d.rareChecked} rare bottles we checked. ${ask}`;
+	}
+	throw new Error(`unknown doubt "${d.kind}"`);
 }
 
 /** When an index.json row's shelf was last read, or null when it is up to date. */
