@@ -87,6 +87,7 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 
 `docs/public-api.md` = the contract for outside callers (Bar 532 is one), published as `data/api/v1/README.md` on the site: keep it caller-facing. `tools/build_public_api.mjs` runs in `pages.yaml` and writes `viz/data/api/v1/`; `spirit-tracker-api/src/public_api.ts` serves `/v1/` by filtering the `lookup/` files and byte-range reading the product files. Reasons and measurements: `docs/public-api-plan.md`.
 
+- Bottler spellings (`g&m`, `smos`) reach the API and MCP workers as `queryRules` inside the `lookup/` files and `market.bin`; edit only `viz/app/search_aliases.js`.
 - v1 fields are add-only. After any change run `scripts/check_public_api.mjs` in the API repo.
 - Free plan: 10 ms CPU and 50 subrequests per request, and one daily request cap shared with logins, email and the scrape clock.
 - Range reads must send `Accept-Encoding: identity`: GitHub Pages otherwise answers with ranges of the gzip stream.

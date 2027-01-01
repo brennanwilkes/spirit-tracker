@@ -175,9 +175,14 @@ export function searchParents(norm) {
 	return PARENT_RULES.filter(([, re]) => re.test(norm)).map(([parent]) => parent);
 }
 
+const ALL_QUERY_RULES = [...QUERY_REWRITES, ...QUERY_RULES];
+
 export function applyQueryAliases(raw) {
-	return replaceAll(raw, [...QUERY_REWRITES, ...QUERY_RULES]);
+	return replaceAll(raw, ALL_QUERY_RULES);
 }
+
+/** The same rules as [regex source, token], to be applied in order with the flags "gi": published for the API workers. */
+export const PUBLISHED_QUERY_RULES = ALL_QUERY_RULES.map(([re, token]) => [re.source, token]);
 
 /** Gordon & MacPhail only. Frozen: the link model was trained on it (see tokenizeQuery in sku.js). */
 export function applyLinkerQueryAliases(raw) {

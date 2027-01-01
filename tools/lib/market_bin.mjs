@@ -45,7 +45,7 @@ function textColumn(lines) {
 }
 
 /** files: [{ name, type, stock, list, lookup }] with `lookup` as written for the public API. */
-export function encodeMarket({ generatedAt, stores, files, thresholds }) {
+export function encodeMarket({ generatedAt, stores, files, thresholds, queryRules }) {
 	const row = { file: [], at: [], bytes: [], rarity: [], first: [], offers: [0] };
 	const offer = { store: [], price: [], was: [], size: [], pack: [], drop: [], event: [] };
 	const names = [];
@@ -123,6 +123,7 @@ export function encodeMarket({ generatedAt, stores, files, thresholds }) {
 			generatedAt,
 			seed,
 			thresholds,
+			queryRules,
 			stores: stores.map((s) => [s.id, s.label, s.region, s.cities, s.favourite]),
 			files: files.map((f) => [f.name, f.type, f.stock, f.lookup.bytes]),
 			cols,

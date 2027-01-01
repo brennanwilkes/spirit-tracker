@@ -17,6 +17,7 @@ import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/
 import { listingKey, isHiddenListing } from "../viz/app/hidden.js";
 import { STORES, CITIES, FAVOURITE_STORE_IDS, storeById, normalizeStoreId } from "../viz/app/stores.js";
 import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_types.js";
+import { PUBLISHED_QUERY_RULES } from "../viz/app/search_aliases.js";
 import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
@@ -345,6 +346,8 @@ function lookupFor(list, offsets, bytes) {
 		pack: [],
 		drop: [],
 		event: [],
+		// Applied to a typed query before it is split into words: the other half of the aliases in `text`.
+		queryRules: PUBLISHED_QUERY_RULES,
 		// One line per product: its skus, a tab, its searchable text.
 		text: "",
 	};
@@ -401,7 +404,7 @@ for (const [stock, products] of [["in", inStock], ["out", soldOut]]) {
 		marketFiles.push({ name, type, stock, list, lookup });
 	}
 }
-const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds });
+const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds, queryRules: PUBLISHED_QUERY_RULES });
 checkMarket(market, marketFiles);
 fs.writeFileSync(path.join(outDir, "market.bin"), market);
 

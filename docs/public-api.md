@@ -51,7 +51,7 @@ and keeps those that state none. For the next page, add `&offset=25`.
 | `stock` | `in` (default) or `out`: see "Sold-out listings" |
 | `store`, `region`, `city` | Ids from `/v1/stores`; several values separated by commas, any may match |
 | `favourite` | `true` = only the stores Spirit Tracker recommends; `false` = only the others |
-| `q` | Words that must all appear in the product's names. Accents and case are ignored; part-words match |
+| `q` | Words that must all appear in the product's names. Accents and case are ignored; part-words match. Bottlers can be written the usual ways: `g&m` (send `&` as `%26`), `gordon and macphail`, `smos`, `tbwc` |
 | `minPrice`, `maxPrice` | CAD, before tax. Both ends included |
 | `minSizeMl`, `maxSizeMl` | Inclusive. Offers with no stated size are left out unless `unknownSize=include` |
 | `pack` | `true` = name says pack, set or `3 x 200`; `false` = the rest |
