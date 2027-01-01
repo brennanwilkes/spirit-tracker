@@ -14,15 +14,45 @@ const POSTAL_CODE = "T2P3B6";
 const LATITUDE = 51.048341;
 const LONGITUDE = -114.069908;
 
-// The Calgary Co-op chain storefront (retailer 12350, location 579162) shares prices with World of Whisky
-// (172 of 172 shared UPCs identical, 2026-11-06) and carries about a hundred more spirits; it is merged in as
-// the `chain-*` categories, which keep only skus WOW does not list. No chain gin category: the chain has no gin
-// collection and its other nav collections (vodka-24922, tequila-mezcal-78528 ...) answer 0 ids to the collection
-// query (probed 2026-12-11); WOW's own gin collection already covers the one real gin it lacks.
+// World of Whisky (downtown) left the platform on 2026-12-31: its storefront page loads but no shop is behind it. Its
+// categories stay below, failing, so its listings are kept: maybe an outage, re-check about 2027-01-08.
+//
+// The regular Co-op branches (retailer 12350) are the `chain-*` categories: the union of every branch's own stock.
+// Prices are the same at all branches (470 shared products, 0 differences, 2027-01-01), so a bottle is read from the
+// first branch that has it. Shop ids are the pickup shops, from the storefront's ShopCollectionUnscoped query.
 const CHAIN_BASE = "https://onlineshopping.coopwinespiritsbeer.com";
-const CHAIN_SHOP = { base: CHAIN_BASE, shopId: "16695792", storePath: "co-op-wine-spirits-beer" };
-const WOW_SHOP = { base: BASE, shopId: SHOP_ID, storePath: "world-of-whisky" };
-const WOW_CATEGORY_KEYS = ["canadian-whisky", "bourbon-whiskey", "scottish-single-malts", "american-whiskey", "other-whisky", "rum", "gin"];
+const CHAIN_PATH = "co-op-wine-spirits-beer";
+const WOW_SHOP = { name: "world-of-whisky", base: BASE, shopId: SHOP_ID, storePath: "world-of-whisky", postalCode: POSTAL_CODE };
+const BRANCHES = [
+	{ name: "midtown", locationId: "579162", shopId: "16695794", postalCode: "T2R0G4" },
+	{ name: "auburn-bay", locationId: "579151", shopId: "16700217", postalCode: "T3M2G5" },
+	{ name: "beddington", locationId: "579154", shopId: "16695896", postalCode: "T3K1J7" },
+	{ name: "country-hills", locationId: "579150", shopId: "16696155", postalCode: "T3K5M6" },
+	{ name: "creekside", locationId: "579166", shopId: "16695904", postalCode: "T3P0A3" },
+	{ name: "crowchild-corner", locationId: "579141", shopId: "16712423", postalCode: "T3E1M4" },
+	{ name: "crowfoot", locationId: "579157", shopId: "16711916", postalCode: "T3G2L4" },
+	{ name: "dalhousie", locationId: "579165", shopId: "16712420", postalCode: "T3A1Z6" },
+	{ name: "forest-lawn", locationId: "579156", shopId: "16696524", postalCode: "T2A0P9" },
+	{ name: "greystone", locationId: "579244", shopId: "16695347", postalCode: "T4C2B8" },
+	{ name: "high-river", locationId: "579158", shopId: "16718594", postalCode: "T1V0G8" },
+	{ name: "kensington", locationId: "579144", shopId: "16712422", postalCode: "T2N3S3" },
+	{ name: "kingsland", locationId: "579147", shopId: "16695624", postalCode: "T2H0L6" },
+	{ name: "macleod-trail", locationId: "579142", shopId: "16712962", postalCode: "T2H0M4" },
+	{ name: "mount-pleasant", locationId: "579163", shopId: "16697051", postalCode: "T2M0H6" },
+	{ name: "mountain-ridge", locationId: "579245", shopId: "16696892", postalCode: "T4C0E3" },
+	{ name: "oakridge", locationId: "579155", shopId: "16695334", postalCode: "T2V4J8" },
+	{ name: "okotoks", locationId: "579152", shopId: "16698389", postalCode: "T0L1T5" },
+	{ name: "quarry-park", locationId: "579145", shopId: "16696063", postalCode: "T2C5E1" },
+	{ name: "railway-gate", locationId: "579148", shopId: "16695763", postalCode: "T4B4E7" },
+	{ name: "richmond-road", locationId: "579161", shopId: "16698147", postalCode: "T3E6K4" },
+	{ name: "rocky-ridge", locationId: "579153", shopId: "16696954", postalCode: "T3G5Y6" },
+	{ name: "sage-hill", locationId: "579159", shopId: "16695560", postalCode: "T3R1T8" },
+	{ name: "seton", locationId: "594621", shopId: "16721126", postalCode: "T3M2P3" },
+	{ name: "shawnessy", locationId: "579146", shopId: "16711913", postalCode: "T2Y2Z7" },
+	{ name: "sierra-springs", locationId: "579143", shopId: "16695256", postalCode: "T4B2Y1" },
+	{ name: "strathmore", locationId: "579160", shopId: "16720977", postalCode: "T1P0E8" },
+	{ name: "west-springs", locationId: "579164", shopId: "16695627", postalCode: "T3H4C8" },
+].map((b) => ({ ...b, base: CHAIN_BASE, storePath: CHAIN_PATH }));
 
 const HASH_COLLECTION = "5573f6ef85bfad81463b431985396705328c5ac3283c4e183aa36c6aad1afafe";
 const HASH_ITEMS = "5116339819ff07f207fd38f949a8a7f58e52cc62223b535405b087e3076ebf2f";
@@ -71,7 +101,7 @@ function graphqlUrl(operationName, vars, hash, base = BASE) {
 async function fetchCollectionIds(ctx, slug, shop = WOW_SHOP) {
 	const vars = {
 		shopId: shop.shopId,
-		postalCode: POSTAL_CODE,
+		postalCode: shop.postalCode,
 		zoneId: ZONE_ID,
 		slug,
 		filters: [],
@@ -86,9 +116,13 @@ async function fetchCollectionIds(ctx, slug, shop = WOW_SHOP) {
 		ctx.store.ua,
 		{ headers: HEADERS },
 	);
-	return Array.isArray(r?.json?.data?.collectionProducts?.itemIds)
-		? r.json.data.collectionProducts.itemIds
-		: [];
+	const products = r?.json?.data?.collectionProducts;
+	// A shop or collection the platform no longer serves answers HTTP 200 with no ids and a nameless collection; a real
+	// shop that is out of stock still names it.
+	if (!Array.isArray(products?.itemIds) || !products.collection?.name) {
+		throw new Error(`coop: ${slug} is not served at ${shop.name}: ${JSON.stringify(r?.json?.errors)}`);
+	}
+	return products.itemIds;
 }
 
 // Subject pages (whisky subcategories) use SubjectProductsQuery.
@@ -118,14 +152,16 @@ async function fetchSubjectIds(ctx, subjectSlug) {
 }
 
 async function fetchItemBatch(ctx, ids, shop = WOW_SHOP) {
-	const vars = { ids, shopId: shop.shopId, zoneId: ZONE_ID, postalCode: POSTAL_CODE };
+	const vars = { ids, shopId: shop.shopId, zoneId: ZONE_ID, postalCode: shop.postalCode };
 	const r = await ctx.http.fetchJsonWithRetry(
 		graphqlUrl("Items", vars, HASH_ITEMS, shop.base),
 		`coop:items:b${ids.length}`,
 		ctx.store.ua,
 		{ headers: HEADERS },
 	);
-	return Array.isArray(r?.json?.data?.items) ? r.json.data.items : [];
+	const items = r?.json?.data?.items;
+	if (!Array.isArray(items)) throw new Error(`coop: bad item answer: ${JSON.stringify(r?.json?.errors)}`);
+	return items;
 }
 
 function itemFromApi(raw, shop = WOW_SHOP) {
@@ -141,7 +177,11 @@ function itemFromApi(raw, shop = WOW_SHOP) {
 	const lookupStr = String(raw.viewSection?.retailerLookupCodeString || "");
 	const upcMatch = lookupStr.match(/UPC:\s*(\d+)/);
 	const rawKey = upcMatch ? `upc:${upcMatch[1]}` : `id:${raw.productId}`;
-	const sku = normalizeSkuKey(rawKey, { storeLabel: "Co-op World of Whisky", url });
+	// A bottle without a usable barcode is keyed by a hash of its url. Hash the World of Whisky url for every shop: product
+	// ids are shared, so a bottle keeps its key (links, favourites) whichever shop lists it.
+	const keyUrl = `${WOW_SHOP.base}/store/${WOW_SHOP.storePath}/products/${raw.evergreenUrl || raw.productId}`;
+	// normalizeSkuKey answers "" for a too-short barcode, and the merge would then hash the branch url.
+	const sku = normalizeSkuKey(rawKey) || normalizeSkuKey("", { storeLabel: "Co-op World of Whisky", url: keyUrl });
 
 	const img = raw.viewSection?.itemImage?.url || "";
 
@@ -152,7 +192,7 @@ async function ensureChainSession(ctx) {
 	if (ctx.store.coop.chainBooted) return;
 	ctx.store.coop.chainBooted = true;
 	await ctx.http.fetchTextWithRetry(
-		`${CHAIN_BASE}/store/${CHAIN_SHOP.storePath}?unauth-refresh=1`,
+		`${CHAIN_BASE}/store/${CHAIN_PATH}?unauth-refresh=1`,
 		"coop:chain-session",
 		ctx.store.ua,
 	);
@@ -160,46 +200,61 @@ async function ensureChainSession(ctx) {
 
 async function scanChainCategory(ctx, prevDb, report) {
 	const t0 = Date.now();
-	for (const k of WOW_CATEGORY_KEYS) {
-		if (!ctx.store.coop.wowSkus.has(k)) {
-			throw new Error(`coop: ${ctx.cat.key} needs the World of Whisky category ${k} scanned first in this run`);
-		}
-	}
 	await ensureChainSession(ctx);
 
-	const itemIds = await fetchCollectionIds(ctx, ctx.cat.coopSlug, CHAIN_SHOP);
-	ctx.logger.ok(`${ctx.catPrefixOut} | chain IDs: ${itemIds.length}`);
-
-	const batches = [];
-	for (let i = 0; i < itemIds.length; i += 24) batches.push(itemIds.slice(i, i + 24));
-	const batchResults = await parallelMapStaggered(
-		batches,
+	const branchIds = await parallelMapStaggered(
+		BRANCHES,
 		ctx.config.concurrency,
 		ctx.config.staggerMs,
-		(ids) => fetchItemBatch(ctx, ids, CHAIN_SHOP),
+		(branch) => fetchCollectionIds(ctx, ctx.cat.coopSlug, branch),
 	);
 
-	const wowSkus = new Set();
-	for (const set of ctx.store.coop.wowSkus.values()) {
-		for (const sku of set) wowSkus.add(sku);
-	}
-	const discovered = new Map();
-	let shared = 0;
-	for (const items of batchResults) {
-		for (const raw of items) {
-			const it = itemFromApi(raw, CHAIN_SHOP);
-			if (!it) continue;
-			if (wowSkus.has(it.sku)) {
-				shared++;
-				continue;
-			}
-			discovered.set(it.url, it);
+	const branchesByProduct = new Map();
+	for (let i = 0; i < BRANCHES.length; i++) {
+		const productIds = new Set(ctx.cat.coopExtraProductIds || []);
+		for (const id of branchIds[i]) productIds.add(id.slice(id.lastIndexOf("-") + 1));
+		for (const productId of productIds) {
+			if (!branchesByProduct.has(productId)) branchesByProduct.set(productId, []);
+			branchesByProduct.get(productId).push(BRANCHES[i]);
 		}
 	}
-	ctx.logger.ok(`${ctx.catPrefixOut} | chain-only: ${discovered.size} (${shared} also at World of Whisky)`);
+	ctx.logger.ok(`${ctx.catPrefixOut} | ${branchesByProduct.size} products over ${BRANCHES.length} branches`);
+
+	// Each round asks every unresolved product at its next branch; one that is not available there stays for the next.
+	const discovered = new Map();
+	let scannedPages = BRANCHES.length;
+	while (branchesByProduct.size > 0) {
+		const idsByBranch = new Map();
+		for (const [productId, branches] of branchesByProduct) {
+			const branch = branches.shift();
+			if (!idsByBranch.has(branch)) idsByBranch.set(branch, []);
+			idsByBranch.get(branch).push(`items_${branch.locationId}-${productId}`);
+			if (branches.length === 0) branchesByProduct.delete(productId);
+		}
+		const batches = [];
+		for (const [branch, ids] of idsByBranch) {
+			for (let i = 0; i < ids.length; i += 24) batches.push({ branch, ids: ids.slice(i, i + 24) });
+		}
+		const batchResults = await parallelMapStaggered(
+			batches,
+			ctx.config.concurrency,
+			ctx.config.staggerMs,
+			({ branch, ids }) => fetchItemBatch(ctx, ids, branch),
+		);
+		scannedPages += batches.length;
+		for (let i = 0; i < batches.length; i++) {
+			for (const raw of batchResults[i]) {
+				const it = itemFromApi(raw, batches[i].branch);
+				if (!it) continue;
+				discovered.set(it.url, it);
+				branchesByProduct.delete(String(raw.productId));
+			}
+		}
+	}
+	ctx.logger.ok(`${ctx.catPrefixOut} | Unique products: ${discovered.size}`);
 
 	avoidMassRemoval(prevDb, discovered, ctx, "coop chain graphql", report);
-	finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPages: batches.length });
+	finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPages });
 }
 
 async function scanCategoryCoop(ctx, prevDb, report) {
@@ -211,6 +266,7 @@ async function scanCategoryCoop(ctx, prevDb, report) {
 	let itemIds = ctx.cat.coopSubject
 		? await fetchSubjectIds(ctx, ctx.cat.coopSubject)
 		: await fetchCollectionIds(ctx, ctx.cat.coopSlug);
+	if (itemIds.length === 0) throw new Error(`coop: World of Whisky returned no ids for ${ctx.cat.key}`);
 	ctx.logger.ok(`${ctx.catPrefixOut} | IDs fetched: ${itemIds.length}`);
 
 	if (ctx.cat.coopMinusSiblingSubjects) {
@@ -248,10 +304,6 @@ async function scanCategoryCoop(ctx, prevDb, report) {
 		}
 	}
 
-	const skus = new Set();
-	for (const it of discovered.values()) skus.add(it.sku);
-	ctx.store.coop.wowSkus.set(ctx.cat.key, skus);
-
 	avoidMassRemoval(prevDb, discovered, ctx, "coop graphql", report);
 	ctx.logger.ok(`${ctx.catPrefixOut} | Unique products: ${discovered.size}`);
 	finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPages: batches.length });
@@ -262,11 +314,35 @@ function createStore(defaultUa) {
 		key: "coop",
 		region: "AB",
 		name: "Co-op World of Whisky",
-		host: "shoponlinewhisky-wine.coopwinespiritsbeer.com",
+		host: "onlineshopping.coopwinespiritsbeer.com",
+		hostIntervalMs: 500,
 		ua: defaultUa,
 		scanCategory: scanCategoryCoop,
-		coop: { sessionBooted: false, chainBooted: false, inventoryToken: "", wowSkus: new Map() },
+		coop: { sessionBooted: false, chainBooted: false, inventoryToken: "" },
 		categories: [
+			{
+				key: "chain-whisky",
+				label: "Chain Whisky",
+				coopChain: true,
+				coopSlug: "n-whiskey-74633",
+				startUrl: `${CHAIN_BASE}/store/${CHAIN_PATH}/collections/n-whiskey-74633`,
+			},
+			{
+				key: "chain-rum",
+				label: "Chain Rum",
+				coopChain: true,
+				coopSlug: "n-rum-91943",
+				startUrl: `${CHAIN_BASE}/store/${CHAIN_PATH}/collections/n-rum-91943`,
+			},
+			{
+				key: "chain-gin",
+				label: "Chain Gin",
+				coopChain: true,
+				coopSlug: "n-gin-87957",
+				// Sold at the branches but missing from their gin collection: Aviation, Drumshanbo Gunpowder, Eau Claire Parlour
+				coopExtraProductIds: ["69320265", "18411346", "68916458"],
+				startUrl: `${CHAIN_BASE}/store/${CHAIN_PATH}/collections/n-gin-87957`,
+			},
 			{
 				key: "canadian-whisky",
 				label: "Canadian Whisky",
@@ -313,20 +389,6 @@ function createStore(defaultUa) {
 				label: "Gin",
 				coopSlug: "n-gin-88900",
 				startUrl: `${BASE}/store/world-of-whisky/collections/n-gin-88900`,
-			},
-			{
-				key: "chain-whisky",
-				label: "Chain Whisky",
-				coopChain: true,
-				coopSlug: "n-whiskey-74633",
-				startUrl: `${CHAIN_BASE}/store/${CHAIN_SHOP.storePath}/collections/n-whiskey-74633`,
-			},
-			{
-				key: "chain-rum",
-				label: "Chain Rum",
-				coopChain: true,
-				coopSlug: "n-rum-91943",
-				startUrl: `${CHAIN_BASE}/store/${CHAIN_SHOP.storePath}/collections/n-rum-91943`,
 			},
 		],
 	};

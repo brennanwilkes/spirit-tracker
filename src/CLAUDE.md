@@ -191,6 +191,16 @@ price-drop alerts and skewed medians). Only single-bottle listings are tracked, 
 - The vinox-era codes were not AGLC codes (`008608` for Ardbeg 25, now `840031`), so the switch retired the
   31 old listings and added 52 new ones (no links existed; all exclusive).
 
+## Co-op (`src/stores/coop.js`, 2027-01-01)
+
+- **Each branch is its own shop on the platform with its own stock**, so `chain-*` reads all 28 (`BRANCHES`) and takes the union. Prices are identical
+  everywhere (470 shared products, 0 differences), so item details are read once per product. About 3 min at `hostIntervalMs: 500`.
+- **A dead or unknown shop answers HTTP 200 with no ids** and a collection whose `name` is null; a real shop with no stock still names it. `fetchCollectionIds`
+  throws on the nameless one. Copy this check for any other Instacart store.
+- To find shop ids: `ShopCollectionUnscoped` (postal code + coordinates) lists every shop at an address; the hash is in the page's `ssr-query-perf-data` script, URL-encoded.
+- Product ids are shared between shops. Bottles without a usable barcode get a `u:` key hashed from the World of Whisky url at every shop, so links survive.
+- The gin collection misses real gins (Aviation, Drumshanbo, Eau Claire Parlour): `coopExtraProductIds`.
+
 ## Category Scan Flow (`src/tracker/`)
 
 1. `run_all.js` — schedules all stores/categories with host-level serialization (never run two categories from the same host concurrently) inside a concurrency pool.
@@ -344,7 +354,7 @@ they often share raw SKUs across stores (the implicit "free" SKU links).
 | `canadianliquor` | Canadian Liquor Store | AB | Shopify HTML | Whisky, Rum, Gin |
 | `clbspirits` | CLB Spirits | AB | Shopify HTML | Whisky, Rum, Gin |
 | `colordevino` | Color de Vino | AB | WooCommerce | Whisky/Whiskey, Whisky SC SM, Rum, Gin |
-| `coop` | Co-op World of Whisky | AB | Instacart GraphQL (World of Whisky storefront); `other-whisky` = whisky collection minus the 4 whisky subjects' ids | Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Other Whisky (Irish / Japanese / Rye / unsubjected), Rum, Gin |
+| `coop` | Co-op World of Whisky | AB | Instacart GraphQL. `chain-*` = union of the 28 regular branches (see §"Co-op"); the rest = the World of Whisky shop, off the platform since 2026-12-31 | Chain Whisky / Rum / Gin, Canadian Whisky, Bourbon, Scottish Single Malts, American Whiskey, Other Whisky (Irish / Japanese / Rye / unsubjected), Rum, Gin |
 | `elbowliquor` | Elbow Liquor | AB | elbowliquor.ca catalog pages + a product-page read for every card at $150+; tracks ONLY single-bottle listings (see §"Elbow Liquor") | Whisky |
 | `craftcellars` | Craft Cellars | AB | Shopify `/products.json` + HTML fallback | Whisky, Rum, Gin |
 | `gull` | Gull Liquor | BC | WooCommerce Store API | Whisky, Rum, Gin |
