@@ -8,6 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const { emailCommitFiles } = require("./lib/email_commits");
 const { loadCollisionSplits, storeIdFromDbPath } = require("../src/utils/sku_collisions");
+const { pickFacts } = require("../src/utils/bottle_facts");
 
 const INDEX = path.join("viz", "data", "index.json");
 
@@ -39,6 +40,7 @@ for (const [relPath, urls] of changed) {
 		const seenAt = urls.get(it.url);
 		if (seenAt === undefined) continue;
 		const sku = splits.resolve(storeIdFromDbPath(relPath), it.sku, it.url);
+		const { pageRead, ...facts } = pickFacts(it);
 		const old = rows.get(keyOf(db.store, db.category, it.url));
 		const row = {
 			sku,
@@ -47,6 +49,7 @@ for (const [relPath, urls] of changed) {
 			price: it.price,
 			url: it.url,
 			img: it.img,
+			...facts,
 			removed: it.removed,
 			store: db.store,
 			storeLabel: db.storeLabel,

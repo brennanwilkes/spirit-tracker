@@ -2,6 +2,7 @@
 const { sanitizeName } = require("../utils/text");
 const { normalizeCspc, normalizeSkuKey } = require("../utils/sku");
 const { barnetSpiritKind } = require("../utils/barnet_spirits");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Abasand Liquor (abasandliquor.com, Fort McMurray AB): Ecwid store 136253514, storefront API on the us-vir4 cluster.
@@ -83,6 +84,7 @@ function scan(kind) {
 				url,
 				sku,
 				img: m,
+				...bottleFacts({ size, text: p.description }),
 			});
 		}
 		ctx.logger.ok(`${ctx.catPrefixOut} | abasand swept=${products.length} ofKind=${ofKind} kept=${discovered.size}`);

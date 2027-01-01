@@ -2,6 +2,7 @@
 const { decodeHtml, cleanText } = require("../utils/html");
 const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey, skuQuality } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // "Ajax catalog" platform: PHP storefronts (Cloudflare-fronted, shared markup lineage; Liquorano's footer carries a
@@ -217,7 +218,7 @@ function createAjaxCatalogAdapter({ host, flavour: flavourKey, include, exclude 
 			if (sku.startsWith("u:")) synthetic++;
 
 			const finalName = sized || volume === "" ? name : `${name} ${volume}`;
-			discovered.set(url, { name: finalName, price: card.price, url, sku, img: card.img });
+			discovered.set(url, { name: finalName, price: card.price, url, sku, img: card.img, ...bottleFacts({ size: volume }) });
 		}
 
 		ctx.logger.ok(

@@ -1,0 +1,69 @@
+name: Hot pages (log-only)
+
+# Started every 15 minutes by the drop watcher in spirit-tracker-api (src/drops/hot.ts), which reads the Shopify shops itself.
+# Own VPN key and own queue: never waits for a scrape or a fast lane run, and never holds one up.
+# What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock" and "hot new".
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip:
+        description: "Store keys the Worker already checks, comma-separated"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hot-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            scripts
+            src
+            bin
+            tools
+            viz/app
+
+      - name: Connect the third VPN
+        env:
+          WG_CONF: ${{ secrets.PROTONVPN_WG_CONF_WATCH }}
+          PROBE_URL: "https://highlanderwine.com/wp-json/wc/store/v1/products?category=200&per_page=3"
+        run: bash scripts/vpn_up.sh
+
+      - name: Check the pages
+        id: pages
+        env:
+          SKIP: ${{ inputs.skip }}
+        run: node tools/check_hot_pages.mjs --skip "$SKIP" --github-output "$GITHUB_OUTPUT"
+
+      - name: Checkout data
+        if: steps.pages.outputs.scan != ''
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data-copy
+          lfs: false
+          sparse-checkout: |
+            data
+
+      # Exit code 3 = nothing changed.
+      - name: Read the other shops with their own scraper
+        if: steps.pages.outputs.scan != ''
+        env:
+          SCAN: ${{ steps.pages.outputs.scan }}
+          REPORT_DIR: /tmp/reports
+        run: |
+          cp -r data-copy/data/db /tmp/db-before
+          cd data-copy
+          timeout 240 node ../bin/tracker.js --stores "$SCAN" || [[ $? == 3 ]]
+          node ../tools/check_hot_scan.mjs /tmp/db-before data/db

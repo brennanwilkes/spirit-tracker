@@ -3,6 +3,7 @@ const { sanitizeName } = require("../utils/text");
 const { removeGst } = require("../utils/price");
 const { normalizeCspc, normalizeSkuKey } = require("../utils/sku");
 const { barnetSpiritKind } = require("../utils/barnet_spirits");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // deVine Wines (devinewines.ca, AB): bespoke Angular + Java app. `/products/list?page=0&size=5000` returns every
@@ -69,6 +70,7 @@ function scan(kind) {
 				url,
 				sku,
 				img: d.hasImage ? `https://${HOST}/${d.image}` : "",
+				...bottleFacts({ size: d.bottleSize, abv: d.alcohol, upc: d.upc, text: d.description }),
 			});
 		}
 		ctx.logger.ok(`${ctx.catPrefixOut} | devine listed=${rows.length} ofKind=${ofKind} kept=${discovered.size}`);

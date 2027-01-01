@@ -3,7 +3,7 @@
 // Cross-store sku collision splits (data/sku_collisions.json, docs/sku-collision-split-plan.md).
 // A split re-keys chosen (storeId, sku[, url]) listings to a synthetic sku `c:<sku>:<tag>` at the
 // point a data/db row is read, before canonical mapping. The result is terminal: never pass it
-// through normalizeSkuKey / normalizeCspc / tools/lib/sku.js, which would strip it back to digits.
+// through normalizeSkuKey / normalizeCspc, which would strip it back to digits.
 
 const fs = require("fs");
 const path = require("path");

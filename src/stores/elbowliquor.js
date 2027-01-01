@@ -17,6 +17,7 @@
 const { decodeHtml, cleanText, extractFirstImgUrl } = require("../utils/html");
 const { normalizeSkuKey } = require("../utils/sku");
 const { avoidMassRemoval } = require("../tracker/merge");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const HOST = "elbowliquor.ca";
@@ -51,6 +52,11 @@ function parseProductPage(html) {
 		caseOnly: /Sold By Case Only/i.test(s),
 		sku: /"sku"\s*:\s*"(\d{4,7})"/.exec(s)?.[1] || "",
 		unitPrice: priceNum(unit),
+		facts: bottleFacts({
+			size: /"name":"Size","value":"([^"]+)"/.exec(s)?.[1],
+			abv: /"name":"ABV","value":"?([\d.]+)/.exec(s)?.[1],
+			upc: /"gtin\d*":"(\d+)"/.exec(s)?.[1],
+		}),
 	};
 }
 
@@ -89,6 +95,7 @@ async function scanCategoryElbow(ctx, prevDb, report) {
 			url: c.url,
 			sku: normalizeSkuKey(d.sku, { storeLabel: ctx.store.name, url: c.url }),
 			img: c.img,
+			...d.facts,
 		});
 	});
 

@@ -6,6 +6,7 @@ const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr, pctStr } = require("../utils/format");
 const { normalizeAbsUrl: _normUrl } = require("../utils/url");
 
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const BSW_ALGOLIA_APP_ID = "25TO6MPUL0";
@@ -110,7 +111,7 @@ function bswHitToItem(hit) {
 	const img = bswPickImage(hit);
 
 	if (!name || !url) return null;
-	return { name, price, url, sku, img };
+	return { name, price, url, sku, img, ...bottleFacts({ size: hit.meta?.custom?.size, abv: hit.meta?.custom?.abv, upc: hit.barcode }) };
 }
 
 async function bswFetchAlgoliaPage(ctx, collectionId, ruleContext, page0, hitsPerPage) {

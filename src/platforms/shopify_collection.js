@@ -10,6 +10,7 @@ const {
 	shopifyPriceFromCents,
 	extractShopifySkuFromImgPath,
 	pickShopifyInStockVariant,
+	shopifyFacts,
 } = require("../utils/shopify");
 const { removeGst } = require("../utils/price");
 const { finalizeCategoryScan } = require("../tracker/finalize");
@@ -304,6 +305,7 @@ function createShopifyCollectionAdapter(opts) {
 				url,
 				sku,
 				img: img || prev?.img || "",
+				...shopifyFacts(p, variant),
 			});
 		}
 

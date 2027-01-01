@@ -1,6 +1,7 @@
 "use strict";
 const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // iOrders (orders.iorders.online) tenants. The whole menu is one paginated POST; a page holds 300 ITEMS but is
@@ -78,6 +79,7 @@ function createIordersAdapter({ slug, categoryTitles, allowName = null }) {
 					url,
 					sku: normalizeSkuKey("", { storeLabel: ctx.store.name, url }),
 					img: f.image || "",
+					...bottleFacts({ text: f.description }),
 				});
 			}
 		}

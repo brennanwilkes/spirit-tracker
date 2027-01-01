@@ -3,7 +3,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { normalizeImplicitSkuKey } = require("./lib/sku");
+const { normalizeImplicitSkuKey } = require("../src/utils/sku_canonical");
 
 /* ---------------- IO ---------------- */
 

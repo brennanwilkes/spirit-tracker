@@ -1,6 +1,7 @@
 "use strict";
 const { sanitizeName } = require("../utils/text");
 const { normalizeCspc, normalizeSkuKey } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 const { isNonSpiritName } = require("../utils/nonspirit_names");
 
@@ -44,6 +45,7 @@ function scan(path) {
 					url: itemUrl,
 					sku,
 					img: p.image ? `https://cdn.shoplightspeed.com/shops/${SHOP_ID}/files/${p.image}/300x300x2/x.jpg` : "",
+					...bottleFacts({ upc: ean, text: p.description }),
 				});
 			}
 		}

@@ -16,6 +16,7 @@ const { runAllStores } = require("./tracker/run_all");
 const { renderFinalReport } = require("./tracker/report");
 const { ensureDir, writeJsonAtomic } = require("./tracker/db");
 const { recordLastScraped } = require("./tracker/last_scraped");
+const { readPageFacts } = require("./tracker/page_facts");
 const { detectAndFlipOrphanDbs } = require("./tracker/orphan_dbs");
 const { mergeUpgradesIntoAutoLinks } = require("./tracker/sku_auto_links");
 const { loadCollisionSplits } = require("./utils/sku_collisions");
@@ -172,6 +173,7 @@ async function main() {
 	const report = await runAllStores(storesToRun, { config, logger, http });
 
 	recordLastScraped({ dbDir: config.dbDir, report });
+	if (!argv.includes("--skip-page-facts")) await readPageFacts(storesToRun, { config, logger, http, report });
 
 	const orphanResult = detectAndFlipOrphanDbs({ stores: storesToRun, allStores: stores, report, config, logger });
 	if (orphanResult.orphans > 0) {

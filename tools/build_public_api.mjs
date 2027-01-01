@@ -17,10 +17,12 @@ import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/
 import { listingKey, isHiddenListing } from "../viz/app/hidden.js";
 import { STORES, CITIES, FAVOURITE_STORE_IDS, storeById, normalizeStoreId } from "../viz/app/stores.js";
 import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_types.js";
+import { PUBLISHED_QUERY_RULES } from "../viz/app/search_aliases.js";
 import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
 import { storeLinkFiles } from "./lib/store_links.mjs";
+import { countArrivals, hotPages, pickExamples } from "./lib/hot_pages.mjs";
 
 const [root, dbDir] = process.argv.slice(2);
 if (root === undefined || dbDir === undefined) {
@@ -149,7 +151,7 @@ function listingHistory({ row, sku, store }) {
 	// index.json's own date is blank on some removed rows, and later than the history on some moved ones.
 	const seen = states.length > 0 ? [states[0].t] : [];
 	if (row.firstSeenAt !== "") seen.push(parseTime(row.firstSeenAt));
-	return { ...offerHistory(states), firstSeen: seen.length > 0 ? Math.min(...seen) : null };
+	return { ...offerHistory(states), states, firstSeen: seen.length > 0 ? Math.min(...seen) : null };
 }
 
 function offerSize(row) {
@@ -223,8 +225,13 @@ function soldOutOffer(listing) {
 
 const byPrice = (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.store.localeCompare(b.store);
 
+const now = Date.now();
+const startedTracking = (store) => (t) => storeFacts.get(store).epochs.some((e) => Math.abs(t - e) <= FLIP_FLOP_MS);
+
 const inStock = [];
 const soldOut = [];
+const restockable = [];
+const examples = new Map(); // store -> { in: [{ t, url }], out: [...] }, t = when that began
 for (const [id, rows] of groups) {
 	const listings = rows.map((r) => ({ ...r, history: listingHistory(r) }));
 	const live = listings.filter((l) => !l.row.removed);
@@ -249,6 +256,21 @@ for (const [id, rows] of groups) {
 		if (earliest === null || l.history.firstSeen < earliest.history.firstSeen) earliest = l;
 	}
 	const score = rarity.byCanon[id];
+	for (const l of listings) {
+		const since = l.history.stock.at(-1);
+		if (since === undefined || (since.price === null) !== Boolean(l.row.removed)) continue;
+		if (!examples.has(l.store)) examples.set(l.store, { in: [], out: [] });
+		examples.get(l.store)[l.row.removed ? "out" : "in"].push({ t: since.t, url: l.row.url });
+	}
+	// History is kept per store and sku, so two pages sharing both count once.
+	const timelines = new Map(listings.map((l) => [JSON.stringify([l.store, l.sku]), l]));
+	restockable.push({
+		arrivals: [...timelines.values()].map((l) => countArrivals(l.history.states, startedTracking(l.store), now)),
+		rarity: score === undefined ? null : score.r,
+		pages: listings
+			.filter((l) => l.row.removed && !liveStores.has(l.store) && storeFacts.get(l.store).offerCount > 0)
+			.map((l) => ({ store: l.store, url: l.row.url, name: l.row.name })),
+	});
 	const aliases = new Set([...(groupsByCanon.get(id) ?? []), ...rows.map((r) => r.sku)]);
 	aliases.delete(id);
 	const product = {
@@ -262,7 +284,7 @@ for (const [id, rows] of groups) {
 		// Already on the shelf when we began tracking that store's category: not an arrival date.
 		firstSeenAtTrackingStart:
 			earliest !== null &&
-			storeFacts.get(earliest.store).epochs.some((e) => Math.abs(earliest.history.firstSeen - e) <= FLIP_FLOP_MS),
+			startedTracking(earliest.store)(earliest.history.firstSeen),
 	};
 	if (live.length > 0) {
 		const distinct = live.filter((l) => !l.duplicate);
@@ -324,6 +346,8 @@ function lookupFor(list, offsets, bytes) {
 		pack: [],
 		drop: [],
 		event: [],
+		// Applied to a typed query before it is split into words: the other half of the aliases in `text`.
+		queryRules: PUBLISHED_QUERY_RULES,
 		// One line per product: its skus, a tab, its searchable text.
 		text: "",
 	};
@@ -380,7 +404,7 @@ for (const [stock, products] of [["in", inStock], ["out", soldOut]]) {
 		marketFiles.push({ name, type, stock, list, lookup });
 	}
 }
-const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds });
+const market = encodeMarket({ generatedAt, stores, files: marketFiles, thresholds: rarity.thresholds, queryRules: PUBLISHED_QUERY_RULES });
 checkMarket(market, marketFiles);
 fs.writeFileSync(path.join(outDir, "market.bin"), market);
 
@@ -395,11 +419,15 @@ for (const [storeId, file] of storeLinkFiles(linkRows)) {
 	const text = JSON.stringify({ version: 1, generatedAt, rareMin: rarity.thresholds.rareMin, hosts: file.hosts, links: file.links });
 	fs.writeFileSync(path.join(outDir, "lookup", `store-${storeId}.json`), text);
 }
+const hot = hotPages(restockable, rarity.thresholds.stapleMax);
+if (hot.length === 0) throw new Error("no hot pages: the sell-out history is missing");
+fs.writeFileSync(path.join(outDir, "lookup", "hot.json"), JSON.stringify({ version: 1, generatedAt, pages: hot, examples: pickExamples(examples, hot) }));
 fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify({ version: 1, generatedAt, files }));
 
 // The caller documentation, published next to the data it describes.
 fs.copyFileSync(new URL("../docs/public-api.md", import.meta.url), path.join(outDir, "README.md"));
 
 for (const f of files) console.log(`${f.path}: ${f.count} entries, ${(f.bytes / 1e6).toFixed(2)} MB`);
+console.log(`hot pages: ${hot.length}, first: ${[...new Set(hot.map((h) => h[2]))].slice(0, 8).join("; ")}`);
 console.log(`market.bin: ${(market.length / 1e6).toFixed(2)} MB`);
 console.log(`in-stock offers without: size ${stats.noSize}, history ${stats.noHistory}, matching history ${stats.historyMismatch}, own history ${stats.sharedSku}`);

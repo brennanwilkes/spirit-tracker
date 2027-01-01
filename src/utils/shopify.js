@@ -1,5 +1,6 @@
 "use strict";
 
+const { bottleFacts, parseSizeField } = require("./bottle_facts");
 const { normalizeCspc } = require("./sku");
 
 /**
@@ -86,7 +87,32 @@ async function shopifyGqlPost(ctx, endpoint, label, query, variables) {
 	});
 }
 
+/**
+ * Size and strength of a products.json row. The public feed has no field for either: shops put them in the variant title or in tags
+ * ("750ml", "size:750", "[VOLUME]750 ml", "abv 46%"). Tags that name two sizes mean a page with several bottles, so they say nothing.
+ */
+function shopifyFacts(p, variant) {
+	const tags = Array.isArray(p.tags) ? p.tags : String(p.tags ?? "").split(",");
+	const sizes = new Set();
+	const abvs = new Set();
+	for (const tag of tags) {
+		const t = tag.trim();
+		const sized = /^(?:\[volume\]|(?:size|volume)\s*:)\s*(.+)$/i.exec(t)?.[1] ?? (/^[\d.]+\s*(?:ml|l)$/i.test(t) ? t : "");
+		const ml = parseSizeField(sized);
+		if (ml !== null) sizes.add(ml);
+		const strength = /^(?:abv\s*:?\s*(\d[\d.]*)\s*%?|(\d[\d.]*)\s*%\s*abv)$/i.exec(t);
+		if (strength) abvs.add(strength[1] ?? strength[2]);
+	}
+	return bottleFacts({
+		size: parseSizeField(variant?.title) ?? (sizes.size === 1 ? [...sizes][0] : ""),
+		abv: abvs.size === 1 ? [...abvs][0] : "",
+		upc: variant?.barcode,
+		text: p.body_html ?? p.description,
+	});
+}
+
 module.exports = {
+	shopifyFacts,
 	normalizeShopifyProductUrl,
 	shopifyPriceFromCents,
 	extractShopifySkuFromImgPath,

@@ -4,6 +4,7 @@ const { setTimeout: sleep } = require("timers/promises");
 const { cleanText } = require("./html");
 const { normalizeSkuKey } = require("./sku");
 const { normalizeAbsUrl } = require("./url");
+const { bottleFacts } = require("./bottle_facts");
 
 const BARNET_IMG_BASE = "https://s.barnetnetwork.com/img/m/";
 
@@ -80,7 +81,8 @@ function barnetItemToTracked(p, ctx, onHandOnly) {
 
 	const img = barnetNormalizeImgUrl(p.image || p.image_url || p.img || "");
 
-	return { name, price, url, sku, img };
+	// `alcohol` is "0.0000" when the shop has not filled it in
+	return { name, price, url, sku, img, ...bottleFacts({ size: p.unit_name, abv: p.alcohol, text: p.more_info }) };
 }
 
 /**

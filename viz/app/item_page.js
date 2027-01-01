@@ -719,8 +719,7 @@ export async function renderItem($app, skuInput) {
 	function statusHtml(r) {
 		const since = rowFrozenSince(storeStatus, r);
 		if (since === null) return r.removed ? "" : doubtMarkHtml(storeStatus, normalizeStoreId(r.storeLabel));
-		const text = `last checked ${shortDay(since)}`;
-		return `<span class="sqlFrozen">${storeMarkHtml(`This store could not be read lately: ${text}`)}<span class="sqlLoc">${esc(text)}</span></span>`;
+		return `<span class="sqlFrozen">${storeMarkHtml(since)}<span class="sqlLoc">not updated since ${shortDay(since)}</span></span>`;
 	}
 
 	// Pinned quick-links: cheapest overall, then cheapest *distinct* store in

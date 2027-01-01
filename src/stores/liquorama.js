@@ -6,6 +6,7 @@
 // category unions all three (deduped by SKU).
 
 const { normalizeSkuKey, pickBetterSku } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const HOST = "liquorama.ca";
@@ -48,6 +49,7 @@ async function fetchCategorySlug(ctx, slug, intoMap, prevDb) {
 				url: prodUrl,
 				sku: finalSku,
 				img: img || prev?.img || "",
+				...bottleFacts({ size: p.packing_size, abv: p.alcohol_content, text: p.description }),
 			});
 		}
 

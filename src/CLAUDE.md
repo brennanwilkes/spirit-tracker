@@ -199,6 +199,10 @@ price-drop alerts and skewed medians). Only single-bottle listings are tracked, 
   throws on the nameless one. Copy this check for any other Instacart store.
 - To find shop ids: `ShopCollectionUnscoped` (postal code + coordinates) lists every shop at an address; the hash is in the page's `ssr-query-perf-data` script, URL-encoded.
 - Product ids are shared between shops. Bottles without a usable barcode get a `u:` key hashed from the World of Whisky url at every shop, so links survive.
+- **Co-op sells every size under one title**; the feed's `size` is added to the name when it is not 700 / 750 ml (2027-01-01). Before that the linker
+  saw four identical "Crown Royal Whisky" and left them alone or joined a 1.14 L to the 750.
+- **Its barcodes lack the check digit** (and UPC-A ones their leading zeros): `8068682005` = `080686820055`. `fullBarcode` rebuilds them for NEW listings only;
+  older ones keep their cut-off `upc:` or `u:` key because links and favourites hang on it. Rebuilt codes agreed with the linker on 212 of 219 bottles.
 - The gin collection misses real gins (Aviation, Drumshanbo, Eau Claire Parlour): `coopExtraProductIds`.
 
 ## Category Scan Flow (`src/tracker/`)
@@ -244,6 +248,12 @@ stock forever. RMWSB rum/gin (8 live each) therefore correctly went to `active=0
 `data/sku_collisions.json` at `/tmp/x/sku_collisions.json`; the tracker throws at startup without it). A residential IP rules out the
 datacenter-IP theory in one step, and the real error text is usually decisive — here it was
 `Short HTML bytes=4`, and `curl`ing the endpoint showed the 4 bytes were `[]`.
+
+## Size, ABV and barcode on a row (2027-01-01)
+
+`ml`, `abv`, `upc`: what the store states outside the title, left out when it does not say. Spread `...bottleFacts({ size, abv, upc, text })` (`src/utils/bottle_facts.js`) into the row an
+adapter returns; WooCommerce and Shopify have `wooFacts` / `shopifyFacts`. Never append them to the title. `merge.js` saves them without counting a change. Stores whose list lacks them get
+a reader in `src/tracker/page_facts.js` (each page once, unknowns retried after 90+ days). Compare sizes with `canonSizeMl` (700 = 750, 350 = 375). Detail: `docs/handoffs/listing-size-abv.md`.
 
 ## Mass-Removal Protection
 

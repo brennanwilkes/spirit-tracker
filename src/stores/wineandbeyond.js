@@ -23,7 +23,7 @@
 
 const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey } = require("../utils/sku");
-const { normalizeShopifyProductUrl } = require("../utils/shopify");
+const { normalizeShopifyProductUrl, shopifyFacts } = require("../utils/shopify");
 const { cad } = require("../utils/format");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
@@ -84,6 +84,7 @@ function scanCategoryWnB(collectionHandle) {
 					url: itemUrl,
 					sku: normalizeWnbSku(variant.sku, ctx, itemUrl),
 					img: firstImage(p),
+					...shopifyFacts(p, variant),
 				});
 			}
 

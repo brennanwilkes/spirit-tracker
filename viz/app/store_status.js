@@ -15,35 +15,41 @@ export function loadStoreStatus() {
 	if (STATUS === null) {
 		STATUS = fetchJson("./data/store_status.json").then((status) => {
 			// An installed app can still hold the copy of an older deploy.
-			if (status.doubts === undefined) throw new Error("store_status.json has no doubts");
+			if (status.untracked === undefined) throw new Error("store_status.json has no untracked");
 			return status;
 		}).catch((err) => {
 			console.error("store status did not load", err);
 			STATUS = null;
-			return { stores: {}, shelves: {}, gaps: {}, doubts: {} };
+			return { stores: {}, shelves: {}, gaps: {}, untracked: [], doubts: {} };
 		});
 	}
 	return STATUS;
 }
 
 export const shortDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+const unreadText = (since) => `Not updated since ${shortDay(since)}`;
 
-export function storeMarkHtml(title) {
-	return `<span class="storeMark" role="img" aria-label="${esc(title)}" title="${esc(title)}">!</span>`;
+// The empty title keeps the browser from showing the title of the link around the mark.
+function markHtml(mark, look, text) {
+	return `<span class="storeMark${look}" role="img" aria-label="${esc(text)}" title="">${mark}</span>`;
 }
 
-const DOUBT = "May not have every bottle it lists";
+export const storeMarkHtml = (since) => markHtml("!", "", unreadText(since));
+
+const UNTRACKED = "Not currently tracked";
+const DOUBT = "Stock not confirmed";
 
 /** "?" for a store that may not have what it lists, else "". */
 export function doubtMarkHtml(status, storeId) {
 	if (status.doubts[storeId] === undefined) return "";
-	return `<span class="storeMark storeMarkDoubt" role="img" aria-label="${DOUBT}" title="${DOUBT}">?</span>`;
+	return markHtml("?", " storeMarkDoubt", DOUBT);
 }
 
 /** What a store is marked with and why, or null. "!" wins: it is the more urgent one. */
 export function storeNote(status, storeId) {
+	if (status.untracked.includes(storeId)) return { mark: "!", text: UNTRACKED };
 	const s = status.stores[storeId];
-	if (s !== undefined && s.marked) return { mark: "!", text: `Not checked since ${shortDay(s.since)}` };
+	if (s !== undefined && s.marked) return { mark: "!", text: unreadText(s.since) };
 	return status.doubts[storeId] === undefined ? null : { mark: "?", text: DOUBT };
 }
 
@@ -51,21 +57,14 @@ export function storeNote(status, storeId) {
 export function storeMark(status, storeId) {
 	const note = storeNote(status, storeId);
 	if (note === null) return "";
-	return note.mark === "!" ? storeMarkHtml(note.text) : doubtMarkHtml(status, storeId);
+	return markHtml(note.mark, note.mark === "?" ? " storeMarkDoubt" : "", note.text);
 }
 
 export function doubtText(status, storeId) {
 	const d = status.doubts[storeId];
 	if (d === undefined) return null;
-	const lead = "We can't confirm this store has every bottle it lists.";
-	const ask = "Ask the store before you order.";
-	if (d.kind === "still") {
-		const n = d.changed === 0 ? "Nothing" : `Only ${d.changed} ${d.changed === 1 ? "thing" : "things"}`;
-		return `${lead} ${n} changed on its shelf of ${d.live.toLocaleString("en-CA")} bottles in the last ${d.days} days. ${ask}`;
-	}
-	if (d.kind === "unconfirmed") {
-		return `${lead} Alberta's wholesale records show it carrying ${d.rareConfirmed} of the ${d.rareChecked} rare bottles we checked. ${ask}`;
-	}
+	if (d.kind === "still") return "Listings may be out of date";
+	if (d.kind === "unconfirmed") return `Alberta wholesale records can only confirm ${d.rareConfirmed} of ${d.rareChecked} rare bottles`;
 	throw new Error(`unknown doubt "${d.kind}"`);
 }
 
@@ -77,11 +76,13 @@ export function rowFrozenSince(status, row) {
 }
 
 export function storeBannerText(status, storeId) {
+	if (status.untracked.includes(storeId)) return UNTRACKED;
 	const s = status.stores[storeId];
 	if (s === undefined) return null;
-	const day = shortDay(s.since);
-	if (s.frozen === s.live) return `We haven't been able to read this store since ${day}. Prices and stock may be out of date.`;
-	return `We haven't been able to read part of this store since ${day}. ${s.frozen} of its ${s.live} listings may be out of date.`;
+	if (s.frozen === s.live) return unreadText(s.since);
+	const pct = (100 * s.frozen) / s.live;
+	const share = pct < 1 ? "Under 1%" : `${Math.min(99, Math.round(pct))}%`;
+	return `${share} of listings not updated since ${shortDay(s.since)}`;
 }
 
 /**

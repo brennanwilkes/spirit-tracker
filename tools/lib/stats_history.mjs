@@ -37,6 +37,9 @@ export const RESTATE = [
 	{ store: "whiskydrop", from: null, until: RELEASED, factor: 1 / 1.05 },
 	{ store: "mixtale", from: null, until: RELEASED, factor: 1 / 1.05 },
 	{ store: "devine", from: null, until: RELEASED, factor: 1 / 1.05 },
+	// found tax-in on 2027-01-01; both are read by the big runs only, first one on the new basis 2027-01-02 07:25Z
+	{ store: "bin104", from: null, until: "2027-01-02T07:00:00Z", factor: 1 / 1.05 },
+	{ store: "crestwood", from: null, until: "2027-01-02T07:00:00Z", factor: 1 / 1.05 },
 	// pre-tax while it was being onboarded, tax-in from its launch run
 	{ store: "silversprings", from: "2026-12-20T01:30:00Z", until: RELEASED, factor: 1 / 1.05 },
 	// the new scraper (7d615164a5) read tax-in prices for four days

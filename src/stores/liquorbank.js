@@ -1,6 +1,7 @@
 "use strict";
 const { sanitizeName } = require("../utils/text");
 const { normalizeCspc, normalizeSkuKey } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Liquor Bank (liquorbank.ca, AB): AllValue storefront (a Youzan clone). `searchGoods` is a POST whose `currentPage`
@@ -62,6 +63,7 @@ function scan(collectionIds) {
 						url,
 						sku,
 						img: g.media.length ? g.media[0].url : "",
+						...bottleFacts({ upc: g.variants[0].barcode }),
 					});
 				}
 				if (rows.length === 0) break;

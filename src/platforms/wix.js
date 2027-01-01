@@ -3,6 +3,7 @@ const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey } = require("../utils/sku");
 const { barnetSpiritKind } = require("../utils/barnet_spirits");
 const { removeGst } = require("../utils/price");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Wix Stores storefronts. Every Wix site hands out a public app token at GET /_api/v1/access-tokens
@@ -128,6 +129,7 @@ function createWixAdapter({ host, kind, direct, classify, allowName = null, gstI
 				url,
 				sku: skuFor(ctx, p.sku, url),
 				img,
+				...bottleFacts({ text: p.description }),
 			});
 		}
 

@@ -7,6 +7,7 @@ const { kbStr, secStr, pageStr, cad: money } = require("../utils/format");
 const { normalizeAbsUrl: _normUrl } = require("../utils/url");
 const { shopifyGqlPost } = require("../utils/shopify");
 
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 /* ---------------- constants ---------------- */
@@ -387,6 +388,7 @@ function tudorItemsFromProduct(p, ctx) {
 				url: productUrl,
 				sku: normalizeTudorSku(skuRaw),
 				img: variantImg(v, p),
+				...bottleFacts({ size: v?.shortName }),
 				_skuProbe: skuRaw,
 				_variants: variantSnapshot,
 				_multi: false,
@@ -408,6 +410,7 @@ function tudorItemsFromProduct(p, ctx) {
 			url,
 			sku: normalizeTudorSku(skuRaw),
 			img: variantImg(v, p),
+			...bottleFacts({ size: v?.shortName }),
 			_skuProbe: skuRaw,
 			_variants: variantSnapshot,
 			_multi: true,
