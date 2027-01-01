@@ -1,6 +1,6 @@
 # Store status flags: "!" and "?" on stores that need a caution
 
-**Status 2027-01-01: "!" built (not yet live), "?" rule settled and measured but not built.** The December idea (five hand-set flags) is replaced: the owner wants
+**Status 2027-01-01: "!" pushed, "?" built.** The December idea (five hand-set flags) is replaced: the owner wants
 only flags an automatic signal can back up. Shipping and "known bad data" are dropped, since both need hand-kept lists.
 
 ## "!" = we cannot read it (built)
@@ -14,19 +14,31 @@ only flags an automatic signal can back up. Shipping and "known bad data" are dr
   `data/db_scrape_gaps.json` under the db file name. `#/stats` still uses its own store-level list (`OLD_GAPS`) plus the store keys of that file.
 - Code: `tools/build_store_status.mjs` (run by `pages.yaml`) writes `viz/data/store_status.json`; `viz/app/store_status.js` reads it.
 
-## "?" = it lists bottles it may not have (to build)
+## "?" = it may not have every bottle it lists (built)
 
-Ground truth from the owner: John B (Benromach 2001, OMC Scapa, Laddie 16 listed but not on the shelf) and Crown Cellars (sold a bottle it did not have) are bad; BSW always delivered.
+- **No store is named in the rules and no verdict is stored.** `tools/build_store_status.mjs` works it out at every deploy (`doubts`), so a mark comes and goes by itself. Stores with 300+ bottles, either of:
+  1. **still**: under 3% of listings changed in any way (arrival, sell-out, return, price) in 45 days. Works in both provinces. Time a store was unread never counts.
+     Replayed over 28 stores to 2026-12-24: only CLB ever fires (0.1%); next lowest 6.6%. Most launch stores can first be judged about 2027-02-03 (John B: 0 sell-outs in its first 12 days).
+  2. **unconfirmed** (Alberta): an estimated 600+ listings that Liquor Connect does not show the store carrying, and under half of its rare bottles (1-5 outlets) confirmed.
+- **Liquor Connect answers:** `tools/pull_liquor_connect.mjs`, nightly big run only, about 40 requests, 90 s at most; `data/liquor_connect.json` (data branch). Each answer is about a product
+  code and covers all stores, so it is not on the listings. Asked again after 30 days, ignored after 60: if the site stops answering (`WARN: Liquor Connect` in the run log) marks of kind 2 fade.
+- **Adding a store:** one line in `viz/app/stores.js`, `liquorConnect` (start of its outlets' names there, `[]` if none), required for Alberta by `tools/check_store_registry.mjs`.
+- Shown as an outlined "?" in the stores list, filter dropdown and item rows; the store page says why. "!" wins when both apply. Label only.
 
-| Test | Result |
-|---|---|
-| A. Almost nothing sells out at a large store (12 days from 2026-12-20) | 0 sold: Borderline (2,483), CLB (2,208), John B (613), Liquor Ex Outlet (425), Evolution (413). BSW 97 of 3,374, Crown 60 of 2,553 |
-| B. Liquor Connect lists the store for the code (60 random in-stock codes a store, 2027-01-01) | CLB 0%, Borderline 5%, then Horseman 18%, Every Wine 20%, Liquor Bank 27%, Lime 28%; Crown 52%, BSW 67%, KWM 68%, Craft 78% |
-| C. The site's own stock count, Crown only (300 random in-stock listings) | 72 show 0 and 75 show a negative count, all with Add to Cart: 49% |
+| 2027-01-01 | Confirmed | Rare confirmed | Est. unconfirmed listings | Mark |
+|---|---|---|---|---|
+| Borderline | 4% | 0 of 61 | 2,390 | ? |
+| CLB | 0% (no outlet of that name; none matches its shelf) | 0 of 65 | 2,210 | ? (by rule 1) |
+| Lime | 34% | 5 of 49 | 1,240 | ? |
+| Crown Cellars | 67% | 19 of 53 | 840 | ? |
+| BSW | 78% | 55 of 94 | 730 | no |
+| Sierra Springs | 59% | 3 of 16 | 410 | no |
+| ZYN | 73% | 13 of 28 | 330 | no |
 
-- Rule: A and B (under 10%) together, or C. John B is BC, so B cannot be run there and A alone must decide: wait for about 90 days of history (2027-03-20).
-- Rejected: few price changes (Borderline made 919 and passes), sell-outs in clumps (our own outages and launch day look the same).
-- B is a name match, and a store can buy under another licence, so never use it alone.
+- Ground truth from the owner: John B (Benromach 2001, OMC Scapa, Laddie 16 listed but not on the shelf) and Crown Cellars (sold a bottle it did not have) are bad; BSW always delivered.
+  The numbers of rule 2 were picked knowing this, and Crown is its closest call.
+- Rejected: Crown's own stock count (49% at 0 or less, but the negatives are everyday bottles such as Lagavulin 16 at -40: bookkeeping, and no other store shows one); few price changes alone
+  (Borderline made 919); sell-outs in clumps; almost no sell-outs in 30 days (also fired at BCL and Willow Park) or 90 days (never fired).
 - Scripts and raw answers: `audit/stock-trust-2027-01-01/` (local).
 
 ## How to tell that a store's stock is not real

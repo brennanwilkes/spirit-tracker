@@ -12,7 +12,7 @@ import { buildStoreColorMap, storeColor, datasetStrokeWidth, lighten } from "./s
 import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
 import { unifySameStoreEntries, tierFor, effectiveRarity } from "./rarity.js";
 import { detectFlapSpans } from "./flip_flop.js";
-import { loadStoreStatus, rowFrozenSince, shortDay, storeMarkHtml, unreadDays } from "./store_status.js";
+import { doubtMarkHtml, loadStoreStatus, rowFrozenSince, shortDay, storeMarkHtml, unreadDays } from "./store_status.js";
 import { selectBestDisplayInfo } from "./catalog.js";
 import { getAuthStatus, getMyBottles, patchMySampled, patchMyScore, getMyStores, lastAccountCopy } from "./cloud.js";
 import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
@@ -716,9 +716,9 @@ export async function renderItem($app, skuInput) {
 
 	const canHide = isLocalWriteMode();
 
-	function frozenHtml(r) {
+	function statusHtml(r) {
 		const since = rowFrozenSince(storeStatus, r);
-		if (since === null) return "";
+		if (since === null) return r.removed ? "" : doubtMarkHtml(storeStatus, normalizeStoreId(r.storeLabel));
 		const text = `last checked ${shortDay(since)}`;
 		return `<span class="sqlFrozen">${storeMarkHtml(`This store could not be read lately: ${text}`)}<span class="sqlLoc">${esc(text)}</span></span>`;
 	}
@@ -832,8 +832,8 @@ export async function renderItem($app, skuInput) {
 			const pcAttr = pcCls ? ` ${pcCls}` : "";
 			const removedAttr = Boolean(r?.removed) ? " storeRemoved" : "";
 			const favAttr = st !== null && FAVOURITE_STORE_IDS.has(st.id) ? " favStore" : "";
-			const frozen = frozenHtml(r);
-			const anchor = `<a class="storeQuickLink${stAttr}${pcAttr}${removedAttr}${favAttr}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(hint || "")}"><span class="sqlInfo${frozen ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${frozen}${pcBadgeHtml(pc)}</span><span class="sqlPrice">${esc(priceStr)}</span></a>`;
+			const status = statusHtml(r);
+			const anchor = `<a class="storeQuickLink${stAttr}${pcAttr}${removedAttr}${favAttr}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(hint || "")}"><span class="sqlInfo${status ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${status}${pcBadgeHtml(pc)}</span><span class="sqlPrice">${esc(priceStr)}</span></a>`;
 				if (canHide) {
 					const sid = normalizeStoreId(r?.storeLabel || r?.store || "");
 					const rawSku = String(keySkuForRow(r) || "");
@@ -875,8 +875,8 @@ export async function renderItem($app, skuInput) {
 		const pc = storePriceChange.get(normalizeStoreId(store));
 		if (pc) cssClasses.push(pc.direction === "down" ? "priceDown" : "priceUp");
 		const cls = cssClasses.length ? ` class="${cssClasses.join(" ")}"` : "";
-		const frozen = frozenHtml(r);
-		const anchor = `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls}><span class="sqlInfo${frozen ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${frozen}${pcBadgeHtml(pc)}</span>${priceHtml}</a>`;
+		const status = statusHtml(r);
+		const anchor = `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls}><span class="sqlInfo${status ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${status}${pcBadgeHtml(pc)}</span>${priceHtml}</a>`;
 		let inner = anchor;
 		if (canHide) {
 			const sid = normalizeStoreId(r?.storeLabel || r?.store || "");

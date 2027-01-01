@@ -49,6 +49,7 @@ write("seed", "data/sku_links.json", JSON.stringify({ links: [{ fromSku: "1", to
 write("seed", "data/sku_links_auto.json", { generatedAt: "x", links: [{ fromSku: "5", toSku: "6" }] });
 write("seed", "data/db_last_scraped.json", { "craft__a.json": "2026-12-29T17:00:00Z", "kwm__a.json": "2026-12-29T17:00:00Z" });
 write("seed", "data/db_scrape_gaps.json", {});
+write("seed", "data/liquor_connect.json", { "000001": ["2026-12-01", 0, []] });
 commit("seed", "run: base");
 git("seed", "push", "-q", "origin", "data");
 
@@ -66,6 +67,7 @@ git("fast", "merge", "-q", "--no-edit", "origin/main");
 
 // The fast run sees Springbank 12 appear and b sell out.
 write("fast", "data/db/craft__a.json", db("2026-12-29T18:22:30Z", item("a", "$10.00"), item("b", "$20.00", true), item("c", "$31.00"), item("sb12", "$189.99")));
+write("fast", "data/liquor_connect.json", { "000001": ["2026-12-29", 3, ["kwm"]] });
 write("fast", "data/db_last_scraped.json", { "craft__a.json": "2026-12-29T18:22:30Z", "kwm__a.json": "2026-12-29T17:00:00Z" });
 write("fast", "data/sku_links.json", JSON.stringify({ links: [{ fromSku: "1", toSku: "2" }, { fromSku: "sb12", toSku: "127617" }], ignores: [] }) + "\n");
 commit("fast", "run: fast | EMAIL: Craft Cellars");
@@ -74,6 +76,7 @@ const fastSha = push("fast");
 // The full run never saw Springbank 12; it saw a and c change price, and k sell out. It writes last.
 write("full", "data/db/craft__a.json", db("2026-12-29T18:40:00Z", item("a", "$9.00"), item("b", "$20.00"), item("c", "$29.00")));
 write("full", "data/db/kwm__a.json", db("2026-12-29T18:40:00Z", item("k", "$10.00", true)));
+write("full", "data/liquor_connect.json", { "000001": ["2026-12-01", 0, []], "000002": ["2026-12-29", 1, ["bsw"]] });
 write("full", "data/db_last_scraped.json", { "craft__a.json": "2026-12-29T18:40:00Z", "kwm__a.json": "2026-12-29T18:40:00Z" });
 write("full", "data/sku_links.json", JSON.stringify({ links: [{ fromSku: "1", toSku: "2" }, { fromSku: "3", toSku: "4" }], ignores: [{ skuA: "1", skuB: "3" }] }) + "\n");
 write("full", "reports/full.txt", "report\n");
@@ -92,6 +95,7 @@ assert.strictEqual(craft.count, 4);
 assert.strictEqual(read("seed", "data/db/kwm__a.json").items[0].removed, true);
 const links = read("seed", "data/sku_links.json");
 assert.deepStrictEqual([links.links.length, links.ignores.length], [3, 1]);
+assert.deepStrictEqual(read("seed", "data/liquor_connect.json"), { "000001": ["2026-12-29", 3, ["kwm"]], "000002": ["2026-12-29", 1, ["bsw"]] });
 assert.strictEqual(read("seed", "data/db_last_scraped.json")["craft__a.json"], "2026-12-29T18:40:00Z");
 assert.strictEqual(git("seed", "show", "origin/data:src/code.js"), "v2", "the newer main must win");
 assert.strictEqual(git("seed", "show", "origin/data:src/new.js"), "new");
