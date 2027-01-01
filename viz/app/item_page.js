@@ -12,6 +12,7 @@ import { buildStoreColorMap, storeColor, datasetStrokeWidth, lighten } from "./s
 import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
 import { unifySameStoreEntries, tierFor, effectiveRarity } from "./rarity.js";
 import { detectFlapSpans } from "./flip_flop.js";
+import { loadStoreStatus, rowFrozenSince, shortDay, storeMarkHtml, unreadDays } from "./store_status.js";
 import { selectBestDisplayInfo } from "./catalog.js";
 import { getAuthStatus, getMyBottles, patchMySampled, patchMyScore, getMyStores, lastAccountCopy } from "./cloud.js";
 import { storedKeysByCanon, canonicalScoreMap, canonicalPatch } from "./canon_keys.js";
@@ -101,7 +102,7 @@ function storeIdFromDbFile(dbFile) {
 	return m ? m[1] : "";
 }
 
-async function loadSkuHistory(skuGroup, today, hiddenSet) {
+async function loadSkuHistory(skuGroup, today, hiddenSet, gaps) {
 	const fetches = [...skuGroup].map((sku) =>
 		fetchJson(`./data/skus/${encodeURIComponent(sku)}.json`).catch(() => null),
 	);
@@ -114,8 +115,10 @@ async function loadSkuHistory(skuGroup, today, hiddenSet) {
 	// Merge multi-category-DB entries at the same physical store before walking
 	// events — otherwise an item that migrated categories shows two confused
 	// series on the chart, one IS-only, one OOS-only. See rarity.js notes.
+	const filesBySku = new Map();
 	for (const cache of results) {
 		if (!cache?.stores) continue;
+		filesBySku.set(cache.sku, cache.stores);
 		cache.stores = unifySameStoreEntries(cache.stores);
 		for (const store of Object.values(cache.stores)) {
 			for (const ev of Array.isArray(store?.events) ? store.events : []) {
@@ -142,6 +145,7 @@ async function loadSkuHistory(skuGroup, today, hiddenSet) {
 	for (const cache of results) {
 		if (!cache?.sku || !cache.stores) continue;
 		const sku = cache.sku;
+		const unread = unreadDays(filesBySku.get(sku), gaps, labels);
 
 		for (const [dbFile, store] of Object.entries(cache.stores)) {
 			if (hiddenSet && hiddenSet.size > 0) {
@@ -206,6 +210,7 @@ async function loadSkuHistory(skuGroup, today, hiddenSet) {
 				values,
 				dates,
 				flapSpans: detectFlapSpans(events),
+				unread: unread.get(storeIdFromDbFile(dbFile)) ?? null,
 			});
 		}
 	}
@@ -620,7 +625,7 @@ export async function renderItem($app, skuInput) {
 		}
 	}
 
-	const [idx, rows, hiddenSet] = await Promise.all([idxPromise, rowsPromise, loadHiddenSet()]);
+	const [idx, rows, hiddenSet, storeStatus] = await Promise.all([idxPromise, rowsPromise, loadHiddenSet(), loadStoreStatus()]);
 	$page.querySelector(".loadState").remove();
 
 	// include toSku + all fromSkus mapped to it
@@ -710,6 +715,13 @@ export async function renderItem($app, skuInput) {
 		});
 
 	const canHide = isLocalWriteMode();
+
+	function frozenHtml(r) {
+		const since = rowFrozenSince(storeStatus, r);
+		if (since === null) return "";
+		const text = `last checked ${shortDay(since)}`;
+		return `<span class="sqlFrozen">${storeMarkHtml(`This store could not be read lately: ${text}`)}<span class="sqlLoc">${esc(text)}</span></span>`;
+	}
 
 	// Pinned quick-links: cheapest overall, then cheapest *distinct* store in
 	// Vancouver / Victoria. If the cheapest overall is in a BC city, that city's
@@ -820,7 +832,8 @@ export async function renderItem($app, skuInput) {
 			const pcAttr = pcCls ? ` ${pcCls}` : "";
 			const removedAttr = Boolean(r?.removed) ? " storeRemoved" : "";
 			const favAttr = st !== null && FAVOURITE_STORE_IDS.has(st.id) ? " favStore" : "";
-			const anchor = `<a class="storeQuickLink${stAttr}${pcAttr}${removedAttr}${favAttr}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(hint || "")}"><span class="sqlInfo"><span class="sqlStore">${esc(store)}</span>${locHtml}${pcBadgeHtml(pc)}</span><span class="sqlPrice">${esc(priceStr)}</span></a>`;
+			const frozen = frozenHtml(r);
+			const anchor = `<a class="storeQuickLink${stAttr}${pcAttr}${removedAttr}${favAttr}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(hint || "")}"><span class="sqlInfo${frozen ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${frozen}${pcBadgeHtml(pc)}</span><span class="sqlPrice">${esc(priceStr)}</span></a>`;
 				if (canHide) {
 					const sid = normalizeStoreId(r?.storeLabel || r?.store || "");
 					const rawSku = String(keySkuForRow(r) || "");
@@ -862,7 +875,8 @@ export async function renderItem($app, skuInput) {
 		const pc = storePriceChange.get(normalizeStoreId(store));
 		if (pc) cssClasses.push(pc.direction === "down" ? "priceDown" : "priceUp");
 		const cls = cssClasses.length ? ` class="${cssClasses.join(" ")}"` : "";
-		const anchor = `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls}><span class="sqlInfo"><span class="sqlStore">${esc(store)}</span>${locHtml}${pcBadgeHtml(pc)}</span>${priceHtml}</a>`;
+		const frozen = frozenHtml(r);
+		const anchor = `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls}><span class="sqlInfo${frozen ? " sqlInfoWrap" : ""}"><span class="sqlStore">${esc(store)}</span>${locHtml}${frozen}${pcBadgeHtml(pc)}</span>${priceHtml}</a>`;
 		let inner = anchor;
 		if (canHide) {
 			const sid = normalizeStoreId(r?.storeLabel || r?.store || "");
@@ -999,7 +1013,7 @@ export async function renderItem($app, skuInput) {
 
 	setStatusText(isRemovedEverywhere ? "Removed everywhere — loading history…" : "Loading history…");
 
-	const { series, labels } = await loadSkuHistory(skuGroup, today, hiddenSet);
+	const { series, labels } = await loadSkuHistory(skuGroup, today, hiddenSet, storeStatus.gaps);
 	if (!$canvas.isConnected) return; // left meanwhile: building the chart would only freeze the page now on screen
 
 	if (!labels.length || !series.length) {
@@ -1119,6 +1133,13 @@ export async function renderItem($app, skuInput) {
 				}
 			}
 
+			// Days on which the store could not be read: the line is its last known price, so it is dashed too.
+			const unreadSet = new Set();
+			if (s.unread !== null) {
+				for (let di = 0; di < labels.length; di++) if (s.unread.has(labels[di])) unreadSet.add(di);
+			}
+			const dashed = new Set([...flapSet, ...unreadSet]);
+
 			// A listing that only ever existed for a day or two — brand new, or it
 			// sold out almost immediately — draws as a near-zero-length line. With
 			// dots reserved for the winning variant it can render as nothing at all,
@@ -1139,7 +1160,8 @@ export async function renderItem($app, skuInput) {
 				variantKey: s.variantKey,
 				data,
 				_sparse: isSparse,
-				_flapSet: flapSet.size ? flapSet : null,
+				_dashedSet: dashed.size ? dashed : null,
+				_unreadSet: unreadSet,
 				spanGaps: false,
 				tension: 0.15,
 				backgroundColor: base,
@@ -1147,13 +1169,13 @@ export async function renderItem($app, skuInput) {
 				pointBackgroundColor: base,
 				pointBorderColor: stroke,
 				borderWidth: datasetStrokeWidth(base),
-				// Dash any segment touching a flap excursion (descent/ascent + the
-				// excursion itself), matching the dashed "above chart" treatment.
-				...(flapSet.size
+				// Dash any segment touching an unread day or a flap excursion (descent/ascent
+				// + the excursion itself), matching the dashed "above chart" treatment.
+				...(dashed.size
 					? {
 							segment: {
 								borderDash: (ctx) =>
-									flapSet.has(ctx.p0DataIndex) || flapSet.has(ctx.p1DataIndex) ? [5, 4] : undefined,
+									dashed.has(ctx.p0DataIndex) || dashed.has(ctx.p1DataIndex) ? [5, 4] : undefined,
 							},
 						}
 					: {}),
@@ -1161,7 +1183,7 @@ export async function renderItem($app, skuInput) {
 				// every point instead of resolving each point on every animation frame.
 				pointRadius: noDots ? 0 : (ctx) => {
 					if (outlierStores?.has(String(ctx.dataset.label))) return 0;
-					if (ctx.dataset._flapSet?.has(ctx.dataIndex)) return 0;
+					if (ctx.dataset._dashedSet?.has(ctx.dataIndex)) return 0;
 					const v = ctx.parsed?.y;
 					if (!Number.isFinite(v)) return 0;
 					// Too short to read as a line — the dot IS the series. Beats
@@ -1173,7 +1195,7 @@ export async function renderItem($app, skuInput) {
 				},
 				pointHoverRadius: noDots ? 0 : (ctx) => {
 					if (outlierStores?.has(String(ctx.dataset.label))) return 0;
-					if (ctx.dataset._flapSet?.has(ctx.dataIndex)) return 0;
+					if (ctx.dataset._dashedSet?.has(ctx.dataIndex)) return 0;
 					const v = ctx.parsed?.y;
 					if (!Number.isFinite(v)) return 0;
 					if (ctx.dataset._sparse) return 6;
@@ -1411,7 +1433,7 @@ export async function renderItem($app, skuInput) {
 					const raw = ds._rawData ? ds._rawData[ctx.dataIndex] : ctx.parsed?.y;
 					const v = Number.isFinite(raw) ? raw : ctx.parsed?.y;
 					if (!Number.isFinite(v)) return `${ds.label}: (no data)`;
-					const suffix = ds._rawData ? "  ↑ above chart" : "";
+					const suffix = (ds._rawData ? "  ↑ above chart" : "") + (ds._unreadSet.has(ctx.dataIndex) ? "  (not checked that day)" : "");
 					return `${ds.label}: $${v.toFixed(2)}${suffix}`;
 				},
 			},

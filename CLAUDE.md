@@ -167,8 +167,8 @@ State 2026-12-20: LAUNCHED (one launch for all waves). 112 adapters (dropped: Gr
 **Next stores to build (29, owner plans the week of 2026-12-28): `docs/handoffs/dusty-stores-build-list.md`** has feed, categories, codes, tax basis and quirks per store.
 **Dusty / rare store hunt (2026-12-22 to 24, wrapped up; no golden store proven):** state, add list, every failed approach and what to do if it is reopened are in `docs/dusty-store-hunt.md`; working files in `audit/dusty-2026-12-22/r6/`. Run its `tracked.py <name or host>` before calling a store new. Lessons: a store that refused, was empty or was a brochure site once deserves a second read (several finds came that way); cap requests per host IP, not per domain (all Shopify shops share one 429 block, all GoDaddy sites one timeout, and web.archive.org refuses connections under parallel downloads); a brochure site may keep its shop on a separate `shop.` address; "sold out" can mean "2 or fewer left" at Barnet shops that hide low stock.
 
-**Store status flags (idea agreed 2026-12-24, nothing built):** a "!" on stores with unconfirmed stock (CLB, Imperial King), outages, frozen or buggy data, or no shipping, instead of dropping them. Plan, open questions and the three
-no-request checks for listings that are not real stock: `docs/handoffs/store-status-flags.md`.
+**Store status flags:** "!" = a shelf not read for 48 h (`tools/build_store_status.mjs` at deploy → `store_status.json` → `viz/app/store_status.js`; also dashes the item chart; label only,
+prices still count). `data/db_scrape_gaps.json` has store keys (`#/stats`) and db-file-name keys (item chart). "?" = may not have what it lists: rule settled, not built. Both: `docs/handoffs/store-status-flags.md`.
 
 **Other provinces (researched 2026-12-24, nothing built):** build plan `docs/handoffs/other-provinces-plan.md`, verdicts `docs/handoffs/other-provinces-store-list.md`,
 rejects in `docs/dropped-stores.md`. Lessons that also apply here:

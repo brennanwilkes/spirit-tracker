@@ -2,6 +2,7 @@
 import { esc } from "./dom.js";
 import { storesByRegion, storeById, FAVOURITE_STORE_IDS, CITIES, cityLabel } from "./stores.js";
 import { storeSearchKey, storeMatchesQuery } from "./store_set.js";
+import { loadStoreStatus, storeMark } from "./store_status.js";
 import { goBack, peekBack, openOrNavigateTo } from "./nav.js";
 
 const REGIONS = [
@@ -77,7 +78,7 @@ function renderStoreRow(store) {
 		: `<div class="logoPlaceholder"></div>`;
 
 	return `
-		<div class="row${FAVOURITE_STORE_IDS.has(store.id) ? " favStore" : ""}" role="button" tabindex="0" data-label="${esc(store.label)}" data-search="${esc(storeSearchKey(store))}">
+		<div class="row${FAVOURITE_STORE_IDS.has(store.id) ? " favStore" : ""}" role="button" tabindex="0" data-id="${esc(store.id)}" data-label="${esc(store.label)}" data-search="${esc(storeSearchKey(store))}">
 		  <div class="rowLeft">
 		    <div class="logoBox">
 		      ${logoHtml}
@@ -148,6 +149,11 @@ export function renderStores($app) {
 
 	// on the page, not on #app, which outlives it: each visit would add another listener
 	const $page = $app.querySelector(".storesPage");
+	loadStoreStatus().then((status) => {
+		for (const row of $page.querySelectorAll(".row")) {
+			row.querySelector(".name").insertAdjacentHTML("afterend", storeMark(status, row.dataset.id));
+		}
+	});
 	$page.addEventListener("click", (e) => {
 		const row = e.target.closest(".row");
 		if (!row) return;

@@ -172,6 +172,11 @@ jobs:
       - name: Build public API files
         run: node tools/build_public_api.mjs viz data/db
 
+      # The "!" on stores we cannot read, and the dashed stretches of the item chart. Skipped while the data branch does not have
+      # the script yet: workflow steps come from main at once, code only with the next tracker run.
+      - name: Build store status
+        run: if [ -f tools/build_store_status.mjs ]; then node tools/build_store_status.mjs viz data/db; fi
+
       # Fills sw.js's BUILD + precache list and index.html's st-build meta. BUILD hashes the
       # shell files, not the commit, so the ~8 data-only deploys a day leave installed apps'
       # cached shell alone. An unstamped site still works; it just never registers the worker.

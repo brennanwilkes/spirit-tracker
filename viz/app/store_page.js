@@ -17,6 +17,7 @@ import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js"
 import { normalizeStoreId, storeById } from "./stores.js";
 import { buildSearchText, findItems, searchTokens } from "./search_text.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
+import { loadStoreStatus, storeBannerText } from "./store_status.js";
 import { createPriceScale } from "./components/price_slider.js";
 import { effectiveRarity } from "./rarity.js";
 
@@ -33,6 +34,8 @@ export async function renderStore($app, storeLabelRaw) {
         <a id="back" class="btn" href="${peekBack()}"><span class="backArrow">← </span>Back</a>
         <span class="badge">${esc(storeLabelShort || "Store")}</span>
       </div>
+
+      <div class="storeBanner" id="storeBanner" role="status" hidden></div>
 
       <div class="card">
         <div class="storeSearchRow">
@@ -129,6 +132,13 @@ export async function renderStore($app, storeLabelRaw) {
 
 	// Persist query per store
 	const storeNorm = normalizeStoreId(storeLabel);
+	const $banner = document.getElementById("storeBanner");
+	loadStoreStatus().then((status) => {
+		const text = storeBannerText(status, storeNorm);
+		if (text === null) return;
+		$banner.textContent = text;
+		$banner.hidden = false;
+	});
 	const LS_KEY = `viz:storeQuery:${storeNorm}`;
 	const savedQ = String(localStorage.getItem(LS_KEY) || "");
 	if (savedQ) $q.value = savedQ;
