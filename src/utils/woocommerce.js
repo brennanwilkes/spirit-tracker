@@ -3,6 +3,7 @@
 const { decodeHtml, stripTags, cleanText } = require("./html");
 const { normalizeSkuKey } = require("./sku");
 const { extractPrice } = require("./price");
+const { bottleFacts } = require("./bottle_facts");
 
 /**
  * Extracts the *effective* price from Woo price blocks.
@@ -87,6 +88,19 @@ function handTypedUpcSku(raw) {
 	return sum % 10 === 0 ? `upc:${digits}` : "";
 }
 
+/** Size from the product's "Size" attribute (only when it has one value), strength from an ABV attribute or the description. */
+function wooFacts(p) {
+	const attr = (re) => {
+		const terms = (p.attributes || []).filter((a) => re.test(a.name)).flatMap((a) => a.terms || []);
+		return terms.length === 1 ? decodeHtml(terms[0].name) : "";
+	};
+	return bottleFacts({
+		size: attr(/^(?:bottle )?(?:size|volume)$/i),
+		abv: attr(/^(?:abv|alcohol.*)$/i),
+		text: `${p.short_description ?? ""} ${p.description ?? ""}`,
+	});
+}
+
 /**
  * Parse a WC Store API JSON product array (text payload) into tracked items.
  * Respects ctx.cat.allowUrl if defined.
@@ -130,7 +144,7 @@ function parseWooStoreProductsJson(payload, ctx, { skuFromPostId = true, handTyp
 		const img = imgUrl ? String(imgUrl) : null;
 
 		const wooId = p && Number.isFinite(Number(p.id)) && Number(p.id) > 0 ? Number(p.id) : null;
-		const item = { name, price, url, sku, img, ...(wooId ? { _wooProductId: wooId } : {}) };
+		const item = { name, price, url, sku, img, ...wooFacts(p), ...(wooId ? { _wooProductId: wooId } : {}) };
 		const allowUrl = ctx?.cat?.allowUrl;
 		if (typeof allowUrl === "function" && !allowUrl(item)) continue;
 		items.push(item);
@@ -303,6 +317,7 @@ async function fetchWooStoreApiPage(ctx, apiBaseUrl, page, perPage) {
 }
 
 module.exports = {
+	wooFacts,
 	extractPriceFromTmbBlock,
 	formatWooStorePrice,
 	parseWooStoreProductsJson,

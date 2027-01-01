@@ -3,6 +3,7 @@
 
 const { normalizeSkuKey, normalizeCspc, pickBetterSku } = require("../utils/sku");
 const { normPrice } = require("../utils/price");
+const { FACT_KEYS, pickFacts } = require("../utils/bottle_facts");
 
 const MASS_REMOVAL_GUARD_MIN_PREV = 25;
 
@@ -179,6 +180,7 @@ function mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel } = {}) {
 			}
 
 			const now = {
+				...pickFacts(prev),
 				...nowRaw,
 				sku: nowSku,
 				img: normImg(nowRaw.img) || normImg(prev.img),
@@ -217,8 +219,10 @@ function mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel } = {}) {
 			skuUpgrades.push({ fromSku: prevSku, toSku: nowSku, url });
 		}
 
-		if (nameChanged || priceChanged || skuChanged || imgChanged || prevUrlForThisItem !== url) {
-			merged.set(url, { ...nowRaw, sku: nowSku, img: nowImg, removed: false });
+		// A size, strength or barcode is saved, but is not a change of the listing: it stays out of metaChangedItems. One missing today is kept.
+		const factsChanged = FACT_KEYS.some((k) => nowRaw[k] !== undefined && nowRaw[k] !== prev[k]);
+		if (nameChanged || priceChanged || skuChanged || imgChanged || factsChanged || prevUrlForThisItem !== url) {
+			merged.set(url, { ...pickFacts(prev), ...nowRaw, sku: nowSku, img: nowImg, removed: false });
 		}
 
 		if (priceChanged) {

@@ -249,6 +249,12 @@ stock forever. RMWSB rum/gin (8 live each) therefore correctly went to `active=0
 datacenter-IP theory in one step, and the real error text is usually decisive — here it was
 `Short HTML bytes=4`, and `curl`ing the endpoint showed the 4 bytes were `[]`.
 
+## Size, ABV and barcode on a row (2027-01-01)
+
+`ml`, `abv`, `upc`: what the store states outside the title, left out when it does not say. Spread `...bottleFacts({ size, abv, upc, text })` (`src/utils/bottle_facts.js`) into the row an
+adapter returns; WooCommerce and Shopify have `wooFacts` / `shopifyFacts`. Never append them to the title. `merge.js` saves them without counting a change. Stores whose list lacks them get
+a reader in `src/tracker/page_facts.js` (each page once, unknowns retried after 90+ days). Compare sizes with `canonSizeMl` (700 = 750, 350 = 375). Detail: `docs/handoffs/listing-size-abv.md`.
+
 ## Mass-Removal Protection
 
 If a scan returns fewer than 60% of the previous item count, removed items are restored from the old DB. This prevents a partial scrape (network glitch, site change) from wiping out good historical data.

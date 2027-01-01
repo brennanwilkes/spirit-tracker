@@ -7,6 +7,7 @@ const { gitShowJson } = require("./lib/git");
 const { ensureDir, listJsonFiles, readJson } = require("./lib/db");
 const { normalizeCspc, fnv1a32 } = require("./lib/sku");
 const { loadCollisionSplits, storeIdFromDbPath } = require("../src/utils/sku_collisions");
+const { pickFacts } = require("../src/utils/bottle_facts");
 
 let splits = null;
 
@@ -234,6 +235,7 @@ function main() {
 			const name = String(it.name || "").trim();
 			const price = String(it.price || "").trim();
 			const url = String(it.url || "").trim();
+			const { pageRead, ...facts } = pickFacts(it);
 			const img = String(it.img || it.image || it.thumb || "").trim();
 
 			const keys = keyCandidatesForItem(it, storeId);
@@ -256,6 +258,7 @@ function main() {
 				price,
 				url,
 				img,
+				...facts,
 				removed,
 				store,
 				storeLabel,

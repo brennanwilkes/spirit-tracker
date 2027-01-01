@@ -8,6 +8,7 @@ const {
 	normalizeShopifyProductUrl,
 	shopifyPriceFromCents,
 	pickShopifyInStockVariant,
+	shopifyFacts,
 } = require("../utils/shopify");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 const {
@@ -161,6 +162,7 @@ async function scanClbCategory(ctx, prevDb, report) {
 				url,
 				sku,
 				img: img || prev?.img || "",
+				...shopifyFacts(p, variant),
 			});
 		}
 	}

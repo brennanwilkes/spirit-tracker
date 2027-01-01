@@ -5,6 +5,7 @@ const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr, pctStr, cad } = require("../utils/format");
 const { normalizeAbsUrl: _normUrl } = require("../utils/url");
 
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 
@@ -122,7 +123,9 @@ function bclHitToItem(hit) {
 		skuRaw,
 	)}.jpg`;
 
-	return { name, price, url, sku, img };
+	// `volume` is in litres ("0.750"); `upc` lists every barcode the product has had, the current one first.
+	const facts = bottleFacts({ size: `${src.volume} L`, abv: src.alcoholPercentage, upc: src.upc?.[0] });
+	return { name, price, url, sku, img, ...facts };
 }
 
 async function bclFetchBrowsePage(ctx, page1, size) {

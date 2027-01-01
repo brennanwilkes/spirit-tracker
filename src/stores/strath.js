@@ -6,6 +6,7 @@ const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr, pctStr } = require("../utils/format");
 const { extractPrice: normalizePrice } = require("../utils/price");
 const {
+	wooFacts,
 	buildWooStoreApiUrl: buildStoreApiBaseUrlFromCategoryUrl,
 	hasCategorySlug,
 	normalizeWooProductUrl: normalizeProductUrl,
@@ -355,6 +356,7 @@ async function scanCategoryStrath(ctx, prevDb, report) {
 				productId: (prev && prev.productId) || productId,
 				img,
 				wfPrice: prevHasWf,
+				...wooFacts(p),
 			});
 			kept++;
 		}

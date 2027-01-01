@@ -14,6 +14,7 @@ const { padLeft, padRight } = require("../utils/string");
 const { kbStr, secStr, pageStr } = require("../utils/format");
 const { barnetItemToTracked, buildBarnetApiUrl, fetchBarnetPage } = require("../utils/barnet");
 const { avoidMassRemoval } = require("../tracker/merge");
+const { FACT_KEYS } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const _barnetRawCache = new Map(); // host|shopId|groups|sub|sortBy -> Promise<{items, pages, aborted}>
@@ -143,7 +144,12 @@ function mergeChain(locations, prevDb, candidatesBySku) {
 		for (let i = 0; !img && i < cands.length; i++) img = cands[i].item.img;
 		const pin = pinBySku.get(sku);
 		const url = pin ? pin.url : cands[0].item.url;
-		discovered.set(url, { name: rep.item.name, price: rep.item.price, url, sku: rep.item.sku, img });
+		const facts = {};
+		for (const k of FACT_KEYS) {
+			const holder = [rep, ...cands].find((c) => c.item[k] !== undefined);
+			if (holder) facts[k] = holder.item[k];
+		}
+		discovered.set(url, { name: rep.item.name, price: rep.item.price, url, sku: rep.item.sku, img, ...facts });
 	}
 	return discovered;
 }

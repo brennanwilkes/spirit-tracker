@@ -24,6 +24,7 @@
 
 const { sanitizeName } = require("../utils/text");
 const { normalizeSkuKey, pickBetterSku } = require("../utils/sku");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const HOST = "www.marquis-wines.com";
@@ -45,7 +46,7 @@ async function resolveProducts(ctx, token, ids) {
 	const out = new Map();
 	for (let i = 0; i < ids.length; i += GQL_CHUNK) {
 		const chunk = ids.slice(i, i + GQL_CHUNK);
-		const query = `{ site { products(entityIds: [${chunk.join(",")}], first: ${GQL_CHUNK}) { edges { node { entityId path defaultImage { url(width: 500) } } } } } }`;
+		const query = `{ site { products(entityIds: [${chunk.join(",")}], first: ${GQL_CHUNK}) { edges { node { entityId path upc description defaultImage { url(width: 500) } } } } } }`;
 		const { json } = await ctx.http.fetchJsonWithRetry(
 			`https://${HOST}/graphql`,
 			`${ctx.store.key}:gql:${ctx.cat.key}:chunk${i / GQL_CHUNK}`,
@@ -62,6 +63,7 @@ async function resolveProducts(ctx, token, ids) {
 			out.set(node.entityId, {
 				path: node.path,
 				img: node.defaultImage?.url || "",
+				facts: bottleFacts({ upc: node.upc, text: node.description }),
 			});
 		}
 	}
@@ -142,6 +144,7 @@ function scanCategoryMarquis(slugs) {
 				url: prodUrl,
 				sku: finalSku,
 				img: meta.img || prev?.img || "",
+				...meta.facts,
 			});
 		}
 

@@ -6,6 +6,7 @@ const { kbStr, secStr, pageStr, pctStr, cad } = require("../utils/format");
 const { normalizeAbsUrl } = require("../utils/url");
 const { shopifyGqlPost } = require("../utils/shopify");
 
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // gulp.tech storefront GraphQL (Cloud Run, one endpoint per client). `price` is PRE-TAX (taxes are added at
@@ -116,7 +117,7 @@ function makeItem(cfg, ctx, p, v, slug) {
 	const sku = normalizeGulpSku(v?.sku, { storeLabel: ctx.store.name, url });
 	const img = cfg.variantImage ? normalizeAbsUrl(v?.image || "", cfg.siteBase) : productImage(p, cfg);
 
-	return { name, price, url, sku, img };
+	return { name, price, url, sku, img, ...bottleFacts({ size: v.shortName, abv: p.abv, text: p.description }) };
 }
 
 function inStock(v) {

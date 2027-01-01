@@ -4,6 +4,7 @@ const { randomUUID } = require("crypto");
 const { normalizeSkuKey } = require("../utils/sku");
 const { parallelMapStaggered } = require("../utils/async");
 const { avoidMassRemoval } = require("../tracker/merge");
+const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const BASE = "https://shoponlinewhisky-wine.coopwinespiritsbeer.com";
@@ -207,7 +208,7 @@ function itemFromApi(raw, prevDb, shop = WOW_SHOP) {
 
 	const img = raw.viewSection?.itemImage?.url || "";
 
-	return { name, price, url, sku, img };
+	return { name, price, url, sku, img, ...bottleFacts({ size: raw.size, upc: upcMatch ? fullBarcode(upcMatch[1]) : "" }) };
 }
 
 async function ensureChainSession(ctx) {

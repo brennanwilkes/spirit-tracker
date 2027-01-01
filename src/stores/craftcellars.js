@@ -7,7 +7,7 @@ const { decodeHtml, stripTags, extractFirstImgUrl } = require("../utils/html");
 const { sanitizeName } = require("../utils/text");
 const { normalizeCspc, normalizeSkuKey, pickBetterSku, needsSkuDetail } = require("../utils/sku");
 const { makePageUrlShopifyQueryPage } = require("../utils/url");
-const { normalizeShopifyProductUrl, shopifyPriceFromCents, pickShopifyInStockVariant } = require("../utils/shopify");
+const { normalizeShopifyProductUrl, shopifyPriceFromCents, pickShopifyInStockVariant, shopifyFacts } = require("../utils/shopify");
 
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
@@ -517,6 +517,7 @@ async function scanCategoryCraftCellars(ctx, prevDb, report) {
 				url,
 				sku: normalizedSku,
 				img: img || prev?.img || "",
+				...shopifyFacts(p, pickShopifyInStockVariant(p.variants)),
 			});
 		}
 
@@ -660,7 +661,7 @@ async function scanCategoryCraftCellars(ctx, prevDb, report) {
 				img = String(img || "").trim();
 				if (img.startsWith("//")) img = `https:${img}`;
 
-				jsonMap.set(prodUrl, { sku, price, img });
+				jsonMap.set(prodUrl, { sku, price, img, facts: shopifyFacts(p, v) });
 			}
 
 			if (products.length < limit) break;
@@ -684,6 +685,7 @@ async function scanCategoryCraftCellars(ctx, prevDb, report) {
 			url,
 			sku: normalizedSku,
 			img: j?.img || it.img || prev?.img || "",
+			...j?.facts,
 		});
 	}
 

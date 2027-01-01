@@ -24,7 +24,7 @@ if [[ "$STEP" == "sightings" ]]; then
 	rc=$?
 	cat "$LOG"
 else
-	node "$ROOT/bin/tracker.js" --stores "$STORE" 2>&1 | tee "$LOG"
+	node "$ROOT/bin/tracker.js" --stores "$STORE" --skip-page-facts 2>&1 | tee "$LOG"
 	rc=${PIPESTATUS[0]}
 	HEALTH="$(grep -aoE '\[\[FAILED-CATEGORIES\]\] .+' "$LOG" | tail -n1 | sed -E 's/^\[\[FAILED-CATEGORIES\]\] //')"
 	out "failed=$(grep -aoE '\[\[FAILED-STORES\]\] .+' "$LOG" | tail -n1 | sed -E 's/^\[\[FAILED-STORES\]\] //')"

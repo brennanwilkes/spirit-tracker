@@ -8,6 +8,7 @@ const { normalizeSkuKey } = require("../utils/sku");
 const { priceToNumber } = require("../utils/price");
 const { normalizeBaseUrl } = require("../utils/url");
 const { storeIdFromDbPath } = require("../utils/sku_collisions");
+const { pickFacts } = require("../utils/bottle_facts");
 
 function ensureDir(dir) {
 	fs.mkdirSync(dir, { recursive: true });
@@ -47,6 +48,7 @@ function readDb(file) {
 						sku: String(it.sku || ""),
 						url: it.url,
 						img: String(it.img || it.image || it.thumb || "").trim(),
+						...pickFacts(it),
 						removed: Boolean(it.removed),
 					});
 				}
@@ -122,6 +124,7 @@ function buildDbObject(ctx, merged, report) {
 				sku: normalizeSkuKey(it.sku, { storeLabel, url: it.url }) || "",
 				url: it.url,
 				img: String(it.img || "").trim(),
+				...pickFacts(it),
 				removed: Boolean(it.removed),
 			})),
 	};
