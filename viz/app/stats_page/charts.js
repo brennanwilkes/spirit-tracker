@@ -402,10 +402,20 @@ export function storeScatter(w, h, rows) {
 	const within = (v, a, b) => Math.max(a, Math.min(b, v));
 	const spot = (r) => [within(X(r.price), L + radius(r), right - radius(r)), within(Y(r.bottles), T + radius(r), low - radius(r))];
 	const dots = [];
+	let notes = ""; // "!" and "?" (app/store_status.js), over every circle
 	for (const r of [...rows].sort((a, b) => radius(b) - radius(a))) {
 		const q = radius(r);
 		const [x, y] = spot(r);
-		g += `<circle cx="${x}" cy="${y}" r="${q.toFixed(1)}" fill="var(--chart-${r.region})" fill-opacity="${r.picked ? 1 : 0.38}" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(`<b>${esc(r.label)}</b><br>${num(r.bottles)} bottles<br>${againstAverage(r.price)}<br>${num(r.only)} sold nowhere else`)}"/>`;
+		g += `<circle cx="${x}" cy="${y}" r="${q.toFixed(1)}" fill="var(--chart-${r.region})" fill-opacity="${r.picked ? 1 : 0.38}" stroke="var(--panel)" stroke-width="1.5" data-tip="${esc(`<b>${esc(r.label)}</b><br>${num(r.bottles)} bottles<br>${againstAverage(r.price)}<br>${num(r.only)} sold nowhere else${r.note === null ? "" : `<br>${r.note.text}`}`)}"/>`;
+		if (r.note !== null) {
+			// in the circle, or beside one too small to hold it
+			const size = q >= 6 ? Math.min(14, 1.6 * q) : 11;
+			const side = x + q + 8 > right ? -1 : 1;
+			const mx = q >= 6 ? x : x + side * (q + 4);
+			const look = q < 6 ? "mark halo" : r.picked ? `tag ${r.region}` : "mark";
+			notes += `<text class="${look}" x="${mx}" y="${y + size * 0.36}" style="font-size:${size.toFixed(1)}px" text-anchor="middle" pointer-events="none">${r.note.mark}</text>`;
+			if (q < 6) taken.push([mx - 4, y - 6, mx + 4, y + 6]);
+		}
 		const area = [x - q, y - q, x + q, y + q];
 		dots.push([r.id, ...area]);
 		if (r.picked) taken.push(area);
@@ -436,5 +446,5 @@ export function storeScatter(w, h, rows) {
 			break;
 		}
 	}
-	return `<div class="statsScatter">${svg(w, h, g + names, "Stores by price against average and number of bottles")}</div>`;
+	return `<div class="statsScatter">${svg(w, h, g + notes + names, "Stores by price against average and number of bottles")}</div>`;
 }

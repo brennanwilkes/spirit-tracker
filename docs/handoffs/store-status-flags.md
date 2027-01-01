@@ -23,7 +23,7 @@ only flags an automatic signal can back up. Shipping and "known bad data" are dr
 - **Liquor Connect answers:** `tools/pull_liquor_connect.mjs`, nightly big run only, about 40 requests, 90 s at most; `data/liquor_connect.json` (data branch). Each answer is about a product
   code and covers all stores, so it is not on the listings. Asked again after 30 days, ignored after 60: if the site stops answering (`WARN: Liquor Connect` in the run log) marks of kind 2 fade.
 - **Adding a store:** one line in `viz/app/stores.js`, `liquorConnect` (start of its outlets' names there, `[]` if none), required for Alberta by `tools/check_store_registry.mjs`.
-- Shown as an outlined "?" in the stores list, filter dropdown and item rows; the store page says why. "!" wins when both apply. Label only.
+- Shown as an outlined "?" in the stores list, filter dropdown and item rows, and in the circles of the `#/stats` Stores tab (with "!"; label only, positions unchanged); the store page says why. "!" wins when both apply. Label only.
 
 | 2027-01-01 | Confirmed | Rare confirmed | Est. unconfirmed listings | Mark |
 |---|---|---|---|---|

@@ -32,17 +32,26 @@ export function storeMarkHtml(title) {
 	return `<span class="storeMark" role="img" aria-label="${esc(title)}" title="${esc(title)}">!</span>`;
 }
 
+const DOUBT = "May not have every bottle it lists";
+
 /** "?" for a store that may not have what it lists, else "". */
 export function doubtMarkHtml(status, storeId) {
 	if (status.doubts[storeId] === undefined) return "";
-	const title = "May not have every bottle it lists";
-	return `<span class="storeMark storeMarkDoubt" role="img" aria-label="${title}" title="${title}">?</span>`;
+	return `<span class="storeMark storeMarkDoubt" role="img" aria-label="${DOUBT}" title="${DOUBT}">?</span>`;
 }
 
-/** The mark beside a store's name, "" when the store is fine. "!" wins: it is the more urgent one. */
-export function storeMark(status, storeId) {
+/** What a store is marked with and why, or null. "!" wins: it is the more urgent one. */
+export function storeNote(status, storeId) {
 	const s = status.stores[storeId];
-	return s !== undefined && s.marked ? storeMarkHtml(`Not checked since ${shortDay(s.since)}`) : doubtMarkHtml(status, storeId);
+	if (s !== undefined && s.marked) return { mark: "!", text: `Not checked since ${shortDay(s.since)}` };
+	return status.doubts[storeId] === undefined ? null : { mark: "?", text: DOUBT };
+}
+
+/** The mark beside a store's name, "" when the store is fine. */
+export function storeMark(status, storeId) {
+	const note = storeNote(status, storeId);
+	if (note === null) return "";
+	return note.mark === "!" ? storeMarkHtml(note.text) : doubtMarkHtml(status, storeId);
 }
 
 export function doubtText(status, storeId) {
