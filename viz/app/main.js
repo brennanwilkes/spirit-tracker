@@ -32,6 +32,7 @@ import { renderStores } from "./stores_page.js";
 import { applyStoredColorScheme, applyColorScheme } from "./theme.js";
 import { renderBottomNav } from "./components/bottom_nav.js";
 import { installPullToRefresh } from "./components/pull_to_refresh.js";
+import { installStoreMarkTips } from "./components/store_mark_tip.js";
 import { installViewportHeal } from "./components/viewport_heal.js";
 import * as pwa from "./pwa.js";
 
@@ -41,6 +42,7 @@ applyStoredColorScheme();
 pwa.register();
 pwa.offerInstall(getAuthStatus().ok);
 refreshTokenIfStale();
+installStoreMarkTips();
 document.addEventListener("visibilitychange", () => {
 	if (document.visibilityState === "visible") refreshTokenIfStale();
 });
