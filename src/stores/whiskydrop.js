@@ -5,7 +5,6 @@ function createStore(defaultUa) {
 	const scan = (handle) => createShopifyCollectionAdapter({
 		collectionHandle: handle,
 		skuFallback: "none",
-		gstIncluded: true, // the cart states "Tax included"
 	});
 	return {
 		key: "whiskydrop",
@@ -13,6 +12,7 @@ function createStore(defaultUa) {
 		name: "Whisky Drop",
 		host: "www.whiskydrop.ca",
 		ua: defaultUa,
+		gstIncluded: true, // the cart states "Tax included"
 		scanCategory: (ctx, prev, rep) => ctx.cat._scan(ctx, prev, rep),
 		categories: [
 			{ key: "whisky", label: "Whisky", _scan: scan("all-whisky") },

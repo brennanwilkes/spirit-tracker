@@ -27,7 +27,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: data
-          fetch-depth: 1
+          fetch-depth: 100   # recent fast lane commits are replayed below
+          filter: blob:none
           lfs: false   # viz/data/* is plain git now; embeddings is a Release asset. No smudge.
 
       - name: Configure Pages
@@ -112,6 +113,14 @@ jobs:
           gh release download rarity-latest \
             --repo "$GITHUB_REPOSITORY" \
             --pattern 'rarity.json' --output viz/data/rarity.json --clobber
+
+      # The fast lane commits store data without rebuilding the files above, so add what it saw since the last full run.
+      - name: Add fast lane sightings to the index and price history
+        run: |
+          if [[ -f tools/patch_index.js ]]; then
+            node tools/build_viz_sku_cache.js --replay-only
+            node tools/patch_index.js
+          fi
 
       # Make sku_links.json + sku_links_auto.json available to the static site
       # without committing second copies. Both are pulled by viz/app/api.js.

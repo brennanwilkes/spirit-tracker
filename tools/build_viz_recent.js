@@ -199,7 +199,7 @@ function listChangedDbFiles(fromSha, toSha) {
 
 function logDbCommitsSince(sinceIso) {
 	try {
-		const out = runGit(["log", `--since=${sinceIso}`, "--format=%H %cI", "--", "data/db"]);
+		const out = runGit(["log", "--first-parent", `--since=${sinceIso}`, "--format=%H %cI", "--", "data/db"]);
 		const lines = out
 			.split(/\r?\n/)
 			.map((s) => s.trim())

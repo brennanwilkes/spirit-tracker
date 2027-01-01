@@ -63,7 +63,6 @@ function createStore(defaultUa) {
 		useGlobalProductsJson: true,
 		classify: classifyMaltsProduct,
 		skuFallback: "none",
-		gstIncluded: true, // the site states "All prices are inclusive taxes"
 	});
 
 	return {
@@ -72,6 +71,7 @@ function createStore(defaultUa) {
 		name: "Malts & Grains",
 		host: "maltsandgrains.store",
 		ua: defaultUa,
+		gstIncluded: true, // the site states "All prices are inclusive taxes"
 
 		async scanCategory(ctx, prevDb, report) {
 			await scan(ctx, prevDb, report);
