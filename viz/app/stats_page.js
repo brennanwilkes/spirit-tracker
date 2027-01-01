@@ -37,7 +37,7 @@ const CHOICES = {
 	by: ["index", "brand"],
 	map: ["a12", ...MAPS.filter((m) => m !== "a12")],
 	type: STORE_TYPES,
-	sell: ["Campbeltown", "Scotch", "World", "Allocated bourbon", "Classic bourbon", "Craft bourbon", "Bottlers"],
+	sell: ["Campbeltown", "Scotch", "World", "Allocated bourbon", "Classic bourbon", "Bottlers"],
 };
 // which choices each tab puts in the URL
 const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["sell"] };

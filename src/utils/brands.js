@@ -763,6 +763,7 @@ const BRANDS = [
 	["Wheel Horse", ["wheelhorse", "wheel horse"]],
 	["Great Plains", ["great plains"]],
 	["Peat's Beast", ["peats beast", "peat's beast"]],
+	["The Ileach", ["ileach"]],
 	["Turntable", ["turntable"]],
 	["Old Tub", ["old tub"]],
 	["Amador", ["amador"]],
@@ -919,6 +920,7 @@ const SCOTCH_BRANDS = new Set([
 	"Elements of Islay",
 	"Old Perth",
 	"Peat's Beast",
+	"The Ileach",
 	"Turntable",
 ]);
 

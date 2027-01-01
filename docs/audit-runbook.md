@@ -140,12 +140,22 @@ node tools/check_stats_lists.mjs --root .worktrees/data --since <date of the las
 | unbranded rows in `INDIE?` | `NOT_SCOTCH` / `OTHER_COUNTRY`, same file; `src/utils/brands.js` for a new brand | Matters once it states an age and 3+ stores have it |
 
 The checker only sees names, so also read these by eye: `ODD_SIZE` / `ODD_VOLUME` (a size nobody listed), `PRICE_BRANDS` / `GAP_BRANDS`, and the Sell-outs
-lists `SELL_PINS`, `SELL_DROPPED`, `SELL_EDITIONS`, `SELL_EXCLUDED` (the build log prints who would qualify; suggest them to the owner, never add them unasked).
+maker lists `CAMPBELTOWN`, `ALLOCATED_HOUSES`, `CLASSIC_HOUSES` (a new distillery or brand name). The bottles there are picked by rule: read the build log for two bottles on one line, or one bottle on two.
 
-- Pins, tabs and price brands are the owner's picks: propose changes, do not make them. A bottle turned down goes in `NOT_IN_INDEX`, so it is not suggested again.
+- Tabs and price brands are the owner's picks: propose changes, do not make them. A bottle turned down goes in `NOT_IN_INDEX`, so it is not suggested again.
 - Match a whole name, never a short word: every pattern runs over the full catalog. Before and after an edit, compare which bottles changed class.
 - Then run `node tools/check_stats.mjs` and `node tools/check_search_aliases.mjs`, rebuild with `node tools/build_viz_stats.mjs --root <copy of the data worktree>`,
   and explain any index or brand line that moved.
+
+## CI's own report (start every audit here)
+
+Every scrape uploads what the auto-linker left undone: `gh release download auto-link-report-latest`. It holds near-misses (0.90-0.95), links the guards refused, and
+groups whose titles state different sizes, ages, batches or releases. Only the latest run is kept. About 40 items, cheap enough to judge inline. Lessons from the first read (2027-01-01: 43 items, 6 real fixes):
+
+- **Most near-misses may be linked already.** Compare with the current `data/sku_links.json` first (10 of 16 were).
+- **Most conflicts are one store's typo** (`75ML`, `250ML`, 1.14 L typed as 750 mL). A lone odd title at the group's own price is a typo; a size at its own price step (1 L duty-free) is a wrong link.
+- **Check the url slug before believing a title:** Co-op's "Alberta Premium Cask Strength 2nd Release" and ZYN's "Craigellachie 14" have the right release and age in their slugs.
+- A different distillery in the group is a mistyped code: a collision split, plus re-pointing that store's `sku_links_auto.json` edge in the same step, or the applier sees the two products joined.
 
 ## Label photo and barcode evidence (settles pairs that names cannot)
 

@@ -16,11 +16,12 @@ import { storeById } from "../viz/app/stores.js";
 import { matchesAllTokens } from "../viz/app/sku.js";
 import { buildSearchText, searchTokens } from "../viz/app/search_text.js";
 import { smwsDistilleryName } from "../viz/app/smws.js";
-import { productLabel, productWords } from "./lib/product_label.mjs";
+import { productWords } from "./lib/product_label.mjs";
+import { productSeries } from "./lib/product_series.mjs";
 import { loadHistory, median, mean } from "./lib/stats_history.mjs";
 
 const require = createRequire(import.meta.url);
-const { INDEXES, PRICE_BRANDS, GAP_BRANDS, SELL_PINS, SELL_EDITIONS, SELL_DROPPED, SELL_EXCLUDED, SELL_BOTTLERS } = require("../src/utils/stats_index");
+const { INDEXES, PRICE_BRANDS, GAP_BRANDS, CAMPBELTOWN, ALLOCATED_HOUSES, CLASSIC_HOUSES, SELL_BOTTLERS } = require("../src/utils/stats_index");
 const { SCOTCH_BRANDS } = require("../src/utils/brands");
 const { fold, share, bottlerOf } = require("../src/utils/stats_classify");
 
@@ -277,108 +278,66 @@ function sellLine(label, stays, [n, step] = [90, 5]) {
 /** Under this a bottler's sell-out curve is noise. */
 export const enoughStays = (v) => v.length >= 10 && new Set(v.map((x) => x.store)).size >= 3;
 
-const SELL_LINES = 9; // per tab, so every line can carry its name on a phone
-const SELL_OPEN = 0; // of those, spots a tab gives to products nobody picked. Off (owner 2026-12-29); the log still lists who would qualify
+/** Lines per tab: each carries its name on a phone. Bourbon is kept short (owner 2027-01-01), and World has few that really sell out. */
+const SELL_LINES = { Campbeltown: 9, Scotch: 9, World: 5, "Allocated bourbon": 9, "Classic bourbon": 6 };
 const SELL_SPAN = { Campbeltown: [30, 1] }; // [days, step]: nearly everything there is gone within a month. The page's axis follows from it
-const HARD_TO_FIND = 0.7; // on the shelf at most this share of the time at the stores that carry it
-const SELL_FLOOR = 50; // dollars: a cheap everyday bottle slipping off a shelf is not news
-const RETURN_GAP = 60; // days between the first and the last arrival that count as having come back
-const PRIOR_STAYS = 6; // average arrivals mixed into every ranking, so five lucky ones cannot top the chart
-
-/** Share of days a product, any edition of it, was in stock since each settled store first had it. Null without a settled store. */
-export function onShelf(group, { days, firstDay, down, frozen }) {
-	const byStore = new Map();
-	for (const it of group) for (const [s, a] of it.st) if (days - firstDay[s] >= SETTLE_DAYS) (byStore.get(s) ?? byStore.set(s, []).get(s)).push(a);
-	let on = 0;
-	let all = 0;
-	for (const [s, arrays] of byStore) {
-		const first = Math.min(...arrays.map((a) => a.findIndex((x) => x > 0)).filter((i) => i >= 0));
-		for (let i = first; i < days; i++) {
-			if (down[s].has(i) || (frozen[s] !== undefined && frozen[s].has(i))) continue;
-			all++;
-			if (arrays.some((a) => a[i] > 0)) on++;
-		}
-	}
-	return all === 0 ? null : on / all;
-}
-
-/** Whisky by product: { label, tab, items }. A pinned product has its tab; for the rest the tab is null. Indie bottlings have their own tab. */
-export function sellProducts(items) {
-	const known = [...Object.entries(SELL_PINS).flatMap(([tab, rows]) => rows.map((r) => ({ ...r, tab }))), ...SELL_EDITIONS.map((r) => ({ ...r, tab: null }))];
-	const seen = new Map();
-	const out = [];
-	for (const it of items) {
-		if (it.kind !== "whisky" || it.indie || it.odd || it.flavoured) continue;
-		const row = known.find(({ match }) => share(it.names, match) >= 0.5);
-		if (seen.has(row)) {
-			seen.get(row).items.push(it);
-			continue;
-		}
-		const p = { label: row === undefined ? null : row.label, tab: row === undefined ? null : row.tab, items: [it] };
-		if (row !== undefined) seen.set(row, p);
-		out.push(p);
-	}
-	return out;
-}
+const SELL_FLOOR = 75; // dollars: a cheap everyday bottle slipping off a shelf is not news
+const SERIES_ONLY = new Set(["Scotch", "World"]); // a single release there is mostly a one-off; in the other tabs the regular bottles are what sells out
+const SERIES_EDITIONS = 3;
+const QUICK = 90; // days
+const WAVE_GAP = 21; // days between arrivals that make them separate deliveries
+const MIN_RATE = 0.4; // of a single bottle's arrivals that sell out; lower lets in Woodford Reserve and other staples
+const USUAL = [0.8, 4]; // the market's usual outcome (a fifth of arrivals gone), mixed into every rate so that three lucky sales cannot top a tab
 
 const typicalPrice = (group) => median(group.flatMap((it) => [...it.st.values()].filter((a) => a.some((x) => x > 0)).map((a) => a[a.findLastIndex((x) => x > 0)])));
 
-const HOUSES = /eagle rare|taylor|blanton|weller|stagg|van winkle|buffalo trace|michter|bomberger|shenk/i;
-const BIG = /jack daniel|old forester|woodford|elijah craig|larceny|bernheim|evan williams|heaven hill|old grand|booker|baker'?s|knob creek|jim beam|little book|basil hayden|maker'?s mark|angel'?s envy|four roses|wild turkey|russell|1792|bulleit/i;
-const tabOf = ({ items: [it] }) => {
-	if (it.american) return share(it.names, HOUSES) >= 0.5 ? "Allocated bourbon" : share(it.names, BIG) >= 0.5 ? "Classic bourbon" : "Craft bourbon";
-	return it.scotchBlend || SCOTCH_BRANDS.has(it.brand) ? "Scotch" : "World";
+/** By who made it, or null for a bourbon from neither list, which has no tab (owner 2027-01-01). */
+export const tabOf = ({ items }) => {
+	const names = items.flatMap((it) => it.names);
+	const [it] = items;
+	if (share(names, CAMPBELTOWN) >= 0.5) return "Campbeltown";
+	if (it.scotchBlend || SCOTCH_BRANDS.has(it.brand)) return "Scotch";
+	if (share(names, ALLOCATED_HOUSES) >= 0.5) return "Allocated bourbon";
+	if (share(names, CLASSIC_HOUSES) >= 0.5) return "Classic bourbon";
+	return it.american ? null : "World";
 };
 
 /**
- * Per tab, up to SELL_LINES: the pinned products with 3+ known outcomes, then up to `spare` of the hardest others to get. Those need 5+ arrivals, $50 or more and
- * not to be a one-off (SELL_EXCLUDED) or turned down (SELL_DROPPED); unless they are in SELL_EDITIONS, also 3+ stores and to be often sold out. They are ranked by how fast an arrival goes; speed alone
- * would pick Glenlivet 12, which now and then slips off a shelf but is nearly always in stock. The log marks a bottle that has not come
- * back yet, at any store or as a new edition: it may just be rare, or it is a one-off to exclude.
+ * Per tab, the products that sell out most and fastest. No bottle is picked by hand, so the lines change with the market (owner 2027-01-01).
+ * A product needs 3+ arrivals gone within QUICK days, at 2+ stores, from 2+ deliveries. Scotch and World take only series of 3+ editions
+ * (lib/product_series.mjs); elsewhere a bottle of its own counts too, when MIN_RATE of its arrivals sell out.
+ * Ranked by that rate times the log of how often it happened: speed alone picks lucky one-offs, counts alone pick staples.
  */
-export function sellOut(items, ctx, spare = SELL_OPEN) {
+export function sellOut(items, ctx) {
 	const stays = (m) => arrivals(m, ctx.days, ctx.firstDay, ctx.down, ctx.frozen);
-	const others = stays(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd && !it.flavoured));
-	const usual = shelfCurve(others, 90);
-	const tabs = Object.fromEntries(Object.keys(SELL_PINS).map((tab) => [tab, { pinned: [], open: [] }]));
-	const labels = new Set(items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd).map((it) => productLabel(it.names)));
-	// "Chicken Cock" alone would read as the whole brand, not its standard bottle
-	const nameOf = (names) => {
-		const label = productLabel(names);
-		return [...labels].some((x) => x.startsWith(`${label} `)) ? `${label} (standard)` : label;
-	};
-	const waiting = [];
-	for (const p of sellProducts(items)) {
+	const shelf = items.filter((it) => it.kind === "whisky" && !it.indie && !it.odd && !it.flavoured);
+	const others = stays(shelf);
+	const tabs = Object.fromEntries(Object.keys(SELL_LINES).map((tab) => [tab, []]));
+	for (const p of productSeries(shelf)) {
+		const tab = tabOf(p);
+		if (tab === null) continue;
 		const v = stays(p.items);
-		// with fewer answers one sale swings the line: 2 of 6 Barrell Dovetails sold once read "0% left"
-		const known = v.filter((x) => x.gone || x.days >= 60).length >= 3;
-		if (p.tab !== null) {
-			if (known) tabs[p.tab].pinned.push({ ...sellLine(p.label, v, SELL_SPAN[p.tab]), rank: SELL_PINS[p.tab].findIndex((r) => r.label === p.label) });
-			else waiting.push(`${p.label} (${v.length})`);
-			continue;
+		const sold = v.filter((x) => x.gone && x.days <= QUICK);
+		if (sold.length < 3 || new Set(sold.map((x) => x.store)).size < 2 || typicalPrice(p.items) < SELL_FLOOR) continue;
+		let waves = 0;
+		let last = -Infinity;
+		for (const start of v.map((x) => x.start).sort((a, b) => a - b)) {
+			if (start - last < WAVE_GAP) continue;
+			waves++;
+			last = start;
 		}
-		if (!known || v.length < 5 || typicalPrice(p.items) < SELL_FLOOR || p.items.some((it) => [SELL_EXCLUDED, ...SELL_DROPPED].some((re) => share(it.names, re) >= 0.5))) continue;
-		if (p.label === null) {
-			if (new Set(p.items.flatMap((it) => [...it.st.keys()])).size < 3) continue;
-			const shelf = onShelf(p.items, ctx);
-			if (shelf === null || shelf > HARD_TO_FIND) continue;
-		}
-		const line = sellLine(p.label ?? nameOf(p.items[0].names), v);
-		const left = line.left;
-		if (mean(left) >= mean(usual) || left.at(-1) >= usual.at(-1)) continue;
-		const speed = (v.length * mean(left) + PRIOR_STAYS * mean(usual)) / (v.length + PRIOR_STAYS);
-		tabs[tabOf(p)].open.push({ ...line, speed, back: Math.max(...v.map((x) => x.start)) - Math.min(...v.map((x) => x.start)) >= RETURN_GAP });
+		if (waves < 2) continue;
+		const rate = (sold.length + USUAL[0]) / (v.length + USUAL[1]);
+		if (p.editions < SERIES_EDITIONS && (SERIES_ONLY.has(tab) || rate < MIN_RATE)) continue;
+		tabs[tab].push({ ...sellLine(p.label, v, SELL_SPAN[tab]), sold: sold.length, editions: p.editions, score: rate * Math.log2(1 + sold.length) });
 	}
 	const out = {};
-	for (const [tab, { pinned, open }] of Object.entries(tabs)) {
-		open.sort((a, b) => a.speed - b.speed);
-		pinned.sort((a, b) => a.rank - b.rank);
-		const over = pinned.splice(SELL_LINES).map((r) => r.label);
-		const free = Math.min(spare, SELL_LINES - pinned.length);
-		console.log(`sell-outs, ${tab}: ${pinned.length} pinned${over.length ? ` (no room for ${over.join(", ")})` : ""}; by themselves: ${open.map((r, i) => `${i === free ? "| next: " : ""}${r.label} (${r.n} arrivals${r.back ? "" : ", not back yet"})`).join(", ") || "none"}`);
-		out[tab] = [...pinned, ...open.slice(0, free)].map(({ rank, speed, back, ...line }) => line);
+	for (const [tab, rows] of Object.entries(tabs)) {
+		rows.sort((a, b) => b.score - a.score);
+		const say = (r) => `${r.label} (${r.sold}/${r.n}${r.editions > 1 ? `, ${r.editions} editions` : ""})`;
+		console.log(`sell-outs, ${tab}: ${rows.slice(0, SELL_LINES[tab]).map(say).join("; ") || "none"}\n  next: ${rows.slice(SELL_LINES[tab], SELL_LINES[tab] + 8).map(say).join("; ") || "none"}`);
+		out[tab] = rows.slice(0, SELL_LINES[tab]).map(({ sold, editions, score, ...line }) => line);
 	}
-	console.log(`sell-out pins not known well enough yet: ${waiting.join(", ") || "none"}`);
 	out.Bottlers = SELL_BOTTLERS.map(({ label, match }) => ({ label, v: stays(items.filter((it) => !it.odd && share(it.names, match) >= 0.5)) }))
 		.filter(({ v }) => enoughStays(v))
 		.map(({ label, v }) => sellLine(label, v));
@@ -510,7 +469,7 @@ export function smwsMaker(names) {
 	return null;
 }
 
-function brandMaps(live) {
+function brandMaps(live, caskStrength) {
 	const byBrand = (it) => it.brand;
 	const age = (from, to) => (it) => it.scotch && !it.caskStrength && !it.odd && !it.special && it.age >= from && it.age <= to;
 	const maps = {};
@@ -524,7 +483,15 @@ function brandMaps(live) {
 	for (const k of KINDS) add(k, (it) => it.kind === k && !it.odd, byBrand);
 	add("nas", (it) => it.scotch && SCOTCH_BRANDS.has(it.brand) && it.age === null && !it.caskStrength && !it.odd && !it.special, byBrand, (k, m) => brandSearch(k, m, false));
 	for (const x of INDEXES) if (x.age) add(x.id, age(...x.age), byBrand, (k, m) => brandSearch(k, m, true));
-	add("cs", (it) => it.scotch && it.caskStrength && !it.odd && !it.special, byBrand, (k, m) => brandSearch(k, m, false));
+	// one brand per listed bottle: half the Octomores are named "Bruichladdich Octomore" and would make a second tile
+	const makers = new Map();
+	for (const { items } of caskStrength.groups) {
+		const votes = new Map();
+		for (const it of items) votes.set(it.brand, (votes.get(it.brand) || 0) + it.st.size);
+		const [maker] = [...votes].sort((a, b) => b[1] - a[1])[0];
+		for (const it of items) makers.set(it, maker);
+	}
+	add("cs", (it) => makers.has(it), (it) => makers.get(it), (k, m) => brandSearch(k, m, false));
 	add("ib", indieWhisky, (it) => bottlerOf(it.names));
 	// one tile per distillery, sized by bottles: an SMWS bottle is a single cask, sold at one or two stores
 	const smws = new Map();
@@ -559,6 +526,9 @@ function resolveIndexes(items, canon) {
 export function buildStats({ items, days, dates, firstDay, frozen, canon, warn }) {
 	const regionOf = (s) => storeById(s).region;
 	prepare(items, days, regionOf);
+	// many names leave the strength out (Uigeadail, Cairdeas): without this they would count as NAS or by age as well
+	const listed = new Set(INDEXES.find((x) => x.id === "cs").bottles.flatMap((b) => b.skus.map(canon)));
+	for (const it of items) if (listed.has(it.key)) it.caskStrength = true;
 	const points = samplePoints(dates);
 	const live = items.filter((it) => it.live.length > 0);
 	const line = (m) => priceLine(m, points, firstDay);
@@ -574,7 +544,7 @@ export function buildStats({ items, days, dates, firstDay, frozen, canon, warn }
 	const levels = storeLevels(items.filter((it) => !it.odd), indexes);
 	const liveStores = Object.keys(levels);
 	const { sales, pending } = findSales(items, { days, dates, firstDay, live: liveStores });
-	const { maps, unnamed } = brandMaps(live);
+	const { maps, unnamed } = brandMaps(live, indexes.find((x) => x.id === "cs"));
 
 	return {
 		stats: {

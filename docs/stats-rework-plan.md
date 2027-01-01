@@ -37,7 +37,7 @@ this text and the mockup disagree, the mockup wins, except for the changes made 
 | **Brands** | Tile map: size and % = share of shelf spots, colour = typical price of the core range (no special releases, no indie bottlings, 700/750 mL only, the middle one of all shops' prices: `corePrice`), one green-grey-red bar with real prices at both ends; grey is $10 per year of age for the age groups (the oldest age in the range), else the group's middle price. A tap searches the brand plus what its bottles on that map share ("Glenfiddich 12"). | Every index, plus Whisky, Indie, SMWS by distillery (in stock only) |
 | **Stores** | Scatter: cheap to the right, big selection at the top, dot size = bottles sold nowhere else, dot colour = province | All, whisky, gin, rum, every fixed index |
 | **Sales** | Calendar, January to December, one line per store, with a Today marker. Colour = % off x % of the store on sale | None |
-| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 9 products, each named on its line, plus a dashed "Market average"; Campbeltown over 30 days | Campbeltown, Scotch, World, Allocated bourbon, Classic bourbon, Craft bourbon, Bottlers |
+| **Rare** | Lines: share still on the shelf 0-90 days after arriving, up to 9 products, each named on its line, plus a dashed "Market average"; Campbeltown over 30 days | Campbeltown, Scotch, World, Allocated bourbon, Classic bourbon, Bottlers |
 
 Series shown:
 
@@ -46,7 +46,7 @@ Series shown:
   Black Tot. **Gin:** Tanqueray, Bombay, Hendrick's, Botanist, Roku, Empress, Sheringham.
 - **BC vs AB brands:** the Scotch ones, the first four rums, Old Pulteney, Glen Scotia, Kavalan and Craigellachie. Craigellachie has 2 matched bottles, so no bar until it
   has 3. Kilkerran was wanted, but no Kilkerran bottle was sold in both provinces in the past year.
-- **Sell-out (reworked 2026-12-29):** one line per product. Editions of one release are one product; everything else is one canonical SKU, because "E.H. Taylor" had mixed
+- **Sell-out (since 2027-01-01 a rule picks the lines: `docs/handoffs/sellouts-rule.md`, last section; the rest of this point is history, reworked 2026-12-29):** one line per product. Editions of one release are one product; everything else is one canonical SKU, because "E.H. Taylor" had mixed
   Small Batch (17 arrivals) with Barrel Proof (4) and "Longrow" a permanent bottle with rare ones. Owner's picks (`SELL_PINS` in `src/utils/stats_index.js`) are drawn once
   3 arrivals have sold out or been watched for 60 days. A line is one product or one collection of editions, never two bottles under one label.
   Reworked again the same day: 12-13 lines per tab, a legend and a stretched axis were too busy, and four rounds of other chart types were rejected. The owner chose every bottle (at most 9 per tab),
@@ -70,7 +70,7 @@ pages do not scroll. The Stores scale covers about 80% of stores on a phone; the
 |---|---|---|
 | Whisky | 2,077 | Any whisky at 3+ stores, $50 to $1,000 |
 | 10 / 12 / 15/16 / 18 / 21 - 24 / 25 - 30 year | 36 / 64 / 58 / 34 / 32 / 50 | Every official Scotch bottling of that age, not cask strength, at 2+ stores. One province is enough. Sherry versions stay |
-| NAS, Cask strength | 68, 32 | Hand-picked lists |
+| NAS, Cask strength | 61, 50 | Hand-picked lists. Cask strength was rebuilt 2027-01-01: `docs/handoffs/cask-strength-index.md` |
 | Gin, Rum | 36, 40 | Hand-picked samples. No flavoured or bottom-shelf rum |
 | Indie | 1,258 | Everything from a fixed list of bottlers, $50 to $1,000. Bottles rotate |
 | SMWS | 223 | Everything from SMWS. Bottles rotate |

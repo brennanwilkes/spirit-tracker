@@ -4,7 +4,7 @@ const NOISE = new Set(
 );
 const FILLER = ["series", "finish", "cask", "blended", "barrel"]; // the first to go when a label is too long
 const LABEL_CHARS = 26;
-const INITIALS = { "e h": "E.H.", px: "PX", cs: "CS", ipa: "IPA", ichiros: "Ichiro's", michters: "Michter's" };
+const INITIALS = { "e h": "E.H.", px: "PX", cs: "CS", bp: "BP", ipa: "IPA", ichiros: "Ichiro's", michters: "Michter's" };
 
 const words = (name) =>
 	name
