@@ -357,6 +357,13 @@ if [[ -s "$ALC_REPORT" ]]; then
     || echo "WARN: auto-link report upload failed; the previous report stays" >&2
 fi
 
+# Which outlets carry a sample of the Alberta codes, for the "?" on stores that may not have what they list. Only in the nightly big
+# run (23:25 PT), not its retry. Usually under 30 s; the tool stops itself after 90 s.
+PT_HOUR="$(TZ=America/Vancouver date +%-H)"
+if [[ "$MODE" == "big" && -z "${STORES:-}" ]] && (( PT_HOUR >= 22 || PT_HOUR < 6 )); then
+  "$NODE_BIN" tools/pull_liquor_connect.mjs || echo "WARN: the Liquor Connect pull failed" >&2
+fi
+
 # Rarity is scored per canonical group, so it must see this run's auto-links. Built before them,
 # a new listing linked into a rare group (Longrow 18 back at another store) was scored as its own
 # fresh one-store group, and the email pack's byCanon lookup gave it a neutral or missing tier.
@@ -412,6 +419,7 @@ git add -A \
   data/db_last_scraped.json \
   reports
 git add -A -- data/db_scrape_gaps.json
+git add -A -- data/liquor_connect.json 2>/dev/null || true
 # Monthly #/stats copies (absent until the first one is written).
 git add -A -- data/stats_history 2>/dev/null || true
 # Auto-generated SKU links (written by the tracker when pickBetterSku upgrades a record's SKU).

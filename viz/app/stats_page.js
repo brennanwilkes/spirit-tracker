@@ -7,6 +7,7 @@
 import { esc } from "./dom.js";
 import { fetchJson } from "./api.js";
 import { storeById, FAVOURITE_STORE_IDS } from "./stores.js";
+import { loadStoreStatus, storeNote } from "./store_status.js";
 import { goBack, peekBack } from "./nav.js";
 import { MONTHS, num, lineChart, percentTick, percentEnd, textWidth, provinceBars, costDots, brandMap, storeScatter } from "./stats_page/charts.js";
 import { calendar } from "./stats_page/calendar.js";
@@ -106,8 +107,9 @@ export async function renderStats($app) {
 	drawTabs();
 
 	let D;
+	let storeStatus;
 	try {
-		D = await fetchJson("./data/stats.json");
+		[D, storeStatus] = await Promise.all([fetchJson("./data/stats.json"), loadStoreStatus()]);
 	} catch (e) {
 		if (signal.aborted) return;
 		$body.innerHTML = `<div class="card">Stats could not be loaded. <span class="small">${esc(e.message)}</span></div>`;
@@ -167,7 +169,7 @@ export async function renderStats($app) {
 			const fixed = !["all", "whisky", "gin", "rum"].includes(s.type);
 			const rows = Object.entries(D.stores)
 				.filter(([, v]) => v.type[s.type] !== undefined && v.type[s.type][1] !== null && v.type[s.type][0] >= (fixed ? 3 : 5))
-				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: NAMED_STORES.has(id) }));
+				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: NAMED_STORES.has(id), note: storeNote(storeStatus, id) }));
 			return view(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key, (w, h) => storeScatter(w, between(244, h, narrow() ? 1.2 * w : 640), rows));
 		},
 		sales() {

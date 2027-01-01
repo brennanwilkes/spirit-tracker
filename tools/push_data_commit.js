@@ -90,6 +90,11 @@ function mergeFile(file, base, ours, theirs) {
 		for (const k of Object.keys({ ...t, ...o })) out[k] = mergeList(was[k] ?? [], o[k] ?? [], t[k] ?? []);
 		return pretty(out);
 	}
+	if (file === "data/liquor_connect.json") {
+		const out = { ...t };
+		for (const [code, answer] of Object.entries(o)) if (out[code] === undefined || answer[0] > out[code][0]) out[code] = answer;
+		return pretty(out);
+	}
 	// The first copy of the month is kept.
 	if (file.startsWith("data/stats_history/")) return theirs;
 	throw new Error(`${file}: changed by two runs at once, and there is no rule to merge it`);
