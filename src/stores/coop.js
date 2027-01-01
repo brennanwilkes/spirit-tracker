@@ -164,24 +164,46 @@ async function fetchItemBatch(ctx, ids, shop = WOW_SHOP) {
 	return items;
 }
 
-function itemFromApi(raw, shop = WOW_SHOP) {
+// Co-op sends barcodes without their check digit, and UPC-A ones also without leading zeros: 8068682005 is 080686820055.
+function fullBarcode(digits) {
+	const body = digits.padStart(11, "0");
+	let sum = 0;
+	for (let i = 0; i < body.length; i++) sum += Number(body[body.length - 1 - i]) * (i % 2 === 0 ? 3 : 1);
+	return body + ((10 - (sum % 10)) % 10);
+}
+
+// Co-op sells every size under one title ("Crown Royal Whisky" is four bottles), and the linker and the site read the size
+// from the title. A title without a size already means 700 / 750 ml.
+function nameWithSize(name, size) {
+	if (/\d\s*(?:ml|l|lt|litres?|liters?)\b/i.test(name)) return name;
+	const m = String(size || "").match(/^([\d.]+) ?(ml|l)$/i);
+	if (!m) return name;
+	const ml = Number(m[1]) * (m[2].toLowerCase() === "l" ? 1000 : 1);
+	// The feed has typos such as "750 L" and "1 ml"
+	if (ml === 700 || ml === 750 || ml < 50 || ml > 5000) return name;
+	return `${name} ${size}`;
+}
+
+function itemFromApi(raw, prevDb, shop = WOW_SHOP) {
 	if (!raw?.name || !raw?.productId) return null;
 	if (raw.availability?.available === false) return null;
 
-	const name = String(raw.name).trim();
-	if (!name) return null;
+	const baseName = String(raw.name).trim();
+	if (!baseName) return null;
+	const name = nameWithSize(baseName, raw.size);
 
 	const url = `${shop.base}/store/${shop.storePath}/products/${raw.evergreenUrl || raw.productId}`;
 	const price = raw.price?.viewSection?.itemCard?.priceString || "";
 
 	const lookupStr = String(raw.viewSection?.retailerLookupCodeString || "");
-	const upcMatch = lookupStr.match(/UPC:\s*(\d+)/);
-	const rawKey = upcMatch ? `upc:${upcMatch[1]}` : `id:${raw.productId}`;
+	const upcMatch = lookupStr.match(/UPC:\s*(\d{10,13})\b/);
 	// A bottle without a usable barcode is keyed by a hash of its url. Hash the World of Whisky url for every shop: product
 	// ids are shared, so a bottle keeps its key (links, favourites) whichever shop lists it.
 	const keyUrl = `${WOW_SHOP.base}/store/${WOW_SHOP.storePath}/products/${raw.evergreenUrl || raw.productId}`;
-	// normalizeSkuKey answers "" for a too-short barcode, and the merge would then hash the branch url.
-	const sku = normalizeSkuKey(rawKey) || normalizeSkuKey("", { storeLabel: "Co-op World of Whisky", url: keyUrl });
+	// Listings from before 2027-01-02 keep the key they have (a cut-off barcode or a url hash): their links hang on it.
+	let rawKey = lookupStr ? "" : `id:${raw.productId}`;
+	if (upcMatch) rawKey = `upc:${fullBarcode(upcMatch[1])}`;
+	const sku = prevDb.byUrl.get(url)?.sku || normalizeSkuKey(rawKey, { storeLabel: "Co-op World of Whisky", url: keyUrl });
 
 	const img = raw.viewSection?.itemImage?.url || "";
 
@@ -244,7 +266,7 @@ async function scanChainCategory(ctx, prevDb, report) {
 		scannedPages += batches.length;
 		for (let i = 0; i < batches.length; i++) {
 			for (const raw of batchResults[i]) {
-				const it = itemFromApi(raw, batches[i].branch);
+				const it = itemFromApi(raw, prevDb, batches[i].branch);
 				if (!it) continue;
 				discovered.set(it.url, it);
 				branchesByProduct.delete(String(raw.productId));
@@ -299,7 +321,7 @@ async function scanCategoryCoop(ctx, prevDb, report) {
 
 	for (const items of batchResults) {
 		for (const raw of items) {
-			const it = itemFromApi(raw);
+			const it = itemFromApi(raw, prevDb);
 			if (it) discovered.set(it.url, it);
 		}
 	}

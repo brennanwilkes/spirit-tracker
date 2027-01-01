@@ -199,6 +199,10 @@ price-drop alerts and skewed medians). Only single-bottle listings are tracked, 
   throws on the nameless one. Copy this check for any other Instacart store.
 - To find shop ids: `ShopCollectionUnscoped` (postal code + coordinates) lists every shop at an address; the hash is in the page's `ssr-query-perf-data` script, URL-encoded.
 - Product ids are shared between shops. Bottles without a usable barcode get a `u:` key hashed from the World of Whisky url at every shop, so links survive.
+- **Co-op sells every size under one title**; the feed's `size` is added to the name when it is not 700 / 750 ml (2027-01-01). Before that the linker
+  saw four identical "Crown Royal Whisky" and left them alone or joined a 1.14 L to the 750.
+- **Its barcodes lack the check digit** (and UPC-A ones their leading zeros): `8068682005` = `080686820055`. `fullBarcode` rebuilds them for NEW listings only;
+  older ones keep their cut-off `upc:` or `u:` key because links and favourites hang on it. Rebuilt codes agreed with the linker on 212 of 219 bottles.
 - The gin collection misses real gins (Aviation, Drumshanbo, Eau Claire Parlour): `coopExtraProductIds`.
 
 ## Category Scan Flow (`src/tracker/`)
