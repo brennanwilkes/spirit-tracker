@@ -1,6 +1,8 @@
 # Cask strength on `#/stats`: one broad core-range index
 
-Written 2026-12-30. Nothing built; questions answered 2027-01-01. All counts and classifications below are from the data of that evening.
+**BUILT 2027-01-01, not yet live** (goes live with the next tracker run after the commit). 50 bottles, approved by the owner bottle by bottle; the list is `BOTTLES.cs` in `src/utils/stats_index.js`. Arran Quarter Cask "Bothy" stays: the history shows repeat deliveries. The rest of this file is the background.
+
+Written 2026-12-30. All counts and classifications below are from the data of that evening.
 
 ## What the owner asked for
 
@@ -50,7 +52,6 @@ Written 2026-12-30. Nothing built; questions answered 2027-01-01. All counts and
 - **Keep Uigeadail, Corryvreckan and Octomore.**
 - Assumed, not ruled: blends and non-Scotch are out; Brands still draws in-stock bottles only.
 
-**Next:** show the owner the proposed bottle list, brand by brand, before building.
 
 ## Where to look and how to check
 

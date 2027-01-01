@@ -37,7 +37,7 @@ const CHOICES = {
 	by: ["index", "brand"],
 	map: ["a12", ...MAPS.filter((m) => m !== "a12")],
 	type: STORE_TYPES,
-	sell: ["Campbeltown", "Scotch", "World", "Allocated bourbon", "Classic bourbon", "Craft bourbon", "Bottlers"],
+	sell: ["Campbeltown", "Scotch", "World", "Allocated bourbon", "Classic bourbon", "Bottlers"],
 };
 // which choices each tab puts in the URL
 const TAB_CHOICES = { prices: ["line"], gap: ["by"], cost: [], brands: ["map"], stores: ["type"], sales: [], rare: ["sell"] };
@@ -169,7 +169,7 @@ export async function renderStats($app) {
 			const fixed = !["all", "whisky", "gin", "rum"].includes(s.type);
 			const rows = Object.entries(D.stores)
 				.filter(([, v]) => v.type[s.type] !== undefined && v.type[s.type][1] !== null && v.type[s.type][0] >= (fixed ? 3 : 5))
-				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.only, picked: NAMED_STORES.has(id), note: storeNote(storeStatus, id) }));
+				.map(([id, v]) => ({ id, label: storeById(id).label, region: storeById(id).region, bottles: v.type[s.type][0], price: v.type[s.type][1], only: v.type[s.type][2], picked: NAMED_STORES.has(id), note: storeNote(storeStatus, id) }));
 			return view(picker("type", STORE_TYPES.map((id) => [id, id === "all" ? "All" : short(id)])) + key, (w, h) => storeScatter(w, between(244, h, narrow() ? 1.2 * w : 640), rows));
 		},
 		sales() {

@@ -362,7 +362,7 @@ export function brandMap(w, h, rows, byBottles, fair) {
 	return ramp + svg(w, h, g, tiles.slice(0, 12).map((r) => `${r[0]} ${r[4]}${byBottles ? "" : "%"}`).join(", "));
 }
 
-/** rows: [{ id, label, region, bottles, price: % against average, only: bottles sold nowhere else, picked }]. */
+/** rows: [{ id, label, region, bottles, price: % against average, only: bottles of the shown kind sold nowhere else, picked }]. */
 export function storeScatter(w, h, rows) {
 	const narrow = w < 500;
 	const L = 0;
@@ -398,7 +398,11 @@ export function storeScatter(w, h, rows) {
 		taken.push([L + 20, Y(t) - 15, L + (marks.length === 1 ? 92 : 48), Y(t) - 2]);
 	}
 
-	const radius = (r) => 3 + Math.sqrt(r.only) * (narrow ? 0.6 : 0.85);
+	// sized against the most any store has of this kind, by radius so that counts are told apart at a glance;
+	// when no store has more than 2 they are all the same
+	const most = Math.max(...rows.map((r) => r.only));
+	const big = narrow ? 16 : 20;
+	const radius = (r) => (most <= 2 ? (narrow ? 6 : 7) : 2.5 + (r.only / Math.max(most, 10)) * (big - 2.5));
 	const within = (v, a, b) => Math.max(a, Math.min(b, v));
 	const spot = (r) => [within(X(r.price), L + radius(r), right - radius(r)), within(Y(r.bottles), T + radius(r), low - radius(r))];
 	const dots = [];
