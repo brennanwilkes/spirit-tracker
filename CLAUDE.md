@@ -168,7 +168,7 @@ State 2026-12-20: LAUNCHED (one launch for all waves). 112 adapters (dropped: Gr
 **Dusty / rare store hunt (2026-12-22 to 24, wrapped up; no golden store proven):** state, add list, every failed approach and what to do if it is reopened are in `docs/dusty-store-hunt.md`; working files in `audit/dusty-2026-12-22/r6/`. Run its `tracked.py <name or host>` before calling a store new. Lessons: a store that refused, was empty or was a brochure site once deserves a second read (several finds came that way); cap requests per host IP, not per domain (all Shopify shops share one 429 block, all GoDaddy sites one timeout, and web.archive.org refuses connections under parallel downloads); a brochure site may keep its shop on a separate `shop.` address; "sold out" can mean "2 or fewer left" at Barnet shops that hide low stock.
 
 **Store status flags:** "!" = a shelf not read for 48 h (`tools/build_store_status.mjs` at deploy → `store_status.json` → `viz/app/store_status.js`; also dashes the item chart; label only,
-prices still count). `data/db_scrape_gaps.json` has store keys (`#/stats`) and db-file-name keys (item chart). "?" = may not have what it lists: nothing changes for 45 days, or Liquor Connect does not show it carrying what it lists
+prices still count), or a store we stopped tracking ("Not currently tracked", by rule). `data/db_scrape_gaps.json` has store keys (`#/stats`) and db-file-name keys (item chart). "?" = may not have what it lists: nothing changes for 45 days, or Liquor Connect does not show it carrying what it lists
 (`tools/pull_liquor_connect.mjs`, nightly big run → `data/liquor_connect.json`); verdict worked out at deploy, never hardcoded. A new Alberta store needs `liquorConnect` names in `viz/app/stores.js`. Both: `docs/handoffs/store-status-flags.md`.
 
 **Other provinces (researched 2026-12-24, nothing built):** build plan `docs/handoffs/other-provinces-plan.md`, verdicts `docs/handoffs/other-provinces-store-list.md`,
@@ -251,6 +251,7 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
 - Dispatch emails with the run's own `data_sha`, never the branch tip, through `scripts/ship_data.sh`.
 - `| EMAIL: ` in a commit's first line is load-bearing: `tools/lib/email_commits.js` finds those commits to replay them into the price history and `index.json`. They skip the index, embeddings and linker.
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
+- Sold-out pages checked directly for restocks: `tools/lib/hot_pages.mjs` picks them at every deploy by repeated quick sell-outs, never by name or rarity alone (log-only since 2027-01-01).
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 
 ## Link audits (`scripts/audit_new_listings.js` and friends)

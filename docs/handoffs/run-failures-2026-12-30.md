@@ -2,12 +2,12 @@
 
 Start here. One store needs work (Borderline); the other two failures in the same run are known. Times are UTC.
 
-**Update 2026-12-30 19:30: cause found, fix written, not yet committed or seen on a runner.**
+**Resolved 2026-12-30 20:14.** Fix `dc2191590e` confirmed by direct run `52826746090` on a US runner: 1,641 whisky, 466 rum, 377 gin, nothing failed or guarded.
 
 - From the owner's laptop (Canada), with the scraper's headers: page 1 of `wiskey-2` gave 250 products plain and with `country=CA`; with `country=US` it gave 3 (prices in USD), the same count the runners get.
 - Not an IP block: runner `3.42.157.118` got the full list on Dec 21 20:04 and the near-empty one on Dec 27 20:08. The change falls between Dec 25 20:06 and Dec 26 08:07.
 - VPN address `212.104.215.131` got the full list six times (Dec 26 to 28), then 429 three times (Dec 29 to 30), with Horseman also 429 in those runs.
-- Fix: `country: "CA"` in `borderlinebottles.js` (adapter option in `shopify_collection.js`). **Check:** the next direct big run scans about 1,640 whiskies. Only CA-asks-as-US was tested, not US-asks-as-CA.
+- Fix: `country: "CA"` in `borderlinebottles.js` (adapter option in `shopify_collection.js`). The sections below are the state before the fix.
 
 **Trigger:** run 52702822181 (07:25, big, direct) ended red. Only its last step failed, the alarm "Alarm on categories stuck behind the mass-removal guard". Its data, deploy and emails all went out.
 
@@ -46,7 +46,7 @@ Code: `src/stores/borderlinebottles.js` (collections `wiskey-2` and `spirits`, f
 ## Known, no work needed here
 
 - **Liquor On McLeod:** empty or partial around local midnight on both routes, fine in the daytime run (root `CLAUDE.md`, "Overnight empty catalogs"). Last clean scan Dec 29 21:05.
-- **Horseman Liquor:** 0 products since Dec 23. The owner chose to leave it frozen; re-check due about 2027-01-15 (`docs/handoffs/horseman-liquor.md`).
+- **Horseman Liquor:** BACK since 2026-12-31 (429 in stock). Before that: 0 products since Dec 23. The owner chose to leave it frozen; re-check due about 2027-01-15 (`docs/handoffs/horseman-liquor.md`).
 
 ## Rules
 

@@ -1,4 +1,8 @@
-# Horseman Liquor: its web catalog broke on 2026-12-20
+# Horseman Liquor: its web catalog broke on 2026-12-20, back since 2026-12-31
+
+**BACK (recorded 2027-01-01).** Three big runs in a row read the full catalog (2026-12-31 19:50, 2027-01-01 07:49 and 19:49 UTC) with no failures: 429 bottles in stock.
+It is live data again: the first run found 3 new bottles, 2 sold out and 2 new prices. Same site, same adapter, no clean-up needed: do NOT run the clear script below.
+Around 2027-01-15, check that it still reads cleanly, then close this. Everything below is the history of the outage.
 
 Written 2026-12-22, verdict changed 2026-12-23. **Status: adapter KEPT, not dropped.** Listings left frozen (owner, 2026-12-24); re-check 2027-01-15.
 

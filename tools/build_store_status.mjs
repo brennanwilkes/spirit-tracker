@@ -9,6 +9,7 @@
  *            `marked` = at least a quarter of them, which puts the "!" on the store itself.
  *   shelves  "<store id>|<category>" -> last clean read, for the shelves not read for 48 h
  *   gaps     db file name -> [[last clean read, next one or null while it lasts]]
+ *   untracked  ids of stores we stopped reading: listings on file, none in stock, no shelf read for 48 h
  *   doubts   store id -> why it may not have what it lists, the "?" on the site. Worked out afresh at every deploy, one of
  *            { kind: "still", changed, live, days }       next to nothing changed: no arrival, sell-out or new price
  *            { kind: "unconfirmed", confirmed, checked, rareConfirmed, rareChecked }
@@ -56,10 +57,13 @@ for (const file of [readJson(new URL("./lib/old_scrape_gaps.json", import.meta.u
 
 const stores = {};
 const shelves = {};
+const readLately = new Map(); // store id -> has any shelf been read in the last 48 h
 const liveSkus = new Map();
 for (const name of fs.readdirSync(dbDir).filter((f) => f.endsWith(".json"))) {
 	const db = readJson(path.join(dbDir, name));
 	const id = normalizeStoreId(db.storeLabel);
+	const stale = lastRead[name] === undefined || now - Date.parse(lastRead[name]) >= STALE_MS;
+	if (db.items.length > 0) readLately.set(id, readLately.get(id) === true || !stale);
 	const live = db.items.filter((it) => !it.removed && !hidden.has(listingKey(id, it.sku))).length;
 	if (live === 0) continue; // a dropped store, or a file left behind by a changed category address
 	if (storeById(id) === null) throw new Error(`${name}: unknown store "${db.storeLabel}"`);
@@ -71,12 +75,13 @@ for (const name of fs.readdirSync(dbDir).filter((f) => f.endsWith(".json"))) {
 	}
 	const s = (stores[id] ??= { since: null, frozen: 0, live: 0 });
 	s.live += live;
-	if (now - Date.parse(lastRead[name]) < STALE_MS) continue;
+	if (!stale) continue;
 	s.frozen += live;
 	if (s.since === null || lastRead[name] < s.since) s.since = lastRead[name];
 	shelves[`${id}|${db.category}`] = lastRead[name];
 	(gaps[name] ??= []).push([lastRead[name], null]);
 }
+const untracked = [...readLately].filter(([id, lately]) => !lately && !liveSkus.has(id)).map(([id]) => id);
 for (const [id, s] of Object.entries(stores)) {
 	if (s.frozen === 0) delete stores[id];
 	else s.marked = s.frozen >= MARK_SHARE * s.live;
@@ -134,7 +139,8 @@ for (const [id, skus] of liveSkus) {
 	}
 }
 
-fs.writeFileSync(path.join(root, "data", "store_status.json"), JSON.stringify({ stores, shelves, gaps, doubts }));
+fs.writeFileSync(path.join(root, "data", "store_status.json"), JSON.stringify({ stores, shelves, gaps, untracked, doubts }));
+if (untracked.length > 0) console.log(`not tracked: ${untracked.join(", ")}`);
 for (const [id, d] of Object.entries(doubts)) console.log(`in doubt: ${id} ${JSON.stringify(d)}`);
 for (const [id, s] of Object.entries(stores)) console.log(`not read since ${s.since}: ${id}, ${s.frozen} of ${s.live} listings${s.marked ? "" : " (store not marked)"}`);
 console.log(`store_status: ${Object.keys(stores).length} stores, ${Object.keys(gaps).length} shelves with gaps`);

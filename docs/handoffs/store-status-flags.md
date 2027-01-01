@@ -9,6 +9,8 @@ only flags an automatic signal can back up. Shipping and "known bad data" are dr
   Not 24 h: most stores are read twice a day, so one failed run and retry already makes 24 h.
 - The store gets the "!" (stores list, filter dropdown) when a quarter of its in-stock listings are on such shelves. Its page shows a banner for any frozen shelf.
   Item pages mark each frozen listing with "not updated since <day>". Label only: prices still count as cheapest (owner).
+- A store we stopped tracking also gets the "!", "Not currently tracked" (2027-01-01): listings on file, none in stock, no shelf read for 48 h (`untracked`). By rule, no names:
+  Sherbrooke, Everything Wine and High Point today. It clears by itself after a relaunch. No date, because `db_last_scraped.json` has the day they were switched off.
 - Item chart: unread days are dashed, same style as the flicker dashes; the tooltip says "not checked that day". Past outages from 2026-01-20 are in
   `tools/lib/old_scrape_gaps.json` (from the commit history; stores whose files were only left behind by a changed address are left out). New ones go to
   `data/db_scrape_gaps.json` under the db file name. `#/stats` still uses its own store-level list (`OLD_GAPS`) plus the store keys of that file.

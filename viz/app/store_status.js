@@ -15,12 +15,12 @@ export function loadStoreStatus() {
 	if (STATUS === null) {
 		STATUS = fetchJson("./data/store_status.json").then((status) => {
 			// An installed app can still hold the copy of an older deploy.
-			if (status.doubts === undefined) throw new Error("store_status.json has no doubts");
+			if (status.untracked === undefined) throw new Error("store_status.json has no untracked");
 			return status;
 		}).catch((err) => {
 			console.error("store status did not load", err);
 			STATUS = null;
-			return { stores: {}, shelves: {}, gaps: {}, doubts: {} };
+			return { stores: {}, shelves: {}, gaps: {}, untracked: [], doubts: {} };
 		});
 	}
 	return STATUS;
@@ -36,6 +36,7 @@ function markHtml(mark, look, text) {
 
 export const storeMarkHtml = (since) => markHtml("!", "", unreadText(since));
 
+const UNTRACKED = "Not currently tracked";
 const DOUBT = "Stock not confirmed";
 
 /** "?" for a store that may not have what it lists, else "". */
@@ -46,6 +47,7 @@ export function doubtMarkHtml(status, storeId) {
 
 /** What a store is marked with and why, or null. "!" wins: it is the more urgent one. */
 export function storeNote(status, storeId) {
+	if (status.untracked.includes(storeId)) return { mark: "!", text: UNTRACKED };
 	const s = status.stores[storeId];
 	if (s !== undefined && s.marked) return { mark: "!", text: unreadText(s.since) };
 	return status.doubts[storeId] === undefined ? null : { mark: "?", text: DOUBT };
@@ -55,7 +57,7 @@ export function storeNote(status, storeId) {
 export function storeMark(status, storeId) {
 	const note = storeNote(status, storeId);
 	if (note === null) return "";
-	return note.mark === "!" ? storeMarkHtml(status.stores[storeId].since) : doubtMarkHtml(status, storeId);
+	return markHtml(note.mark, note.mark === "?" ? " storeMarkDoubt" : "", note.text);
 }
 
 export function doubtText(status, storeId) {
@@ -74,6 +76,7 @@ export function rowFrozenSince(status, row) {
 }
 
 export function storeBannerText(status, storeId) {
+	if (status.untracked.includes(storeId)) return UNTRACKED;
 	const s = status.stores[storeId];
 	if (s === undefined) return null;
 	if (s.frozen === s.live) return unreadText(s.since);
