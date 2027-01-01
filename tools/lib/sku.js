@@ -16,16 +16,6 @@ function fnv1a32(str) {
 	return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-function normalizeImplicitSkuKey(k) {
-	const s = String(k ?? "").trim();
-	if (s.startsWith("c:")) return s;
-	const idm = s.match(/^id:(\d{1,6})$/i);
-	if (idm) return String(idm[1]).padStart(6, "0");
-	const m = s.match(/\b(\d{6,10})\b/);
-	if (m) return m[1];
-	return s;
-}
-
 function priceToNumber(v) {
 	const s = String(v ?? "").replace(/[^0-9.]/g, "");
 	const n = Number(s);
@@ -41,7 +31,6 @@ function dateOnly(iso) {
 module.exports = {
 	normalizeCspc,
 	fnv1a32,
-	normalizeImplicitSkuKey,
 	priceToNumber,
 	dateOnly,
 };

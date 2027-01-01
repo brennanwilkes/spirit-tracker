@@ -5,7 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const { runGit, gitShowJson, gitFileExistsAtSha, gitListTreeFiles } = require("./lib/git");
 const { readJson: readJsonFileOrNull } = require("./lib/db");
-const { normalizeCspc, fnv1a32, normalizeImplicitSkuKey, priceToNumber, dateOnly } = require("./lib/sku");
+const { normalizeCspc, fnv1a32, priceToNumber, dateOnly } = require("./lib/sku");
+const { normalizeImplicitSkuKey } = require("../src/utils/sku_canonical");
 const { loadHiddenSet, isHiddenListing } = require("../src/utils/sku_hidden");
 const { loadCollisionSplits } = require("../src/utils/sku_collisions");
 

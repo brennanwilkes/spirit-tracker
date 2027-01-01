@@ -176,7 +176,6 @@ rejects in `docs/dropped-stores.md`. Lessons that also apply here:
 - A shop that refuses the home IP may answer from CI: `source_access.yaml` (direct + VPN) tests access, and `-f read=true -f only=<id>` saves its product list via `tools/read_source_catalogs.js`.
 - Saskatchewan shops use their own product codes (0 of 63 matches were the same bottle; Willow Park SK is the exception), and every platform module would read them as BC/AB codes.
 - `build_viz_recent.js` ignores a store's first appearance, but `build_email_event_pack.js` does not: a new store emails every unlinked bottle as new. That is wanted: never silence alerts at a launch (owner, 2026-12-24). Link first.
-- Known bug, unfixed: `tools/lib/sku.js::normalizeImplicitSkuKey` turns an all-digit `u:` key into a bare number (~2% of `u:` keys), which breaks its links and hides in the recent feed.
 - SAQ stock: trust `availability_front` only. Its in-store flag also counts bottles it is not selling yet.
 
 October's research closed 2026-10-10. Decision document: **`STORE_HUNT_HANDOFF.md`** (repo root); working data `audit/store_hunt/` (gitignored, `round4-strict-counts.md` authoritative for counts). Durable discovery facts (Barnet shop enumeration, gulp.tech, Liquor Connect, DataDome/PerimeterX walls): `docs/store-discovery-notes.md`. How to write an adapter: `docs/writing-store-scrapers.md`.

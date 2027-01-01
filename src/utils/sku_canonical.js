@@ -11,10 +11,6 @@
 // Standard implicit-key normalization used by link/canonical processing:
 //   "id:12345"  -> "012345"  (zero-pad to 6 digits)
 //   anything else -> returned trimmed
-//
-// Note: `tools/lib/sku.js` has a *more aggressive* variant that also extracts
-// any 6-10 digit substring; that variant is intentionally distinct and should
-// not be folded into this one. See `tools/lib/sku.js` for callers.
 function normalizeImplicitSkuKey(k) {
 	const s = String(k || "").trim();
 	const m = s.match(/^id:(\d+)$/i);
