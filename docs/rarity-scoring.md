@@ -50,3 +50,12 @@
 solid colours but never gradients, so no opaque colour may sit in a card gradient (a fade-to-`#ffffff`
 left rare cards white under light text). The rare star fade is baked into
 `viz/email-assets/rare-stars-fade.svg` instead, so the Pages deploy must ship it before the email worker.
+
+## To test at the review due ~2027-01-15
+
+Owner, 2027-01-01: as data grows, rarity should lean towards repeated quick sell-outs. A bottle seen once might be rare; one that keeps selling out fast is known to be.
+- Today it works the other way: many one-off bottles score 0.7-0.8, while Blanton's Original is at 0.24, Weller Antique at 0.31 and EH Taylor Small Batch at 0.39 (2027-01-01, percentiles 28, 54 and 67).
+- Idea: add the quick sell-outs across all stores (`tools/lib/hot_pages.mjs::countArrivals`) as evidence whose weight grows with the number of arrivals, and pull bottles with one arrival towards the middle.
+- The restock watch (`hot_pages.mjs`, log-only since 2027-01-01) uses rarity for one thing: bottles in the `staple` tier are skipped. It ranks by quick sell-outs on its own, so a new formula needs no change
+  there. After changing rarity, compare `lookup/hot.json` before and after, and check that no sought-after bottle fell into `staple`.
+- Wait for the review: 79 stores had under two weeks of history on this date.

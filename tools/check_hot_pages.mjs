@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+/* Looks at the sold-out bottles most likely to restock (lookup/hot.json, see tools/lib/hot_pages.mjs) at the shops the drop watcher's Worker cannot read.
+ * Run through a VPN by .github/workflows/hot_pages.yaml. LOG-ONLY: prints "hot restock" lines, saves nothing and alerts nobody.
+ *
+ *   node tools/check_hot_pages.mjs [--skip store,store] [--per-store 12] [--github-output file]
+ *
+ * per-store: for shops read page by page. github-output: gets scan=<store,store>, the shops with many listed bottles whose pages do not tell;
+ * the workflow reads those with their own scraper (tools/check_hot_scan.mjs)
+ *
+ * Keeps no state: once a scan has saved a restock, the bottle leaves the list at the next deploy. */
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import { parseArgs } from "node:util";
+
+const { createHttpClient } = createRequire(import.meta.url)("../src/core/http.js");
+
+const { values } = parseArgs({ options: { skip: { type: "string", default: "" }, "per-store": { type: "string", default: "12" }, "github-output": { type: "string" } } });
+const LIST = "https://spirit.codexwilkes.com/data/api/v1/lookup/hot.json";
+const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36"; // as in src/main.js
+const IN_ONE_REQUEST = 90; // WooCommerce returns at most 100
+const SCAN_FROM = 10; // listed bottles that make a whole scan worth it
+const perStore = Number(values["per-store"]);
+if (!(perStore > 0)) throw new Error("--per-store must be a positive number");
+const skip = new Set(values.skip.split(",").filter(Boolean));
+
+// The scrapers' own client: same headers, and it paces the requests to each shop.
+const http = createHttpClient({ maxRetries: 1, timeoutMs: 15_000, defaultUa: UA, logger: null });
+const slugOf = (url) => decodeURIComponent(new URL(url).pathname.replace(/\/+$/, "").split("/").pop());
+
+/** WooCommerce answers for all pages in one request. null = not a WooCommerce shop, its API is closed, or it does not take a list. */
+async function askWoo(urls) {
+	if (!urls.every((u) => /\/(product|shop)\//.test(u))) return null;
+	const { json: rows } = await http.fetchJsonWithRetry(`${new URL(urls[0]).origin}/wp-json/wc/store/v1/products?per_page=100&slug=${urls.map((u) => encodeURIComponent(slugOf(u))).join(",")}`, "woo");
+	if (!Array.isArray(rows)) return null;
+	const bySlug = new Map(rows.map((r) => [decodeURIComponent(r.slug), r.is_in_stock]));
+	return new Map(urls.map((u) => [u, { inStock: String(bySlug.get(slugOf(u)) ?? false) }]));
+}
+
+/** The signs on a page that may tell stock from no stock. null = the page is gone or leads elsewhere: many shops take sold-out bottles down. */
+async function readPage(url) {
+	let page;
+	try {
+		page = await http.fetchTextWithRetry(url, "page");
+	} catch (e) {
+		if (/^HTTP (404|410)\b/.test(e.message)) return null;
+		throw e;
+	}
+	if (slugOf(page.finalUrl) !== slugOf(url)) return null;
+	const html = page.text;
+	const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ");
+	const tag = html.match(/"availability"\s*:\s*"[^"]*?(\w+)"/i)?.[1] ?? html.match(/availability"[^>]*?(?:content|href)="[^"]*?([\w ]+)"/i)?.[1];
+	return {
+		tag: tag === undefined ? "none" : String(/^(in ?stock|limitedavailability|onlineonly)$/i.test(tag)),
+		flag: html.match(/\b(?:is_)?(?:in_?)?stock(?:_status)?\\*"?\s*:\s*\\*"?(true|false|instock|outofstock)\b/i)?.[1].toLowerCase() ?? "none",
+		soldOutText: String(/out of stock|sold out|currently unavailable/i.test(text)),
+		cartHidden: String(/cart[\w-]*["'][^>]*style=["'][^"']*display:\s*none/i.test(text)),
+		cartText: String(/add to (cart|bag|basket)/i.test(text)),
+	};
+}
+
+/** The signs that differ between pages in stock and pages sold out at this shop. Empty = its pages do not tell. */
+function usefulSigns(inStock, soldOut) {
+	if (inStock.length === 0 || soldOut.length === 0) return [];
+	return Object.keys(inStock[0]).filter((k) => {
+		const value = inStock[0][k];
+		return inStock.every((s) => s[k] === value) && soldOut.filter((s) => s[k] !== value).length >= 0.75 * soldOut.length;
+	});
+}
+
+async function checkStore(store, listed, known) {
+	const started = Date.now();
+	let pages = listed.slice(0, IN_ONE_REQUEST);
+	let urls = [...known.in, ...known.out, ...pages.map((p) => p.url)];
+	let how = "one request";
+	let refused = null;
+	let seen = await askWoo(urls).catch(() => null);
+	if (seen === null || usefulSigns(known.in.map((u) => seen.get(u)), known.out.map((u) => seen.get(u))).length === 0) {
+		how = "page by page";
+		pages = listed.slice(0, perStore);
+		urls = [...known.in, ...known.out, ...pages.map((p) => p.url)];
+		seen = new Map();
+		for (const url of urls) {
+			try {
+				seen.set(url, await readPage(url));
+			} catch (e) {
+				refused = e.message.slice(0, 60);
+				break;
+			}
+		}
+	}
+	const there = (list) => list.map((u) => seen.get(u)).filter((s) => s !== undefined && s !== null);
+	const inStock = there(known.in);
+	// The listed bottles were sold out at the last scan, so nearly all of them still show what "sold out" looks like.
+	const soldOut = there([...known.out, ...pages.map((p) => p.url)]);
+	const signs = usefulSigns(inStock, soldOut);
+	const down = [...known.out, ...pages.map((p) => p.url)].filter((u) => seen.get(u) === null).length;
+	// A shop that takes nearly every sold-out page down: one that is back up, and looks just like the pages in stock, is for sale.
+	if (signs.length === 0 && inStock.length === 2 && JSON.stringify(inStock[0]) === JSON.stringify(inStock[1]) && down >= 4 && soldOut.length <= 0.2 * down) signs.push("page is up");
+	const gone = pages.filter((p) => seen.get(p.url) === null).length;
+	const live = signs.length === 0 ? [] : pages.filter((p) => seen.get(p.url) && (signs[0] === "page is up" ? Object.keys(inStock[0]) : signs).every((k) => seen.get(p.url)[k] === inStock[0][k]));
+	return { store, pages: pages.length, gone, live, signs, how, refused, seconds: Math.round((Date.now() - started) / 1000) };
+}
+
+const byStore = new Map();
+const { pages: listed, examples } = (await http.fetchJsonWithRetry(LIST, "list")).json;
+for (const [store, url, name, score] of listed) {
+	if (skip.has(store)) continue;
+	if (!byStore.has(store)) byStore.set(store, []);
+	byStore.get(store).push({ url, name, score });
+}
+const results = await Promise.all([...byStore].filter(([store]) => examples[store] !== undefined).map(([store, pages]) => checkStore(store, pages, examples[store])));
+results.sort((a, b) => b.pages - a.pages);
+for (const r of results) {
+	const verdict = r.refused !== null ? `REFUSED (${r.refused})` : r.signs.length > 0 ? `ok by ${r.signs.join(" + ")}` : "CANNOT TELL";
+	console.log(`${r.store}: ${verdict}; ${r.pages} pages, ${r.gone} taken down, ${r.live.length} in stock; ${r.how}, ${r.seconds} s`);
+}
+for (const r of results) for (const p of r.live) console.log(`hot restock ${JSON.stringify({ at: new Date().toISOString(), store: r.store, name: p.name, url: p.url, score: p.score })}`);
+const scan = results.filter((r) => (r.refused !== null || r.signs.length === 0) && byStore.get(r.store).length >= SCAN_FROM).map((r) => r.store);
+if (scan.length > 0) console.log(`to be read by their own scraper: ${scan.join(", ")}`);
+if (values["github-output"] !== undefined) fs.appendFileSync(values["github-output"], `scan=${scan.join(",")}\n`);
+if (results.length > 0 && results.every((r) => r.refused !== null)) throw new Error("every shop refused us");
