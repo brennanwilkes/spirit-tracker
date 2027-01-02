@@ -14,7 +14,9 @@ dispatch() {
 }
 rc=0
 live=false
-if [[ "${2:-}" == fast ]]; then
+if [[ "${2:-}" == fast ]] && ! git -C .worktrees/data diff --quiet "$1^1" "$1" -- data/sku_links.json; then
+	echo "this commit links a bottle, and the site only learns links from its deploy: the alerts wait for it"
+elif [[ "${2:-}" == fast ]]; then
 	if (cd .worktrees/data && node ../../tools/tell_site.mjs "$1"); then live=true; else echo "::warning::the site does not have these listings yet, so the alerts wait for the deploy"; fi
 fi
 dispatch pages.yaml --ref main || rc=1

@@ -131,6 +131,8 @@ const {
 
 const { isHiddenListing, buildHiddenSet, skuGroups } = require("../src/utils/sku_hidden");
 const { loadCollisionSplits } = require("../src/utils/sku_collisions");
+const { newListings } = require("./lib/listing_keys");
+const { MARK, downloadChanged } = require("./lib/email_commits");
 
 // Load the precomputed rarity snapshot built by tools/build_viz_rarity.mjs. The
 // pack will embed rarity + tier per event so the email HTML can style rare /
@@ -420,8 +422,19 @@ async function main() {
       return Date.now();
     }
   }
+  // When another run saved first, base is that run's commit, which can be later than this run's own scrape. The price history already holds what
+  // this run saw, so counting from base made every change of an overlapping run look like a repeat of itself, and its alerts were dropped.
+  // Count from the commit this run started on (tools/push_data_commit.js makes such merges, with the other run as first parent).
+  function ownStartMs(sha, other) {
+    const parents = runGit(["rev-list", "--parents", "-n", "1", sha]).split(" ").slice(1);
+    if (parents.length < 2 || !runGit(["show", "-s", "--format=%s", sha]).startsWith("run: ")) return Infinity;
+    const own = runGit(["rev-list", "--first-parent", parents[1], `^${other}`]).split("\n");
+    return commitTimeMs(runGit(["rev-parse", `${own[own.length - 1]}^1`]));
+  }
+
   const headTimeMs = commitTimeMs(headSha);
-  const baseTimeMs = commitTimeMs(baseSha);
+  const baseTimeMs = Math.min(commitTimeMs(baseSha), positional.length >= 2 ? Infinity : ownStartMs(headSha, baseSha));
+  downloadChanged(baseSha, headSha);
 
   // SKU links from requested head commit
   const skuLinksObj = gitShowJson(headSha, skuLinksPath);
@@ -451,9 +464,19 @@ async function main() {
   const baseIdx = ensureIndex();
   const headIdx = ensureIndex();
 
+  // The fast lane links new listings before it saves them and names them in its commit. One that is not named there was never judged by the
+  // linker, and an alert about it would be wrong, so nothing is sent.
+  const fastLane = runGit(["show", "-s", "--format=%s", headSha]).includes(MARK.trim());
+  const linkedLine = /^linked-before-save: (.*)$/m.exec(runGit(["show", "-s", "--format=%B", headSha]));
+  const linkedFirst = new Set(linkedLine === null ? [] : linkedLine[1].split(" "));
+
   for (const f of [...allFiles].sort()) {
     const prevObj = filesA.has(f) ? gitShowJson(baseSha, f) : null;
     const nextObj = filesB.has(f) ? gitShowJson(headSha, f) : null;
+    if (fastLane && nextObj) {
+      const missed = newListings([{ relPath: f, before: prevObj, after: nextObj }], splits).filter((n) => !linkedFirst.has(n.sku));
+      if (missed.length > 0) throw new Error(`${headSha} saved new listings that the linker never judged, so no alerts: ${missed.map((n) => `${n.name} (${n.sku})`).join("; ")}`);
+    }
 
     if (prevObj) ingestDbObject(baseIdx, prevObj, { dbPath: f, canonicalSku: skuMap.canonicalSku, hiddenSet, splits });
     if (nextObj) ingestDbObject(headIdx, nextObj, { dbPath: f, canonicalSku: skuMap.canonicalSku, hiddenSet, splits });
@@ -630,10 +653,6 @@ async function main() {
         suppressedByType[eventType] = (suppressedByType[eventType] || 0) + 1;
         continue;
       }
-
-      // Only a full run links new bottles (and its price history, restored from its Release file, then has them). Before that we cannot say what
-      // other shops have, so the alert goes out without "new to market", "gone everywhere" or "best price".
-      if (![...rawSkusOf(canonSku)].some((m) => loadSkuHistory(m) !== null)) eventObj.unlinked = true;
 
       events.push(eventObj);
       affectedCanon.add(canonSku);

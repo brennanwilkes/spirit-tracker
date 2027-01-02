@@ -4,6 +4,7 @@
 #   run.sh <data worktree> <empty work folder> <out.json> [days, default 25]
 #
 # Only reads the worktree (index.json, links, ignores, hidden, gbt_model.json). LINKER_V2_DIR = model folder, LINKER_MODEL_DIR = the encoder.
+# LINKER_V2_ONLY = JSON list of skus: judge only these (the fast lane, scripts/link_new.sh). LINKER_V2_VECTORS_IN / _OUT = see encode.py.
 # Any failure exits non-zero and leaves no decisions file; the caller then runs the previous linker for everything.
 set -euo pipefail
 
@@ -18,6 +19,11 @@ PY="${PYTHON_BIN:-$HERE/../linker_ml/.venv/bin/python}"
 NODE="${NODE_BIN:-node}"
 THREADS="${LINKER_V2_THREADS:-$(nproc)}"
 SHARDS=$((THREADS < 3 ? THREADS : 3))
+ONLY=()
+if [[ -n "${LINKER_V2_ONLY:-}" ]]; then
+	ONLY=(--only "$(realpath "$LINKER_V2_ONLY")")
+	SHARDS=1
+fi
 
 [[ -z "$(ls -A "$WORK")" ]] || { echo "[linker-v2] work folder $WORK is not empty" >&2; exit 1; }
 [[ ! -e "$OUT" ]] || { echo "[linker-v2] $OUT already exists" >&2; exit 1; }
@@ -30,7 +36,7 @@ ln -s "$WORKTREE/viz/data/gbt_model.json" "$STAGE/viz/data/gbt_model.json"
 "$PY" "$HERE/clean_titles.py" "$WORKTREE/viz/data/index.json" "$STAGE/viz/data/index.json"
 
 export DATA_WORKTREE="$STAGE" OMP_NUM_THREADS="$THREADS"
-"$NODE" "$HERE/pairs.mjs" texts "$WORK" --since "$SINCE"
+"$NODE" "$HERE/pairs.mjs" texts "$WORK" --since "$SINCE" "${ONLY[@]}"
 "$PY" "$HERE/encode.py" "$WORK" "$ENCODER" full
 pids=()
 for ((s = 0; s < SHARDS; s++)); do

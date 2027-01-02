@@ -96,7 +96,8 @@ def main():
     bar = json.load(open(f"{model}/meta.json"))["bar"]
     D = data.Work(work, index, model)
     new = set(D.anchors["anchors"])
-    judged = [D.texts[i]["sku"] for i in D.anchors["anchors"]]
+    asked = set(D.anchors.get("asked", D.anchors["anchors"]))  # the fast lane asks about a few listings; the others are there to judge them by
+    judged = [D.texts[i]["sku"] for i in D.anchors["anchors"] if i in asked]
     links, near = [], []
     if D.pairs:
         ignored = {(q["i"], q["j"]) for q in D.pairs if q.get("l") == "i"}
@@ -110,6 +111,8 @@ def main():
             seen[r["sku"]] = min(seen[r["sku"]], (r.get("firstSeenAt") or "9999")[:4])
             titles[r["sku"]].append(r["name"])
         for a, r in best_rows(D, L, R, p, ignored).items():
+            if a not in asked:
+                continue
             sku, mates = D.texts[a]["sku"], L.mates(a, L.canon[R.b[r]])
             to = R.b[r] if R.b[r] not in new else next((m for m in mates if m not in new), R.b[r])
             rec = {"from": sku, "to": D.texts[to]["sku"], "score": round(float(p[r]), 4)}
