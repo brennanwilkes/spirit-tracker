@@ -87,7 +87,9 @@ if (process.argv[3]?.startsWith("why:")) {
 			}
 			lists.set(key, all);
 		}
-		say("products.json", lists.get(key).find((p) => p.handle === handle)?.variants.map((v) => [v.title, v.sku, v.available, v.price, v.compare_at_price]) ?? "not in it");
+		const listed = lists.get(key).find((p) => p.handle === handle);
+		say("products.json", listed?.variants.map((v) => [v.title, v.sku, v.available, v.price, v.compare_at_price, `variant changed ${v.updated_at}`]) ?? "not in it");
+		say("product changed", listed?.updated_at ?? null);
 		const js = await json(`${base}/products/${handle}.js`);
 		say("product.js", js.variants?.map((v) => [v.title, v.sku, v.available, v.price, v.compare_at_price]) ?? js);
 		for (const context of ["", "@inContext(country: CA)", "@inContext(country: US)"]) {
@@ -96,10 +98,11 @@ if (process.argv[3]?.startsWith("why:")) {
 			say(`storefront ${context}`, r.data?.product?.variants.nodes.map((v) => [v.title, v.sku, v.availableForSale, v.price.amount, v.price.currencyCode, v.compareAtPrice?.amount]) ?? r);
 		}
 		if (store.parseProducts === undefined) continue;
-		const html = await get(store.categories[0].startUrl);
-		const at = html.indexOf(`/products/${handle}`);
-		const marks = [...html.matchAll(/id="shopify-section-[^"]*"|data-section-type="[^"]*"|class="[^"]*(?:collection-grid|grid--uniform|recommend|featured)[^"]*"/g)].map((m) => `${m.index} ${m[0].slice(0, 110)}`);
-		console.log(`  page: ${html.length} bytes, product at ${at}: ${html.slice(Math.max(0, at - 120), at + 90).replace(/\s+/g, " ")}\n  cards at ${[...html.matchAll(/\bgrid-product__title\b/g)].map((m) => m.index).join(" ").slice(0, 400)}\n  marks:\n    ${marks.join("\n    ")}`);
+		for (const cat of store.categories) {
+			const html = await get(cat.startUrl);
+			const names = store.parseProducts(html, { store, cat }).map((x) => x.name);
+			console.log(`  ${cat.key} page: on the page ${html.includes(`/products/${handle}`)}, scraper reads ${names.length} bottles, this one among them: ${names.includes(listed?.title)}; first: ${names.slice(0, 3).join(" | ")}`);
+		}
 	}
 	process.exit(0);
 }

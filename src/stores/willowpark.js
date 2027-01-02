@@ -81,6 +81,14 @@ function extractWillowCardPrice(block) {
 	return extractPriceFromSlice(b);
 }
 
+/** The collection's own part of the page. The cart panel above it recommends products of any kind, with the same kind of card. */
+function collectionSection(html) {
+	const start = html.search(/id="shopify-section-[^"]*__main-collection"/);
+	if (start < 0) throw new Error("Willow Park: no collection section on the page");
+	const length = html.slice(start + 1).search(/id="shopify-section-/);
+	return length < 0 ? html.slice(start) : html.slice(start, start + 1 + length);
+}
+
 /** One bottle as we save it, from a card on the collection page or from Shopify's own product data. */
 function willowItem({ title, href, img, price, pid, block }) {
 	const name = cleanText(decodeHtml(stripTags(title)));
@@ -90,7 +98,7 @@ function willowItem({ title, href, img, price, pid, block }) {
 }
 
 function parseProductsWillowPark(html, ctx, finalUrl) {
-	const s = String(html || "");
+	const s = collectionSection(String(html || ""));
 	const items = [];
 
 	const base = `https://${(ctx && ctx.store && ctx.store.host) || "www.willowpark.net"}/`;
