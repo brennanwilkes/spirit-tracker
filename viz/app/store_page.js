@@ -134,9 +134,9 @@ export async function renderStore($app, storeLabelRaw) {
 	const storeNorm = normalizeStoreId(storeLabel);
 	const $banners = document.getElementById("storeBanners");
 	loadStoreStatus().then((status) => {
-		$banners.innerHTML = [storeBannerText(status, storeNorm), doubtText(status, storeNorm)]
-			.filter((text) => text !== null)
-			.map((text) => `<div class="storeBanner">${esc(text)}</div>`)
+		$banners.innerHTML = [["", storeBannerText(status, storeNorm)], [" storeBannerDoubt", doubtText(status, storeNorm)]]
+			.filter(([, text]) => text !== null)
+			.map(([look, text]) => `<div class="storeBanner${look}">${esc(text)}</div>`)
 			.join("");
 	});
 	const LS_KEY = `viz:storeQuery:${storeNorm}`;
