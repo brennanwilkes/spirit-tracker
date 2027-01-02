@@ -163,6 +163,7 @@
 .statsCal.slim > .now { top: 16px; bottom: -3px; width: 2px; height: auto; }
 .statsCal.slim .now b { top: 100%; left: 50%; transform: translateX(-50%); }
 .statsCal.wide .now.late b, .statsCal.slim .now.late b { right: -1px; left: auto; transform: none; }
+.statsCal.slim .now.early b { left: -1px; transform: none; }
 
 .statsTip {
   position: fixed;

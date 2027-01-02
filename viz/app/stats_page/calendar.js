@@ -29,18 +29,19 @@ export function calendar(w, room, { rows, asof, ends, faint }) {
 	MONTHS.forEach((m, i) => {
 		month[slot(Date.UTC(2025, i, 1))] = m;
 	});
-	const late = now > 44 ? " late" : ""; // the "Today" tag would run off the right edge
+	// "Today" needs an end line too: without one its area runs to the end of the year, and left:% is measured on that
+	const edge = now > 44 ? " late" : now < 3 ? " early" : ""; // the "Today" tag would run off the side
 	const ramp = `<div class="statsRamp">${ends[0]}<i style="background:linear-gradient(90deg,rgba(var(--heat),${faint}),rgb(var(--heat)))"></i>${ends[1]}</div>`;
 
 	if (w >= 570) {
 		const label = Math.min(w < 850 ? 178 : 215, Math.max(...lines.map((r) => r.label.length)) * 8 + 10);
 		return `${ramp}<div class="statsCal wide" style="grid-template-columns:${label}px repeat(52,minmax(0,1fr))"><span class="l"></span>${month.map((m) => `<span class="m">${m}</span>`).join("")}${lines
 			.map((r) => `<span class="l">${esc(r.label)}</span>${month.map((_, i) => cell(r, i)).join("")}`)
-			.join("")}<span class="now${late}" style="grid-column:${now + 2};left:${intoWeek}%"><b>Today</b></span></div>`;
+			.join("")}<span class="now${edge}" style="grid-column:${now + 2} / ${now + 3};left:${intoWeek}%"><b>Today</b></span></div>`;
 	}
 	// a line is its name (18px) plus cells; the ramp, the months and "Today" take 66px
 	const cellH = Math.max(10, Math.min(24, (room - 66) / lines.length - 25));
 	return `${ramp}<div class="statsCal slim" style="--cell-h:${cellH.toFixed(1)}px">${month.map((m) => `<span class="m">${m}</span>`).join("")}${lines
 		.map((r) => `<span class="l">${esc(r.label)}</span>${month.map((_, i) => cell(r, i)).join("")}`)
-		.join("")}<span class="now${late}" style="grid-column:${now + 1};left:${intoWeek}%"><b>Today</b></span></div>`;
+		.join("")}<span class="now${edge}" style="grid-column:${now + 1} / ${now + 2};left:${intoWeek}%"><b>Today</b></span></div>`;
 }
