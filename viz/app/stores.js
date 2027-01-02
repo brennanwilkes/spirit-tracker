@@ -7,7 +7,8 @@
  * comment, except for these, read off the store's cart page on 2026-12-21: craftcellars, canadianliquor,
  * clbspirits, liquorwarehouse, zyn, willowpark ("taxes calculated at checkout"); and bcl, gull, strath, marquis,
  * kegncork, kwm, liquorama, sierrasprings, checked 2026-12-22; and, 2027-01-01, bsw and coop (the owner's receipts), liberty
- * ("All listed prices are before tax") and colordevino (its page data and mini cart). Seven Alberta stores show GST-in prices
+ * ("All listed prices are before tax") and colordevino (its page data and mini cart); lime, vinearts, vessel and
+ * francosliquor (checkout adds the tax, 2027-01-01). Seven Alberta stores show GST-in prices
  * and record them with the 5% taken off (`gstIncluded` / `removeGst`): silversprings, maltsandgrains, whiskydrop, mixtale,
  * devine, bin104, crestwood.
  *
@@ -90,6 +91,7 @@ export const STORES = [
 		id: "vessel",
 		label: "Vessel Liquor",
 		region: "bc",
+		priceBasis: "pre-tax",
 		color: "#FFFFFF",
 		logo: "https://www.go2hr.ca/wp-content/uploads/2023/04/Vessel_Final_logo_wtext-01-e1521483297146.jpg",
 		url: "",
@@ -514,6 +516,7 @@ export const STORES = [
 			id: "francosliquor",
 			label: "Franco's Liquor",
 			region: "bc",
+			priceBasis: "pre-tax",
 			color: "#81314C",
 			logo: "./img/stores/francosliquor.png",
 			url: "https://francosliquorstore.com/",
@@ -738,6 +741,7 @@ export const STORES = [
 		label: "Lime Liquor",
 		region: "ab",
 		liquorConnect: ["LIME LIQUOR"],
+		priceBasis: "pre-tax",
 		color: "#7FBF3F",
 		logo: "./img/stores/lime.jpeg",
 		url: "",
@@ -748,6 +752,7 @@ export const STORES = [
 		label: "Vine Arts",
 		region: "ab",
 		liquorConnect: ["VINE ARTS"],
+		priceBasis: "pre-tax",
 		color: "#9EDAE5",
 		logo: "./img/stores/vinearts.jpeg",
 		url: "",
