@@ -1,0 +1,673 @@
+
+========== REPORT ==========
+[OK] Totals | Stores=13 | Categories=51 | Unique=7893 | New=1 | Restored=1 | Removed=2 | PriceChanges=286 | Runtime=   846s
+
+FAILED CATEGORIES (23)
+  ✗ Every Wine & Spirits | Whisky: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Rum: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Gin: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Fine & Rare: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Every Wine & Spirits | Mickys: HTTP 404 bodyHead= <!DOCTYPE html> <html> <head> <meta http-equiv="Content-type" content="text/html; charset=utf-8"> <meta http-equiv="Cache-control" content="no-ca
+  ✗ Liquor On McLeod | Scotch: Empty scan: 0 discovered vs 31 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rye Whiskey: Empty scan: 0 discovered vs 54 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Whiskey Bourbon: Empty scan: 0 discovered vs 17 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Whiskey Irish: Empty scan: 0 discovered vs 6 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | World Whisky: Empty scan: 0 discovered vs 3 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum Flavored / Dark: Empty scan: 0 discovered vs 46 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Rum White / Light: Empty scan: 0 discovered vs 28 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Gin: Empty scan: 0 discovered vs 23 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Craft Spirits: Empty scan: 0 discovered vs 4 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Mickeys (whisky / rum / gin): Empty scan: 0 discovered vs 24 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Liquor On McLeod | Miniatures (whisky / rum / gin): Empty scan: 0 discovered vs 7 live listings (central finalize guard); refusing to mark the category removed
+  ✗ Co-op World of Whisky | Canadian Whisky: HTTP 404 bodyHead=Not Found
+  ✗ Co-op World of Whisky | Bourbon Whiskey: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+  ✗ Co-op World of Whisky | Scottish Single Malts: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+  ✗ Co-op World of Whisky | American Whiskey: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+  ✗ Co-op World of Whisky | Other Whisky: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+  ✗ Co-op World of Whisky | Rum: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+  ✗ Co-op World of Whisky | Gin: HTTP 404 bodyHead=<!DOCTYPE HTML> <html lang='en-us'> <head> <title>Not Found</title> </head> <body> HTTP Status: 404 (not found) </body> </html>
+
+Per-category summary:
+Store | Category                              Pages  Unique   New   Res   Rem   Upd      Sec
+--------------------------------------------  -----  ------  ----  ----  ----  ----  -------
+Color de Vino | Whisky/Whiskey                    1      43     0     0     0     0     2.0s
+Crestwood Fine Wines & Spirits | Whisky           2     180     0     0     0   180     3.5s
+Color de Vino | Whisky SC SM                      1       9     0     0     0     0     3.3s
+Crestwood Fine Wines & Spirits | Rum              1      52     0     0     0    52     2.7s
+Crestwood Fine Wines & Spirits | Gin              1      44     0     0     0    44     2.7s
+Color de Vino | Rum                               1      17     0     0     0     0     3.7s
+Color de Vino | Gin                               1      17     0     0     0     0     3.7s
+Always Liquor | Scotch                            2      26     0     0     0     0      17s
+Highlander Wine & Spirits | Whiskey               1      57     0     0     0     0     3.0s
+Gull Liquor | Whisky                              4     373     0     0     2     0      11s
+Highlander Wine & Spirits | Rum                   1      13     0     0     0     0     3.7s
+Highlander Wine & Spirits | Gin                   1       5     0     0     0     0     3.6s
+Gull Liquor | Rum                                 2     128     0     0     0     0     6.4s
+Gull Liquor | Gin                                 2     103     0     0     0     0     6.1s
+Hinton Liquor Store | Whisky                      4     293     0     0     0     0      12s
+Hinton Liquor Store | Rum                         2     190     0     0     0     0     6.7s
+Always Liquor | Whisky                            2      53     0     0     0     0      35s
+Hinton Liquor Store | Gin                         1      51     0     0     0     0     3.2s
+Always Liquor | Rum                               2      20     0     0     0     0      14s
+Always Liquor | Gin                               2      17     0     0     0     0      12s
+Co-op World of Whisky | Chain Whisky             62     382     0     0     0     7      94s
+Sierra Springs | Scotch Whisky / Single Malt      5     354     0     0     0     0      18s
+Sierra Springs | Canadian Whiskey                 1      78     0     0     0     0     6.9s
+Sierra Springs | Irish Whiskey                    1      35     0     0     0     0     6.4s
+Silver Springs Liquor | Scotch Whisky             3     200     0     0     0     0     7.0s
+Sierra Springs | American Whiskey                 3     178     0     0     0     0      13s
+Silver Springs Liquor | US Whiskey                1      55     0     0     0     0     3.1s
+Silver Springs Liquor | Canadian Whiskey          1      40     0     0     0     0     2.9s
+Silver Springs Liquor | Irish Whiskey             1      13     0     0     0     0     3.3s
+Silver Springs Liquor | World Whisky              1      19     0     0     0     0     3.2s
+Sierra Springs | World Whisky                     2      68     0     0     0     0     9.5s
+Silver Springs Liquor | Japanese Whisky           1       6     0     0     0     0     3.2s
+Silver Springs Liquor | Rum                       1      35     0     0     0     0     3.3s
+Silver Springs Liquor | Gin                       1      45     0     0     0     0     3.3s
+Sierra Springs | Spirits                          5     420     0     0     0     0      20s
+Co-op World of Whisky | Chain Rum                39      95     0     0     0     3      57s
+Sierra Springs | Other                            1      11     0     0     0     0     6.7s
+Sierra Springs | Gin                              1      51     0     0     0     0     6.6s
+Wow Liquor Discounter | Whisky                    3     240     0     0     0     0      11s
+Wow Liquor Discounter | Rum                       1      94     0     0     0     0     4.2s
+Wow Liquor Discounter | Gin                       1      47     0     0     0     0     3.9s
+The Crown Cellars | Scotch                      102     916     1     1     0     0      52s
+Co-op World of Whisky | Chain Gin                31       6     0     0     0     0      44s
+The Crown Cellars | Whisky                       82     873     0     0     0     0      43s
+Elbow Liquor | Whisky                            65      52     0     0     0     0     256s
+The Crown Cellars | Rum                          42     469     0     0     0     0      21s
+The Crown Cellars | Gin                          23     239     0     0     0     0      11s
+The Crown Cellars | Other spirits               399      54     0     0     0     0     229s
+Kensington Wine Market | Scotch                 111     998     0     0     0     0     577s
+Kensington Wine Market | Rum                      8      65     0     0     0     0      47s
+Kensington Wine Market | Gin                      8      64     0     0     0     0      59s
+
+NEW LISTINGS (1)
++ The Crown Cellars | Scotch              | Twa Glen Moray 2013 M 700ML 893843  $101.99
+  https://www.thecrowncellars.com/liquor/twa-glen-moray-2013-m/11874
+
+RESTORED (1)
+R The Crown Cellars | Scotch              | Twa Moonbroch Spaceman Secret Highland 2008 14 Yr Old 700ML 893849  $199.99 (Cheaper at Borderline Bottles)
+  https://www.thecrowncellars.com/liquor/twa-moonbroch-spaceman-secret-highland-2008-14-yr-old/12380
+
+REMOVED (2)
+- Gull Liquor | Whisky                    | Crown Royal – Vanilla 750ml 265165  $29.70 (Available at Liquor Mart)
+  https://gullliquorstore.com/product/crown-royal-vanilla-750m/
+- Gull Liquor | Whisky                    | Johnnie Walker – 12 Year Old Black Label 1.14l 017970  $94.00 (Available at Borderline Bottles)
+  https://gullliquorstore.com/product/johnnie-walk-black-1-14l/
+
+PRICE CHANGES (286)
+~ Co-op World of Whisky | Chain Rum       | Captain Morgan Spiced Rum  $24.99 -> $34.99 (Cheaper at TAG Liquor)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110892460-captain-morgan-spiced-rum
+~ Co-op World of Whisky | Chain Rum       | Captain Morgan Spiced Rum 1.14 L  $36.99 -> $48.99 (Cheaper at Wine and Beyond)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110894895-captain-morgan-spiced-rum
+~ Co-op World of Whisky | Chain Rum       | El Dorado 12 yr Rum  $29.99 -> $42.99 (Cheaper at Shop N Save Liquor)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110887412-el-dorado-12-yr-rum
+~ Co-op World of Whisky | Chain Whisky    | Crown Royal Whisky  $28.99 -> $36.99 (Cheaper at Neighbourhood Liquor)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/104499773-crown-royal-whisky-750-ml
+~ Co-op World of Whisky | Chain Whisky    | Crown Royal Whisky 1.14 L  $39.99 -> $52.99 (Cheaper at John B Liquor)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110889527-crown-royal-whisky
+~ Co-op World of Whisky | Chain Whisky    | Glenfiddich 14yr Bourbon  $59.99 -> $74.99 (Cheaper at Shop N Save Liquor)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/3055786-glenfiddich-14-yr-single-malt-scotch-750-ml
+~ Co-op World of Whisky | Chain Whisky    | Glenfiddich 15 yr Whisky  $69.99 -> $99.99 (Cheaper at Liquor Ex Outlet)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110891254-glenfiddich-15-yr-whisky
+~ Co-op World of Whisky | Chain Whisky    | Johnnie Walker Red Label Whisky  $25.99 -> $35.99 (Cheaper at Every Wine & Spirits)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110888110-johnnie-walker-red-label-whisky
+~ Co-op World of Whisky | Chain Whisky    | Maker's Mark Bourbon  $32.99 -> $44.99
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/64289246-makers-bourbon-750ml-bourbon-750ml
+~ Co-op World of Whisky | Chain Whisky    | The Glenlivet French Oak 15 yr Whisky  $69.99 -> $99.99 (Cheaper at Liquor Ex Outlet)
+  https://onlineshopping.coopwinespiritsbeer.com/store/co-op-wine-spirits-beer/products/110888124-the-glenlivet-french-oak-15-yr-whisky
+~ Crestwood Fine Wines & Spirits | Gin    | ANOHKA TEMPEST DRY GIN 863977  $59.85 -> $57.00 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/anohka-tempest-dry-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | AVIATION GIN 757468  $47.85 -> $45.57 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/aviation-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | BOMBAY SAPPHIRE LONDON DRY GIN 316844  $37.85 -> $36.05 [5% Off] (Cheaper at Neighbourhood Liquor)
+  https://crestwoodfinewines.com/product/bombay-sapphire-london-dry-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | CONDESA CLASSICA GIN 889817  $56.85 -> $54.14 [5% Off] (Cheaper at Neighbourhood Liquor)
+  https://crestwoodfinewines.com/product/condesa-classica-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | COTSWOLDS DRY GIN 809791  $85.85 -> $81.76 [5% Off] (Cheaper at 5 Vines West Market)
+  https://crestwoodfinewines.com/product/cotswolds-dry-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | DBTD PREMIUM GIN TASTING SET 894942  $49.45 -> $47.10 [5% Off]
+  https://crestwoodfinewines.com/product/dbtd-premium-gin-tasting-set-2/
+~ Crestwood Fine Wines & Spirits | Gin    | DBTD PREMIUM GIN TASTING SET 116243  $49.45 -> $47.10 [5% Off] (Cheaper at Rocky Mountain Wine Spirits Beer)
+  https://crestwoodfinewines.com/product/dbtd-premium-gin-tasting-set/
+~ Crestwood Fine Wines & Spirits | Gin    | EAU CLAIRE GIN RUMMY 796399  $58.85 -> $56.05 [5% Off]
+  https://crestwoodfinewines.com/product/eau-claire-gin-rummy/
+~ Crestwood Fine Wines & Spirits | Gin    | EMPRESS 1908 ELDERFLOWER ROSE GIN 884744  $58.85 -> $56.05 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/empress-1908-elderflower-rose-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | EMPRESS COCKTAIL GIN 880683  $53.85 -> $51.29 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/empress-cocktail-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | EMPRESS OAKEN GIN 765054  $62.85 -> $59.86 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/empress-oaken-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | GIANTS & GENTLEMEN GIN 125548  $59.85 -> $57.00 [5% Off] (Cheaper at Canadian Liquor Store)
+  https://crestwoodfinewines.com/product/giants-gentlemen-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | GIN COLLECTION SET 854409  $51.75 -> $49.29 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/gin-collection-set/
+~ Crestwood Fine Wines & Spirits | Gin    | GIN MARE 247841  $54.85 -> $52.24 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/gin-mare/
+~ Crestwood Fine Wines & Spirits | Gin    | GLASWEGIN GIN 103694  $66.85 -> $63.67 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glaswegin-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | HAYMANS OLD TOM GIN 804143  $39.85 -> $37.95 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/haymans-old-tom-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | HAYMANS SLOE 755524  $41.85 -> $39.86 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/haymans-sloe/
+~ Crestwood Fine Wines & Spirits | Gin    | HENDRICKS GIN 710631  $58.85 -> $56.05 [5% Off] (Cheaper at Parkside Liquor)
+  https://crestwoodfinewines.com/product/hendricks-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | HENDRICKS GIN 778582  $34.85 -> $33.19 [5% Off] (Cheaper at ARC Liquor)
+  https://crestwoodfinewines.com/product/hendricks-gin-2/
+~ Crestwood Fine Wines & Spirits | Gin    | HENDRICKS OASIUM 121831  $65.85 -> $62.71 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/hendricks-oasium/
+~ Crestwood Fine Wines & Spirits | Gin    | HERNO JUNIPER GIN  $160.85 -> $153.19 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/herno-juniper-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | ISLE OF HARRIS GIN 836827  $79.85 -> $76.05 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/isle-of-harris-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | JAMES GIN ASIAN PARSNIP 106152  $71.85 -> $68.43 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/james-gin-asian-parsnip/
+~ Crestwood Fine Wines & Spirits | Gin    | LIND & LIME GIN 875968  $62.85 -> $59.86 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lind-lime-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | MARTIN MILLER LON DRY 737685  $45.85 -> $43.67 [5% Off] (Cheaper at Maco Liquor)
+  https://crestwoodfinewines.com/product/martin-miller-lon-dry/
+~ Crestwood Fine Wines & Spirits | Gin    | MERMAID GIN 861146  $83.85 -> $79.86 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/mermaid-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | MONKEY 47 GIN 375ML 100267  $63.85 -> $60.81 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/monkey-47-gin-375ml/
+~ Crestwood Fine Wines & Spirits | Gin    | NIKKA COFFEY GIN 806099  $69.85 -> $66.52 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/nikka-coffey-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | PIMMS NO. 1 CUP GIN SLING 282277  $32.85 -> $31.29 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/pimms-no-1-cup-gin-sling/
+~ Crestwood Fine Wines & Spirits | Gin    | PLYMOUTH GIN 748653  $51.85 -> $49.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/plymouth-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | POLI MARCONI 42 849135  $77.85 -> $74.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/poli-marconi-42/
+~ Crestwood Fine Wines & Spirits | Gin    | POLI MARCONI 46 GIN 773537  $78.85 -> $75.10 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/poli-marconi-46-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | PRAIRIE BERRY DRY GIN 788196  $52.85 -> $50.33 [5% Off] (Cheaper at BSW)
+  https://crestwoodfinewines.com/product/prairie-berry-dry-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | ROKU GIN 809941  $58.85 -> $56.05 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/roku-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | SAIGON DRY GIN 873328  $62.85 -> $59.86 [5% Off] (Cheaper at 5 Vines Vic Park)
+  https://crestwoodfinewines.com/product/saigon-dry-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | SENENSIS LONDON DRY 140284  $46.85 -> $44.62 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/senensis-london-dry/
+~ Crestwood Fine Wines & Spirits | Gin    | SHERINGHAM KAZUKI GIN 816747  $56.85 -> $54.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/sheringham-kazuki-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | SHERINGHAM SEASIDE GIN 793629  $56.85 -> $54.14 [5% Off] (Cheaper at Neighbourhood Liquor)
+  https://crestwoodfinewines.com/product/sheringham-seaside-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | ST GEORGE TERROIR GIN 757829  $57.85 -> $55.10 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/st-george-terroir-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | TANQUERAY NO. TEN 600163  $54.85 -> $52.24 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/tanqueray-no-ten/
+~ Crestwood Fine Wines & Spirits | Gin    | TANQUERAY SPECIAL 002691  $37.85 -> $36.05 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/tanqueray-special/
+~ Crestwood Fine Wines & Spirits | Gin    | THAT BOUTIQUE-Y GIN CO. ADVENT CALENDAR 810068  $267.55 -> $254.81 [5% Off]
+  https://crestwoodfinewines.com/product/that-boutique-y-gin-co-advent-calendar/
+~ Crestwood Fine Wines & Spirits | Gin    | THE BOTANIST ISLAY GIN 742631  $64.85 -> $61.76 [5% Off] (Cheaper at Willow Park)
+  https://crestwoodfinewines.com/product/the-botanist-islay-gin/
+~ Crestwood Fine Wines & Spirits | Gin    | WISHKAH RIVER BULFINCH 83 GIN 789925  $46.85 -> $44.62 [5% Off]
+  https://crestwoodfinewines.com/product/wishkah-river-bulfinch-83-gin/
+~ Crestwood Fine Wines & Spirits | Rum    | ABUELO GR RESV 12YRS 238584  $81.85 -> $77.95 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/abuelo-gr-resv-12yrs/
+~ Crestwood Fine Wines & Spirits | Rum    | APPLETON 12 YEAR OLD 829045  $59.85 -> $57.00 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/appleton-12-year-old/
+~ Crestwood Fine Wines & Spirits | Rum    | APPLETON ESTATE V/X 742717  $55.85 -> $53.19 [5% Off] (Cheaper at BSW)
+  https://crestwoodfinewines.com/product/appleton-estate-v-x-2/
+~ Crestwood Fine Wines & Spirits | Rum    | BLACK TOT MASTER BLENDER’S RESERVE 2024 125050  $229.85 -> $218.90 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/black-tot-master-blenders-reserve-2024/
+~ Crestwood Fine Wines & Spirits | Rum    | BLACK TOT RUM 832046  $74.85 -> $71.29 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/black-tot-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | BRINLEY SHIPWRECK SPICED RUM 744086  $49.85 -> $47.48 [5% Off]
+  https://crestwoodfinewines.com/product/brinley-shipwreck-spiced-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | CACHACA 51 108303  $34.85 -> $33.19 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/cachaca-51/
+~ Crestwood Fine Wines & Spirits | Rum    | CHAIRMAN’S SPICED RESERVE 745130  $59.85 -> $57.00 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/chairmans-spiced-res/
+~ Crestwood Fine Wines & Spirits | Rum    | CUVEE HOMERE RHUM CLEMENT AGRICOLE 873741  $188.85 -> $179.86 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/cuvee-homere-rhum-clement-agricole/
+~ Crestwood Fine Wines & Spirits | Rum    | DBTD PREMIUM RUM TASTING SET 876980  $49.45 -> $47.10 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/dbtd-premium-rum-tasting-set/
+~ Crestwood Fine Wines & Spirits | Rum    | DICTADOR 12 YR RUM 741045  $78.85 -> $75.10 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/dictador-12-yr-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | DICTADOR 20 YR RUM 741044  $97.85 -> $93.19 [5% Off] (Cheaper at Shop N Save Liquor)
+  https://crestwoodfinewines.com/product/dictador-20-yr-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | DIPLOMATICO MANTUANO 134712  $40.85 -> $38.90 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/diplomatico-mantuano/
+~ Crestwood Fine Wines & Spirits | Rum    | DIPLOMATICO RESERVA 726098  $65.85 -> $62.71 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/diplomatico-reserva/
+~ Crestwood Fine Wines & Spirits | Rum    | DOBLE 9 RON ELIXIR 116311  $42.85 -> $40.81 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/doble-9-ron-elixir/
+~ Crestwood Fine Wines & Spirits | Rum    | DOBLE 9 RON GRAN RESERVA 116312  $39.85 -> $37.95 [5% Off]
+  https://crestwoodfinewines.com/product/doble-9-ron-gran-reserva/
+~ Crestwood Fine Wines & Spirits | Rum    | DOS MADERAS P.X. 5+5 742865  $66.85 -> $63.67 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/dos-maderas-p-x-55/
+~ Crestwood Fine Wines & Spirits | Rum    | EL DORADO 12YR RUM 912402  $44.85 -> $42.71 [5% Off] (Cheaper at Shop N Save Liquor)
+  https://crestwoodfinewines.com/product/el-dorado-12yr-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | EL DORADO 21 YRS OLD RUM 730868  $118.85 -> $113.19 [5% Off] (Cheaper at Legacy Liquor AB)
+  https://crestwoodfinewines.com/product/el-dorado-rum-21-year/
+~ Crestwood Fine Wines & Spirits | Rum    | EL DORADO 25 YRS OLD RUM 786192  $449.85 -> $428.43 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/el-dorado-25-yrs-old-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | ENGLISH HARBOUR 5 YEAR OLD RUM 719699  $37.85 -> $36.05 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/english-harbour-5-year-old-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | ENGLISH HARBOUR RESERVE 10 732279  $99.85 -> $95.10 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/english-harbour-reserve-10/
+~ Crestwood Fine Wines & Spirits | Rum    | FLOR DE CANA 15 YO 845737  $68.85 -> $65.57 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/flor-de-cana-15-yo/
+~ Crestwood Fine Wines & Spirits | Rum    | FLOR DE CANA 18 YR OLD 585836  $77.85 -> $74.14 [5% Off] (Cheaper at Liquor Ex Outlet)
+  https://crestwoodfinewines.com/product/flor-de-cana-18-yr-old/
+~ Crestwood Fine Wines & Spirits | Rum    | FLOR DE CANA 25 YRS OLD 764903  $299.85 -> $285.57 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/flor-de-cana-25-yrs-old/
+~ Crestwood Fine Wines & Spirits | Rum    | FLOR DE CANA CENTENARIO 12 YO 715387  $51.85 -> $49.38 [5% Off] (Cheaper at BSW)
+  https://crestwoodfinewines.com/product/flor-de-cana-centenario-12-yo/
+~ Crestwood Fine Wines & Spirits | Rum    | HAVANA CLUB AMBER 7 YR OLD 053140  $42.85 -> $40.81 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/havana-club-amber-7-yr-old/
+~ Crestwood Fine Wines & Spirits | Rum    | HAVANA CLUB ANEJO BLANCO 765165  $44.70 -> $42.57 [5% Off] (Cheaper at Gull Liquor)
+  https://crestwoodfinewines.com/product/havana-club-anejo-blanco/
+~ Crestwood Fine Wines & Spirits | Rum    | IRONWORKS AMBER RUM 768029  $60.85 -> $57.95 [5% Off]
+  https://crestwoodfinewines.com/product/ironworks-amber-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | LEGENDARIO CARTA BLANCA 793481  $59.85 -> $57.00 [5% Off]
+  https://crestwoodfinewines.com/product/legendario-carta-blanca/
+~ Crestwood Fine Wines & Spirits | Rum    | LEMON HART 151 748839  $51.85 -> $49.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lemon-hart-151/
+~ Crestwood Fine Wines & Spirits | Rum    | MATUSALEM 23 YR 793275  $85.85 -> $81.76 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/matusalem-23-yr/
+~ Crestwood Fine Wines & Spirits | Rum    | MATUSALEM GRAN RESERVA 15 YEAR OLD 709279  $41.85 -> $39.86 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/matusalem-gran-reserva-15-year-old/
+~ Crestwood Fine Wines & Spirits | Rum    | MOUNT GAY BLACK BARREL 844328  $69.85 -> $66.52 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/mount-gay-black-barrel/
+~ Crestwood Fine Wines & Spirits | Rum    | MOUNT GAY ECLIPSE XO TRIPLE 844329  $103.85 -> $98.90 [5% Off] (Cheaper at Liquor Mart)
+  https://crestwoodfinewines.com/product/mount-gay-eclipse-xo-triple/
+~ Crestwood Fine Wines & Spirits | Rum    | PLANTATION XO 20TH ANNIVERSARY 885315  $35.85 -> $34.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/plantation-xo-20th-anniversary/
+~ Crestwood Fine Wines & Spirits | Rum    | PLANTERAY 3 STAR WHITE RUM 751261  $38.85 -> $37.00 [5% Off] (Cheaper at BKL Wine Merchants)
+  https://crestwoodfinewines.com/product/planteray-3-star-white-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | PLANTERAY CUT & DRY COCONUT RUM 103778  $61.85 -> $58.90 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/planteray-cut-dry-coconut-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | PLANTERAY PINEAPPLE RUM 774462  $52.85 -> $50.33 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/planteray-pineapple-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | PUSSER’S 15 NAVY 727302  $81.85 -> $77.95 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/pussers-15-navy/
+~ Crestwood Fine Wines & Spirits | Rum    | RHUM BARBANCOURT 15 073296  $67.85 -> $64.62 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/rhum-barbancourt-15/
+~ Crestwood Fine Wines & Spirits | Rum    | RHUM CLEMENT VSOP 739557  $74.85 -> $71.29 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/rhum-clement-vsop/
+~ Crestwood Fine Wines & Spirits | Rum    | RHUM CLEMENT XO 861985  $93.85 -> $89.38 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/rhum-clement-xo/
+~ Crestwood Fine Wines & Spirits | Rum    | RON ABUELO 7 YEAR OLD RUM 743170  $56.85 -> $54.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/ron-abuelo-7-year-old-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | RON MATUSALEM 18 YR 749666  $66.85 -> $63.67 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/ron-matusalem-18-yr/
+~ Crestwood Fine Wines & Spirits | Rum    | RON MILLIONARIO XO 758082  $162.85 -> $155.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/ron-millionario-xo/
+~ Crestwood Fine Wines & Spirits | Rum    | RUM NATION 21 YEARS OLD 762518  $149.85 -> $142.71 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/rum-nation-21-years-old/
+~ Crestwood Fine Wines & Spirits | Rum    | RUM NATION GUTEMALA 20TH ANV 837875  $120.85 -> $115.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/rum-nation-gutemala-20th-anv-2/
+~ Crestwood Fine Wines & Spirits | Rum    | SAILOR JERRY SPICED RUM 733799  $41.85 -> $39.86 [5% Off] (Cheaper at Sundance Liquor)
+  https://crestwoodfinewines.com/product/sailor-jerry-spiced-rum/
+~ Crestwood Fine Wines & Spirits | Rum    | VALINCH MALLET TRINIDAD 14 YRO 104429  $122.85 -> $117.00 [5% Off]
+  https://crestwoodfinewines.com/product/valinch-mallet-trinidad-14-yro/
+~ Crestwood Fine Wines & Spirits | Rum    | ZACAPA 23 738103  $95.85 -> $91.29 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/zacapa-23/
+~ Crestwood Fine Wines & Spirits | Rum    | ZAYA GRAN RESRV 710296  $72.85 -> $69.38 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/zaya-gran-resrv/
+~ Crestwood Fine Wines & Spirits | Whisky | 1792 RIDGEMONT RESERVE BOURBON 740373  $56.85 -> $54.14 [5% Off] (Cheaper at Canadian Liquor Store)
+  https://crestwoodfinewines.com/product/1792-ridgemont-reserve-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | ABERFELDY 21YRS 773861  $218.85 -> $208.43 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/aberfeldy-21yrs/
+~ Crestwood Fine Wines & Spirits | Whisky | ABERLOUR 16YR 757361  $154.85 -> $147.48 [5% Off] (Cheaper at Abasand Liquor)
+  https://crestwoodfinewines.com/product/aberlour-16yr/
+~ Crestwood Fine Wines & Spirits | Whisky | ABERLOUR A’BUNADH 573352  $179.85 -> $171.29 [5% Off] (Cheaper at Abasand Liquor)
+  https://crestwoodfinewines.com/product/aberlour-abunadh/
+~ Crestwood Fine Wines & Spirits | Whisky | ADELPHI ARDMORE 2002 816455  $244.85 -> $233.19 [5% Off]
+  https://crestwoodfinewines.com/product/adelphi-ardmore-2002/
+~ Crestwood Fine Wines & Spirits | Whisky | ADELPHI BLENDED SCOTCH 740315  $39.85 -> $37.95 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/adelphi-blended-scotch/
+~ Crestwood Fine Wines & Spirits | Whisky | AN CNOC 12 YR OLD 358341  $69.85 -> $66.52 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/an-cnoc-12-yr-old/
+~ Crestwood Fine Wines & Spirits | Whisky | ANGEL’S ENVY RYE 877379  $94.85 -> $90.33 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/angels-envy-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDBEG 10 YEARS OLD 560474  $104.85 -> $99.86 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/ardbeg-10-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDBEG CORRYVRECKAN 739100  $145.85 -> $138.90 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/ardbeg-corryvreckan/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDBEG UIGEADAIL 717559  $139.85 -> $133.19 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/ardbeg-uigeadail/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDBEG WEE BEASTIE 835689  $89.85 -> $85.57 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/ardbeg-wee-beastie/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDNAHOE BHOLSA 126456  $140.85 -> $134.14 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/ardnahoe-bholsa/
+~ Crestwood Fine Wines & Spirits | Whisky | ARDNAHOE INFINITE LOCH 121006  $119.85 -> $114.14 [5% Off]
+  https://crestwoodfinewines.com/product/ardnahoe-infinite-loch/
+~ Crestwood Fine Wines & Spirits | Whisky | ARRAN BARREL RESERVE 829592  $69.85 -> $66.52 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/arran-barrel-reserve/
+~ Crestwood Fine Wines & Spirits | Whisky | ARRAN EDITION 2 BARREL BONFIRE 110704  $139.85 -> $133.19 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/arran-edition-2-barrel-bonfire/
+~ Crestwood Fine Wines & Spirits | Whisky | ARRAN MALT 18 YR 771452  $229.85 -> $218.90 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/arran-malt-18-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | ARRAN MALT 25 YR 842235  $709.85 -> $676.05 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/arran-malt-25-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | ARRAN SIGNATURE EDT 3 DUERO 139013  $144.85 -> $137.95 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/arran-signature-edt-3-duero/
+~ Crestwood Fine Wines & Spirits | Whisky | AUCHENTOSHAN 12 YEAR 732765  $70.85 -> $67.48 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/auchentoshan-12-year/
+~ Crestwood Fine Wines & Spirits | Whisky | BALVENIE CARIBBEAN 14 YO 741531  $160.85 -> $153.19 [5% Off] (Cheaper at City Cellars Liquor Store)
+  https://crestwoodfinewines.com/product/balvenie-caribbean-14-yo/
+~ Crestwood Fine Wines & Spirits | Whisky | BALVENIE DOUBLEWOOD 12 YR. OLD 387316  $107.85 -> $102.71 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/balvenie-doublewood-12-yr-old/
+~ Crestwood Fine Wines & Spirits | Whisky | BARDSTOWN IN BOND BOURBON 137250  $88.85 -> $84.62 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/bardstown-in-bond-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | BARDSTOWN STRAIGHT BOURBON 137248  $79.85 -> $76.05 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/bardstown-straight-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | BASIL HAYDEN 10YRS BOURBON 814021  $98.85 -> $94.14 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/basil-hayden-10yrs-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | BASIL HAYDEN’S 8YRS SOUR 326025  $69.85 -> $66.52 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/basil-haydens-8yrs-sour/
+~ Crestwood Fine Wines & Spirits | Whisky | BENROMACH 10YRS OLD 837223  $84.85 -> $80.81 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/benromach-10yrs-old/
+~ Crestwood Fine Wines & Spirits | Whisky | BIB & TUCKER 6YR 768587  $93.85 -> $89.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/bib-tucker-6yr/
+~ Crestwood Fine Wines & Spirits | Whisky | BOWMORE 15 YEAR OLD DARKEST 726252  $119.85 -> $114.14 [5% Off] (Cheaper at Liquor Ex Outlet)
+  https://crestwoodfinewines.com/product/bowmore-15-year-old-darkest/
+~ Crestwood Fine Wines & Spirits | Whisky | BREAKING & ENTERING BOURBON 757830  $84.85 -> $80.81 [5% Off] (Cheaper at Canadian Liquor Store)
+  https://crestwoodfinewines.com/product/breaking-entering-bourbon-2/
+~ Crestwood Fine Wines & Spirits | Whisky | BRIDGELAND LIMONCELLA PALOMA 149868  $53.85 -> $51.29 [5% Off]
+  https://crestwoodfinewines.com/product/bridgeland-limoncella-paloma/
+~ Crestwood Fine Wines & Spirits | Whisky | BRIDGELAND RYE MAPLE FINISH 156771  $86.85 -> $82.71 [5% Off] (Cheaper at deVine Wines)
+  https://crestwoodfinewines.com/product/bridgeland-rye-maple-finish/
+~ Crestwood Fine Wines & Spirits | Whisky | BRIDGELAND TABER CORN WHISKY 835053  $59.85 -> $57.00 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/bridgeland-taber-corn-whisky/
+~ Crestwood Fine Wines & Spirits | Whisky | BRIDGELAND WHISKY HOLIDAY PACK 155910  $86.65 -> $82.52 [5% Off]
+  https://crestwoodfinewines.com/product/bridgeland-whisky-holiday-pack/
+~ Crestwood Fine Wines & Spirits | Whisky | BRIDGELAND WHISKY SHERRY CAK 142558  $96.85 -> $92.24 [5% Off]
+  https://crestwoodfinewines.com/product/bridgeland-whisky-sherry-cak/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICH OCTOMORE 11.3 837990  $322.85 -> $307.48 [5% Off]
+  https://crestwoodfinewines.com/product/bruich-octomore-11-3/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH BARLEY LADDIE 761474  $88.85 -> $84.62 [5% Off] (Cheaper at South Park Liquor)
+  https://crestwoodfinewines.com/product/bruichladdich-barley-laddie/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH ISLAY BARLEY 2013 873553  $101.85 -> $97.00 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/bruichladdich-islay-barley-2013/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH OCTOMORE 13.1 873555  $288.85 -> $275.10 [5% Off] (Cheaper at 5 Vines Vic Park)
+  https://crestwoodfinewines.com/product/bruichladdich-octomore-13-1/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH OCTOMORE 13.2 873611  $297.85 -> $283.67 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/bruichladdich-octomore-13-2/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH OCTOMORE 13.3 873612  $369.85 -> $352.24 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/bruichladdich-octomore-13-3/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH ORGANIC 10 802064  $127.85 -> $121.76 [5% Off]
+  https://crestwoodfinewines.com/product/bruichladdich-organic-10/
+~ Crestwood Fine Wines & Spirits | Whisky | BRUICHLADDICH PORT CHARLOTTE 10YO 806524  $120.85 -> $115.10 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/bruichladdich-port-charlotte-10yo/
+~ Crestwood Fine Wines & Spirits | Whisky | BUSHMILLS BLACK 778021  $50.85 -> $48.43 [5% Off]
+  https://crestwoodfinewines.com/product/bushmills-black/
+~ Crestwood Fine Wines & Spirits | Whisky | BUSHMILLS IRISH 014910  $38.85 -> $37.00 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/bushmills-irish/
+~ Crestwood Fine Wines & Spirits | Whisky | CANADIAN ROCKIES 776847  $82.85 -> $78.90 [5% Off]
+  https://crestwoodfinewines.com/product/canadian-rockies/
+~ Crestwood Fine Wines & Spirits | Whisky | CAOL ILA 12 YEARS OLD 717241  $104.85 -> $99.86 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/caol-ila-12-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | CENTENNIAL 10 YR 1.14L 843409  $46.70 -> $44.48 [5% Off] (Cheaper at Lime Liquor)
+  https://crestwoodfinewines.com/product/centennial-10-yr-1-14l/
+~ Crestwood Fine Wines & Spirits | Whisky | CLYNELISH 14 YEAR OLD 717914  $119.85 -> $114.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/clynelish-14-year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | CROWN ROYAL 009043  $22.85 -> $21.76 [5% Off] (Cheaper at John B Liquor)
+  https://crestwoodfinewines.com/product/crown-royal/
+~ Crestwood Fine Wines & Spirits | Whisky | CROWN ROYAL NORTHERN HARVEST 774762  $45.85 -> $43.67 [5% Off] (Cheaper at Northgate Liquor Store)
+  https://crestwoodfinewines.com/product/crown-royal-northern-harvest/
+~ Crestwood Fine Wines & Spirits | Whisky | CROWN ROYAL SPEC RESV 321208  $65.85 -> $62.71 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/crown-royal-spec-resv/
+~ Crestwood Fine Wines & Spirits | Whisky | DALWHINNIE 15 YR 238097  $129.85 -> $123.67 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/dalwhinnie-15-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | EAU CLAIRE SINGLE MALT WHISKY BATCH #5 804251  $119.85 -> $114.14 [5% Off] (Cheaper at Co-op World of Whisky)
+  https://crestwoodfinewines.com/product/eau-claire-single-malt-whisky-batch-5/
+~ Crestwood Fine Wines & Spirits | Whisky | EDI CRAIGELLACHIE 879990  $184.85 -> $176.05 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/edi-craigellachie/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 10 YEAR OLD 727788  $99.85 -> $95.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/edradour-10-year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 11YO IBISCO CASK 136923  $189.85 -> $180.81 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/edradour-11yo-ibisco-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 12YO CASK STRENGTH 136920  $220.85 -> $210.33 [5% Off] (Cheaper at ARC Liquor)
+  https://crestwoodfinewines.com/product/edradour-12yo-cask-strength/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 13YO SAUTERNES SMALL BATCH 136563  $169.85 -> $161.76 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/edradour-13yo-sauternes-small-batch/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 21 YEARS OLD 895456  $674.85 -> $642.71 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/edradour-21-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR 25 YO 118605  $964.85 -> $918.90 [5% Off] (Cheaper at Kensington Wine Market)
+  https://crestwoodfinewines.com/product/edradour-25-yo/
+~ Crestwood Fine Wines & Spirits | Whisky | EDRADOUR BALLECHIN SFTC SHERRY 59.6% 881838  $171.85 -> $163.67 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/edradour-ballechin-sftc-sherry-59-6/
+~ Crestwood Fine Wines & Spirits | Whisky | ELIJAH CRAIG 12YR 547729  $56.85 -> $54.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/elijah-craig-12yr/
+~ Crestwood Fine Wines & Spirits | Whisky | EZRA BROOKS 7 YO RYE 892724  $91.85 -> $87.48 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/ezra-brooks-7-yo-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | FERCULLEN 10YRS OLD 832702  $94.85 -> $90.33 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/fercullen-10yrs-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GIBSON’S FINEST 12 YEARS 1.14L 215871  $63.70 -> $60.67 [5% Off] (Cheaper at Neighbourhood Liquor)
+  https://crestwoodfinewines.com/product/gibsons-finest-12-years-1-14l/
+~ Crestwood Fine Wines & Spirits | Whisky | GLEN GARIOCH 12 YEARS OLD 740218  $70.85 -> $67.48 [5% Off] (Cheaper at South Park Liquor)
+  https://crestwoodfinewines.com/product/glen-garioch-12-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLEN GARIOCH RENAISSANCE 17 874368  $182.85 -> $174.14 [5% Off] (Cheaper at LightHouse Bay Liquor)
+  https://crestwoodfinewines.com/product/glen-garioch-renaissance-17/
+~ Crestwood Fine Wines & Spirits | Whisky | GLEN SCOTIA 15 YRS 774976  $112.85 -> $107.48 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glen-scotia-15-yrs/
+~ Crestwood Fine Wines & Spirits | Whisky | GLEN SCOTIA DBL CASK 774973  $99.85 -> $95.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/glen-scotia-dbl-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENALLACHIE 10 YEARS OLD BATCH 13 150242  $134.85 -> $128.43 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenallachie-10-years-old-batch-13/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENALLACHIE 12 YERAS OLD 805309  $97.85 -> $93.19 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenallachie-12-yeras-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENALLACHIE 18 YEARS OLD 805310  $241.85 -> $230.33 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/glenallachie-18-years-old-2/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENBOW SINGLE MALT 754124  $75.85 -> $72.24 [5% Off] (Cheaper at Baseline Wine & Spirits)
+  https://crestwoodfinewines.com/product/glenbow-single-malt-2/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENDALOUGH 7 YO MIZUNARA 866993  $136.85 -> $130.33 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/glendalough-7-yo-mizunara/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENDRONACH 10 YR OLD 899422  $89.85 -> $85.57 [5% Off] (Cheaper at Legacy Liquor AB)
+  https://crestwoodfinewines.com/product/glendronach-10-yr-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENDRONACH 12YR 738255  $121.85 -> $116.05 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glendronach-12yr/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENFARCLAS 40 YEAR OLD 776510  $1799.85 -> $1714.14 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenfarclas-40-year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENFIDDICH 12 YEAR OLD 012385  $79.85 -> $76.05 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/glenfiddich-12-year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENFIDDICH 14YR BOURBON CASK 813356  $84.85 -> $80.81 [5% Off] (Cheaper at Shop N Save Liquor)
+  https://crestwoodfinewines.com/product/glenfiddich-14yr-bourbon-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENFIDDICH 15YR SOLERA 728132  $103.85 -> $98.90 [5% Off] (Cheaper at Liquor Ex Outlet)
+  https://crestwoodfinewines.com/product/glenfiddich-15yr-solera/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENFIDDICH 40YR 765805  $7499.85 -> $7142.71 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/glenfiddich-40yr/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENGOYNE 12YRS OLD 845143  $92.85 -> $88.43 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/glengoyne-12yrs-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENGOYNE 15 YRS OLD 880580  $139.85 -> $133.19 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glengoyne-15-yrs-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENGOYNE 21 YR 718232  $313.85 -> $298.90 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/glengoyne-21-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENKINCHIE 12 YR 238113  $91.85 -> $87.48 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenkinchie-12-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENLIVET ARCHIIVE 21 YR OLD 720526  $374.85 -> $357.00 [5% Off] (Cheaper at Liquor Ex Outlet)
+  https://crestwoodfinewines.com/product/glenlivet-archiive-21-yr-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENMORANGIE 12 YEARS OLD 114799  $84.85 -> $80.81 [5% Off] (Cheaper at Neighbourhood Liquor)
+  https://crestwoodfinewines.com/product/glenmorangie-12-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENROTHES WHISKY MAKERS CUT 811564  $141.85 -> $135.10 [5% Off] (Cheaper at ARC Liquor Vernon Square)
+  https://crestwoodfinewines.com/product/glenrothes-whisky-makers-cut/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENTURRET HIGHLAND 10YR PEATED 885514  $96.85 -> $92.24 [5% Off] (Cheaper at The Crown Cellars)
+  https://crestwoodfinewines.com/product/glenturret-highland-10yr-peated/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENTURRET HIGHLAND 15 YEAR OLD 885516  $229.85 -> $218.90 [5% Off] (Cheaper at Silver Springs Liquor)
+  https://crestwoodfinewines.com/product/glenturret-highland-15-year-old-2/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENTURRET HIGHLAND 7YR PEATED 102282  $91.85 -> $87.48 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenturret-highland-7yr-peated/
+~ Crestwood Fine Wines & Spirits | Whisky | GLENTURRET HIGHLAND TRIPLE WOOD 885512  $84.85 -> $80.81 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/glenturret-highland-triple-wood/
+~ Crestwood Fine Wines & Spirits | Whisky | GORDON & MACPHAIL 15 YO LINKWOOD 896707  $154.85 -> $147.48 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/gordon-macphail-15-yo-linkwood/
+~ Crestwood Fine Wines & Spirits | Whisky | GRANT’S FAMILY RESERVE 031112  $35.85 -> $34.14 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/grants-family-reserve/
+~ Crestwood Fine Wines & Spirits | Whisky | HIBIKI SUNTORY WHISKY 774524  $169.85 -> $161.76 [5% Off] (Cheaper at BSW)
+  https://crestwoodfinewines.com/product/hibiki-suntory-whisky/
+~ Crestwood Fine Wines & Spirits | Whisky | HIGHLAND PARK 12YEAR OLD 832373  $49.85 -> $47.48 [5% Off] (Cheaper at Lime Liquor)
+  https://crestwoodfinewines.com/product/highland-park-12year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | HIGHLAND PARK 12YR 204560  $94.85 -> $90.33 [5% Off] (Cheaper at Shop N Save Liquor)
+  https://crestwoodfinewines.com/product/highland-park-12yr/
+~ Crestwood Fine Wines & Spirits | Whisky | JEFFERSON’S RESERVE 739142  $90.85 -> $86.52 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/jeffersons-reserve/
+~ Crestwood Fine Wines & Spirits | Whisky | JOHNNIE WALKER BLACK LABEL 12 YR 017970  $86.70 -> $82.57 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/johnnie-walker-black-label-12-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | JOHNNIE WALKER BLUE LABEL 308155  $359.85 -> $342.71 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/johnnie-walker-blue-label/
+~ Crestwood Fine Wines & Spirits | Whisky | JOHNNIE WALKER RED LABEL 743714  $54.70 -> $52.10 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/johnnie-walker-red-label/
+~ Crestwood Fine Wines & Spirits | Whisky | JOHNNIE WALKER WHITE WALKER GOT 807505  $55.85 -> $53.19 [5% Off] (Cheaper at John B Liquor)
+  https://crestwoodfinewines.com/product/johnnie-walker-white-walker-got/
+~ Crestwood Fine Wines & Spirits | Whisky | KAVALAN EX BOURBON 854811  $194.85 -> $185.57 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/kavalan-ex-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | KAVALAN RUM CASK 821887  $245.85 -> $234.14 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/kavalan-rum-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | KILCHOMAN MACHIR BAY 749725  $96.85 -> $92.24 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/kilchoman-machir-bay/
+~ Crestwood Fine Wines & Spirits | Whisky | KOVAL BOURBON 883049  $32.85 -> $31.29 [5% Off] (Cheaper at Lime Liquor)
+  https://crestwoodfinewines.com/product/koval-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | KURAYOSHI8 YRS OLD 835393  $111.85 -> $106.52 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/kurayoshi8-yrs-old/
+~ Crestwood Fine Wines & Spirits | Whisky | LAGAVULIN 8 YEARS 780828  $107.85 -> $102.71 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/lagavulin-8-years/
+~ Crestwood Fine Wines & Spirits | Whisky | LAGAVULIN DISTILLERS EDITION 503060  $198.85 -> $189.38 [5% Off] (Cheaper at West Coast Liquor Kerrisdale)
+  https://crestwoodfinewines.com/product/lagavulin-distillers-edition/
+~ Crestwood Fine Wines & Spirits | Whisky | LAPHROAIG 10 YR 135210  $90.85 -> $86.52 [5% Off] (Cheaper at Parkside Liquor)
+  https://crestwoodfinewines.com/product/laphroaig-10-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | LAPHROAIG LORE 780037  $203.85 -> $194.14 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/laphroaig-lore/
+~ Crestwood Fine Wines & Spirits | Whisky | LAPHROAIG QUARTER CASK 724396  $99.85 -> $95.10 [5% Off] (Cheaper at Gull Liquor)
+  https://crestwoodfinewines.com/product/laphroaig-quarter-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | LINDORES SINGLE MALT 858745  $82.85 -> $78.90 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lindores-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | LITTLE BOOK X CASK STRENGTH BOURBON 150588  $219.85 -> $209.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/little-book-x-cask-strength-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | LONGROW SINGLE MALT 753890  $101.85 -> $97.00 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/longrow-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | LOST MONARCH CASK STRENGTH 893344  $115.85 -> $110.33 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lost-monarch-cask-strength/
+~ Crestwood Fine Wines & Spirits | Whisky | LOT NO 40 764108  $48.85 -> $46.52 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lot-no-40/
+~ Crestwood Fine Wines & Spirits | Whisky | LOT NO 40 DARK OAK 853027  $67.85 -> $64.62 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/lot-no-40-dark-oak/
+~ Crestwood Fine Wines & Spirits | Whisky | MACALLAN 15 DOUBLE CASK 834717  $316.85 -> $301.76 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/macallan-15-double-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | MACALLAN 18 YEAR DB CASK 834718  $749.85 -> $714.14 [5% Off] (Cheaper at Horseman Liquor)
+  https://crestwoodfinewines.com/product/macallan-18-year-db-cask/
+~ Crestwood Fine Wines & Spirits | Whisky | MACALONEY’S CATH-NA-HAVEN 876623  $72.85 -> $69.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/macaloneys-cath-na-haven/
+~ Crestwood Fine Wines & Spirits | Whisky | MACLEAN’S NOSE BLENDED 893159  $54.85 -> $52.24 [5% Off] (Cheaper at Lime Liquor)
+  https://crestwoodfinewines.com/product/macleans-nose-blended/
+~ Crestwood Fine Wines & Spirits | Whisky | MAKERS MARK 101 836290  $99.85 -> $95.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/makers-mark-101/
+~ Crestwood Fine Wines & Spirits | Whisky | MICHTERS AMERICAN WHISKEY 764188  $85.85 -> $81.76 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/michters-american-whiskey/
+~ Crestwood Fine Wines & Spirits | Whisky | MICHTERS SOUR MASH 764490  $89.85 -> $85.57 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/michters-sour-mash/
+~ Crestwood Fine Wines & Spirits | Whisky | MICHTERS STRAIGHT RYE 761369  $86.85 -> $82.71 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/michters-straight-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | MONKEY SHOULDER 783842  $67.85 -> $64.62 [5% Off] (Cheaper at Parkside Liquor)
+  https://crestwoodfinewines.com/product/monkey-shoulder/
+~ Crestwood Fine Wines & Spirits | Whisky | NIKKA COFFEY GRAIN 764425  $92.85 -> $88.43 [5% Off] (Cheaper at Legacy Liquor AB)
+  https://crestwoodfinewines.com/product/nikka-coffey-grain/
+~ Crestwood Fine Wines & Spirits | Whisky | NIKKA COFFEY MALT 764426  $99.85 -> $95.10 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/nikka-coffey-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | NIKKA MIYAGIKYO SINGLE MALT 785116  $93.85 -> $89.38 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/nikka-miyagikyo-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | NIKKA TAKETSURU PURE MALT 854767  $96.85 -> $92.24 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/nikka-taketsuru-pure-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | NIKKA THE GRAIN DISCOVERY EDITION 2023 894184  $186.85 -> $177.95 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/nikka-the-grain-discovery-edition-2023/
+~ Crestwood Fine Wines & Spirits | Whisky | OBAN 14 YR 243824  $156.85 -> $149.38 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/oban-14-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | OBAN LITTLE BAY 770050  $114.85 -> $109.38 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/oban-little-bay/
+~ Crestwood Fine Wines & Spirits | Whisky | OLD EZRA 7 822345  $93.85 -> $89.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/old-ezra-7/
+~ Crestwood Fine Wines & Spirits | Whisky | PARK CANADIAN RYE 134795  $65.85 -> $62.71 [5% Off] (Cheaper at Parkside Liquor)
+  https://crestwoodfinewines.com/product/park-canadian-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | PORT ASKAIG 100 PROOF 790468  $85.85 -> $81.76 [5% Off]
+  https://crestwoodfinewines.com/product/port-askaig-100-proof/
+~ Crestwood Fine Wines & Spirits | Whisky | POWERS GOLD IRISH WHISKY 784365  $49.85 -> $47.48 [5% Off] (Cheaper at Gull Liquor)
+  https://crestwoodfinewines.com/product/powers-gold-irish-whisky/
+~ Crestwood Fine Wines & Spirits | Whisky | PREMIUM SCOTCH WHISKY SET 854059  $84.55 -> $80.52 [5% Off]
+  https://crestwoodfinewines.com/product/premium-scotch-whisky-set/
+~ Crestwood Fine Wines & Spirits | Whisky | REDBREAST 12 YRS 636845  $114.85 -> $109.38 [5% Off] (Cheaper at John B Liquor)
+  https://crestwoodfinewines.com/product/redbreast-12-yrs/
+~ Crestwood Fine Wines & Spirits | Whisky | REDBREAST 15 YEARS OLD 774960  $174.85 -> $166.52 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/redbreast-15-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | REDWOOD EMPIRE LOST MONARCH 848870  $76.85 -> $73.19 [5% Off] (Cheaper at ZYN The Wine Market)
+  https://crestwoodfinewines.com/product/redwood-empire-lost-monarch/
+~ Crestwood Fine Wines & Spirits | Whisky | REDWOOD EMPIRE ROCKET TOP 879735  $127.85 -> $121.76 [5% Off] (Cheaper at ZYN The Wine Market)
+  https://crestwoodfinewines.com/product/redwood-empire-rocket-top/
+~ Crestwood Fine Wines & Spirits | Whisky | SAGAMORE CASK STRENGTH RYE 867770  $131.85 -> $125.57 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/sagamore-cask-strength-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | SAGAMORE DOUBLE OAK RYE 867771  $100.85 -> $96.05 [5% Off] (Cheaper at Craft Cellars)
+  https://crestwoodfinewines.com/product/sagamore-double-oak-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | SAGAMORE SIGNATURE RYE 867769  $87.85 -> $83.67 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/sagamore-signature-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | SAZERAC RYE 6 YEAR OLD 754723  $63.85 -> $60.81 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/sazerac-rye-6-year-old/
+~ Crestwood Fine Wines & Spirits | Whisky | SCAPA 10 YEARS OLD 140920  $89.85 -> $85.57 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/scapa-10-years-old/
+~ Crestwood Fine Wines & Spirits | Whisky | SIGNATORY ORKNEY 19 136908  $349.85 -> $333.19 [5% Off] (Cheaper at BSW)
+  https://crestwoodfinewines.com/product/signatory-orkney-19/
+~ Crestwood Fine Wines & Spirits | Whisky | SMOKE WAGON STRAIGHT BOURBON 102140  $60.85 -> $57.95 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/smoke-wagon-straight-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | SPEY FUMARE SINGLE MALT 793484  $24.85 -> $23.67 [5% Off]
+  https://crestwoodfinewines.com/product/spey-fumare-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | SPEY TRUTINA SINGLE MALT 793483  $24.85 -> $23.67 [5% Off]
+  https://crestwoodfinewines.com/product/spey-trutina-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | STILL AUSTIN CASK STRENGTH BOURBON 862278  $116.85 -> $111.29 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/still-austin-cask-strength-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | STILL AUSTIN STRAIGHT RYE 886694  $104.85 -> $99.86 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/still-austin-straight-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | SUNTORY TOKI 780196  $67.85 -> $64.62 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/suntory-toki/
+~ Crestwood Fine Wines & Spirits | Whisky | TALISKER 10 YR 249680  $119.85 -> $114.14 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/talisker-10-yr/
+~ Crestwood Fine Wines & Spirits | Whisky | TALISKER PORT RUIGHE 777458  $124.85 -> $118.90 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/talisker-port-ruighe/
+~ Crestwood Fine Wines & Spirits | Whisky | TALISKER STORM 761963  $109.88 -> $104.65 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/talisker-storm/
+~ Crestwood Fine Wines & Spirits | Whisky | TEELING SINGLE MALT 812364  $87.85 -> $83.67 [5% Off] (Cheaper at Every Wine & Spirits)
+  https://crestwoodfinewines.com/product/teeling-single-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | TEELING WHISKEY 756701  $64.85 -> $61.76 [5% Off] (Cheaper at BKL Wine Merchants)
+  https://crestwoodfinewines.com/product/teeling-whiskey/
+~ Crestwood Fine Wines & Spirits | Whisky | THE FAMOUS GROUSE 052050  $34.85 -> $33.19 [5% Off] (Cheaper at Abasand Liquor)
+  https://crestwoodfinewines.com/product/the-famous-grouse/
+~ Crestwood Fine Wines & Spirits | Whisky | THE MACALLAN SHERRY 12 186429  $179.85 -> $171.29 [5% Off] (Cheaper at Liquor Bank)
+  https://crestwoodfinewines.com/product/the-macallan-sherry-12/
+~ Crestwood Fine Wines & Spirits | Whisky | TOBERMORY 12YR 814945  $82.85 -> $78.90 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/tobermory-12yr/
+~ Crestwood Fine Wines & Spirits | Whisky | TOMATIN CU BOCAN 897282  $98.85 -> $94.14 [5% Off] (Cheaper at BCL)
+  https://crestwoodfinewines.com/product/tomatin-cu-bocan/
+~ Crestwood Fine Wines & Spirits | Whisky | TOMINTOUL 14 YO 755211  $107.85 -> $102.71 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/tomintoul-14-yo/
+~ Crestwood Fine Wines & Spirits | Whisky | TRAILS END 10 YO STRAIGHT BOURBON 871436  $99.85 -> $95.10 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/trails-end-10-yo-straight-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | TWO STACKS DISCOVERY PACK 2 144643  $9.85 -> $9.38 [5% Off]
+  https://crestwoodfinewines.com/product/two-stacks-discovery-pack-2/
+~ Crestwood Fine Wines & Spirits | Whisky | TWO STACKS DRAM IN A CAN BLEND 106562  $9.85 -> $9.38 [5% Off] (Cheaper at Whisky Drop)
+  https://crestwoodfinewines.com/product/two-stacks-dram-in-a-can-blend/
+~ Crestwood Fine Wines & Spirits | Whisky | WEMYSS THE HIVE BLENDED MALT 876241  $59.85 -> $57.00 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/wemyss-the-hive-blended-malt/
+~ Crestwood Fine Wines & Spirits | Whisky | WHISKY EXPLORER EDITION 877953  $187.55 -> $178.62 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/whisky-explorer-edition/
+~ Crestwood Fine Wines & Spirits | Whisky | WHISTLEPIG PIGGYBACK RYE 852785  $51.85 -> $49.38 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/whistlepig-piggyback-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | WHYTE & MACKAY SPECIAL BLEND 740749  $50.70 -> $48.29 [5% Off] (Cheaper at Wine and Beyond)
+  https://crestwoodfinewines.com/product/whyte-mackay-special-blend/
+~ Crestwood Fine Wines & Spirits | Whisky | WOODFORD RESERVE BOURBON 727088  $33.85 -> $32.24 [5% Off] (Cheaper at Petris Liquor Store)
+  https://crestwoodfinewines.com/product/woodford-reserve-bourbon-2/
+~ Crestwood Fine Wines & Spirits | Whisky | WOODFORD RESERVE DOUBLE OAKED BOURBON 072355  $91.85 -> $87.48 [5% Off] (Cheaper at Wow Liquor Discounter)
+  https://crestwoodfinewines.com/product/woodford-reserve-double-oaked-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | WOODFORD RESERVE RYE 799722  $64.85 -> $61.76 [5% Off] (Cheaper at Sierra Springs)
+  https://crestwoodfinewines.com/product/woodford-reserve-rye/
+~ Crestwood Fine Wines & Spirits | Whisky | WOODY CREEK BOURBON 854583  $82.85 -> $78.90 [5% Off]
+  https://crestwoodfinewines.com/product/woody-creek-bourbon/
+~ Crestwood Fine Wines & Spirits | Whisky | WRITERS TEARS DOUBLE OAK 827422  $74.85 -> $71.29 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/writers-tears-double-oak/
+~ Crestwood Fine Wines & Spirits | Whisky | WRITERS TEARS POT STILL IRISH WHISKEY 742019  $69.85 -> $66.52 [5% Off] (Cheaper at Borderline Bottles)
+  https://crestwoodfinewines.com/product/writers-tears-pot-still-irish-whiskey/
+~ Crestwood Fine Wines & Spirits | Whisky | WRITERS TEARS RED HEAD 855330  $88.85 -> $84.62 [5% Off] (Cheaper at CLB Spirits)
+  https://crestwoodfinewines.com/product/writers-tears-red-head/
+
+======== END REPORT ========
