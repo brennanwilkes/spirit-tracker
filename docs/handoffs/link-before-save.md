@@ -1,6 +1,6 @@
 # Link before save: the fast lane must run the linker before it commits or emails
 
-Written 2027-01-02. **Status: built and tested on the laptop, NOT live. Next: dry runs on GitHub from a branch, then the owner merges.** Background: `email-triggered-scrapes.md` §"As built". Code: this repo, and the Worker in `~/spirit-tracker-api`.
+Written 2027-01-02. **Status: built, dry runs on GitHub green (12 of 12 as the full linker). On branch `link-before-save`; live once the owner merges it into `main`. Then: "Next: make it faster".** Background: `email-triggered-scrapes.md` §"As built". Code: this repo, and the Worker in `~/spirit-tracker-api`.
 
 ## The rule (owner, 2027-01-02)
 
@@ -58,24 +58,43 @@ All against what a full run decides on the same data, on the laptop, 2027-01-02:
 
 Linking took 42-50 s. `check_push_merge.js` and `check_kept_rule.mjs` pass.
 
-Not tested: anything on GitHub (setup time, caches, VPN scan, the in-job scan of `hot_pages.yaml`, the restart after a failure).
+**Dry runs on GitHub, 2027-01-02, from the branch:** Keg N Cork, Craft Cellars, Sierra Springs (VPN), Crown Cellars (VPN): green, 12 of 12 forgotten bottles got the same answer as the full linker. Highlander failed only in the test
+tool (no bottle in stock with exactly one link). Not yet seen on GitHub: the in-job scan of `hot_pages.yaml`, the restart after a failure, the real push + email of a linked bottle.
 
-## Go live
+Once the new pack is on `data`: remove `unlinked` from the API's `types.ts`, `validate.ts` and `index.ts`.
 
-1. Push to the branch `link-before-save`, not to `main`: on `main` the workflows are live at once.
-2. Dry run from that branch, saves and emails nothing: `gh workflow run fast_lane.yaml --ref link-before-save -f store=kegncork -f dry_run=3`. It forgets three linked bottles in its own copy, scans the real shop, links, prints the alerts it
-   would have sent, runs the whole linker on the same data and fails when one answer differs. Then a Shopify shop (`craftcellars`) and a VPN shop (`-f store=highlander -f vpn=true`). Read the step times: they are the delay a new bottle gets.
-   Show the owner the result; the owner merges into `main`. The email pack's refusal reaches the `data` branch with the next full run after that.
-3. Once the new pack is on `data`: remove `unlinked` from the API's `types.ts`, `validate.ts` and `index.ts`.
+## Next: make it faster (owner, 2027-01-02)
 
-## Third bug, seen live: a tax correction went out as price drops
+Owner's targets: linking ~15 s, save to email ~15 s, Crown Cellars 10 min at most when quiet and 2-3 min after a newsletter, Sierra Springs and Color de Vino faster ("SSL and color de vino definitely drop Springbank"), and better
+answers for "listed sold out a day before" and "newsletter before the drop". **Ruled out: asking Shopify shops more often than now (every 10 min).** "Definitely worth doing": a cheap "anything new?" question for Crown Cellars.
 
-The 07:25 UTC full run emailed 154 false "price drops" at Bin 104, all exactly 5%. Two people got them: 37 of the 39 bottles in one email, 8 of the 13 in the other. The new prices are right: `84a33cf53b` takes the GST off Bin 104 and
-Crestwood (cart check). The shop changed nothing. `tools/lib/stats_history.mjs` has `RESTATE` rows for both, so `#/stats` and rarity know; the alert builder and the recent feed do not read that table (also seen on 2026-12-22, about 1,060 drops).
+Measured (GitHub, seconds):
 
-- **Crestwood has the same change and its first read on the new basis is the retry run 53270145300, started 08:07 UTC.** Expect the same false email from it; check whether it went out.
-- Fix: one shared table. `build_email_event_pack.js` and `build_viz_recent.js` must put the old price on today's basis (`RESTATE`, `STEP`) before comparing. Test: rebuild the pack for `f08aa16a83`: Bin 104 must give 0 drops and every other event must stay.
-- This is a fault of the regular scrape's emails, so "same as the regular scrape" alone would keep it.
+| Step | Time |
+|---|---|
+| Hand-off to GitHub, job start, checkouts | 5 + 4 + 6 |
+| Scraper's rule on a seen bottle | 3 |
+| Linker setup | 14-26 |
+| Linking | 76-121, of which 45-62 is encoding all titles (gone once a full run has published `linker-vectors-latest`), the title reader 9-23 |
+| Full scan | Keg N Cork 39, Craft Cellars 76, Sierra Springs 88, Crown Cellars 323-382 |
+| VPN connect | 10-21 |
+| Deploy + email, from dispatch to sent | 46 |
+
+Detection now: Shopify one question per 10 min (really 11: `next_at` lands just after a minute tick); other shops a sweep per 15 min; Crown Cellars only 10 known bottles, page by page, 15 requests about once an hour, never new ones, so a quiet
+new bottle waits for the small run (up to 3 h 23 min + the run). Real Shopify finds averaged ~7 min; a few took 11-27 min, all with the watcher before `49d788a`: it looked at 5 changed products per check and left the rest for the next one, 11 min later. Now the rest waits 1 min (`ASKS` in `quiet.ts`). Likely cause; confirm on new finds.
+
+Ideas, none built:
+1. **Crown Cellars, one request:** `POST /ajax_request?action=render_product_only`, `cid=21&sort_by=product_id-desc&page=1` = the 20 newest spirits with price and stock (tested from home: HTTP 200, 0.4 s). New bottles only: a restock keeps its old
+   id and place. `/category/spirit/21` is a 404, so other sort orders are still to be looked up. Armagnac and vodka share the list: ask per scraper `cid` list, or compare ids with the last look. It costs fewer requests than the 15 now.
+2. **No full scan before the save at shops that are not on Shopify.** The find already has price, code and stock, so save just that bottle through the shop's own scraper (as `kept_by_scraper.mjs` does), alert, then scan.
+   Saves 88 s at Sierra Springs and 323 s at Crown Cellars, and is most of the 12 min after a newsletter.
+3. **WooCommerce, one request for the whole shop:** `wc/store/v1/products?orderby=modified&order=desc&per_page=50` works at Sierra Springs and Color de Vino (1 and 6 s; the silversprings host tried was wrong). It may show restocks as well as new
+   bottles, and could replace the two requests per sweep. To prove: does a restock or a sale move a product to the top?
+4. **Sweep more often without more requests per shop:** once 1 and 3 need one request instead of 2-15. The VPN connect is then the main cost of a short interval; a longer-lived job avoids it.
+5. **Linking:** with the vectors there it took 32 s on the laptop (4 threads, 3 bottles): index, titles and texts 4, encoding 3, pairs 4, scoring 20 (title reader 9, of which nearly all is the neighbours' pairs), writing links 1. Publish the title reader's answers with the vectors (the full run already reads the neighbours' pairs), and set the linker up while the shop is being asked.
+6. **Email from the same job:** the alert waits for the site deploy only because the page's link file is older. Give the page the new link along with the fresh rows, build the pack in the fast lane job, and fetch its files while linking.
+7. **Sold-out page seen a day before:** link it when it first appears and keep the answer, so nothing waits for the linker when it goes on sale. Sold-out pages are still never saved.
+8. **Newsletter before the drop at shops that refuse the Worker (Crown):** nothing watches after the one scan. Ask through the VPN for a while after a mail.
 
 ## Checks still open
 
