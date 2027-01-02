@@ -81,6 +81,14 @@ function extractWillowCardPrice(block) {
 	return extractPriceFromSlice(b);
 }
 
+/** One bottle as we save it, from a card on the collection page or from Shopify's own product data. */
+function willowItem({ title, href, img, price, pid, block }) {
+	const name = cleanText(decodeHtml(stripTags(title)));
+	if (!name) return null;
+	const url = canonicalizeWillowUrl(href);
+	return { name, price, url, sku: extractSkuFromUrlOrHref(href) || extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(block), img, pid };
+}
+
 function parseProductsWillowPark(html, ctx, finalUrl) {
 	const s = String(html || "");
 	const items = [];
@@ -104,27 +112,19 @@ function parseProductsWillowPark(html, ctx, finalUrl) {
 			block.match(/<a\b[^>]*href=["']([^"']*\/products\/[^"']+)["']/i)?.[1];
 		if (!href) continue;
 
-		let url;
+		let fullHref;
 		try {
-			url = new URL(decodeHtml(href), base).toString();
+			fullHref = new URL(decodeHtml(href), base).toString();
 		} catch {
 			continue;
 		}
-		url = canonicalizeWillowUrl(url);
 
 		const titleHtml =
 			block.match(/<div\b[^>]*class=["'][^"']*\bgrid-product__title\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] ||
 			"";
-		const name = cleanText(decodeHtml(stripTags(titleHtml)));
-		if (!name) continue;
-
-		const price = extractWillowCardPrice(block);
-		const img = extractFirstImgUrl(block, base);
 		const pid = block.match(/\bdata-product-id=["'](\d+)["']/i)?.[1] || "";
-
-		const sku = extractSkuFromUrlOrHref(href) || extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(block);
-
-		items.push({ name, price, url, sku, img, pid });
+		const item = willowItem({ title: titleHtml, href: fullHref, img: extractFirstImgUrl(block, base), price: extractWillowCardPrice(block), pid, block });
+		if (item) items.push(item);
 	}
 
 	const uniq = new Map();
@@ -278,17 +278,12 @@ async function willowRepairDiscoveredItems(ctx, discovered, prevDb) {
 	ctx.logger.ok(`${ctx.catPrefixOut} | Willow SKU repair (GQL): used=${used}/${budget}`);
 }
 
-/** The same item the collection page and the SKU repair give, from a Shopify product: tools/lib/kept_by_scraper.mjs. */
+/** For tools/lib/kept_by_scraper.mjs. The variant's code stands in for the SKU repair. */
 function willowItemFromShopify(p, variant) {
-	const url = canonicalizeWillowUrl(`https://www.willowpark.net/products/${p.handle}`);
 	const img = p.images[0]?.src ?? "";
-	return {
-		name: cleanText(decodeHtml(stripTags(p.title))),
-		price: `$${Number(variant.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-		url,
-		sku: extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(img) || normalizeWillowGqlSku(variant.sku),
-		img,
-	};
+	const price = `$${Number(variant.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+	const item = willowItem({ title: p.title, href: `https://www.willowpark.net/products/${p.handle}`, img, price, pid: String(p.id), block: img });
+	return { ...item, sku: item.sku || normalizeWillowGqlSku(variant.sku) };
 }
 
 function createStore(defaultUa) {

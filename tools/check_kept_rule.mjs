@@ -61,6 +61,49 @@ if (!live) {
 	process.exit(0);
 }
 
+// --live why:<store>/<handle>,...   what each of the shop's feeds says about one product, and where it is on the page the scraper reads.
+if (process.argv[3]?.startsWith("why:")) {
+	const get = async (url, init = {}) => {
+		await new Promise((r) => setTimeout(r, 400));
+		const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+		return res.ok ? res.text() : `HTTP ${res.status}`;
+	};
+	const json = async (...a) => {
+		const t = await get(...a);
+		return /^\s*\{/.test(t) ? JSON.parse(t) : t.slice(0, 80);
+	};
+	const lists = new Map();
+	for (const [key, handle] of process.argv[3].slice(4).split(",").map((x) => x.split("/"))) {
+		const store = createStores({ defaultUa: "" }).find((s) => s.key === key);
+		const base = `https://${store.host}`;
+		const say = (from, what) => console.log(`  ${from}: ${JSON.stringify(what)}`);
+		console.log(`\n== ${key} ${handle}   our data: ${rowsOf(key).filter((r) => r.url.endsWith(`/${handle}`)).map((r) => `${r.price} ${r.sku}`).join(" | ")}`);
+		if (!lists.has(key)) {
+			const all = [];
+			for (let page = 1; page <= 12; page++) {
+				const j = await json(`${base}/products.json?limit=250&page=${page}`);
+				if (!j.products?.length) break;
+				all.push(...j.products);
+			}
+			lists.set(key, all);
+		}
+		say("products.json", lists.get(key).find((p) => p.handle === handle)?.variants.map((v) => [v.title, v.sku, v.available, v.price, v.compare_at_price]) ?? "not in it");
+		const js = await json(`${base}/products/${handle}.js`);
+		say("product.js", js.variants?.map((v) => [v.title, v.sku, v.available, v.price, v.compare_at_price]) ?? js);
+		for (const context of ["", "@inContext(country: CA)", "@inContext(country: US)"]) {
+			const query = `query ${context} { product(handle: ${JSON.stringify(handle)}) { variants(first: 20) { nodes { title sku availableForSale price { amount currencyCode } compareAtPrice { amount } } } } }`;
+			const r = await json(`${base}/api/2026-07/graphql.json`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query }) });
+			say(`storefront ${context}`, r.data?.product?.variants.nodes.map((v) => [v.title, v.sku, v.availableForSale, v.price.amount, v.price.currencyCode, v.compareAtPrice?.amount]) ?? r);
+		}
+		if (store.parseProducts === undefined) continue;
+		const html = await get(store.categories[0].startUrl);
+		const at = html.indexOf(`/products/${handle}`);
+		const marks = [...html.matchAll(/id="shopify-section-[^"]*"|data-section-type="[^"]*"|class="[^"]*(?:collection-grid|grid--uniform|recommend|featured)[^"]*"/g)].map((m) => `${m.index} ${m[0].slice(0, 110)}`);
+		console.log(`  page: ${html.length} bytes, product at ${at}: ${html.slice(Math.max(0, at - 120), at + 90).replace(/\s+/g, " ")}\n  cards at ${[...html.matchAll(/\bgrid-product__title\b/g)].map((m) => m.index).join(" ").slice(0, 400)}\n  marks:\n    ${marks.join("\n    ")}`);
+	}
+	process.exit(0);
+}
+
 const PRODUCT = `id handle title descriptionHtml vendor productType tags images(first: 1) { nodes { url } }
   variants(first: 20) { nodes { title sku availableForSale price { amount } } } collections(first: 100) { nodes { handle } }`;
 let bad = 0;
