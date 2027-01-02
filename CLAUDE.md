@@ -256,7 +256,7 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
 - Dispatch emails with the run's own `data_sha`, never the branch tip, through `scripts/ship_data.sh`.
 - `| EMAIL: ` in a commit's first line is load-bearing: `tools/lib/email_commits.js` finds those commits to replay them into the price history and `index.json`. They skip the index, embeddings and linker.
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
-- Sold-out pages checked directly for restocks: `tools/lib/hot_pages.mjs` picks them at every deploy by repeated quick sell-outs, never by name or rarity alone. Restocks and new bottles found there start the fast lane (2027-01-02). Shops whose pages do not tell are read by their own scraper.
+- Quiet drops between scrapes start the fast lane too (2027-01-02): one "what changed last?" request per Shopify shop from the Worker; `hot_pages.yaml` for the rest, whose page list (`tools/lib/hot_pages.mjs`) is picked by repeated quick sell-outs, never by name or rarity alone. Keep requests low: one small question first, read more only when the answer moved (owner).
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 
 ## Link audits (`scripts/audit_new_listings.js` and friends)

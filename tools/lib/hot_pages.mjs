@@ -1,12 +1,12 @@
 /* Sold-out pages worth checking directly for a restock: bottles that keep arriving at our stores and keep selling out within days.
- * Recomputed at every deploy from the price history, so bottles join and leave by themselves; no names here. Read by the drop watcher
- * (spirit-tracker-api src/drops/hot.ts). Backtest and reasons: docs/handoffs/email-triggered-scrapes.md "Hot pages". */
+ * Recomputed at every deploy from the price history, so bottles join and leave by themselves; no names here. Read by
+ * tools/check_hot_pages.mjs, for the shops that are not on Shopify. Backtest and reasons: docs/handoffs/email-triggered-scrapes.md "Hot pages". */
 
 const DAY = 24 * 3600 * 1000;
 const WINDOW = 120 * DAY; // older sell-outs no longer count
 const QUICK = 3 * DAY;
 const AWAY = 7 * DAY; // gone for less is the same arrival: shops drop and relist bottles all the time
-const MAX_PAGES = 600; // the watcher takes the first ones it is able to read
+const MAX_PAGES = 600;
 
 /** states: one store's [{ t, price }], price null = sold out. Returns { quick, known } over the arrivals whose outcome is clear. */
 export function countArrivals(states, trackingStart, now) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* What a test scrape found back in stock or new. LOG-ONLY, second half of .github/workflows/hot_pages.yaml.
+/* What a test scrape found back in stock or new, second half of .github/workflows/hot_pages.yaml. The scrape itself is thrown away.
  *
  *   node tools/check_hot_scan.mjs <data/db before> <data/db after> */
 import fs from "node:fs";
