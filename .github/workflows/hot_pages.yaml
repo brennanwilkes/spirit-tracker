@@ -1,7 +1,8 @@
-name: Hot pages (log-only)
+name: Hot pages
 
-# Started every 15 minutes by the drop watcher in spirit-tracker-api (src/drops/hot.ts), which reads the Shopify shops itself.
+# Started every 15 minutes by the drop watcher in spirit-tracker-api (src/drops/quiet.ts), which asks the Shopify shops itself.
 # Own VPN key and own queue: never waits for a scrape or a fast lane run, and never holds one up.
+# A find starts a fast lane scan of that shop, which saves and alerts (tools/hot_finds.mjs).
 # What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock" and "hot new".
 
 on:
@@ -14,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: hot-pages
@@ -22,7 +24,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,14 +42,30 @@ jobs:
           PROBE_URL: "https://highlanderwine.com/wp-json/wc/store/v1/products?category=200&per_page=3"
         run: bash scripts/vpn_up.sh
 
+      - name: Recall the last run
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/hot
+          key: hot-finds-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hot-finds-
+
       - name: Check the pages
         id: pages
         env:
           SKIP: ${{ inputs.skip }}
-        run: node tools/check_hot_pages.mjs --skip "$SKIP" --github-output "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/hot
+          node tools/check_hot_pages.mjs --skip "$SKIP" --github-output "$GITHUB_OUTPUT" --memory /tmp/hot/shops.json | tee /tmp/finds.log
+
+      # Before the slow half below: a drop can be gone in minutes.
+      - name: Start the fast lane
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json
 
       - name: Checkout data
-        if: steps.pages.outputs.scan != ''
+        if: (steps.pages.outputs.often != '' || steps.pages.outputs.in_turn != '')
         uses: actions/checkout@v4
         with:
           ref: data
@@ -56,14 +74,34 @@ jobs:
           sparse-checkout: |
             data
 
-      # Exit code 3 = nothing changed.
+      # The shops with many listed bottles first, so a slow small shop does not hold them up. Exit code 3 = nothing changed, 124 = out of time:
+      # the shelves read by then are saved and count.
       - name: Read the other shops with their own scraper
-        if: steps.pages.outputs.scan != ''
+        if: (steps.pages.outputs.often != '' || steps.pages.outputs.in_turn != '')
         env:
-          SCAN: ${{ steps.pages.outputs.scan }}
+          OFTEN: ${{ steps.pages.outputs.often }}
+          IN_TURN: ${{ steps.pages.outputs.in_turn }}
           REPORT_DIR: /tmp/reports
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -r data-copy/data/db /tmp/db-before
           cd data-copy
-          timeout 240 node ../bin/tracker.js --stores "$SCAN" || [[ $? == 3 ]]
-          node ../tools/check_hot_scan.mjs /tmp/db-before data/db
+          failed=""
+          for stores in "$OFTEN" "$IN_TURN"; do
+            [[ -n "$stores" ]] || continue
+            rm -rf /tmp/db-before && cp -r data/db /tmp/db-before
+            rc=0
+            timeout 300 node ../bin/tracker.js --stores "$stores" || rc=$?
+            node ../tools/check_hot_scan.mjs /tmp/db-before data/db | tee /tmp/finds.log
+            node ../tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json
+            case $rc in 0 | 3) ;; 124)
+                echo "::warning::out of time, left to the normal runs for a week: $stores"
+                STORES="$stores" node -e 'const fs = require("fs"), f = "/tmp/hot/shops.json", m = JSON.parse(fs.readFileSync(f)); for (const s of process.env.STORES.split(",")) (m[s] ??= {}).tooSlow = Date.now() + 7 * 86400e3; fs.writeFileSync(f, JSON.stringify(m));' ;; *) failed="$failed $stores" ;; esac
+          done
+          [[ -z "$failed" ]] || { echo "::error::scraper failed:$failed"; exit 1; }
+
+      - name: Remember for the next run
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/hot
+          key: hot-finds-${{ github.run_id }}-${{ github.run_attempt }}

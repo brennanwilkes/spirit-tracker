@@ -1,0 +1,7 @@
+name: fetch-release
+description: Sets FETCH_RELEASE to a script that downloads Release files with retries. An action, because these workflows check out the data branch.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "FETCH_RELEASE=$GITHUB_ACTION_PATH/fetch_release.sh" >> "$GITHUB_ENV"

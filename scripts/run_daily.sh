@@ -166,7 +166,7 @@ if [[ -d viz/data/skus ]] && compgen -G "viz/data/skus/*.json" >/dev/null; then
 else
   "$NODE_BIN" tools/build_viz_sku_cache.js --full-reindex
 fi
-# build_viz_rarity.js runs AFTER auto_link_classify.mjs below, not here.
+# build_viz_rarity.mjs runs AFTER auto_link_classify.mjs below, not here.
 
 # --- Re-encode SKU embeddings with the FIXED fine-tuned encoder (linker page) ---
 # Cheap per-scrape vector refresh so newly-scraped SKUs get embeddings WITHOUT retraining weights
@@ -208,7 +208,7 @@ fi
 # excluded from the commit below. Best-effort: needs gh + a token; never aborts the scrape.
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/sku_embeddings.json" ]]; then
   set +e
-  gh release upload embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" \
     || gh release create embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" \
          --title "Latest SKU embeddings" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -250,7 +250,7 @@ fi
 # aborts the scrape (a stale asset serves the last good catalog if this fails).
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/index.json" ]]; then
   set +e
-  gh release upload index-latest "$WORKTREE_DIR/viz/data/index.json" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh index-latest "$WORKTREE_DIR/viz/data/index.json" \
     || gh release create index-latest "$WORKTREE_DIR/viz/data/index.json" \
          --title "Latest catalog index" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -266,7 +266,7 @@ fi
 # pages.yaml stages it into the Pages artifact at deploy. Best-effort.
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/recent.json" ]]; then
   set +e
-  gh release upload recent-latest "$WORKTREE_DIR/viz/data/recent.json" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh recent-latest "$WORKTREE_DIR/viz/data/recent.json" \
     || gh release create recent-latest "$WORKTREE_DIR/viz/data/recent.json" \
          --title "Latest recent activity feed" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -290,7 +290,7 @@ if command -v gh >/dev/null 2>&1 && [[ -d "$WORKTREE_DIR/viz/data/skus" ]] \
   # every consumer's `--pattern 'skus.tar.gz'` misses it.
   SKUS_TAR_DIR="$(mktemp -d)"
   tar czf "$SKUS_TAR_DIR/skus.tar.gz" -C "$WORKTREE_DIR/viz/data" skus
-  gh release upload skus-latest "$SKUS_TAR_DIR/skus.tar.gz" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh skus-latest "$SKUS_TAR_DIR/skus.tar.gz" \
     || gh release create skus-latest "$SKUS_TAR_DIR/skus.tar.gz" \
          --title "Latest per-SKU price history cache" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -350,7 +350,7 @@ set -e
 # What the classifier left undone (near-misses, refused links, conflicting groups), for the next link audit.
 # A Release asset, not a commit: it is rewritten every run and only the latest copy matters.
 if [[ -s "$ALC_REPORT" ]]; then
-  gh release upload auto-link-report-latest "$ALC_REPORT" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh auto-link-report-latest "$ALC_REPORT" \
     || gh release create auto-link-report-latest "$ALC_REPORT" \
          --title "Latest auto-link report" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
@@ -367,15 +367,19 @@ fi
 # Rarity is scored per canonical group, so it must see this run's auto-links. Built before them,
 # a new listing linked into a rare group (Longrow 18 back at another store) was scored as its own
 # fresh one-store group, and the email pack's byCanon lookup gave it a neutral or missing tier.
-"$NODE_BIN" tools/build_viz_rarity.js
-
+# Best-effort like the stats below: on a failure the site and emails keep the previous scores.
+#
 # Release asset like index.json: rewritten whole every run and only the latest copy is used. MUST upload before the push;
 # pages.yaml and send_email_pack.yaml download it.
-gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2>/dev/null \
-  || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
-       --title "Latest rarity scores" \
-       --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
-  || echo "WARN: rarity Release upload failed; the site and emails keep the previous scores" >&2
+if "$NODE_BIN" tools/build_viz_rarity.mjs; then
+  bash scripts/upload_release.sh rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
+    || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
+         --title "Latest rarity scores" \
+         --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+    || echo "WARN: rarity Release upload failed; the site and emails keep the previous scores" >&2
+else
+  echo "WARN: rarity build failed; the site and emails keep the previous scores" >&2
+fi
 
 # #/stats data (docs/stats-rework-plan.md): one file, recomputed from the per-SKU history on big runs, so it must
 # follow the skus cache, index.json and this run's auto-links. Release asset like the others: MUST upload before the
@@ -385,7 +389,7 @@ gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2
 STATS_ARGS=()
 if [[ "$MODE" == "big" ]]; then STATS_ARGS+=(--record); fi
 if "$NODE_BIN" tools/build_viz_stats.mjs "${STATS_ARGS[@]}"; then
-  gh release upload stats-latest "$WORKTREE_DIR/viz/data/stats.json" --clobber 2>/dev/null \
+  bash scripts/upload_release.sh stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
     || gh release create stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
          --title "Latest #/stats data" \
          --notes "Auto-uploaded by run_daily.sh. Overwritten in place; only 'latest' is kept." 2>/dev/null \

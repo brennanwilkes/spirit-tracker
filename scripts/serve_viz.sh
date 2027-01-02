@@ -68,7 +68,7 @@ fi
 
 if [[ ! -f "viz/data/rarity.json" ]]; then
   echo "viz/data/rarity.json missing; building..." >&2
-  "$NODE_BIN" tools/build_viz_rarity.js
+  "$NODE_BIN" tools/build_viz_rarity.mjs
 fi
 
 exec "$NODE_BIN" viz/serve.js

@@ -33,7 +33,6 @@ import { filterToggleHtml, installFilterCollapse } from "./components/filter_col
 import { storeSetSelectorHtml, installStoreSetSelector } from "./components/store_set_selector.js";
 import { parseStoreSet, serializeStoreSet, resolveStoreSet, storeSetLabel } from "./store_set.js";
 import { decorateRarity } from "./rarity_decorate.js";
-import { effectiveRarity } from "./rarity.js";
 import { createPriceScale } from "./components/price_slider.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -988,7 +987,7 @@ export async function renderShortlist($app, accountUuidRaw) {
 				const canon = _rules.canonicalSku(String(raw || ""));
 				const entry = _rarity.byCanon?.[canon];
 				if (!entry) return null;
-				return effectiveRarity(entry.r, entry.c);
+				return entry.r;
 			};
 			arr.sort((a, b) => {
 				const ar = rarityForSku(a.sku);

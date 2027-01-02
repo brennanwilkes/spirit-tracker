@@ -131,9 +131,8 @@ const {
 
 const { isHiddenListing, buildHiddenSet, skuGroups } = require("../src/utils/sku_hidden");
 const { loadCollisionSplits } = require("../src/utils/sku_collisions");
-const { effectiveRarity } = require("../src/utils/rarity");
 
-// Load the precomputed rarity snapshot built by tools/build_viz_rarity.js. The
+// Load the precomputed rarity snapshot built by tools/build_viz_rarity.mjs. The
 // pack will embed rarity + tier per event so the email HTML can style rare /
 // staple items consistently with the viz app.
 function loadRaritySnapshot() {
@@ -427,14 +426,16 @@ async function main() {
   // SKU links from requested head commit
   const skuLinksObj = gitShowJson(headSha, skuLinksPath);
   if (!skuLinksObj || !Array.isArray(skuLinksObj.links)) throw new Error(`${skuLinksPath} missing or has no links[] at ${headSha}`);
-  const links = skuLinksObj.links;
+  // Without the auto links, a listing whose code changed in place reads as one bottle sold out and another just landed.
+  const autoLinksObj = gitShowJson(headSha, "data/sku_links_auto.json");
+  if (!autoLinksObj || !Array.isArray(autoLinksObj.links)) throw new Error(`data/sku_links_auto.json missing or has no links[] at ${headSha}`);
+  const links = [...skuLinksObj.links, ...autoLinksObj.links];
   const skuMap = buildSkuMapFromLinksArray(links);
 
   // Curated hidden listings (data/sku_hidden.json on the head commit).
   // We pull from git rather than disk so the pack is reproducible from a sha.
   const hiddenObj = gitShowJson(headSha, "data/sku_hidden.json") || null;
-  const autoLinksObj = gitShowJson(headSha, "data/sku_links_auto.json");
-  const hiddenSet = hiddenObj === null ? new Set() : buildHiddenSet(hiddenObj, skuGroups(autoLinksObj === null ? links : [...links, ...autoLinksObj.links]));
+  const hiddenSet = hiddenObj === null ? new Set() : buildHiddenSet(hiddenObj, skuGroups(links));
 
   // Read from disk, not headSha, and applied to BOTH snapshots: keying base and head differently would
   // fabricate a GLOBAL_NEW + OUT_OF_STOCK pair for every split listing. Disk is also the only copy
@@ -635,19 +636,13 @@ async function main() {
     }
   }
 
-  // Annotate every event with the canonical's current EFFECTIVE rarity (0..1) —
-  // raw rarity shrunk by confidence² toward the neutral midpoint 0.5. The pack's
-  // `rarityThresholds` are computed on the effective-rarity distribution (see
-  // tools/build_viz_rarity.js), so the renderer must compare against effective
-  // rarity for the tier classification to agree with the viz. Sending raw `r`
-  // here caused brand-new SKUs (low confidence) to be flagged "rare" in email
-  // while the viz correctly classified them as "common".
+  // The canonical's current rarity (0..1); the renderer compares it to the pack's `rarityThresholds`.
   const raritySnap = loadRaritySnapshot();
   if (raritySnap) {
     for (const e of events) {
       const entry = raritySnap.byCanon?.[e.sku];
       if (!entry) continue;
-      e.rarity = +effectiveRarity(entry.r, entry.c).toFixed(4);
+      e.rarity = entry.r;
     }
   }
 

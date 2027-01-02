@@ -128,6 +128,7 @@ viz/
 | `app/search_aliases.js` | Bottler spellings (two-way) and distillery second names (one-way) for search. Check with `tools/check_search_aliases.mjs`; see root `CLAUDE.md` §"Search matching" |
 | `app/flip_flop.js` | `detectFlapSpans()` — locates repeating price/availability oscillations (`A→B→A→B…`, not single round-trips; 3-day per-leg window) so the item-page chart renders them dashed + dot-less. See root `CLAUDE.md` §"Flip-Flop (Transient Change) Handling" |
 | `app/sku_canonical.js` | DSU + `compareSku` + `normalizeImplicitSkuKey` + `buildGroupsAndCanonicalMap`. Parallel sibling of `src/utils/sku_canonical.js` (CJS); keep both in sync manually since there is no build step. |
+| `app/store_status.js` | The "!" (not read for 48 h) and "?" (may not have what it lists) marks, banner texts and the chart's unread days, from `data/store_status.json` (built at deploy, so absent in local dev unless `tools/build_store_status.mjs` is run). Anything added to an item-page store row must be able to wrap (`.sqlInfoWrap`): a nowrap note pushed every price off a phone screen |
 | `app/storeColors.js` | Store → CSS color mapping (delegates to `stores.js` for color data) |
 | `app/smws.js` | Parse SMWS codes like `1.234` |
 | `app/fav_star.js` | Reusable favorite-toggle component |
@@ -746,7 +747,7 @@ Price / Last Stock** (persisted `viz:storeTab:<store>`). Each item keeps its dec
 just a predicate filter over the shared `baseFiltered` set.
 
 Filter bar (wraps, never crunched): inline **Sort** (price, newest/oldest, **rarity** via
-`rarityForSku`+`effectiveRarity`, sale %/$ — persisted `viz:storeSort:<store>`) and spirit **Type**.
+`rarityForSku`, sale %/$ — persisted `viz:storeSort:<store>`) and spirit **Type**.
 **Max price** is always its own full-width row (`.storePriceRow`).
 
 **Price tab is special:** the generic Sort dropdown is **hidden** (`#sortWrap`) and replaced by a

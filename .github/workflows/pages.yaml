@@ -35,6 +35,9 @@ jobs:
         id: pages
         uses: actions/configure-pages@v4
 
+      - name: Get the download script
+        uses: brennanwilkes/spirit-tracker/.github/actions/fetch-release@main
+
       # viz/data/index.json is a GitHub Release asset (tag index-latest), NOT committed — it was
       # the largest single source of data-branch growth (~85 MiB/mo; HEAD-only, regenerable). Pull
       # it into the site artifact so the SPA keeps fetching ./data/index.json SAME-ORIGIN (zero
@@ -52,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p viz/data
-          if gh release download index-latest \
+          if bash "$FETCH_RELEASE" index-latest \
                --repo "$GITHUB_REPOSITORY" \
                --dir viz/data --pattern 'index.json' --clobber; then
             echo "staged index.json ($(wc -c < viz/data/index.json) bytes)"
@@ -73,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p viz/data
-          if gh release download recent-latest \
+          if bash "$FETCH_RELEASE" recent-latest \
                --repo "$GITHUB_REPOSITORY" \
                --dir viz/data --pattern 'recent.json' --clobber; then
             echo "staged recent.json ($(wc -c < viz/data/recent.json) bytes)"
@@ -94,7 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p viz/data
-          if gh release download skus-latest \
+          if bash "$FETCH_RELEASE" skus-latest \
                --repo "$GITHUB_REPOSITORY" \
                --pattern 'skus.tar.gz' --output /tmp/skus.tar.gz --clobber; then
             tar xzf /tmp/skus.tar.gz -C viz/data
@@ -110,7 +113,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download rarity-latest \
+          bash "$FETCH_RELEASE" rarity-latest \
             --repo "$GITHUB_REPOSITORY" \
             --pattern 'rarity.json' --output viz/data/rarity.json --clobber
 
@@ -156,7 +159,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download stats-latest \
+          bash "$FETCH_RELEASE" stats-latest \
             --repo "$GITHUB_REPOSITORY" \
             --pattern 'stats.json' --output viz/data/stats.json --clobber \
             || echo "::warning::no stats-latest asset; #/stats will show an error until the next run"

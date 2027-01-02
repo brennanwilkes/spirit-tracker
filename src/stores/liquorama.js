@@ -1,7 +1,7 @@
 "use strict";
 
 // Liquorama — bespoke custom REST API (Vite SPA front-end, open JSON API).
-// /api/v1/products?category={slug}&page=N&limit=50 with pagination meta.
+// /api/v1/products?category={slug}&page=N&limit=N with pagination meta.
 // The whisky/scotch/bourbon category slugs are disjoint, so the whisky
 // category unions all three (deduped by SKU).
 
@@ -10,7 +10,7 @@ const { bottleFacts } = require("../utils/bottle_facts");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 const HOST = "liquorama.ca";
-const LIMIT = 50;
+const LIMIT = 500; // a whole category at once: its pages overlap (by 50, 30 of 337 whiskies never came, 2027-01-01)
 
 function formatPrice(n) {
 	const v = Number(n);

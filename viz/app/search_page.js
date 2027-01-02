@@ -20,7 +20,6 @@ import { saveCurrentRoute, openOrNavigateTo } from "./nav.js";
 import { spiritFilterHtml, installSpiritFilter } from "./components/spirit_filter.js";
 import { filterToggleHtml, installFilterCollapse } from "./components/filter_collapse.js";
 import { decorateRarity } from "./rarity_decorate.js";
-import { effectiveRarity } from "./rarity.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { storeSetSelectorHtml, installStoreSetSelector } from "./components/store_set_selector.js";
 import { parseStoreSet, serializeStoreSet, resolveStoreSet } from "./store_set.js";
@@ -712,9 +711,7 @@ export function renderSearch($app) {
 		const canon = rulesRef.canonicalSku(String(rawSku || ""));
 		const entry = rarityRef.byCanon?.[canon];
 		if (!entry) return null;
-		// Sort by effective rarity (confidence-shrunk) so the order matches the
-		// tier classification used for styling.
-		return effectiveRarity(entry.r, entry.c);
+		return entry.r;
 	}
 
 	// ---- Shared infinite-scroll pager ----

@@ -1,61 +1,52 @@
-# Rarity scoring: details and the 2026-10-12 review
+# Rarity scoring
 
-> Moved verbatim from the root `CLAUDE.md` on 2026-10-14 to keep that file small. CLAUDE.md keeps a condensed summary and a pointer here. Section cross-references (§"…") refer to the old CLAUDE.md layout; most of those sections now live in docs/ files named in CLAUDE.md.
+`tools/build_viz_rarity.mjs` scores every bottle from 0 (everywhere) to 1 and writes `viz/data/rarity.json` (Release `rarity-latest`). It runs once per `run_daily.sh`, after `auto_link_classify.mjs`, so a bottle linked in
+this run is scored with its group. Rebuilt 2027-01-01; the scorer before it (five signals plus a confidence number) is in git history of `src/utils/rarity.js`.
 
-## Rarity Scoring
+`node tools/build_viz_rarity.mjs --explain "eagle rare"` shows the numbers behind a score.
 
-`src/utils/rarity.js` (CJS) and `viz/app/rarity.js` (ESM) define `scoreSku()`, which combines five smooth signals into a 0..1 rarity score. `tools/build_viz_rarity.js` runs once per `run_daily.sh` and writes `viz/data/rarity.json` keyed by canonical SKU. Consumers (viz, email pack) canonicalize first then look up.
+## The formula
 
-**Per-DB-file epoch.** Confidence's "post-epoch sellout might be an artifact" penalty is scoped per DB file, not globally. Each `data/db/*.json` carries a `createdAt` field stamped on first write (and one-time backfilled from `git log --diff-filter=A` via `tools/backfill_db_created_at.js`). `tools/build_viz_rarity.js` loads these via `src/utils/db_epochs.js` and injects `epochMs` into each `eventsByStore[file]` entry. `scoreSku` resolves an item's effective epoch as `min(entry.epochMs)` across the stores tracking it — earliest wins because once *any* DB file has been observing for 30+ days the OOS signal is no longer suspicious. `TRACKER_EPOCH_MS` (Jan 19 2026) survives only as a fallback for un-backfilled files. This matters because categories were added over time (e.g. gin much later than whisky); items in a late-added DB file shouldn't be flagged rare just because they sold out shortly after we started watching that page.
+`r = few^0.6 * speed^0.4` (numbers in `RULES`). History comes from the same loader and the same shelf stays as `#/stats` (`lib/stats_history.mjs`, `build_viz_stats.mjs::arrivals`).
 
-**Review of 2026-10-12** (8,567 groups, measured against allocated-brand anecdotes):
-- **Epoch signal uses spell ENDS.** The SKU cache stores change points, so a bottle in stock from
-  its store's epoch until it sold out weeks later had its last in-stock *event* at the epoch and
-  got confidence 0 (~500 of 604 `c=0` groups; Chichibu 10, Mizunara 25 shrunk to neutral).
-- **Persistence is per store** (`totalInStockDays / breadth`): the summed version counted breadth
-  against allocated multi-store items (Blanton's 0.31 → 0.36, EH Taylor 0.49 → 0.58).
-- **One-shot batch gate** (`dropOneShotBatches`, used by `build_viz_rarity.js` and
-  `rarity_report.js`): a store entry that is one <30 h in-stock blip is dropped when ≥7 such
-  blips share its first-seen run timestamp. Artifact runs measured 7–45 (BSW 2026-04-24 old
-  catalog, Sierra Springs 2026-04-12, Strath on the tracker's first day); real drops ≤4 (ZYN
-  Springbank 2026-09-18). Isolated one-shots stay rare: Longrow 18 vs Glenfiddich 25 Rare Oak
-  are indistinguishable in the data (same store, hours each).
-- Rejected: a 180-day duty cycle (made 410 long-delisted single-store bottles rare), a 14-day
-  allocation threshold (churned the staple boundary), any price term (owner: rarity =
-  obtainability, a $3,500 bottle on a shelf is buyable). Owner confirmed Kilkerran 12 / Longrow
-  Peated as staples is correct for BC/AB.
-- **No "gone too long" decay.** A brand-by-brand read of all 236 rare, out-of-stock groups found
-  ~130 genuinely limited (single casks, IBs, SMWS, allocated bourbon) against ~25 core-range
-  delistings (Bladnoch 10, Balvenie DW12, Glendalough Black Pitts). Neither time gone nor
-  delisting-run size separates them: Co-op's 872-listing run took Adelphi IBs, Sierra Springs'
-  88-listing run took Caol Ila 17 Unpeated next to Balvenie DW12.
-- **Most remaining rare-tier noise is off-category listings** (~35): wine, beer, cognac, RTDs,
-  minis, tasting-event tickets, mostly from Malts & Grains "All Spirits" and Sierra Springs
-  "Spirits". That is a hidden-list / scraper-filter fix, not a scoring fix.
-- **`build_viz_rarity.js` runs after `auto_link_classify.mjs`** in `run_daily.sh`. Before, a
-  listing auto-linked into a rare group that run was scored as its own fresh group, so the email
-  showed it neutral. A restock keeps a rare group rare on the scrape that sees it (Longrow 18
-  0.82 → 0.78); `AVAIL_RAMP_DAYS` lets it drift to common only after 1–2 weeks on the shelf.
-  Rarity and the email pack resolve canonicals identically (0 of 35k listings disagree).
-- The ESM `scoreSku` is unused by the viz (it reads `rarity.json`) but had drifted (old
-  `ageSignal`); now byte-equal in output to the CJS one over all 15.5k caches. Re-check parity
-  after any scorer edit.
+- **few**: 1 - log(1 + shops) / log(1 + shops tracked), where shops = how many have it on an average day. Each shop counts by its share of its own last 60 readable days, so a shop added last week counts fairly.
+- **speed**: how soon stays end. A bottle gone in days counts nearly 1, in a month 0.37, still there after a month 0. Four average arrivals are mixed in, so a habit weighs more than one lucky sale, and a bottle with no
+  evidence is simply average. There is no confidence number.
+- **Price** matters a little: stock at 1.25 times the bottle's usual price or less counts fully, sliding to 0.6 from 1.75 times on. Usual = the median price it sold out at (3+ sales), else the median asked. A $3,500 bottle at its
+  normal price counts fully: rarity = how hard it is to get, not what it costs.
+- **Outages**: days a shop could not be read count for nothing. A shop we stopped tracking keeps its past sales, but its empty shelf is not a sell-out.
+- "?" shops (doubtful stock) count like any other (owner).
+- Sold = off the shelf for 3 days. Bottles that 40+ others joined in appearing and vanishing at one shop in one day are a website glitch and no evidence (Cadenhead Longrow 23, Craft Cellars 2026-07-09).
 
-**Tier classification** uses dynamic 10th/90th percentile thresholds computed per build:
-- `staple` (bottom ~10%): widely available, frequent restocks
-- `rare` (top ~10%): hard to obtain (OOS or fast sellouts)
-- `common` (middle ~80%): no special styling
+**Tiers**: rare = the rarest 7.5% (about 650 bottles, from about 0.44), staple = the most common 10%. Rare was about 3% before, and nearly all of it out of stock. Where the line falls: Eagle Rare and EH Taylor are at 5%, Blanton's Gold 6.7%,
+Weller Antique 7.3%; Benromach Cask Strength 9%, Elijah Craig Barrel Proof 9.8%; at 10% it took in Compass Box Canvas and Clydebuilt Sailmaker. `border.mjs` in the folder below lists the bottles around any cut.
 
-**Color tokens** — defined in `viz/style.css` as CSS custom properties (`--rarity-staple-*`, `--rarity-rare-*`, plus light-theme overrides). Staple is warm amber (subtle border + glow), rare is deep purple with a diagonal corner sheen, purple ring, and outer glow. The same visual language must be mirrored in the email repo (`~/spirit-tracker-api`) as parallel CSS — neither thresholds nor colors are shipped in event packs. Each pack carries only the raw `rarity` number (0..1) per event; the renderer is responsible for thresholding and styling. **Email gotcha:** Gmail's dark mode inverts
-solid colours but never gradients, so no opaque colour may sit in a card gradient (a fade-to-`#ffffff`
-left rare cards white under light text). The rare star fade is baked into
-`viz/email-assets/rare-stars-fade.svg` instead, so the Pages deploy must ship it before the email worker.
+**`q`** in `rarity.json` = speed x log(1 + arrivals seen), for bottles faster than average. Quiet drops (`lib/hot_pages.mjs`) rank by it; its own formula was removed.
 
-## To test at the review due ~2027-01-15
+## Owner rulings
 
-Owner, 2027-01-01: as data grows, rarity should lean towards repeated quick sell-outs. A bottle seen once might be rare; one that keeps selling out fast is known to be.
-- Today it works the other way: many one-off bottles score 0.7-0.8, while Blanton's Original is at 0.24, Weller Antique at 0.31 and EH Taylor Small Batch at 0.39 (2027-01-01, percentiles 28, 54 and 67).
-- Idea: add the quick sell-outs across all stores (`tools/lib/hot_pages.mjs::countArrivals`) as evidence whose weight grows with the number of arrivals, and pull bottles with one arrival towards the middle.
-- The restock watch (`hot_pages.mjs`, log-only since 2027-01-01) uses rarity for one thing: bottles in the `staple` tier are skipped. It ranks by quick sell-outs on its own, so a new formula needs no change
-  there. After changing rarity, compare `lookup/hot.json` before and after, and check that no sought-after bottle fell into `staple`.
-- Wait for the review: 79 stores had under two weeks of history on this date.
+- Bottles seen to sell out fast again and again matter most. One seen once and gone at once (Longrow 18, Old Forester Birthday Bourbon) is rare too, below the proven ones.
+- Price plays a small part, only against the bottle's own usual price. No "gone too long" decay.
+- One score everywhere: site, emails, API, MCP, drop watcher. Until 2027-01-01 the API compared a raw score with limits made for a shrunk one and called 145 more bottles rare.
+
+## Measured 2027-01-01 (scripts: `audit/rarity-2027-01-01/`, local)
+
+| | Before | Now |
+|---|---|---|
+| Of the 100 most widely stocked bottles, in the first 100 of "Common" | 14 | 66 |
+| Eagle Rare 10 / EH Taylor Small Batch, percentile | 74 / 70 | 95 / 95 |
+| Quick restocks since 2026-11-10 (167) in the top 100 / 200 / 300 | 9 / 15 / 19 | `q`: 33 / 41 / 50 |
+| The quiet-drop formula it replaced | 35 / 38 / 40 | |
+
+- Foresight did not improve: at four cut-off dates, `r` predicts later quick sell-outs slightly better at three and bottles going unavailable slightly worse at three. The gain is a sensible order.
+- Tried and dropped: borrowing evidence from the brand or series (no reliable gain).
+- `#/stats` keeps its own rules for picking lines: it needs series of editions, tabs and 90-day curves. The measurements underneath are shared.
+
+## Check ~2027-01-15
+
+The 79 launch shops give no sell-out evidence in their first 15 days. Once they do, look at both ends of the list again, and at how many bottles are rare.
+
+## Styling
+
+Tokens in `viz/style.css` (`--rarity-staple-*`, `--rarity-rare-*`), mirrored in the email repo. Packs carry the score and the two limits; the renderer styles. **Email gotcha:** Gmail's dark mode inverts solid colours but never
+gradients, so no opaque colour may sit in a card gradient. The rare star fade is baked into `viz/email-assets/rare-stars-fade.svg`, so the Pages deploy must ship it before the email worker.

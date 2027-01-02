@@ -20,7 +20,9 @@ Full history (LFS removal, growth measurements, forecasts, limits, rollout check
 
 - **No Git LFS** (removed 2026-06-11: LFS *bandwidth* blew the free budget). All workflow checkouts are `lfs: false`; `run_daily.sh` exports `GIT_LFS_SKIP_SMUDGE=1`. Locally `.git/lfs` holds ~2.5 GB orphaned objects (`git lfs prune` reclaims).
 - **The `data` branch is NOT squashable.** `data/db/*.json` holds only CURRENT state (`name`, `price`, `sku`, `url`, `img`, `removed`); the price history IS the git commit history of `data/db/**` (what `build_viz_sku_cache.js --full-reindex` walks). `reports/common_listings_*` (retired 2026-12-23) survives only as history nothing reads.
-- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`gh release upload --clobber`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `rarity.json` (`rarity-latest`), `#/stats` data (`stats-latest`). `db_commits.json` is neither: `run_daily.sh` rebuilds it from git history each run, BEFORE `build_viz_index.js`, which needs it for first-seen dates. `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
+- **HEAD-only derived artifacts ship as GitHub Release assets on fixed tags, overwritten each scrape (`scripts/upload_release.sh`), NOT committed:** `sku_embeddings.json` (`embeddings-latest`), `index.json` (`index-latest`), `recent.json` (`recent-latest`), `viz/data/skus/**` as `skus.tar.gz` (`skus-latest`), `rarity.json` (`rarity-latest`), `#/stats` data (`stats-latest`). `db_commits.json` is neither: `run_daily.sh` rebuilds it from git history each run, BEFORE `build_viz_index.js`, which needs it for first-seen dates. `run_daily.sh` keeps worktree copies but excludes them from the commit (`git rm --cached` + `:(exclude)` pathspecs, which are load-bearing because the data branch's own `.gitignore` does not ignore `viz/data/`). `pages.yaml` stages them into the Pages artifact at deploy. skus tarball is restored before every build (and by the email pack).
+- **Replace a Release file only with `bash scripts/upload_release.sh <tag> <file>`, never `gh release upload --clobber`**: that deletes the old file first (cli/cli#8822), and one failed upload stopped every site deploy on 2027-01-02.
+  Workflows download with `bash "$FETCH_RELEASE"` (`.github/actions/fetch-release`), which waits out the second a file is being swapped.
 - **Uploads MUST happen before the push in the same run**, or the deploy and email pack use stale assets. A `WARN: … Release upload failed` in run output means the next deploy is broken/stale.
 - Size (2026-10-10): 682 MiB GitHub-reported, growing ~37 MiB/mo (≈ July 2027 to the 1 GB *recommendation*; ~Feb–Apr 2027 if the store count doubles). There is NO automated email at 1 GB and NO push block at 5 GB; hard limits are 100 MiB/file and 2 GB/push. Real cost of size is CI clone time (`fetch-depth: 0`). Reserve lever: one-time `git filter-repo` dropping derived-artifact history (~500 MiB back; must preserve `data/db/**`). Re-measure with `gh api repos/brennanwilkes/spirit-tracker --jq '.size/1024'`.
 - **A `data/db` file is written only when a listing (or guard field) changed** (`db.js::writeDbIfChanged`, 2026-12-23). So `updatedAt` = last change; the last clean scan of each file is in `data/db_last_scraped.json` (`src/tracker/last_scraped.js`; failed and guarded categories keep their old time), which feeds the API's `lastScrapedAt`. Reason: the push uses `--no-thin`, so every push uploads a full compressed copy of each touched file, even for a one-line change. Before adding a committed file that is rewritten every run, count its full size per run, not its diff.
@@ -39,11 +41,16 @@ Consumers union both files via:
 
 **Per-user cloud keys (favourites, scores, sampled) must fold to the canonical sku**: a link can change a group's canonical, which once made shortlist scores "vanish" (2026-12-20; data was intact). `viz/app/canon_keys.js` folds stored keys on read and clears alias keys on write; use it for any new per-sku user data.
 
-Tools that build local DSUs (`tools/rarity_report.js`, `tools/build_email_event_pack.js`) go through `src/utils/sku_canonical.js` (CJS) / `viz/app/sku_canonical.js` (ESM) — parallel files that must stay in sync. Every canonical loader folds `id:N` ≡ `N`.
+Tools that build local DSUs (`tools/build_email_event_pack.js`) go through `src/utils/sku_canonical.js` (CJS) / `viz/app/sku_canonical.js` (ESM) — parallel files that must stay in sync. Every canonical loader folds `id:N` ≡ `N`.
+
+The email pack has its own git-based map and must union both files too: until 2027-01-01 it read only `sku_links.json`, so a listing whose code changed in place was emailed as sold out plus just landed.
 
 The orphan-DB-file auto-flip in `src/tracker/orphan_dbs.js` handles the case where a store's category URL changes and the old DB file becomes stranded — runs at the end of every `node bin/tracker.js` invocation. It also retires a DROPPED store: any DB file whose store key has no adapter in the full registry gets every listing flipped to removed (how a live store is dropped: delete the adapter + its `index.js` line, KEEP its `viz/app/stores.js` entry and logo so its history still renders; High Point, 2026-12-12). It and `category_scan.js` must both derive filenames via `db.js::dbFileForCategory()` (drift once flipped whole categories to removed; see `docs/history-flip-flop-root-causes.md`).
 
 **Readers of `sku_links.json` must not swallow errors.** `build_email_event_pack.js` once read it via `git show` with the default 1 MiB `maxBuffer`, swallowed ENOBUFS, and lost every link for 5 days (2026-10-04→09). Now 512 MiB buffer; only "path absent at that commit" returns null; a missing links file throws (`diff_report.js` too).
+
+**Alert email subject and summary** (`spirit-tracker-api/src/email_summary.ts`, 2027-01-01): rare arrivals first, then a store with 10+ listings cut 5-60% as ONE line with its best deal, then the rest by star, score,
+rarity and discount. Counted over the whole pack, not one user's rows. A cut over 60% is taken for a price correction. A bottle new to the whole market is never called rare (no history to score). Stars and scores only rank.
 
 ### SKU collision splits (`data/sku_collisions.json`)
 
@@ -107,19 +114,18 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 
 ## Rarity Scoring
 
-`src/utils/rarity.js` (CJS) and `viz/app/rarity.js` (ESM) define `scoreSku()` (five smooth signals → 0..1). `tools/build_viz_rarity.js` runs once per `run_daily.sh` (AFTER `auto_link_classify.mjs`) and writes `viz/data/rarity.json` keyed by canonical SKU; consumers canonicalize first. Details, the 2026-10-12 review, and rejected ideas: `docs/rarity-scoring.md`.
+`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, rebuilt 2027-01-01 on the `#/stats` history.
+Formula, owner rulings and measurements: `docs/rarity-scoring.md`. Why a bottle scores what it does: `--explain "<words>"`.
 
-- Per-DB-file epoch: each `data/db/*.json` has `createdAt` (loaded via `src/utils/db_epochs.js`); effective epoch = `min(entry.epochMs)` across stores. `TRACKER_EPOCH_MS` is only a fallback.
-- `dropOneShotBatches` drops <30 h one-shot blips when ≥7 share a first-seen run timestamp (artifact runs).
-- Rarity = obtainability: no price term, no "gone too long" decay (owner rulings).
-- ESM `scoreSku` is unused by the viz but must stay output-equal to the CJS one; re-check parity after any scorer edit.
-- Tiers: dynamic 10th/90th percentiles per build — `staple` / `common` / `rare`.
-- **Review due ~2027-01-15 (post-launch, owner asked to keep this):** the 79 launch stores start with ~0 days of stock history, and the stock signals ramp over 7 days (`AVAIL_RAMP_DAYS`, `MEAN_OPEN_RAMP_DAYS`), so their listings read scarcer than they are for the first weeks; let it settle, then re-check the "Common" / "Rarest" sorts. Two constants date from 36 stores: `S_breadth = 1/(1 + breadth/3)` and `widelyAvailableBreadthFactor` saturating at 15 stores, so with ~110 stores everything at 15+ stores scores alike. Tiers are percentiles, so they adapt on their own.
+- One score for the site, emails, API, MCP and the drop watcher; `q` (repeated fast sell-outs) ranks the quiet-drop pages. Do not add a second formula or a confidence number.
+- Repeated fast sell-outs weigh most; price counts a little, only against the bottle's own usual price; no "gone too long" decay (owner).
+- Tiers: `rare` = the rarest 7.5%, `staple` = the most common 10%, the rest `common`.
+- **Check ~2027-01-15:** the 79 launch shops give no sell-out evidence in their first 15 days; look at both ends of the list again.
 - Colors: `viz/style.css` custom properties (`--rarity-staple-*`, `--rarity-rare-*`); mirrored as parallel CSS in the email repo `~/spirit-tracker-api`. Packs carry only the raw `rarity` number; the renderer thresholds and styles. **Email gotcha:** Gmail dark mode inverts solid colours but not gradients, so no opaque colour may sit in a card gradient; the rare star fade is baked into `viz/email-assets/rare-stars-fade.svg`, so the Pages deploy must ship it before the email worker.
 
 ## Flip-Flop (Transient Change) Handling
 
-**Canonical definition: a self-reverting change within a 48h window is a flip-flop.** Keep the window in sync across: `tools/build_viz_recent.js` (feed coalescing; a deeper drop still fires), `tools/build_email_event_pack.js::isFlipFlop`, and `src/utils/rarity.js::coalescePeriods` (≤24h OOS gap, deliberately narrower). `viz/app/flip_flop.js` (item chart) is a different, stricter rule: it flags only a *repeating* two-state oscillation (≥4 spells, interior legs ≤ `FLAP_WINDOW_MS` = 3 days) and renders it dashed, never suppresses; its window need not match. Full spec: `docs/history-flip-flop-root-causes.md`.
+**Canonical definition: a self-reverting change within a 48h window is a flip-flop.** Keep the window in sync across: `tools/build_viz_recent.js` (feed coalescing; a deeper drop still fires), `tools/build_email_event_pack.js::isFlipFlop`, and `healBlips` in `tools/lib/stats_history.mjs` (`#/stats` and rarity). `viz/app/flip_flop.js` (item chart) is a different, stricter rule: it flags only a *repeating* two-state oscillation (≥4 spells, interior legs ≤ `FLAP_WINDOW_MS` = 3 days) and renders it dashed, never suppresses; its window need not match. Full spec: `docs/history-flip-flop-root-causes.md`.
 
 Before "fixing" apparent flip-flops, read that doc: three scraper root causes were fixed 2026-09-04 (orphan-DB filename drift, same-store SKU-collision annihilation in `merge.js`, ARC/Barnet page-boundary skip), with a reusable diagnostic method. Live gotchas from it:
 - ARC uses `sortBy: "name_asc"` plus a re-sweep with a DIFFERENT sort when `rawIds.size < items_count`. **Deliberately no "preserve unseen listings" fallback** (would pin real sellouts live). Other Barnet stores (`highpointbws`, `newdistrict`, `vintage`) still default to `price_desc` and likely carry the same latent straddle.
@@ -256,7 +262,7 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
 - Dispatch emails with the run's own `data_sha`, never the branch tip, through `scripts/ship_data.sh`.
 - `| EMAIL: ` in a commit's first line is load-bearing: `tools/lib/email_commits.js` finds those commits to replay them into the price history and `index.json`. They skip the index, embeddings and linker.
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
-- Sold-out pages checked directly for restocks: `tools/lib/hot_pages.mjs` picks them at every deploy by repeated quick sell-outs, never by name or rarity alone. Restocks and new bottles found there start the fast lane (2027-01-02). Shops whose pages do not tell are read by their own scraper.
+- Quiet drops between scrapes start the fast lane too (2027-01-02): one "what changed last?" request per Shopify shop from the Worker; `hot_pages.yaml` for the rest, whose page list (`tools/lib/hot_pages.mjs`) is picked by repeated quick sell-outs, never by name or rarity alone. Keep requests low: one small question first, read more only when the answer moved (owner).
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 
 ## Link audits (`scripts/audit_new_listings.js` and friends)
@@ -307,7 +313,7 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | `build_viz_commits.js` | Commit manifest `db_commits.json` (not committed; must run before `build_viz_index.js`) |
 | `build_viz_recent.js` | Build `viz/data/recent.json` (Release asset) |
 | `build_viz_sku_cache.js` | Per-SKU price event files `viz/data/skus/{sku}.json`. Incremental; `--full-reindex` walks full git history. Run from `.worktrees/data/`. Ships as the `skus-latest` tarball |
-| `build_viz_rarity.js` | `viz/data/rarity.json` (Release asset) |
+| `build_viz_rarity.mjs` | `viz/data/rarity.json` (Release asset); `--explain "<words>"` prints the reasons for a score |
 | `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); every run, AFTER `auto_link_classify.mjs`; `--record` (big runs) keeps the monthly copy |
 | `check_stats.mjs` / `check_stats_lists.mjs` | **Hand-run** tests of the stats rules / checks of the index and brand lists |
 | `build_common_listings.js` | **Hand-run**: top-N product lists by region (all/bc/ab); input to `rank_discrepency.js` |

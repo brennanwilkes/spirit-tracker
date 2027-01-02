@@ -17,8 +17,7 @@ implementations enforce this; keep the window in sync across all of them:
   `(store, sku, kind)` fires; a same-kind repeat within 48h is suppressed (for `price_up`/
   `price_down`, only when the new target is same-or-tamer — a genuine *deeper* drop fires).
 - `tools/build_email_event_pack.js::isFlipFlop` — same 48h window for email alerts.
-- `src/utils/rarity.js::coalescePeriods` — merges in-stock spells separated by a ≤24h OOS gap
-  (narrower, since it's smoothing the rarity signal, not gating a "what changed" surface).
+- `tools/lib/stats_history.mjs::healBlips` — smooths changes of two days or less for `#/stats` and rarity.
 - `viz/app/flip_flop.js` (ESM) — the **item-page chart** consumer. This one is STRICTER than the
   suppressors and serves a different purpose: it does NOT suppress, it locates the oscillating
   region so the chart renders it dashed + dot-less ("something is going on here") instead of as

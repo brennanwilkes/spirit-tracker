@@ -43,6 +43,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Get the download script
+        uses: brennanwilkes/spirit-tracker/.github/actions/fetch-release@main
+
       # viz/data/skus/** is a GitHub Release asset (tag skus-latest), NOT committed — the pack's
       # flip-flop suppression reads the per-SKU history cache from viz/data/skus/ on disk
       # (build_email_event_pack.js loadSkuHistory). A fresh checkout has none, and without it
@@ -55,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p viz/data
-          if gh release download skus-latest \
+          if bash "$FETCH_RELEASE" skus-latest \
                --repo "$GITHUB_REPOSITORY" \
                --pattern 'skus.tar.gz' --output /tmp/skus.tar.gz --clobber; then
             tar xzf /tmp/skus.tar.gz -C viz/data

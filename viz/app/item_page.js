@@ -10,7 +10,7 @@ import { loadHiddenSet, isHiddenListing, clearHiddenSetCache } from "./hidden.js
 import { normalizeStoreId, storeById, cityLabel, FAVOURITE_STORE_IDS } from "./stores.js";
 import { buildStoreColorMap, storeColor, datasetStrokeWidth, lighten } from "./storeColors.js";
 import { favStarHtml, loadFavouritesInto, installFavStars } from "./fav_star.js";
-import { unifySameStoreEntries, tierFor, effectiveRarity } from "./rarity.js";
+import { unifySameStoreEntries, tierFor } from "./rarity.js";
 import { detectFlapSpans } from "./flip_flop.js";
 import { doubtMarkHtml, loadStoreStatus, rowFrozenSince, shortDay, storeMarkHtml, unreadDays } from "./store_status.js";
 import { selectBestDisplayInfo } from "./catalog.js";
@@ -1303,11 +1303,11 @@ export async function renderItem($app, skuInput) {
 	const rarity = await rarityPromise;
 	if (!$canvas.isConnected) return;
 	const rarityEntry = rarity.byCanon[sku];
-	const tier = rarityEntry ? tierFor(effectiveRarity(rarityEntry.r, rarityEntry.c), rarity.thresholds) : null;
+	const tier = rarityEntry ? tierFor(rarityEntry.r, rarity.thresholds) : null;
 
-	// A rare bottle's story is which store had it when, so it always gets the store view.
+	// A rare bottle's story is which store had it when, so it gets the store view while the lines can still be told apart.
 	let summaryBlockedReason = null;
-	if (tier === "rare") summaryBlockedReason = "Rare bottle: every store is shown";
+	if (tier === "rare" && storesEver < 8) summaryBlockedReason = "Rare bottle: every store is shown";
 	else if (storesEver < 3) summaryBlockedReason = "Summary needs 3 or more stores";
 
 	const summary = summaryBlockedReason === null ? computeSummarySeries(inScaleStores, labels) : null;
