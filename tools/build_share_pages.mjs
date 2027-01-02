@@ -18,8 +18,7 @@ import path from "node:path";
 import { selectBestDisplayInfo } from "../viz/app/catalog.js";
 import { keySkuForRow, parsePriceToNumber, displaySku } from "../viz/app/sku.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
-import { listingKey, isHiddenListing } from "../viz/app/hidden.js";
-import { normalizeStoreId } from "../viz/app/stores.js";
+import { buildHiddenSet, isHiddenListing } from "../viz/app/hidden.js";
 import { esc } from "../viz/app/dom.js";
 
 const [root, baseArg] = process.argv.slice(2);
@@ -38,12 +37,12 @@ const manual = readJson("data/sku_links.json");
 const auto = readJson("data/sku_links_auto.json");
 const hidden = readJson("data/sku_hidden.json");
 
-const { canonBySku } = buildGroupsAndCanonicalMap([...manual.links, ...auto.links]);
+const { canonBySku, groupsByCanon } = buildGroupsAndCanonicalMap([...manual.links, ...auto.links]);
 const canonical = (sku) => {
 	const s = normalizeImplicitSkuKey(sku);
 	return canonBySku.get(s) ?? s;
 };
-const hiddenSet = new Set(hidden.hidden.map((e) => listingKey(normalizeStoreId(e.storeId), e.sku)));
+const hiddenSet = buildHiddenSet(hidden, (sku) => groupsByCanon.get(canonical(sku)) ?? [canonical(sku)]);
 
 const rowsBySku = new Map();
 for (const r of index.items) {

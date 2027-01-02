@@ -52,7 +52,7 @@ function readHidden() {
 		const raw = fs.readFileSync(HIDDEN_FILE, "utf8");
 		const obj = JSON.parse(raw);
 		const hidden = obj && Array.isArray(obj.hidden) ? obj.hidden : [];
-		return { generatedAt: obj?.generatedAt || new Date().toISOString(), hidden };
+		return { ...obj, generatedAt: obj?.generatedAt || new Date().toISOString(), hidden };
 	} catch {}
 	return { generatedAt: new Date().toISOString(), hidden: [] };
 }
@@ -99,7 +99,7 @@ const server = http.createServer((req, res) => {
 	if (url.pathname === "/__stviz/sku-hidden") {
 		if (req.method === "GET") {
 			const obj = readHidden();
-			return sendJson(res, 200, { ok: true, count: obj.hidden.length, hidden: obj.hidden });
+			return sendJson(res, 200, { ok: true, count: obj.hidden.length, hidden: obj.hidden, products: obj.products });
 		}
 
 		if (req.method === "POST") {

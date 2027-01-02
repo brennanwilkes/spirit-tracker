@@ -129,7 +129,7 @@ const {
   compareSku,
 } = require("../src/utils/sku_canonical");
 
-const { isHiddenListing } = require("../src/utils/sku_hidden");
+const { isHiddenListing, buildHiddenSet, skuGroups } = require("../src/utils/sku_hidden");
 const { loadCollisionSplits } = require("../src/utils/sku_collisions");
 const { effectiveRarity } = require("../src/utils/rarity");
 
@@ -433,14 +433,8 @@ async function main() {
   // Curated hidden listings (data/sku_hidden.json on the head commit).
   // We pull from git rather than disk so the pack is reproducible from a sha.
   const hiddenObj = gitShowJson(headSha, "data/sku_hidden.json") || null;
-  const hiddenSet = new Set();
-  if (hiddenObj && Array.isArray(hiddenObj.hidden)) {
-    for (const e of hiddenObj.hidden) {
-      const sid = String(e?.storeId || "").trim();
-      const sku = String(e?.sku || "").trim();
-      if (sid && sku) hiddenSet.add(`${sid}|${sku}`);
-    }
-  }
+  const autoLinksObj = gitShowJson(headSha, "data/sku_links_auto.json");
+  const hiddenSet = hiddenObj === null ? new Set() : buildHiddenSet(hiddenObj, skuGroups(autoLinksObj === null ? links : [...links, ...autoLinksObj.links]));
 
   // Read from disk, not headSha, and applied to BOTH snapshots: keying base and head differently would
   // fabricate a GLOBAL_NEW + OUT_OF_STOCK pair for every split listing. Disk is also the only copy

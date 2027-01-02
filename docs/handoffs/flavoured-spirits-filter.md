@@ -1,6 +1,6 @@
 # Flavoured and spiced spirits: could we hide them?
 
-Written 2026-12-27. **Status: DECIDED 2027-01-01, to be built soon. Nothing is built yet.**
+Written 2026-12-27. **Status: BUILT 2027-01-01 as one list of 419 products in `data/sku_hidden.json` `products` (data branch).**
 All counts are from the live data of 2026-12-27.
 
 **Short answer:** yes, it is feasible. A name rule plus a short exceptions list finds nearly all of them. The stats page alone is a small, separate change
@@ -11,9 +11,22 @@ and fixes the complaint that started this. Hiding them across the whole site is 
 - **Hide for everyone (option C), reversibly:** "in a sku hidden sort of way so we can turn them back on later". No switch on the site. Keep scraping them.
 - **Which products: a hand-selected list with judgement**, not a sugar limit. Bumbu goes, El Dorado stays. Spiced, flavoured and coconut rum (Malibu) and flavoured whisky go.
 - **Cask finishes stay** (maple, honey or liqueur cask with nothing added). Flavoured gin stays (earlier ruling).
-- **Sortilège, akvavit and Cloud House: hide everywhere.** An akvavit-cask whisky (`140024`) is a cask finish and stays. Not applied yet.
-- **Shelter Point Flight Pack (`429855`): show it**, so un-hide it at suttonplace, northgate and arcvernonsquare. Not applied yet.
-- Still to settle while building: the list itself (show it to the owner), the 19 unconfirmed products, and sweetened rums other than Bumbu and El Dorado.
+- **Sortilège, akvavit and Cloud House: hide everywhere.** An akvavit-cask whisky (`140024`) is a cask finish and stays. Applied 2027-01-01 (81 hides).
+- **Shelter Point Flight Pack (`429855`): show it**, so it was un-hidden at all five stores that had it hidden (2027-01-01).
+- **Final (later the same day): no toggle, one list.** The clear list is hidden everywhere (site, alerts, stats, rum index, public API, Claude connector) but still scraped and linked. The whole grey list stays visible:
+  cutting the sweetened ones "isn't the good faith approach". Don Papa was taken out of the rum price index (`stats_index.js`).
+  Every remaining Captain Morgan (14 plain white, dark, gold, deluxe) was added the same day on brand, not additives. Lamb's, Old Monk, Dictador, Tanduay and Bacardi stay.
+  The list in `sku_hidden.json` is now the master copy: do not rerun `make_products.mjs`, it would drop hand edits.
+  To find new flavoured products, rerun `candidates.mjs` and read its FRESH list; add what fits to `products` by hand.
+- **Before that: two lists, then decide toggle or hide** ("clearly bad" and "sort of bad"). Drafts in `audit/flavoured-2027-01-01/` (local): `clear.csv` (405) and `grey.csv` (30),
+  rebuilt by `candidates.mjs` then `lists.mjs`, both given a folder holding the live `index.json` and the link / hidden files.
+  - Clear: every flavoured bottle below, plus Don Papa (owner), and Garrison HoneyDew, Coconut Cartel and Forty Creek Forager (owner: infused counts as flavoured).
+  - Grey, sweetened: Diplomatico Reserva Exclusiva and Ambassador, Zacapa, Zaya, Pyrat (owner has no stake in it), Millonario, Dos Maderas 5+5, Coloma 8, Planteray XO.
+  - Grey, flavoured but well regarded: Stiggins' Pineapple, Cut & Dry, Chairman's Spiced, Canerock, Boukman Botanical, Rumbullion, Knob Creek Smoked Maple.
+  - Unconfirmed products checked: Bombarda Falconet, Siddiqui Brown, Kohinoor, Embargo, Odd Society Maple and Green River Honey are plain or cask finishes and stay.
+    Bayou Pink, Doble 9 Elixir, Tuzemak and Domaci go. Nothing found, so still visible: Taynton Steamwheel, Chic Choc Black, Sao Can, El Pasador Pasion, Cana Mistica, OK Nutcracker, White Apple Rye.
+  - Sugar table (thefatrumpirate.com/hydrometer-tests, hobby tests): El Dorado 12 re-tested at 6 g/L in 2024-12 (39 in 2014). Bumbu XO, Diplomatico Reserva Exclusiva and Zacapa 23 all read 19,
+    so sugar alone cannot separate the two lists.
 - Design point: `sku_hidden.json` works per store, so this needs a list by PRODUCT with the same effect, read at the same places (§B).
 
 ## Why

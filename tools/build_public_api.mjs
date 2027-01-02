@@ -14,7 +14,7 @@ import path from "node:path";
 import { selectBestDisplayInfo } from "../viz/app/catalog.js";
 import { keySkuForRow, parsePriceToNumber } from "../viz/app/sku.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
-import { listingKey, isHiddenListing } from "../viz/app/hidden.js";
+import { buildHiddenSet, isHiddenListing } from "../viz/app/hidden.js";
 import { STORES, CITIES, FAVOURITE_STORE_IDS, storeById, normalizeStoreId } from "../viz/app/stores.js";
 import { resolveItemSpiritTypes, SPIRIT_TYPE_LIST } from "../viz/app/spirit_types.js";
 import { PUBLISHED_QUERY_RULES } from "../viz/app/search_aliases.js";
@@ -52,7 +52,7 @@ const canonical = (sku) => {
 	const s = normalizeImplicitSkuKey(sku);
 	return canonBySku.get(s) ?? s;
 };
-const hiddenSet = new Set(hidden.hidden.map((e) => listingKey(normalizeStoreId(e.storeId), e.sku)));
+const hiddenSet = buildHiddenSet(hidden, (sku) => groupsByCanon.get(canonical(sku)) ?? [canonical(sku)]);
 
 // ── Stores ──────────────────────────────────────────────────────────────────
 
