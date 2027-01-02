@@ -2,7 +2,7 @@ name: Fast lane (one store, from a newsletter)
 
 # Started by the drop watcher in spirit-tracker-api (src/drops/handoff.ts). Does not wait for the tracker-cron queue:
 # tools/push_data_commit.js merges with whatever else is saving.
-run-name: "Fast lane: ${{ inputs.store }}${{ inputs.sightings != '[]' && ' (bottle in stock)' || '' }}${{ inputs.vpn && ' via VPN' || '' }}${{ inputs.is_retry && ' retry' || '' }}"
+run-name: "Fast lane: ${{ inputs.store }}${{ inputs.sightings != '[]' && ' (bottle in stock)' || '' }}${{ inputs.vpn && ' via VPN' || '' }}${{ inputs.is_retry && ' retry' || '' }}${{ inputs.attempt != '1' && format(' try {0}', inputs.attempt) || '' }}${{ inputs.dry_run != '0' && ' DRY RUN' || '' }}"
 
 on:
   workflow_dispatch:
@@ -23,6 +23,14 @@ on:
         description: "Internal: the scan already failed once the other way"
         type: boolean
         default: false
+      attempt:
+        description: "Internal: how often these bottles were tried"
+        type: string
+        default: "1"
+      dry_run:
+        description: "Test: how many of the store's bottles to treat as never seen. Saves, deploys and emails nothing"
+        type: string
+        default: "0"
 
 permissions:
   contents: write
@@ -30,7 +38,7 @@ permissions:
 
 # One connection per VPN key, so VPN jobs share a queue; otherwise one queue per store.
 concurrency:
-  group: fast-lane-${{ inputs.vpn && 'vpn' || inputs.store }}
+  group: fast-lane-${{ inputs.vpn && 'vpn' || inputs.dry_run != '0' && format('dry-{0}', inputs.store) || inputs.store }}
   cancel-in-progress: false
   queue: max
 
@@ -40,6 +48,7 @@ jobs:
     timeout-minutes: 25
     env:
       STORE: ${{ inputs.store }}
+      DRY_RUN: ${{ inputs.dry_run != '0' && 'true' || '' }}
       GH_TOKEN: ${{ github.token }}
       GIT_LFS_SKIP_SMUDGE: "1"
     steps:
@@ -62,6 +71,18 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      - name: Forget some bottles (dry run)
+        if: inputs.dry_run != '0'
+        env:
+          COUNT: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          bash .github/actions/fetch-release/fetch_release.sh index-latest --repo "$GITHUB_REPOSITORY" --pattern index.json --output /tmp/last_index.json
+          cd .worktrees/data
+          node ../../tools/forget_listings.mjs forget "$STORE" "$COUNT" /tmp/last_index.json /tmp/forgotten.json
+          echo "LAST_INDEX=/tmp/last_index.json" >> "$GITHUB_ENV"
+
+      # A new bottle is not saved here: it waits for the linker, and "Link and save" does it (scripts/fast_lane.sh).
       - name: Save the bottles seen in stock
         id: seen
         if: inputs.sightings != '[]'
@@ -70,11 +91,31 @@ jobs:
           VERDICT: /tmp/verdict.json
         run: bash scripts/fast_lane.sh sightings
 
+      - name: Set up the linker
+        id: linker
+        if: steps.seen.outputs.needs_linker == 'true'
+        uses: ./.github/actions/linker
+
+      - name: Link and save the bottles seen in stock
+        id: seen_linked
+        if: steps.seen.outputs.needs_linker == 'true'
+        run: bash scripts/fast_lane.sh save
+
       - name: Deploy and alert
-        if: steps.seen.outputs.data_sha != ''
+        if: steps.seen.outputs.data_sha != '' || steps.seen_linked.outputs.data_sha != ''
         env:
           EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
-        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}" fast
+        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha || steps.seen_linked.outputs.data_sha }}" fast
+
+      # A bottle seen in stock can be gone by now, and only these sightings know its price and time. So never drop them on a failure.
+      - name: Try the bottles seen in stock again
+        if: ${{ !cancelled() && inputs.dry_run == '0' && inputs.sightings != '[]' && fromJSON(inputs.attempt) < 4 && (steps.seen.outcome == 'failure' || steps.linker.outcome == 'failure' || steps.seen_linked.outcome == 'failure') }}
+        env:
+          SIGHTINGS: ${{ inputs.sightings }}
+          ATTEMPT: ${{ inputs.attempt }}
+        run: |
+          sleep $((ATTEMPT * 20))
+          gh workflow run fast_lane.yaml --ref main -f store="$STORE" -f sightings="$SIGHTINGS" -f vpn=${{ inputs.vpn }} -f is_retry=${{ inputs.is_retry }} -f attempt=$((ATTEMPT + 1))
 
       - name: Connect the second VPN
         id: wg
@@ -92,19 +133,49 @@ jobs:
           VPN_DIAG_FILE: ${{ steps.wg.outputs.vpn_diag_file }}
         run: bash scripts/fast_lane.sh scan
 
+      - name: Set up the linker (scan)
+        id: scan_linker
+        if: ${{ !cancelled() && steps.scan.outputs.needs_linker == 'true' }}
+        uses: ./.github/actions/linker
+
+      - name: Link and save the scan
+        id: scan_linked
+        if: ${{ !cancelled() && steps.scan.outputs.needs_linker == 'true' }}
+        env:
+          VPN_DIAG_FILE: ${{ steps.wg.outputs.vpn_diag_file }}
+        run: bash scripts/fast_lane.sh save
+
       - name: Deploy and alert (scan)
-        if: ${{ !cancelled() && steps.scan.outputs.data_sha != '' }}
+        if: ${{ !cancelled() && (steps.scan.outputs.data_sha != '' || steps.scan_linked.outputs.data_sha != '') }}
         env:
           EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
-        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}" fast
+        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha || steps.scan_linked.outputs.data_sha }}" fast
 
       # Last, so that a fault here cannot hold up a bottle. Without an answer the watcher sends the product again at its next change.
       - name: Tell the watcher what the scraper keeps
-        if: ${{ !cancelled() && steps.seen.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.dry_run == '0' && steps.seen.outcome == 'success' }}
         env:
           EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
         run: node tools/tell_watcher.mjs /tmp/verdict.json
 
       - name: Try a failed scan once the other way
-        if: ${{ !cancelled() && !inputs.is_retry && (steps.scan.outputs.failed != '' || steps.scan.outcome == 'failure') }}
+        if: ${{ !cancelled() && inputs.dry_run == '0' && !inputs.is_retry && (steps.scan.outputs.failed != '' || steps.scan.outcome == 'failure' || steps.scan_linker.outcome == 'failure' || steps.scan_linked.outcome == 'failure') }}
         run: gh workflow run fast_lane.yaml --ref main -f store="$STORE" -f is_retry=true -f vpn=${{ inputs.vpn && 'false' || 'true' }}
+
+      # The alerts this commit would have sent, made the way send_email_pack.yaml makes them. Then the whole linker, as a full run runs it, on the same data:
+      # it must give the same answer for each forgotten bottle.
+      - name: Show the result (dry run)
+        if: inputs.dry_run != '0'
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          fetch() { bash "$root/.github/actions/fetch-release/fetch_release.sh" "$1" --repo "$GITHUB_REPOSITORY" --pattern "$2" --output "$3" --clobber; }
+          cd .worktrees/data
+          mkdir -p viz/data
+          fetch rarity-latest rarity.json viz/data/rarity.json
+          fetch skus-latest skus.tar.gz /tmp/skus.tar.gz
+          tar xzf /tmp/skus.tar.gz -C viz/data
+          node "$root/tools/build_email_event_pack.js" HEAD --out /tmp/pack.json
+          jq '{stats, events: [.events[] | {eventType, sku, storeId, newPrice, marketNew, marketReturn, isCheapestNow, rarity}]}' /tmp/pack.json
+          bash "$root/scripts/link_all.sh" /tmp/full_links.json
+          node "$root/tools/forget_listings.mjs" check /tmp/forgotten.json /tmp/full_links.json

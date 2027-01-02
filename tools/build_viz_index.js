@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 "use strict";
 
+// node tools/build_viz_index.js
+// node tools/build_viz_index.js --root <data worktree> --from <index.json> [--first-seen-now <new.json>] [--new <out.json>]
+//   the fast lane's way: dates come from an earlier index instead of the git history. That index does not say which file a row is from, so where a shop
+//   has an old and a new file for one shelf, the older date wins; --first-seen-now names the listings (tools/new_listings.js) that are new all the same.
+//   --new writes the skus first seen now.
+
 const fs = require("fs");
 const path = require("path");
 const { gitShowJson } = require("./lib/git");
 const { ensureDir, listJsonFiles, readJson } = require("./lib/db");
-const { normalizeCspc, fnv1a32 } = require("./lib/sku");
+const { keyCandidatesForItem } = require("./lib/listing_keys");
 const { loadCollisionSplits, storeIdFromDbPath } = require("../src/utils/sku_collisions");
 const { pickFacts } = require("../src/utils/bottle_facts");
 
@@ -18,53 +24,6 @@ function readDbCommitsOrNull(repoRoot) {
 	} catch {
 		return null;
 	}
-}
-
-// Normalize URL to a stable key: host + path (no scheme/query/hash), no trailing slash
-function normalizeUrlForKey(u) {
-	const raw = String(u || "").trim();
-	if (!raw) return "";
-	try {
-		const url = new URL(raw);
-		const host = String(url.hostname || "").toLowerCase();
-		let p = String(url.pathname || "");
-		p = p.replace(/\/$/, ""); // strip trailing slash
-		return host && p ? `${host}${p}` : "";
-	} catch {
-		return raw.replace(/\/$/, "");
-	}
-}
-
-function makeSyntheticSkuFromUrl(url) {
-	const k = normalizeUrlForKey(url);
-	if (!k) return "";
-	return `u:${fnv1a32(k)}`;
-}
-
-function looksLikeSyntheticSku(s) {
-	return /^u:[0-9a-f]{8}$/i.test(String(s || "").trim());
-}
-
-// IMPORTANT: return *all* viable keys for this item so we can match across historical key schemes
-// Real keys are collision-resolved so two products sharing one number in one db file (Highlander 111168)
-// do not share a first-seen date.
-function keyCandidatesForItem(it, storeId) {
-	const out = [];
-	const real = normalizeCspc(it?.sku);
-	if (real) return [splits.resolve(storeId, real, it?.url)];
-
-	const sku = String(it?.sku || "").trim();
-	if (looksLikeSyntheticSku(sku)) out.push(sku);
-	// id:/upc: skus are as stable as a CSPC. Keying them by url alone made every listing look
-	// first-seen "now" when a store renamed its urls (W&B, 2026-10-06), which turned ~1,600
-	// old products into fresh auto-link anchors and "new" listings.
-	else if (sku) out.push(splits.resolve(storeId, sku, it?.url));
-
-	const urlKey = makeSyntheticSkuFromUrl(it?.url);
-	if (urlKey) out.push(urlKey);
-
-	// uniq preserving order
-	return Array.from(new Set(out));
 }
 
 function minIsoFromMapForKeys(map, keys) {
@@ -112,7 +71,7 @@ function computeFirstSeenForDbFile({ relDbFile, storeId, wantKeys, commitsArr })
 			if (!it) continue;
 			if (Boolean(it.removed)) continue;
 
-			for (const k of keyCandidatesForItem(it, storeId)) {
+			for (const k of keyCandidatesForItem(it, storeId, splits)) {
 				if (!k) continue;
 				if (!want.has(k)) continue;
 				if (out.has(k)) continue;
@@ -149,7 +108,7 @@ function computeLastLiveForDbFile({ relDbFile, storeId, wantKeys, commitsArr }) 
 			if (!it) continue;
 			if (Boolean(it.removed)) continue;
 
-			for (const k of keyCandidatesForItem(it, storeId)) {
+			for (const k of keyCandidatesForItem(it, storeId, splits)) {
 				if (!k) continue;
 				if (!want.has(k)) continue;
 				if (out.has(k)) continue;
@@ -165,8 +124,38 @@ function computeLastLiveForDbFile({ relDbFile, storeId, wantKeys, commitsArr }) 
 	return out;
 }
 
+/** The same two maps as from the git history, per store shelf, out of an earlier index.json. */
+function datesFromIndex(items) {
+	// Not row.store: that is the web address, which a dozen Barnet shops share.
+	const shelfOf = (x) => `${x.storeLabel}\0${x.store}\0${x.category}\0${x.categoryLabel}`;
+	const byShelf = new Map();
+	for (const row of items) {
+		const shelf = shelfOf(row);
+		if (!byShelf.has(shelf)) byShelf.set(shelf, []);
+		byShelf.get(shelf).push(row);
+	}
+	return (shelf, storeId) => {
+		const firstSeen = new Map();
+		const lastLive = new Map();
+		for (const row of byShelf.get(shelfOf(shelf)) ?? []) {
+			for (const k of keyCandidatesForItem({ sku: row.rawSku ?? row.sku, url: row.url }, storeId, splits)) {
+				if (row.firstSeenAt && !(firstSeen.get(k) <= row.firstSeenAt)) firstSeen.set(k, row.firstSeenAt);
+				if (row.updatedAt && !(lastLive.get(k) >= row.updatedAt)) lastLive.set(k, row.updatedAt);
+			}
+		}
+		return { firstSeen, lastLive };
+	};
+}
+
 function main() {
-	const repoRoot = path.resolve(__dirname, "..");
+	const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
+	const repoRoot = path.resolve(arg("--root") ?? path.join(__dirname, ".."));
+	const fromFile = arg("--from");
+	const newFile = arg("--new");
+	const nowFile = arg("--first-seen-now");
+	const isNew = new Set();
+	if (nowFile !== null) for (const { relPath, sku } of JSON.parse(fs.readFileSync(nowFile, "utf8")).listings) isNew.add(`${relPath}\0${sku}`);
+	if (newFile !== null && fromFile === null) throw new Error("--new needs --from");
 	const dbDir = path.join(repoRoot, "data", "db");
 	const outDir = path.join(repoRoot, "viz", "data");
 	const outFile = path.join(outDir, "index.json");
@@ -174,9 +163,12 @@ function main() {
 	ensureDir(outDir);
 
 	const nowIso = new Date().toISOString();
-	const commitsManifest = readDbCommitsOrNull(repoRoot);
+	const commitsManifest = fromFile === null ? readDbCommitsOrNull(repoRoot) : null;
 	splits = loadCollisionSplits(path.join(repoRoot, "data"));
 	const rekeyedBySplit = new Map([...splits.splitKeys].map((k) => [k, 0]));
+
+	const datesOf = fromFile === null ? null : datesFromIndex(JSON.parse(fs.readFileSync(fromFile, "utf8")).items);
+	const newSkus = new Set();
 
 	const items = [];
 	let liveCount = 0;
@@ -200,7 +192,7 @@ function main() {
 		const wantRemovedKeys = [];
 		for (const it of arr) {
 			if (!it) continue;
-			const ks = keyCandidatesForItem(it, storeId);
+			const ks = keyCandidatesForItem(it, storeId, splits);
 			for (const k of ks) {
 				wantKeys.push(k);
 				if (Boolean(it.removed)) wantRemovedKeys.push(k);
@@ -209,14 +201,15 @@ function main() {
 
 		const commitsArr = commitsManifest?.files?.[dbFile] || null;
 
-		const firstSeenByKey = computeFirstSeenForDbFile({
+		const dates = datesOf === null ? null : datesOf({ storeLabel, store, category, categoryLabel }, storeId);
+		const firstSeenByKey = dates !== null ? dates.firstSeen : computeFirstSeenForDbFile({
 			relDbFile: dbFile,
 			storeId,
 			wantKeys,
 			commitsArr,
 		});
 
-		const lastLiveByKey = computeLastLiveForDbFile({
+		const lastLiveByKey = dates !== null ? dates.lastLive : computeLastLiveForDbFile({
 			relDbFile: dbFile,
 			storeId,
 			wantKeys: wantRemovedKeys,
@@ -238,15 +231,17 @@ function main() {
 			const { pageRead, ...facts } = pickFacts(it);
 			const img = String(it.img || it.image || it.thumb || "").trim();
 
-			const keys = keyCandidatesForItem(it, storeId);
+			const keys = keyCandidatesForItem(it, storeId, splits);
 
-			const firstSeenAtFound = minIsoFromMapForKeys(firstSeenByKey, keys);
+			const firstSeenAtFound = isNew.has(`${dbFile}\0${sku}`) ? "" : minIsoFromMapForKeys(firstSeenByKey, keys);
 			const lastLiveAt = maxIsoFromMapForKeys(lastLiveByKey, keys);
 
 			// CRITICAL FIX:
 			// - removed rows never get "now" for firstSeenAt
 			// - live rows can fall back to now if genuinely unseen
 			const firstSeenAt = removed ? firstSeenAtFound : (firstSeenAtFound || nowIso);
+
+			if (!removed && firstSeenAtFound === "") newSkus.add(sku);
 
 			// removed rows must not inherit file-level updatedAt
 			const updatedAt = removed ? (lastLiveAt || "") : fileUpdatedAt;
@@ -286,6 +281,7 @@ function main() {
 
 	fs.writeFileSync(outFile, JSON.stringify(outObj) + "\n", "utf8");
 	process.stdout.write(`Wrote ${path.relative(repoRoot, outFile)} (${items.length} rows)\n`);
+	if (newFile !== null) fs.writeFileSync(newFile, JSON.stringify([...newSkus]));
 	let rekeyed = 0;
 	for (const [key, n] of rekeyedBySplit) {
 		rekeyed += n;

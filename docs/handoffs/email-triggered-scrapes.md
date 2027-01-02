@@ -1,5 +1,7 @@
 # Email-triggered scrapes
 
+**2027-01-02: a new bottle is linked before it is saved or emailed. Built, not live yet: `link-before-save.md`.**
+
 Written 2026-12-22, researched further 2026-12-23. **Status: built and deployed 2026-12-23, waiting on the mail alias and a Gmail filter (see "As built"). Everything from "The idea" down is
 background from before the build; where they differ, "As built" wins.** The
 base plan is `~/spirit-tracker-api/EMAIL_TRIGGER_PLAN.md` (July 2026, not committed). This file says what has changed since.
@@ -18,7 +20,7 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 6. **Alerts** (`scripts/ship_data.sh`): dispatches retried, sent for the run's own commit, queued (`queue: max`). A fast lane save goes straight to the Worker first (`tools/tell_site.mjs` -> `/fresh`, table
    `fresh_rows`, kept 15 min) and the site adds those rows to its own list (`viz/app/fresh.js`), so the email does not wait for the deploy. If that fails, it waits for its own deploy (`wait_for_deploy.sh`), never for a later one.
    Zyn on 2027-01-02, before this: seen to email 1 min 57 s, of which 79 s was waiting for deploys, another run's among them.
-   A bottle that no full run has linked yet is marked `unlinked` in the pack: it still alerts, but without "new to market", "gone everywhere" or "best price", because we do not know yet what other shops have.
+   A new bottle goes through the linker before the commit, and the pack refuses one that did not (`link-before-save.md`).
 7. **Why was it missed?** `node scripts/why_missed.mjs <part of the address | store key>` in the API repo: mail, links, looks, gaps, hand-offs, refusals, data commits, and a one-line verdict. Kept in D1 for good.
 8. **Quiet drops at Shopify shops** (`quiet.ts`, starts the fast lane): one request per shop every 10 min, "which 50 products changed last?", to Shopify's public Storefront API (`/api/<version>/graphql.json`, no key;
    tested on Craft Cellars 2027-01-02). `updatedAt` there is real and moves with every sale, restock and new page, so this covers every bottle of the shop, not a list. Owner's rule: ask one small question, read more

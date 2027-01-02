@@ -20,6 +20,15 @@ function download(ids) {
 	);
 }
 
+/** Gets every data file that differs between two commits at once, for a clone without old file contents. */
+function downloadChanged(from, to) {
+	const ids = new Set();
+	for (const line of git(["diff", "--no-renames", "--raw", "--no-abbrev", from, to, "--", "data"]).split("\n").filter(Boolean)) {
+		for (const id of line.split(" ").slice(2, 4)) if (!/^0+$/.test(id)) ids.add(id);
+	}
+	download([...ids]);
+}
+
 /** Oldest first: [{ relPath, before, after }], the store files of every recent fast lane commit in the current directory's repository. */
 function emailCommitFiles() {
 	return commitFiles(git(["log", "--reverse", `--since=${SINCE}`, "--fixed-strings", `--grep=${MARK}`, "--format=%H"]).split("\n").filter(Boolean));
@@ -40,4 +49,4 @@ function commitFiles(shas) {
 	return files.map((f) => ({ relPath: f.relPath, before: read(f.before), after: read(f.after) }));
 }
 
-module.exports = { emailCommitFiles, commitFiles, MARK };
+module.exports = { emailCommitFiles, commitFiles, downloadChanged, MARK };

@@ -1,10 +1,13 @@
 // Linker v2, search step: which catalog listings could each new listing be? Same code for the scrape and for training data.
 //
 //   DATA_WORKTREE=<stage> node pairs.mjs texts <work> [--since 25]   anchors + the text of every listing (then encode full.txt / solo.txt)
+//   DATA_WORKTREE=<stage> node pairs.mjs texts <work> --since 25 --only <skus.json>   the fast lane: judge only these
 //   DATA_WORKTREE=<stage> node pairs.mjs pairs <work> <shard> <shards>
 //
 // With --since N the anchors are the listings first seen in the last N days that no link touches yet (the scrape). Without it every listing is
 // replayed as if it had just arrived: its links are cut while it is searched, and each pair gets its label (p linked, i ignored, u undecided).
+// With --only, the new listings among the candidates of those skus are judged too, and theirs in turn, up to MAX_ROUNDS away: score.py places every new
+// listing in its likely product before it decides, and without the other new copies of a bottle it decided differently from the full run (2027-01-02).
 // Candidates per anchor: the 40 best by the deterministic scorer among listings sharing a distinctive word or SMWS code, plus the 25 nearest by embedding.
 import fs from "fs";
 import path from "path";
@@ -18,6 +21,7 @@ import { normalizeImplicitSkuKey } from "../../viz/app/sku_canonical.js";
 const TOP_WORDS = 40;
 const TOP_EMBED = 25;
 const DIM = 384;
+const MAX_ROUNDS = 2;
 
 const [mode, work, ...rest] = process.argv.slice(2);
 if (!["texts", "pairs"].includes(mode) || !work) throw new Error("usage: pairs.mjs texts <work> [--since N] | pairs.mjs pairs <work> <shard> <shards>");
@@ -61,7 +65,11 @@ if (mode === "texts") {
 	}
 	const cutoff = Date.now() - days * 86400000;
 	const isNew = (it, i) => !days || (groups.get(canon[i]).length === 1 && (seen.get(String(it.sku)) || 0) >= cutoff);
-	const anchors = allAgg.map((it, i) => (!nameless(it.name) && isNew(it, i) ? i : -1)).filter((i) => i >= 0);
+	const all = allAgg.map((it, i) => (!nameless(it.name) && isNew(it, i) ? i : -1)).filter((i) => i >= 0);
+	const o = rest.indexOf("--only");
+	const only = o < 0 ? null : new Set(JSON.parse(fs.readFileSync(rest[o + 1], "utf8")).map(nk));
+	if (only !== null && !days) throw new Error("--only needs --since");
+	const anchors = only === null ? all : all.filter((i) => only.has(nk(allAgg[i].sku)));
 
 	const linkAdj = env.linkAdj;
 	const out = allAgg.map((it, i) => {
@@ -72,14 +80,18 @@ if (mode === "texts") {
 		return JSON.stringify({ sku: it.sku, name: it.name, solo, full, canon: nameless(it.name) ? "" : canon[i] });
 	});
 	fs.writeFileSync(path.join(work, "texts.jsonl"), out.join("\n") + "\n");
-	fs.writeFileSync(path.join(work, "anchors.json"), JSON.stringify({ training: !days, anchors }));
+	fs.writeFileSync(path.join(work, "anchors.json"), JSON.stringify({ training: !days, anchors, ...(only === null ? {} : { asked: anchors, others: all.filter((i) => !anchors.includes(i)) }) }));
 	console.log(`[linker-v2] ${allAgg.length} listings, ${anchors.length} anchors`);
 	process.exit(0);
 }
 
 const [shard, shards] = rest.map(Number);
 if (!(shard >= 0 && shard < shards)) throw new Error("pairs.mjs pairs needs <shard> <shards>");
-const { training, anchors } = JSON.parse(fs.readFileSync(path.join(work, "anchors.json"), "utf8"));
+const plan = JSON.parse(fs.readFileSync(path.join(work, "anchors.json"), "utf8"));
+const { training, anchors } = plan;
+if (plan.others !== undefined && shards !== 1) throw new Error("--only runs in one shard");
+const others = new Set(plan.others);
+const round = new Map(anchors.map((i) => [i, 0]));
 const f32 = (n) => {
 	const b = fs.readFileSync(path.join(work, n));
 	if (b.byteLength !== allAgg.length * DIM * 4) throw new Error(`${n}: ${b.byteLength} bytes for ${allAgg.length} listings`);
@@ -177,6 +189,11 @@ for (let n = shard; n < anchors.length; n += shards) {
 	for (const j of new Set([...det.slice(0, TOP_WORDS).map((x) => x[1]), ...best.slice(0, TOP_EMBED)])) {
 		const B = allAgg[j];
 		if (nameless(B.name)) continue;
+		if (others.has(j) && round.get(i) < MAX_ROUNDS) {
+			others.delete(j);
+			round.set(j, round.get(i) + 1);
+			anchors.push(j);
+		}
 		const f = featurizePair(A.sku, B.sku, env);
 		const cb = env.ctxFor(B.sku);
 		const rv = extractBlendFeatures(cb, A, { vocab, sizePenaltyFn: env.sizeFn, pricePenaltyFn: env.priceFn, detScore: scorePairWithVocab(cb, A) });
@@ -207,4 +224,5 @@ for (let n = shard; n < anchors.length; n += shards) {
 	if (++done % 100 === 0) flush();
 }
 flush();
+if (plan.others !== undefined) fs.writeFileSync(path.join(work, "anchors.json"), JSON.stringify({ training, anchors, asked: plan.asked }));
 console.log(`[linker-v2] shard ${shard}: ${done} anchors, ${rows} pairs, ${((Date.now() - t0) / 1000).toFixed(0)}s`);

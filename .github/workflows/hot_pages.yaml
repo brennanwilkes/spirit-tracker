@@ -32,6 +32,7 @@ jobs:
         with:
           lfs: false
           sparse-checkout: |
+            .github
             scripts
             src
             bin
@@ -53,6 +54,7 @@ jobs:
 
       # The shops that answer for all their watched bottles in one request first, and their finds at once: a drop can be gone in minutes.
       - name: Check the quick shops
+        id: quick
         env:
           SKIP: ${{ inputs.skip }}
           GH_TOKEN: ${{ github.token }}
@@ -64,8 +66,19 @@ jobs:
           rm -f /tmp/here.txt
           rc=0
           node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json --here /tmp/here.txt || rc=1
-          bash scripts/scan_here.sh /tmp/here.txt || rc=1
+          [[ ! -s /tmp/here.txt ]] || echo "here=true" >> "$GITHUB_OUTPUT"
           exit $rc
+
+      - name: Set up the linker
+        if: ${{ !cancelled() && steps.quick.outputs.here == 'true' }}
+        uses: ./.github/actions/linker
+
+      - name: Scan the quick shops with a find
+        if: ${{ !cancelled() && steps.quick.outputs.here == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/scan_here.sh /tmp/here.txt
 
       # Barnet shops: one request each, "how many spirits do you list?". After the pages, so that these cannot hold the watched bottles up.
       - name: Ask the Barnet shops for their stock count
@@ -91,8 +104,19 @@ jobs:
           rm -f /tmp/here.txt
           rc=0
           node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json --here /tmp/here.txt || rc=1
-          bash scripts/scan_here.sh /tmp/here.txt || rc=1
+          [[ ! -s /tmp/here.txt ]] || echo "here=true" >> "$GITHUB_OUTPUT"
           exit $rc
+
+      - name: Set up the linker
+        if: ${{ !cancelled() && steps.pages.outputs.here == 'true' && env.LINKER_READY != 'true' }}
+        uses: ./.github/actions/linker
+
+      - name: Scan the other shops with a find
+        if: ${{ !cancelled() && steps.pages.outputs.here == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/scan_here.sh /tmp/here.txt
 
       - name: Checkout data
         if: (steps.pages.outputs.often != '' || steps.pages.outputs.in_turn != '')

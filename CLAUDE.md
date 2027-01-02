@@ -267,7 +267,10 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
 - Quiet drops between scrapes start the fast lane too (2027-01-02): one "what changed last?" request per Shopify shop from the Worker; `hot_pages.yaml` for the rest, whose page list (`tools/lib/hot_pages.mjs`) is picked by repeated quick sell-outs, never by name or rarity alone. Keep requests low: one small question first, read more only when the answer moved (owner).
 - Alerts from the fast lane do not wait for the site build: `tools/tell_site.mjs` gives the saved rows to the Worker and `viz/app/fresh.js` adds them to the page. Keep `addRows` shared with `tools/patch_index.js`.
-- An alert may say "new to market", "gone everywhere" or "best price" only for a bottle a full run has linked (`unlinked` in the pack).
+- **No save and no alert without linking first (owner, 2027-01-02).** A new listing is linked by `scripts/link_new.sh` and committed with its link; the email pack throws on one that was not judged. Status and dry run: `docs/handoffs/link-before-save.md`.
+  - Judging a new listing alone is not exact: other recent unlinked listings compete for the same group, so `pairs.mjs --only` judges those too.
+  - Keep the cache keys in `.github/actions/linker` equal to those in `cron_tracker.yaml`.
+  - `index.json` rows name a shop by `storeLabel`; `store` is the web address, which a dozen Barnet shops share.
 - Barnet shops: `tools/check_stock_counts.mjs` asks each one how many spirits it lists every 15 min; a rise starts a real scan. `VPN_STORES` in `hot_pages.yaml` must match `VPN_FIRST_STORES` in `cron_tracker.yaml`.
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 

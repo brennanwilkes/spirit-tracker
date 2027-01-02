@@ -25,12 +25,13 @@ jobs:
   send:
     runs-on: ubuntu-latest
     steps:
-      # Depth 2: the pack compares the commit with its first parent and reads nothing older.
+      # Like pages.yaml: recent fast lane commits are replayed into the price history below.
       - name: Checkout the data commit and its parent
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.data_sha || 'data' }}
-          fetch-depth: 2
+          fetch-depth: 100
+          filter: blob:none
           lfs: false   # viz/data/* is plain git now; the pack reads skus/** as plain files. No smudge.
 
       - name: Get the download script
@@ -71,6 +72,17 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern 'rarity.json' --output viz/data/rarity.json --clobber \
             || echo "::warning::no rarity-latest asset; this email pack has no rarity styling"
+
+      # The files above are from the last full run. Not best effort: without this a bottle that goes in and out of stock alerts every time.
+      - name: Bring them up to date with a fast lane commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -f tools/refresh_release_files.sh ]]; then
+            bash "$FETCH_RELEASE" index-latest --repo "$GITHUB_REPOSITORY" --pattern index.json --output viz/data/index.json --clobber
+            bash tools/refresh_release_files.sh
+          fi
 
       - name: Build email pack (JSON)
         shell: bash

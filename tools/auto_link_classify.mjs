@@ -33,6 +33,7 @@
  *   node tools/auto_link_classify.mjs --report r.json # near-misses, refused links and conflicting groups
  *   node tools/auto_link_classify.mjs --v2 d.json     # write the links linker v2 decided (tools/linker_v2/run.sh); the ranker
  *                                                     # below then only joins listings that already have links
+ *   node tools/auto_link_classify.mjs --v2 d.json --v2-only   # write those links and nothing else (the fast lane, scripts/link_new.sh)
  *   DATA_WORKTREE=/path/to/.worktrees/data node tools/auto_link_classify.mjs
  */
 
@@ -58,12 +59,12 @@ const argv = process.argv.slice(2);
 // flag (even --help) must not fall through to a full writing sweep.
 const NUM_FLAGS = ["--top", "--since", "--max-anchors", "--relinked", "--relinked-cap"];
 for (let i = 0; i < argv.length; i++) {
-	if (argv[i] === "--dry-run") continue;
+	if (argv[i] === "--dry-run" || argv[i] === "--v2-only") continue;
 	if (NUM_FLAGS.includes(argv[i]) || (["--report", "--v2"].includes(argv[i]) && argv[i + 1])) {
 		i++;
 		continue;
 	}
-	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run ${NUM_FLAGS.map((f) => `${f} N`).join(" ")} --report FILE --v2 FILE)`);
+	console.error(`auto_link_classify: unknown argument ${argv[i]} (flags: --dry-run --v2-only ${NUM_FLAGS.map((f) => `${f} N`).join(" ")} --report FILE --v2 FILE)`);
 	process.exit(2);
 }
 const DRY_RUN = argv.includes("--dry-run");
@@ -81,6 +82,8 @@ const RELINKED_DAYS = argNum("--relinked", 0); // 0 = off
 const RELINKED_CAP = argNum("--relinked-cap", 2000);
 const REPORT_FILE = argv.includes("--report") ? argv[argv.indexOf("--report") + 1] : null;
 const V2 = argv.includes("--v2") ? readJson(argv[argv.indexOf("--v2") + 1]) : null;
+const V2_ONLY = argv.includes("--v2-only");
+if (V2_ONLY && V2 === null) throw new Error("auto_link_classify: --v2-only needs --v2");
 const NEAR_MISS_FLOOR = 0.9;
 
 const LINKS_FILE = path.join(WORKTREE, "data/sku_links.json");
@@ -269,6 +272,8 @@ if (V2) {
 	anchors = anchors.filter((it) => !judgedByV2.has(String(it.sku)));
 	console.log(`[auto-link] linker v2 judged ${judgedByV2.size} listings; ${anchors.length} of ${n} anchors left for the ranker`);
 }
+
+if (V2_ONLY) anchors = [];
 
 /* ---------------- candidate blocking index ---------------- */
 

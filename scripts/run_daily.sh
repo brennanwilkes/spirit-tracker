@@ -329,9 +329,10 @@ ALC_REPORT="$(mktemp -d)/auto_link_report.json"
 V2_DIR="${LINKER_V2_DIR:-$REPO_ROOT/tools/linker_v2/model}"
 V2_DECISIONS="$(mktemp -d)/linker_v2_decisions.json"
 V2_ARGS=()
+V2_VECTORS="$(mktemp -d)/linker_vectors.npz"
 set +e
 if [[ -x "$PYTHON_BIN" && -f "$V2_DIR/meta.json" ]]; then
-  LINKER_V2_DIR="$V2_DIR" PYTHON_BIN="$PYTHON_BIN" NODE_BIN="$NODE_BIN" \
+  LINKER_V2_VECTORS_OUT="$V2_VECTORS" LINKER_V2_DIR="$V2_DIR" PYTHON_BIN="$PYTHON_BIN" NODE_BIN="$NODE_BIN" \
     timeout 2400 bash "$REPO_ROOT/tools/linker_v2/run.sh" "$WORKTREE_DIR" "$(mktemp -d)" "$V2_DECISIONS" 25
   v2_rc=$?
   if [[ $v2_rc -eq 0 && -s "$V2_DECISIONS" ]]; then
@@ -346,6 +347,15 @@ fi
 alc_rc=$?
 set -e
 [[ $alc_rc -ne 0 ]] && echo "WARN: auto-link classification failed (rc=$alc_rc); no pending links added this run" >&2
+
+# The title vectors linker v2 just made, so that the fast lane only has to make those of new bottles (scripts/link_new.sh).
+if [[ -s "$V2_VECTORS" ]]; then
+  bash scripts/upload_release.sh linker-vectors-latest "$V2_VECTORS" \
+    || gh release create linker-vectors-latest "$V2_VECTORS" \
+         --title "Latest linker v2 title vectors" \
+         --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+    || echo "WARN: linker vectors upload failed; the fast lane links more slowly until the next run" >&2
+fi
 
 # What the classifier left undone (near-misses, refused links, conflicting groups), for the next link audit.
 # A Release asset, not a commit: it is rewritten every run and only the latest copy matters.

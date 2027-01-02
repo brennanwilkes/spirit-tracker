@@ -1,0 +1,55 @@
+name: linker
+description: Sets up linker v2 for scripts/link_new.sh, and LINKER_READY=true. Same caches as cron_tracker.yaml, which fills them; keep the keys, paths and versions the same there and here.
+# Unlike there, a missing piece fails the job: without the linker the fast lane may not save a new bottle.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - shell: bash
+      run: python -VV > tools/linker_ml/.python-build-id
+
+    - uses: actions/cache/restore@v4
+      with:
+        path: tools/linker_ml/.venv
+        key: linker-venv-${{ runner.os }}-torch2.12-${{ hashFiles('tools/linker_ml/.python-build-id', 'tools/linker_ml/requirements.txt') }}
+
+    - shell: bash
+      run: |
+        set -euo pipefail
+        venv=tools/linker_ml/.venv
+        if ! $venv/bin/python -c 'import torch, sentence_transformers' 2>/dev/null; then
+          echo "::warning::no usable linker environment in the cache; installing it (1-2 min)"
+          rm -rf $venv
+          python -m venv $venv
+          $venv/bin/pip install -q torch==2.12.0 --index-url https://download.pytorch.org/whl/cpu
+          $venv/bin/pip install -q -r tools/linker_ml/requirements.txt
+        fi
+
+    - uses: actions/cache/restore@v4
+      with:
+        path: tools/linker_ml/model_ft
+        key: linker-model-ft-${{ hashFiles('tools/linker_ml/MODEL_VERSION') }}
+
+    - uses: actions/cache/restore@v4
+      with:
+        path: tools/linker_v2/model
+        key: linker-v2-${{ hashFiles('tools/linker_v2/VERSION') }}
+
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        get() { # <file that must be there> <tag> <archive> <folder>
+          [[ -s "$4/$1" ]] && return
+          bash .github/actions/fetch-release/fetch_release.sh "$2" --repo "$GITHUB_REPOSITORY" --pattern "$3" --output "$RUNNER_TEMP/$3" --clobber
+          mkdir -p "$4"
+          tar xzf "$RUNNER_TEMP/$3" -C "$4"
+        }
+        get model.safetensors "model-ft-$(cat tools/linker_ml/MODEL_VERSION)" model_ft.tar.gz tools/linker_ml/model_ft
+        get meta.json "linker-v2-$(cat tools/linker_v2/VERSION)" linker_v2.tar.gz tools/linker_v2/model
+        echo "LINKER_MODEL_DIR=$PWD/tools/linker_ml/model_ft" >> "$GITHUB_ENV"
+        echo "LINKER_READY=true" >> "$GITHUB_ENV"
