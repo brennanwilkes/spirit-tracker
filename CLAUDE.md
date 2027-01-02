@@ -114,7 +114,7 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 
 ## Rarity Scoring
 
-`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, rebuilt 2027-01-01 on the `#/stats` history.
+`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, less up to 25% for standing on a shelf at its usual price, rebuilt 2027-01-01 on the `#/stats` history.
 Formula, owner rulings and measurements: `docs/rarity-scoring.md`. Why a bottle scores what it does: `--explain "<words>"`.
 
 - One score for the site, emails, API, MCP and the drop watcher; `q` (repeated fast sell-outs) ranks the quiet-drop pages. Do not add a second formula or a confidence number.
