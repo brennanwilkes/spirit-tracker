@@ -201,6 +201,17 @@ else
   echo "WARN: embedding re-encode SKIPPED (no venv at $PYTHON_BIN or empty checkpoint at $LINKER_MODEL_DIR) — sku_embeddings.json is going stale; new SKUs will not be auto-linked" >&2
 fi
 
+# --clobber deletes the old file before it uploads, so one failed upload leaves none and every site deploy fails (index.json, 2027-01-02).
+upload_release() {
+  local try
+  for try in 1 2 3 4; do
+    gh release upload "$1" "$2" --clobber && return 0
+    echo "upload of $1 failed (try $try)" >&2
+    sleep $((try * 10))
+  done
+  return 1
+}
+
 # sku_embeddings.json is NOT committed (a ~40 MB blob rewritten ~3x/day; see CLAUDE.md "LFS
 # removal"). It ships as a GitHub Release asset on a FIXED tag, overwritten each scrape — zero
 # git/LFS growth, unmetered CDN download. The browser linker page + ad-hoc tools fetch it from
@@ -208,7 +219,7 @@ fi
 # excluded from the commit below. Best-effort: needs gh + a token; never aborts the scrape.
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/sku_embeddings.json" ]]; then
   set +e
-  gh release upload embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" --clobber 2>/dev/null \
+  upload_release embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" \
     || gh release create embeddings-latest "$WORKTREE_DIR/viz/data/sku_embeddings.json" \
          --title "Latest SKU embeddings" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -250,7 +261,7 @@ fi
 # aborts the scrape (a stale asset serves the last good catalog if this fails).
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/index.json" ]]; then
   set +e
-  gh release upload index-latest "$WORKTREE_DIR/viz/data/index.json" --clobber 2>/dev/null \
+  upload_release index-latest "$WORKTREE_DIR/viz/data/index.json" \
     || gh release create index-latest "$WORKTREE_DIR/viz/data/index.json" \
          --title "Latest catalog index" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -266,7 +277,7 @@ fi
 # pages.yaml stages it into the Pages artifact at deploy. Best-effort.
 if command -v gh >/dev/null 2>&1 && [[ -s "$WORKTREE_DIR/viz/data/recent.json" ]]; then
   set +e
-  gh release upload recent-latest "$WORKTREE_DIR/viz/data/recent.json" --clobber 2>/dev/null \
+  upload_release recent-latest "$WORKTREE_DIR/viz/data/recent.json" \
     || gh release create recent-latest "$WORKTREE_DIR/viz/data/recent.json" \
          --title "Latest recent activity feed" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -290,7 +301,7 @@ if command -v gh >/dev/null 2>&1 && [[ -d "$WORKTREE_DIR/viz/data/skus" ]] \
   # every consumer's `--pattern 'skus.tar.gz'` misses it.
   SKUS_TAR_DIR="$(mktemp -d)"
   tar czf "$SKUS_TAR_DIR/skus.tar.gz" -C "$WORKTREE_DIR/viz/data" skus
-  gh release upload skus-latest "$SKUS_TAR_DIR/skus.tar.gz" --clobber 2>/dev/null \
+  upload_release skus-latest "$SKUS_TAR_DIR/skus.tar.gz" \
     || gh release create skus-latest "$SKUS_TAR_DIR/skus.tar.gz" \
          --title "Latest per-SKU price history cache" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null
@@ -350,7 +361,7 @@ set -e
 # What the classifier left undone (near-misses, refused links, conflicting groups), for the next link audit.
 # A Release asset, not a commit: it is rewritten every run and only the latest copy matters.
 if [[ -s "$ALC_REPORT" ]]; then
-  gh release upload auto-link-report-latest "$ALC_REPORT" --clobber 2>/dev/null \
+  upload_release auto-link-report-latest "$ALC_REPORT" \
     || gh release create auto-link-report-latest "$ALC_REPORT" \
          --title "Latest auto-link report" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
@@ -372,7 +383,7 @@ fi
 # Release asset like index.json: rewritten whole every run and only the latest copy is used. MUST upload before the push;
 # pages.yaml and send_email_pack.yaml download it.
 if "$NODE_BIN" tools/build_viz_rarity.mjs; then
-  gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2>/dev/null \
+  upload_release rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
     || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
          --title "Latest rarity scores" \
          --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
@@ -389,7 +400,7 @@ fi
 STATS_ARGS=()
 if [[ "$MODE" == "big" ]]; then STATS_ARGS+=(--record); fi
 if "$NODE_BIN" tools/build_viz_stats.mjs "${STATS_ARGS[@]}"; then
-  gh release upload stats-latest "$WORKTREE_DIR/viz/data/stats.json" --clobber 2>/dev/null \
+  upload_release stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
     || gh release create stats-latest "$WORKTREE_DIR/viz/data/stats.json" \
          --title "Latest #/stats data" \
          --notes "Auto-uploaded by run_daily.sh. Overwritten in place; only 'latest' is kept." 2>/dev/null \

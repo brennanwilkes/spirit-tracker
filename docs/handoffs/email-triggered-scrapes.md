@@ -60,11 +60,13 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 Open, in this order:
 1. **A real drop:** measure mail-to-alert (target 2-3 min), then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). The two "bottle in stock" runs of 2027-01-01 20:55 UTC were
    tequila and cognac, sent before the fix `e32a4fb` (21:00), so they measure nothing.
-2. **Watch the first days of quiet finds** (live since 2027-01-02): false or repeated alerts, refusals, number of fast lane runs a day.
+2. **Watch the first days of quiet finds** (live since 2027-01-02; the first half hour started scans for Coke, a deposit fee and dinner tickets, so a product that only changed must now say it is whisky, rum or gin, and hidden ones are skipped; a `quiet skip` line in `drop_log` = its page did not say): false or repeated alerts, refusals, number of fast lane runs a day.
 3. **Linking by name in the fast lane** (medium): the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then. Linker v2 and the classifier
    need the index, embeddings and a model download, so it takes either a light single-bottle path or that setup time.
 4. **Full runs side by side** (medium): the merge is ready, but they share one queue and overwrite each other's Release files; needs one rebuild job for the latest commit.
-5. New products at Barnet shops, and the ~15 small shops the restock check cannot read. Push notifications.
+5. **Liberty's "Spirits" shelf** (small): bottles filed only under the parent shelf (category 312), not under whisky, rum or gin, are never scraped. Found 2027-01-02: Zacapa XO and Matusalem 23, "Private Cellar December 2026".
+   Keep only products in none of the three sub-shelves, and type them by name.
+6. New products at Barnet shops, and the ~15 small shops the restock check cannot read. Push notifications.
 
 ## Next version: drop pipeline (design agreed 2026-12-29; the log-only watcher is live, the build is planned for Friday 2027-01-01)
 

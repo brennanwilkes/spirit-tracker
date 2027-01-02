@@ -32,6 +32,7 @@ const IN_ONE_REQUEST = 90; // WooCommerce returns at most 100
 const SCAN_ALWAYS = 10; // listed bottles that make a whole scan worth it every run
 const QUARTER = 15 * 60_000; // one run
 const PRODUCT_PAGE = /\/(product|shop)\//; // as WooCommerce writes them
+const NOT_A_BOTTLE = /beer|\bales?\b|cider|cooler|ticket|tasting|membership|event|class|gift card|glassware|book/i; // as a shop's category
 const TURNS = 24; // runs, 6 hours
 const PACE = 4 * 60_000; // 15 requests an hour at most; two requests fit in every run
 const AFTER_REFUSAL = 3600_000;
@@ -60,6 +61,7 @@ async function newestWoo(store, origin) {
 	const { links } = (await http.fetchJsonWithRetry(`${LOOKUP}/store-${store}.json`, "store file")).json;
 	const unknown = rows.filter((r) => {
 		if (!r.is_in_stock || links[linkKey(r.permalink)] !== undefined || isNonSpiritName(r.name)) return false;
+		if (r.categories.some((c) => NOT_A_BOTTLE.test(c.name))) return false;
 		return resolveItemSpiritTypes("", r.permalink, `${r.name} ${r.categories.map((c) => c.name).join(" ")}`) !== null;
 	});
 	return { read: rows.length, unknown: unknown.map((r) => ({ name: r.name, url: r.permalink })) };
