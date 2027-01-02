@@ -3,7 +3,7 @@ name: Hot pages
 # Started every 15 minutes by the drop watcher in spirit-tracker-api (src/drops/quiet.ts), which asks the Shopify shops itself.
 # Own VPN key and own queue: never waits for a scrape or a fast lane run, and never holds one up.
 # A find starts a fast lane scan of that shop, which saves and alerts (tools/hot_finds.mjs).
-# What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock" and "hot new".
+# What it found: gh run list -w hot_pages.yaml, then grep the logs for "hot restock", "hot new" and "hot count".
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write   # finds at shops that need the VPN are scanned and saved in this job
   actions: write
 
 concurrency:
@@ -24,7 +24,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    env:
+      VPN_STORES: "elbowliquor,colordevino,gull,highlander,thecrowncellars,everywinespirits,kwm,silversprings,wowliquor,crestwood,hintonliquor,alwaysliquor,sierrasprings" # as VPN_FIRST_STORES in cron_tracker.yaml
+    timeout-minutes: 25   # a run stopped by this forgets what it scanned, so leave room; the next one waits its turn
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,20 +51,48 @@ jobs:
           key: hot-finds-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: hot-finds-
 
-      - name: Check the pages
-        id: pages
+      # The shops that answer for all their watched bottles in one request first, and their finds at once: a drop can be gone in minutes.
+      - name: Check the quick shops
         env:
           SKIP: ${{ inputs.skip }}
+          GH_TOKEN: ${{ github.token }}
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
         run: |
           set -o pipefail
           mkdir -p /tmp/hot
-          node tools/check_hot_pages.mjs --skip "$SKIP" --github-output "$GITHUB_OUTPUT" --memory /tmp/hot/shops.json | tee /tmp/finds.log
+          node tools/check_hot_pages.mjs --pass quick --skip "$SKIP" --memory /tmp/hot/shops.json | tee /tmp/finds.log
+          rm -f /tmp/here.txt
+          rc=0
+          node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json --here /tmp/here.txt || rc=1
+          bash scripts/scan_here.sh /tmp/here.txt || rc=1
+          exit $rc
 
-      # Before the slow half below: a drop can be gone in minutes.
-      - name: Start the fast lane
+      # Barnet shops: one request each, "how many spirits do you list?". After the pages, so that these cannot hold the watched bottles up.
+      - name: Ask the Barnet shops for their stock count
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/hot
+          node tools/check_stock_counts.mjs --memory /tmp/hot/counts.json | tee /tmp/counts.log
+          node tools/hot_finds.mjs /tmp/counts.log /tmp/hot/finds.json
+
+      - name: Check the other shops page by page
+        id: pages
+        if: ${{ !cancelled() }}
+        env:
+          SKIP: ${{ inputs.skip }}
+          GH_TOKEN: ${{ github.token }}
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: |
+          set -o pipefail
+          node tools/check_hot_pages.mjs --pass slow --skip "$SKIP" --github-output "$GITHUB_OUTPUT" --memory /tmp/hot/shops.json | tee /tmp/finds.log
+          rm -f /tmp/here.txt
+          rc=0
+          node tools/hot_finds.mjs /tmp/finds.log /tmp/hot/finds.json --here /tmp/here.txt || rc=1
+          bash scripts/scan_here.sh /tmp/here.txt || rc=1
+          exit $rc
 
       - name: Checkout data
         if: (steps.pages.outputs.often != '' || steps.pages.outputs.in_turn != '')

@@ -72,7 +72,9 @@ jobs:
 
       - name: Deploy and alert
         if: steps.seen.outputs.data_sha != ''
-        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}"
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}" fast
 
       - name: Connect the second VPN
         id: wg
@@ -92,7 +94,9 @@ jobs:
 
       - name: Deploy and alert (scan)
         if: ${{ !cancelled() && steps.scan.outputs.data_sha != '' }}
-        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}"
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}" fast
 
       # Last, so that a fault here cannot hold up a bottle. Without an answer the watcher sends the product again at its next change.
       - name: Tell the watcher what the scraper keeps

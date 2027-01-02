@@ -266,6 +266,9 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
   (`shelves` in `lookup/store-<key>.json`, found by running the scraper). A scraper that reads web pages or a search service needs `itemFromShopify` on its store object. After changing a Shopify adapter run `tools/check_kept_rule.mjs`; against real shops: `check_kept_rule.yaml`.
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
 - Quiet drops between scrapes start the fast lane too (2027-01-02): one "what changed last?" request per Shopify shop from the Worker; `hot_pages.yaml` for the rest, whose page list (`tools/lib/hot_pages.mjs`) is picked by repeated quick sell-outs, never by name or rarity alone. Keep requests low: one small question first, read more only when the answer moved (owner).
+- Alerts from the fast lane do not wait for the site build: `tools/tell_site.mjs` gives the saved rows to the Worker and `viz/app/fresh.js` adds them to the page. Keep `addRows` shared with `tools/patch_index.js`.
+- An alert may say "new to market", "gone everywhere" or "best price" only for a bottle a full run has linked (`unlinked` in the pack).
+- Barnet shops: `tools/check_stock_counts.mjs` asks each one how many spirits it lists every 15 min; a rise starts a real scan. `VPN_STORES` in `hot_pages.yaml` must match `VPN_FIRST_STORES` in `cron_tracker.yaml`.
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 
 ## Link audits (`scripts/audit_new_listings.js` and friends)
