@@ -2,42 +2,15 @@
  * Recomputed at every deploy from the price history, so bottles join and leave by themselves; no names here. Read by
  * tools/check_hot_pages.mjs, for the shops that are not on Shopify. Backtest and reasons: docs/handoffs/email-triggered-scrapes.md "Hot pages". */
 
-const DAY = 24 * 3600 * 1000;
-const WINDOW = 120 * DAY; // older sell-outs no longer count
-const QUICK = 3 * DAY;
-const AWAY = 7 * DAY; // gone for less is the same arrival: shops drop and relist bottles all the time
 const MAX_PAGES = 600;
 
-/** states: one store's [{ t, price }], price null = sold out. Returns { quick, known } over the arrivals whose outcome is clear. */
-export function countArrivals(states, trackingStart, now) {
-	let quick = 0;
-	let known = 0;
-	states.forEach((s, i) => {
-		if (s.price === null || s.t < now - WINDOW) return;
-		const before = states[i - 1];
-		if (before === undefined ? trackingStart(s.t) : before.price !== null || s.t - before.t <= AWAY) return;
-		const end = states.slice(i + 1).find((x) => x.price === null);
-		const stayed = (end?.t ?? now) - s.t;
-		if (stayed > QUICK) known++;
-		else if (end !== undefined) {
-			quick++;
-			known++;
-		}
-	});
-	return { quick, known };
-}
-
-/** products: { arrivals: [{ quick, known }], rarity, pages: [{ store, url, name }] } -> [[store, url, name, score]], best first. */
+/** products: { rarity: its entry in rarity.json, pages: [{ store, url, name }] } -> [[store, url, name, score]], best first.
+ * The score is the entry's q, how reliably the bottle sells out fast (tools/build_viz_rarity.mjs). */
 export function hotPages(products, stapleMax) {
 	const out = [];
-	for (const { arrivals, rarity, pages } of products) {
-		if (rarity === null || rarity <= stapleMax) continue;
-		const quick = arrivals.reduce((n, a) => n + a.quick, 0);
-		const known = arrivals.reduce((n, a) => n + a.known, 0);
-		if (quick === 0) continue;
-		// Repeated quick sell-outs, times their share of all arrivals. The added 0.5 and 4 keep one lucky sell-out from topping the list.
-		const score = (quick * (quick + 0.5)) / (known + 4);
-		for (const p of pages) if (!p.url.includes("#/")) out.push([p.store, p.url, p.name, Number(score.toFixed(3))]);
+	for (const { rarity, pages } of products) {
+		if (rarity.q === undefined || rarity.r <= stapleMax) continue;
+		for (const p of pages) if (!p.url.includes("#/")) out.push([p.store, p.url, p.name, rarity.q]);
 	}
 	return out.sort((a, b) => b[3] - a[3] || a[1].localeCompare(b[1])).slice(0, MAX_PAGES);
 }

@@ -22,7 +22,7 @@ const { emailCommitFiles } = require("./lib/email_commits");
 const FULL_REINDEX = process.argv.includes("--full-reindex");
 const REPLAY_ONLY = process.argv.includes("--replay-only");
 const splits = loadCollisionSplits(path.join(process.cwd(), "data"));
-// Not *.json: build_viz_rarity.js and the orphan sweep treat every *.json here as a sku.
+// Not *.json: build_viz_rarity.mjs and the orphan sweep treat every *.json here as a sku.
 const STAMP_FILE = "_collisions.stamp";
 
 // ---- git helpers ----

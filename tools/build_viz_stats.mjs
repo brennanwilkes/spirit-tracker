@@ -226,11 +226,12 @@ export function outages(items, days, firstDay) {
  * arrivals only, a shop that never runs out would never count, and Canadian Club 40s read 11% left with 11 shops holding one.
  * Days a store could not be read say nothing: a bottle there before and after never left, and one gone when the store came back sold, on the last day it was
  * seen as far as we know. Color de Vino's block once kept a Springbank 10 "in stock" for 71 days.
+ * settle: days off the shelf before a bottle that has not come back counts as sold. Rarity waits less than the curves do.
  */
-export function arrivals(items, days, firstDay, down, frozen) {
+export function arrivals(items, days, firstDay, down, frozen, settle = 7) {
 	const GAP = 7; // days off the shelf that still count as the same stay: many shops drop a bottle for a few days and relist it
 	const watchFrom = (s) => Math.max(35, firstDay[s] + 15);
-	const settled = days - 1 - GAP; // the last week cannot tell a sell-out from a short gap, so the watch ends before it
+	const settled = days - 1 - settle; // the last days cannot tell a sell-out from a short gap, so the watch ends before them
 	const out = [];
 	for (const it of items) {
 		for (const [s, a] of it.st) {
@@ -252,7 +253,7 @@ export function arrivals(items, days, firstDay, down, frozen) {
 						off = 0;
 					} else off++;
 				}
-				const open = off <= GAP || down[s].has(end) || down[s].has(end + 1);
+				const open = off <= settle || down[s].has(end) || down[s].has(end + 1);
 				let start = Math.max(i, watchFrom(s));
 				while (down[s].has(start) || unread(start)) start++;
 				if (start <= end && start < settled) out.push({ store: s, start, days: Math.min(end, settled) - start + 1, gone: !open });

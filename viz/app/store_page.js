@@ -19,7 +19,6 @@ import { buildSearchText, findItems, searchTokens } from "./search_text.js";
 import { createInfiniteScroll } from "./components/infinite_scroll.js";
 import { doubtText, loadStoreStatus, storeBannerText } from "./store_status.js";
 import { createPriceScale } from "./components/price_slider.js";
-import { effectiveRarity } from "./rarity.js";
 
 let rulesCache = null;
 let rarityCache = null;
@@ -525,7 +524,7 @@ export async function renderStore($app, storeLabelRaw) {
 		const canon = rules.canonicalSku(String(rawSku || ""));
 		const entry = rarityCache.byCanon?.[canon];
 		if (!entry) return null;
-		return effectiveRarity(entry.r, entry.c);
+		return entry.r;
 	}
 
 	function priceBadgeHtml(it) {

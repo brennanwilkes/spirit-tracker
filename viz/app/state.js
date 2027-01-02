@@ -1,7 +1,6 @@
 import { fetchJson } from "./api.js";
 import { loadSkuRules } from "./mapping.js";
 import { showListingsFailed } from "./components/status.js";
-import { tierFor, effectiveRarity } from "./rarity.js";
 
 let INDEX = null;
 let RECENT = null;
@@ -24,41 +23,13 @@ export function loadRecent() {
 	return RECENT;
 }
 
-// Precomputed rarity snapshot (viz/data/rarity.json, built by tools/build_viz_rarity.js).
+// Precomputed rarity snapshot (viz/data/rarity.json, built by tools/build_viz_rarity.mjs).
 // byCanon is keyed by canonical SKU, so callers must canonicalize their input first.
 export function loadRarity() {
 	if (RARITY === null) {
 		RARITY = fetchJson("./data/rarity.json").catch(() => ({ count: 0, thresholds: { stapleMax: 0, rareMin: 1 }, byCanon: {} }));
 	}
 	return RARITY;
-}
-
-// Convenience: given any raw SKU, returns { rarity, confidence, tier } or null if unknown.
-// Uses the canonical map (sku_links.json + sku_links_auto.json) for lookup.
-export async function getRarityFor(rawSku) {
-	const [rules, rarity] = await Promise.all([loadSkuRules(), loadRarity()]);
-	const canon = rules.canonicalSku(String(rawSku || ""));
-	const entry = rarity.byCanon?.[canon];
-	if (!entry) return null;
-	return {
-		rarity: entry.r,
-		confidence: entry.c,
-		tier: tierFor(effectiveRarity(entry.r, entry.c), rarity.thresholds),
-	};
-}
-
-// Synchronous variant for tight loops once both have been loaded once.
-// Callers must pass the already-loaded rules and rarity objects.
-export function getRarityForSync(rawSku, rules, rarity) {
-	if (!rules || !rarity) return null;
-	const canon = rules.canonicalSku(String(rawSku || ""));
-	const entry = rarity.byCanon?.[canon];
-	if (!entry) return null;
-	return {
-		rarity: entry.r,
-		confidence: entry.c,
-		tier: tierFor(effectiveRarity(entry.r, entry.c), rarity.thresholds),
-	};
 }
 
 // persist search box value across navigation

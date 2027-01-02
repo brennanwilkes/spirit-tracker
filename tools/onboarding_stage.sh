@@ -191,7 +191,7 @@ step "rebuild index.json, per-SKU cache, rarity (stage copy of the builders + ma
 for p in tools/lib/ src/utils/; do
   rsync -ac --itemize-changes "$REPO_ROOT/$p" "$STAGE/$p" | grep '^>f' | sed "s#^#    overlay from main: $p #" || true
 done
-for p in tools/build_viz_index.js tools/build_viz_sku_cache.js tools/build_viz_rarity.js; do
+for p in tools/build_viz_index.js tools/build_viz_sku_cache.js tools/build_viz_stats.mjs tools/build_viz_rarity.mjs; do
   rsync -ac --itemize-changes "$REPO_ROOT/$p" "$STAGE/$p" | grep '^>f' | sed "s#^#    overlay from main: #" || true
 done
 GIT_DIR="$GITDIR" GIT_OPTIONAL_LOCKS=0 bash -c "cd '$STAGE' && node tools/build_viz_commits.js"
@@ -207,7 +207,7 @@ else
   node -e "$SEED_JS" "$DL/index.json" "$STAGE/viz/data/index.json"
 fi
 GIT_DIR="$GITDIR" GIT_OPTIONAL_LOCKS=0 bash -c "cd '$STAGE' && node tools/build_viz_sku_cache.js"
-(cd "$STAGE" && node tools/build_viz_rarity.js)
+(cd "$STAGE" && node tools/build_viz_rarity.mjs)
 
 step "cross-check the rebuilt index against the Release index"
 read -r -d '' CROSS_JS <<'JS' || true

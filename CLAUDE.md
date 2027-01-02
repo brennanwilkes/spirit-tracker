@@ -39,7 +39,7 @@ Consumers union both files via:
 
 **Per-user cloud keys (favourites, scores, sampled) must fold to the canonical sku**: a link can change a group's canonical, which once made shortlist scores "vanish" (2026-12-20; data was intact). `viz/app/canon_keys.js` folds stored keys on read and clears alias keys on write; use it for any new per-sku user data.
 
-Tools that build local DSUs (`tools/rarity_report.js`, `tools/build_email_event_pack.js`) go through `src/utils/sku_canonical.js` (CJS) / `viz/app/sku_canonical.js` (ESM) — parallel files that must stay in sync. Every canonical loader folds `id:N` ≡ `N`.
+Tools that build local DSUs (`tools/build_email_event_pack.js`) go through `src/utils/sku_canonical.js` (CJS) / `viz/app/sku_canonical.js` (ESM) — parallel files that must stay in sync. Every canonical loader folds `id:N` ≡ `N`.
 
 The orphan-DB-file auto-flip in `src/tracker/orphan_dbs.js` handles the case where a store's category URL changes and the old DB file becomes stranded — runs at the end of every `node bin/tracker.js` invocation. It also retires a DROPPED store: any DB file whose store key has no adapter in the full registry gets every listing flipped to removed (how a live store is dropped: delete the adapter + its `index.js` line, KEEP its `viz/app/stores.js` entry and logo so its history still renders; High Point, 2026-12-12). It and `category_scan.js` must both derive filenames via `db.js::dbFileForCategory()` (drift once flipped whole categories to removed; see `docs/history-flip-flop-root-causes.md`).
 
@@ -107,19 +107,18 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 
 ## Rarity Scoring
 
-`src/utils/rarity.js` (CJS) and `viz/app/rarity.js` (ESM) define `scoreSku()` (five smooth signals → 0..1). `tools/build_viz_rarity.js` runs once per `run_daily.sh` (AFTER `auto_link_classify.mjs`) and writes `viz/data/rarity.json` keyed by canonical SKU; consumers canonicalize first. Details, the 2026-10-12 review, and rejected ideas: `docs/rarity-scoring.md`.
+`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, rebuilt 2027-01-01 on the `#/stats` history.
+Formula, owner rulings and measurements: `docs/rarity-scoring.md`. Why a bottle scores what it does: `--explain "<words>"`.
 
-- Per-DB-file epoch: each `data/db/*.json` has `createdAt` (loaded via `src/utils/db_epochs.js`); effective epoch = `min(entry.epochMs)` across stores. `TRACKER_EPOCH_MS` is only a fallback.
-- `dropOneShotBatches` drops <30 h one-shot blips when ≥7 share a first-seen run timestamp (artifact runs).
-- Rarity = obtainability: no price term, no "gone too long" decay (owner rulings).
-- ESM `scoreSku` is unused by the viz but must stay output-equal to the CJS one; re-check parity after any scorer edit.
-- Tiers: dynamic 10th/90th percentiles per build — `staple` / `common` / `rare`.
-- **Review due ~2027-01-15 (post-launch, owner asked to keep this):** the 79 launch stores start with ~0 days of stock history, and the stock signals ramp over 7 days (`AVAIL_RAMP_DAYS`, `MEAN_OPEN_RAMP_DAYS`), so their listings read scarcer than they are for the first weeks; let it settle, then re-check the "Common" / "Rarest" sorts. Two constants date from 36 stores: `S_breadth = 1/(1 + breadth/3)` and `widelyAvailableBreadthFactor` saturating at 15 stores, so with ~110 stores everything at 15+ stores scores alike. Tiers are percentiles, so they adapt on their own.
+- One score for the site, emails, API, MCP and the drop watcher; `q` (repeated fast sell-outs) ranks the quiet-drop pages. Do not add a second formula or a confidence number.
+- Repeated fast sell-outs weigh most; price counts a little, only against the bottle's own usual price; no "gone too long" decay (owner).
+- Tiers: `rare` = the rarest 7.5%, `staple` = the most common 10%, the rest `common`.
+- **Check ~2027-01-15:** the 79 launch shops give no sell-out evidence in their first 15 days; look at both ends of the list again.
 - Colors: `viz/style.css` custom properties (`--rarity-staple-*`, `--rarity-rare-*`); mirrored as parallel CSS in the email repo `~/spirit-tracker-api`. Packs carry only the raw `rarity` number; the renderer thresholds and styles. **Email gotcha:** Gmail dark mode inverts solid colours but not gradients, so no opaque colour may sit in a card gradient; the rare star fade is baked into `viz/email-assets/rare-stars-fade.svg`, so the Pages deploy must ship it before the email worker.
 
 ## Flip-Flop (Transient Change) Handling
 
-**Canonical definition: a self-reverting change within a 48h window is a flip-flop.** Keep the window in sync across: `tools/build_viz_recent.js` (feed coalescing; a deeper drop still fires), `tools/build_email_event_pack.js::isFlipFlop`, and `src/utils/rarity.js::coalescePeriods` (≤24h OOS gap, deliberately narrower). `viz/app/flip_flop.js` (item chart) is a different, stricter rule: it flags only a *repeating* two-state oscillation (≥4 spells, interior legs ≤ `FLAP_WINDOW_MS` = 3 days) and renders it dashed, never suppresses; its window need not match. Full spec: `docs/history-flip-flop-root-causes.md`.
+**Canonical definition: a self-reverting change within a 48h window is a flip-flop.** Keep the window in sync across: `tools/build_viz_recent.js` (feed coalescing; a deeper drop still fires), `tools/build_email_event_pack.js::isFlipFlop`, and `healBlips` in `tools/lib/stats_history.mjs` (`#/stats` and rarity). `viz/app/flip_flop.js` (item chart) is a different, stricter rule: it flags only a *repeating* two-state oscillation (≥4 spells, interior legs ≤ `FLAP_WINDOW_MS` = 3 days) and renders it dashed, never suppresses; its window need not match. Full spec: `docs/history-flip-flop-root-causes.md`.
 
 Before "fixing" apparent flip-flops, read that doc: three scraper root causes were fixed 2026-09-04 (orphan-DB filename drift, same-store SKU-collision annihilation in `merge.js`, ARC/Barnet page-boundary skip), with a reusable diagnostic method. Live gotchas from it:
 - ARC uses `sortBy: "name_asc"` plus a re-sweep with a DIFFERENT sort when `rawIds.size < items_count`. **Deliberately no "preserve unseen listings" fallback** (would pin real sellouts live). Other Barnet stores (`highpointbws`, `newdistrict`, `vintage`) still default to `price_desc` and likely carry the same latent straddle.
@@ -307,7 +306,7 @@ Post-processing scripts run by `run_daily.sh` after the tracker operate on the d
 | `build_viz_commits.js` | Commit manifest `db_commits.json` (not committed; must run before `build_viz_index.js`) |
 | `build_viz_recent.js` | Build `viz/data/recent.json` (Release asset) |
 | `build_viz_sku_cache.js` | Per-SKU price event files `viz/data/skus/{sku}.json`. Incremental; `--full-reindex` walks full git history. Run from `.worktrees/data/`. Ships as the `skus-latest` tarball |
-| `build_viz_rarity.js` | `viz/data/rarity.json` (Release asset) |
+| `build_viz_rarity.mjs` | `viz/data/rarity.json` (Release asset); `--explain "<words>"` prints the reasons for a score |
 | `build_viz_stats.mjs` | `#/stats` data file (§"`#/stats`"); every run, AFTER `auto_link_classify.mjs`; `--record` (big runs) keeps the monthly copy |
 | `check_stats.mjs` / `check_stats_lists.mjs` | **Hand-run** tests of the stats rules / checks of the index and brand lists |
 | `build_common_listings.js` | **Hand-run**: top-N product lists by region (all/bc/ab); input to `rank_discrepency.js` |

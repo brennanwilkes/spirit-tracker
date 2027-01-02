@@ -103,7 +103,8 @@ A value we do not know is `null`. We do not guess.
 - `id`: our product key. It can change when we link two products; the old one then moves to `aliases`. Store the id,
   and look it up in both.
 - `aliases`, `name`, `image`, `type`
-- `rarity`: 0 to 1, from how many stores carry it and how often it is in stock. Price plays no part.
+- `rarity`: 0 to 1, from how many stores have it on an average day and how fast it sells out. Price plays almost no part. Since
+  2027-01-01 bottles the site marks rare start at about 0.44 (it was 0.6), so lower a `minRarity` chosen before then.
 - `firstSeenAt`: earliest sighting at any store. If `firstSeenAtTrackingStart` is true, the bottle was already on the
   shelf when we began tracking that store, so this is not an arrival date.
 - `offers`, cheapest first

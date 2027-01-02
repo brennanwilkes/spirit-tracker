@@ -27,9 +27,8 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 
 9. **Quiet drops at the other shops** (`hot_pages.yaml`, started by `quiet.ts` every 15 min; starts the fast lane).
    - The list is `lookup/hot.json`, recomputed at every deploy by `tools/lib/hot_pages.mjs`. No names anywhere (owner: nothing hardcoded, must follow the market).
-   - Rule: bottles above the staple tier, ranked by how many arrivals in the last 120 days, at all stores together, sold out within 3 days, times their share of all arrivals.
-   - Backtest 2027-01-01 on 86 quick restocks (back after 2+ days, gone again within 2) since Nov 10, using only what was known before each: the top 100 held 17, the top 150 held 22; ranked by rarity
-     3 and 5. Rarity fails because EH Taylor Small Batch (0.39), Weller Antique (0.31) and Blanton's (0.24) are not "rare". Rarity times speed fails too: one-off bottles crowd out the ones that return.
+   - Rule (2027-01-01): bottles above the staple tier, ranked by `q` in `rarity.json`, how reliably they sell out fast. It replaced a formula of its own after catching as many quick restocks
+     (`docs/rarity-scoring.md`).
    - Own queue, own VPN key (`PROTONVPN_WG_CONF_WATCH`, CA#1116), `tools/check_hot_pages.mjs`. It saves nothing itself:
      restocks are "hot restock" lines in the run log, and `tools/hot_finds.mjs` starts one fast lane scan per shop with a new find. That scan uses the shop's own scraper, so a wrong find costs a scan, never a
      wrong alert. What was passed on is kept between runs in the Actions cache (`hot-finds-*`): at most 2 scans per find, an hour apart. WooCommerce shops answer for all their bottles in one request; others are read page by page, top 12.

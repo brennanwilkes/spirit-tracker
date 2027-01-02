@@ -166,7 +166,7 @@ if [[ -d viz/data/skus ]] && compgen -G "viz/data/skus/*.json" >/dev/null; then
 else
   "$NODE_BIN" tools/build_viz_sku_cache.js --full-reindex
 fi
-# build_viz_rarity.js runs AFTER auto_link_classify.mjs below, not here.
+# build_viz_rarity.mjs runs AFTER auto_link_classify.mjs below, not here.
 
 # --- Re-encode SKU embeddings with the FIXED fine-tuned encoder (linker page) ---
 # Cheap per-scrape vector refresh so newly-scraped SKUs get embeddings WITHOUT retraining weights
@@ -367,15 +367,19 @@ fi
 # Rarity is scored per canonical group, so it must see this run's auto-links. Built before them,
 # a new listing linked into a rare group (Longrow 18 back at another store) was scored as its own
 # fresh one-store group, and the email pack's byCanon lookup gave it a neutral or missing tier.
-"$NODE_BIN" tools/build_viz_rarity.js
-
+# Best-effort like the stats below: on a failure the site and emails keep the previous scores.
+#
 # Release asset like index.json: rewritten whole every run and only the latest copy is used. MUST upload before the push;
 # pages.yaml and send_email_pack.yaml download it.
-gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2>/dev/null \
-  || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
-       --title "Latest rarity scores" \
-       --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
-  || echo "WARN: rarity Release upload failed; the site and emails keep the previous scores" >&2
+if "$NODE_BIN" tools/build_viz_rarity.mjs; then
+  gh release upload rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" --clobber 2>/dev/null \
+    || gh release create rarity-latest "$WORKTREE_DIR/viz/data/rarity.json" \
+         --title "Latest rarity scores" \
+         --notes "Auto-uploaded by run_daily.sh each scrape. Overwritten in place; only 'latest' is kept." 2>/dev/null \
+    || echo "WARN: rarity Release upload failed; the site and emails keep the previous scores" >&2
+else
+  echo "WARN: rarity build failed; the site and emails keep the previous scores" >&2
+fi
 
 # #/stats data (docs/stats-rework-plan.md): one file, recomputed from the per-SKU history on big runs, so it must
 # follow the skus cache, index.json and this run's auto-links. Release asset like the others: MUST upload before the

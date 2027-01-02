@@ -22,7 +22,7 @@ import { buildSearchText } from "../viz/app/search_text.js";
 import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
 import { storeLinkFiles } from "./lib/store_links.mjs";
-import { countArrivals, hotPages, pickExamples } from "./lib/hot_pages.mjs";
+import { hotPages, pickExamples } from "./lib/hot_pages.mjs";
 
 const [root, dbDir] = process.argv.slice(2);
 if (root === undefined || dbDir === undefined) {
@@ -44,6 +44,7 @@ function parseTime(ts) {
 
 const index = readJson("index.json");
 const rarity = readJson("rarity.json");
+const rarityOf = (canon) => rarity.byCanon[canon]?.r ?? null;
 const hidden = readJson("sku_hidden.json");
 const links = [...readJson("sku_links.json").links, ...readJson("sku_links_auto.json").links];
 
@@ -151,7 +152,7 @@ function listingHistory({ row, sku, store }) {
 	// index.json's own date is blank on some removed rows, and later than the history on some moved ones.
 	const seen = states.length > 0 ? [states[0].t] : [];
 	if (row.firstSeenAt !== "") seen.push(parseTime(row.firstSeenAt));
-	return { ...offerHistory(states), states, firstSeen: seen.length > 0 ? Math.min(...seen) : null };
+	return { ...offerHistory(states), firstSeen: seen.length > 0 ? Math.min(...seen) : null };
 }
 
 function offerSize(row) {
@@ -255,22 +256,21 @@ for (const [id, rows] of groups) {
 		if (l.history.firstSeen === null) continue;
 		if (earliest === null || l.history.firstSeen < earliest.history.firstSeen) earliest = l;
 	}
-	const score = rarity.byCanon[id];
+	const rarityScore = rarityOf(id);
 	for (const l of listings) {
 		const since = l.history.stock.at(-1);
 		if (since === undefined || (since.price === null) !== Boolean(l.row.removed)) continue;
 		if (!examples.has(l.store)) examples.set(l.store, { in: [], out: [] });
 		examples.get(l.store)[l.row.removed ? "out" : "in"].push({ t: since.t, url: l.row.url });
 	}
-	// History is kept per store and sku, so two pages sharing both count once.
-	const timelines = new Map(listings.map((l) => [JSON.stringify([l.store, l.sku]), l]));
-	restockable.push({
-		arrivals: [...timelines.values()].map((l) => countArrivals(l.history.states, startedTracking(l.store), now)),
-		rarity: score === undefined ? null : score.r,
-		pages: listings
-			.filter((l) => l.row.removed && !liveStores.has(l.store) && storeFacts.get(l.store).offerCount > 0)
-			.map((l) => ({ store: l.store, url: l.row.url, name: l.row.name })),
-	});
+	if (rarity.byCanon[id] !== undefined) {
+		restockable.push({
+			rarity: rarity.byCanon[id],
+			pages: listings
+				.filter((l) => l.row.removed && !liveStores.has(l.store) && storeFacts.get(l.store).offerCount > 0)
+				.map((l) => ({ store: l.store, url: l.row.url, name: l.row.name })),
+		});
+	}
 	const aliases = new Set([...(groupsByCanon.get(id) ?? []), ...rows.map((r) => r.sku)]);
 	aliases.delete(id);
 	const product = {
@@ -279,7 +279,7 @@ for (const [id, rows] of groups) {
 		name: bestName,
 		type: productType(shown),
 		image: bestImg || null,
-		rarity: score === undefined ? null : score.r,
+		rarity: rarityScore,
 		firstSeenAt: earliest === null ? null : utc(earliest.history.firstSeen),
 		// Already on the shelf when we began tracking that store's category: not an arrival date.
 		firstSeenAtTrackingStart:
@@ -413,7 +413,7 @@ const linkRows = index.items.filter((r) => r.url).map((r) => {
 	const store = normalizeStoreId(r.storeLabel);
 	const sku = keySkuForRow(r);
 	const state = isHiddenListing(hiddenSet, store, sku) ? 2 : r.removed ? 0 : 1;
-	return { store, url: r.url, name: r.name, price: r.price, state, rarity: rarity.byCanon[canonical(sku)]?.r ?? null };
+	return { store, url: r.url, name: r.name, price: r.price, state, rarity: rarityOf(canonical(sku)) };
 });
 for (const [storeId, file] of storeLinkFiles(linkRows)) {
 	const text = JSON.stringify({ version: 1, generatedAt, rareMin: rarity.thresholds.rareMin, hosts: file.hosts, links: file.links });
