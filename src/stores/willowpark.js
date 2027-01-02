@@ -278,9 +278,23 @@ async function willowRepairDiscoveredItems(ctx, discovered, prevDb) {
 	ctx.logger.ok(`${ctx.catPrefixOut} | Willow SKU repair (GQL): used=${used}/${budget}`);
 }
 
+/** The same item the collection page and the SKU repair give, from a Shopify product: tools/lib/kept_by_scraper.mjs. */
+function willowItemFromShopify(p, variant) {
+	const url = canonicalizeWillowUrl(`https://www.willowpark.net/products/${p.handle}`);
+	const img = p.images[0]?.src ?? "";
+	return {
+		name: cleanText(decodeHtml(stripTags(p.title))),
+		price: `$${Number(variant.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+		url,
+		sku: extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(img) || normalizeWillowGqlSku(variant.sku),
+		img,
+	};
+}
+
 function createStore(defaultUa) {
 	return {
 		key: "willowpark",
+		itemFromShopify: willowItemFromShopify,
 		region: "AB",
 		name: "Willow Park",
 		host: "www.willowpark.net",

@@ -94,9 +94,22 @@ function parseProductsVessel(html, ctx) {
 	return [...uniq.values()];
 }
 
+/** The same item the collection page gives, from a Shopify product: tools/lib/kept_by_scraper.mjs. */
+function vesselItemFromShopify(p, variant) {
+	const img = p.images[0]?.src ?? "";
+	return {
+		name: cleanText(decodeHtml(p.title)),
+		price: `$${variant.price}`,
+		url: normalizeShopifyProductUrl(`https://vesselliquor.com/products/${p.handle}`),
+		sku: extractShopifySkuFromImgPath(img, img),
+		img,
+	};
+}
+
 function createStore(defaultUa) {
 	return {
 		key: "vessel",
+		itemFromShopify: vesselItemFromShopify,
 		region: "BC",
 		name: "Vessel Liquor",
 		host: "vesselliquor.com",

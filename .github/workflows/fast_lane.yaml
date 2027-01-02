@@ -67,6 +67,7 @@ jobs:
         if: inputs.sightings != '[]'
         env:
           SIGHTINGS: ${{ inputs.sightings }}
+          VERDICT: /tmp/verdict.json
         run: bash scripts/fast_lane.sh sightings
 
       - name: Deploy and alert
@@ -92,6 +93,13 @@ jobs:
       - name: Deploy and alert (scan)
         if: ${{ !cancelled() && steps.scan.outputs.data_sha != '' }}
         run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}"
+
+      # Last, so that a fault here cannot hold up a bottle. Without an answer the watcher sends the product again at its next change.
+      - name: Tell the watcher what the scraper keeps
+        if: ${{ !cancelled() && steps.seen.outcome == 'success' }}
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: node tools/tell_watcher.mjs /tmp/verdict.json
 
       - name: Try a failed scan once the other way
         if: ${{ !cancelled() && !inputs.is_retry && (steps.scan.outputs.failed != '' || steps.scan.outcome == 'failure') }}

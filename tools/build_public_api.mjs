@@ -23,6 +23,7 @@ import { parseSizesMlFromText } from "../viz/app/linker_page/size.js";
 import { encodeMarket, checkMarket } from "./lib/market_bin.mjs";
 import { storeLinkFiles } from "./lib/store_links.mjs";
 import { hotPages, pickExamples } from "./lib/hot_pages.mjs";
+import { shelvesOf } from "./lib/kept_by_scraper.mjs";
 
 const [root, dbDir] = process.argv.slice(2);
 if (root === undefined || dbDir === undefined) {
@@ -416,7 +417,7 @@ const linkRows = index.items.filter((r) => r.url).map((r) => {
 	return { store, url: r.url, name: r.name, price: r.price, state, rarity: rarityOf(canonical(sku)) };
 });
 for (const [storeId, file] of storeLinkFiles(linkRows)) {
-	const text = JSON.stringify({ version: 1, generatedAt, rareMin: rarity.thresholds.rareMin, hosts: file.hosts, links: file.links });
+	const text = JSON.stringify({ version: 1, generatedAt, rareMin: rarity.thresholds.rareMin, hosts: file.hosts, shelves: await shelvesOf(storeId), links: file.links });
 	fs.writeFileSync(path.join(outDir, "lookup", `store-${storeId}.json`), text);
 }
 const hot = hotPages(restockable, rarity.thresholds.stapleMax);

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fromStorefront, keptByScraper } from "./lib/kept_by_scraper.mjs";
+import { fromStorefront, keptByScraper, shelvesOf } from "./lib/kept_by_scraper.mjs";
 import { linkKey } from "./lib/store_links.mjs";
 
 const require = createRequire(import.meta.url);
@@ -37,6 +37,26 @@ if (!live) {
 		assert.deepEqual([[...kept.keys()], [...unsure]], [[ours.handle], []], key);
 		assert.ok(kept.get(ours.handle).every((k) => k.item.price === "$99.00" && fs.existsSync(k.dbFile)), `${key}: ${JSON.stringify(kept.get(ours.handle))}`);
 	}
+	// The two emails of 2027-01-01: a moonshine mini and an ale, whose names sound like ours.
+	const img = (url) => ({ images: { nodes: [{ url }] } });
+	for (const [key, p] of [["parksideliquor", product("ole-smoky-strawberry-cream-50ml", ["all-spirits", "mickeys"], { title: "Ole Smoky Wc Strawberry Moonshine 50mL", productType: "Spirits/Whisky" })], ["vessel", product("russell-brewing-co-a-wee-angry-scotch-ale", ["beer"], { title: "Russell Brewing Co - A Wee Angry Scotch Ale" })]]) {
+		const { kept, unsure } = await keptByScraper(key, [p], DB_DIR);
+		assert.equal(kept.size + unsure.size, 0, p.title);
+		assert.ok(!(await shelvesOf(key)).some((s) => p.collections.includes(s)), p.title);
+	}
+	// Scrapers that read web pages: saved with the same name, price and code as the scan gives (real rows, 2027-01-02).
+	const at = (amount, sku) => ({ variants: { nodes: [{ title: "750 mL", sku, availableForSale: true, price: { amount } }] } });
+	for (const [key, p, want] of [
+		["willowpark", product("glenfarclas-1972-850446", ["scotch"], { title: "Glenfarclas 1972 Family Casks Single Malt", ...at("8999.99", "1") }), ["Glenfarclas 1972 Family Casks Single Malt", "$8,999.99", "850446"]],
+		["willowpark", product("aglc-eau-claire-parlour-gin-789514", ["gin"], { title: "Eau Claire Distillery 'Parlour' Gin", ...at("47.49", "766512") }), ["Eau Claire Distillery 'Parlour' Gin", "$47.49", "789514"]],
+		["vessel", product("hendricks-neptunia-gin", ["gin"], { title: "Hendrick's - Neptunia Gin", ...at("59.99", "1"), ...img("https://cdn.shopify.com/s/files/1/0/files/393807.jpg?v=1") }), ["Hendrick's - Neptunia Gin", "$59.99", "393807"]],
+		["bsw", product("hamilton-jamaican-pot-still-black", ["rum"], { title: "Hamilton Jamaican Pot Still Black Rum 46.5% ABV", ...at("1054.99", "893900") }), ["Hamilton Jamaican Pot Still Black Rum 46.5% ABV", "$1,054.99", "893900"]],
+	]) {
+		const { item } = (await keptByScraper(key, [p], DB_DIR)).kept.get(p.handle)[0];
+		assert.deepEqual([item.name, item.price, item.sku], want);
+	}
+	for (const s of createStores({ defaultUa: "" }).filter((x) => x.itemFromShopify !== undefined)) assert.equal((await shelvesOf(s.key)).length, s.categories.length, s.key);
+	assert.equal(await shelvesOf("craftcellars"), null, "goes through the whole shop");
 	console.log(`ok: ${cases.length} stores keep their own bottles and nothing else`);
 	process.exit(0);
 }
@@ -65,19 +85,32 @@ async function check(store) {
 		console.log(`?? ${store.key}: ${e.message}`);
 		return;
 	}
+	// The drop watcher's own question (spirit-tracker-api src/drops/ours.ts), at its full size: a shop that finds it too big would hide every quiet drop.
+	try {
+		await ask(`query @inContext(country: CA) { ${handles.slice(0, 7).map((h, n) => `p${n}: product(handle: ${JSON.stringify(h)}) { title descriptionHtml productType tags availableForSale priceRange { minVariantPrice { amount } } collections(first: 100) { nodes { handle } } }`).join(" ")} }`);
+	} catch (e) {
+		bad++;
+		console.log(`REFUSES THE WATCHER'S QUESTION ${store.key}: ${e.message}`);
+	}
 	const products = [...new Map(found.map(fromStorefront).filter((p) => p.variants.some((v) => v.available)).map((p) => [p.handle, p])).values()];
 	const { kept, unsure } = await keptByScraper(store.key, products, DB_DIR);
 	const saved = new Map(inStock.map((r) => [linkKey(r.url), r]));
 	const wrong = [];
+	const shelves = await shelvesOf(store.key);
+	for (const h of kept.keys()) if (shelves !== null && !products.find((p) => p.handle === h).collections.some((c) => shelves.includes(c))) wrong.push(`WOULD MISS ${h}: kept, but in none of the published collections`);
 	for (const p of products) {
 		const row = saved.get(linkKey(`https://${store.host}/products/${p.handle}`));
 		const mine = kept.get(p.handle)?.[0].item;
+		if (row !== undefined && mine === undefined && shelves !== null && !p.collections.some((c) => shelves.includes(c))) {
+			wrong.push(`SCRAPER PICKS UP TOO MUCH: ${p.handle} is in none of its collections (in ${p.collections.join(", ")})`);
+			continue;
+		}
 		if (row !== undefined && mine === undefined) wrong.push(`${unsure.has(p.handle) ? "UNSURE" : "WOULD MISS"} ${p.handle} (in ${p.collections.join(", ")})`);
 		if (row === undefined && mine !== undefined) wrong.push(`would add ${p.handle}: ${mine.name} ${mine.price}`);
 		if (row !== undefined && mine !== undefined && (row.sku !== mine.sku || row.price !== mine.price || row.name !== mine.name)) wrong.push(`differs ${p.handle}: ${row.name} ${row.sku} ${row.price} / ${mine.name} ${mine.sku} ${mine.price}`);
 	}
 	if (wrong.some((w) => /^(WOULD MISS|UNSURE)/.test(w))) bad++;
-	console.log(`${store.key}: ${products.length} for sale, ${kept.size} kept, ${products.filter((p) => saved.has(linkKey(`https://${store.host}/products/${p.handle}`))).length} saved by the last scan${wrong.map((w) => `\n   ${w}`).join("")}`);
+	console.log(`${store.key}: ${products.length} for sale, ${kept.size} kept, reads ${shelves === null ? "the whole shop" : shelves.length + " collections"}, ${products.filter((p) => saved.has(linkKey(`https://${store.host}/products/${p.handle}`))).length} saved by the last scan${wrong.map((w) => `\n   ${w}`).join("")}`);
 }
 check.cursor = {};
 const only = process.argv[3]?.split(",");

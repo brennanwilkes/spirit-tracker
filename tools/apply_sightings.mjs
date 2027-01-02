@@ -5,6 +5,7 @@
 // a drop can be gone in three minutes. Only what the store's own scraper would keep is saved, as the scraper would save it (lib/kept_by_scraper.mjs):
 // anything else the scan would take out again a moment later, and both would be emailed.
 // Sightings: [{ url, title, price: "189.99", sku, at, product }]; product = the shop's Storefront API answer. Without it the bottle waits for the scan.
+// $VERDICT names a file for { store, kept: [url], notKept: [url] }; a bottle that could not be decided is in neither.
 // Prints one line per bottle for the commit message. Exit 3 = nothing to write, the scan may still find it. Exit 4 = the scraper keeps none of them.
 import fs from "node:fs";
 import path from "node:path";
@@ -30,12 +31,14 @@ if (shelves.length === 0) throw new Error(`no data/db files for ${key}`);
 
 const bare = (host) => host.replace(/^www\./, "");
 const waiting = [];
+const verdict = { store: key, kept: [], notKept: [] };
 let left = 0; // for the scan
 for (const s of sightings) {
 	for (const field of ["url", "title", "price", "at"]) if (typeof s[field] !== "string" || s[field] === "") throw new Error(`sighting without ${field}: ${JSON.stringify(s)}`);
 	if (bare(new URL(s.url).hostname) !== bare(store.host)) throw new Error(`${s.url} is not on ${store.host}`);
 	if (shelves.some(({ db }) => db.items.some((it) => !it.removed && linkKey(it.url) === linkKey(s.url)))) {
 		console.error(`already in stock in our data: ${s.title}`);
+		verdict.kept.push(s.url);
 		left++;
 	} else if (s.product === undefined) {
 		console.error(`the shop did not say which collections it is in, left to the scan: ${s.title}`);
@@ -55,9 +58,11 @@ const { kept, unsure } = await keptByScraper(key, waiting.map((w) => w.product),
 for (const { s, product } of waiting) {
 	if (!kept.has(product.handle)) {
 		if (unsure.has(product.handle)) left++;
+		else verdict.notKept.push(s.url);
 		console.error(unsure.has(product.handle) ? `cannot tell whether the scraper keeps it, left to the scan: ${s.title}` : `the store's scraper does not keep it: ${s.title} (in ${product.collections.join(", ")})`);
 		continue;
 	}
+	verdict.kept.push(s.url);
 	for (const { dbFile, item } of kept.get(product.handle)) {
 		const shelf = shelves.find(({ file }) => file === dbFile);
 		if (shelf === undefined) throw new Error(`no data file ${dbFile}`);
@@ -69,6 +74,8 @@ for (const { s, product } of waiting) {
 		console.log(`seen: ${s.at} ${it.price} ${it.name} (${it.sku}) ${it.url}`);
 	}
 }
+
+if (process.env.VERDICT) fs.writeFileSync(process.env.VERDICT, JSON.stringify(verdict));
 
 const changed = shelves.filter((s) => s.changed);
 for (const { file, db } of changed) {
