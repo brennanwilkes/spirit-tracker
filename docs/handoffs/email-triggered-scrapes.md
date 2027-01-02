@@ -11,7 +11,7 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 1. **Watcher** (API repo `src/drops/`, every minute): reads the mail, follows each link, looks at every linked bottle we do not have in stock once a minute for 6 h. Wine is dropped after one look.
 2. **Hand-off** (`handoff.ts`): a bottle coming in stock gets a `drop_handoff` row, retried every minute until GitHub accepts it. It carries the price and time SEEN, so a bottle that has sold out meanwhile
    is still saved. Every newsletter also gets one store scan; after a drop, scans every 15 min for 2 h, then hourly to 24 h. A shop that answers 403 goes through the VPN.
-3. **Fast lane** (`fast_lane.yaml`, `scripts/fast_lane.sh`; outside the `tracker-cron` queue, one queue per store, one for the VPN): `tools/apply_sightings.mjs` writes the bottles, commit `run: <ts> | EMAIL: <Store>`,
+3. **Fast lane** (`fast_lane.yaml`, `scripts/fast_lane.sh`; outside the `tracker-cron` queue, one queue per store, one for the VPN): `tools/apply_sightings.mjs` writes the bottles that the store's own scraper would keep (`tools/lib/kept_by_scraper.mjs` runs the scraper on just those bottles; no second set of rules), commit `run: <ts> | EMAIL: <Store>`,
    push, deploy, alert; then a scan of the whole store, same path. A failed scan is tried once with the other egress. Only Shopify pages give a price; for other shops the scan is the save.
 4. **Merging** (`tools/push_data_commit.js`, used by `run_daily.sh` too): listing by listing, other run's tip as first parent. Test: `node tools/check_push_merge.js`.
 5. **Site**: the deploy replays `| EMAIL: ` commits of the last 4 days into the price history and `index.json` (`build_viz_sku_cache.js --replay-only`, `patch_index.js`); the next full run does the same first.
@@ -60,7 +60,7 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 Open, in this order:
 1. **A real drop:** measure mail-to-alert (target 2-3 min), then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). The two "bottle in stock" runs of 2027-01-01 20:55 UTC were
    tequila and cognac, sent before the fix `e32a4fb` (21:00), so they measure nothing.
-2. **Watch the first days of quiet finds** (live since 2027-01-02; the first half hour started scans for Coke, a deposit fee and dinner tickets, so a product that only changed must now say it is whisky, rum or gin, and hidden ones are skipped; a `quiet skip` line in `drop_log` = its page did not say): false or repeated alerts, refusals, number of fast lane runs a day.
+2. **Watch the first days of quiet finds** (live since 2027-01-02; the first half hour started scans for Coke, a deposit fee and dinner tickets, so a product that only changed must now say it is whisky, rum or gin, and hidden ones are skipped; a `quiet skip` line in `drop_log` = its page did not say; a bottle handed over and never in site data at least an hour newer is left alone for 7 days): false or repeated alerts, refusals, number of fast lane runs a day.
 3. **Linking by name in the fast lane** (medium): the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then. Linker v2 and the classifier
    need the index, embeddings and a model download, so it takes either a light single-bottle path or that setup time.
 4. **Full runs side by side** (medium): the merge is ready, but they share one queue and overwrite each other's Release files; needs one rebuild job for the latest commit.

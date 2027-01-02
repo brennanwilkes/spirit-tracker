@@ -1,0 +1,39 @@
+name: Check the fast lane against the scrapers
+
+# By hand. Asks each Shopify store about ~60 products and compares what the fast lane would save with what the store's last scan saved.
+# Saves nothing and sends nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      stores:
+        description: "Store keys, comma-separated; empty = all"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+      STORES: ${{ inputs.stores }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: .worktrees/data
+          fetch-depth: 1
+          lfs: false
+      - name: The rule on made-up bottles
+        working-directory: .worktrees/data
+        run: node ../../tools/check_kept_rule.mjs
+      - name: The rule on real ones
+        working-directory: .worktrees/data
+        run: node ../../tools/check_kept_rule.mjs --live ${STORES:+"$STORES"}

@@ -156,7 +156,7 @@ function extractCraftSkuFromProductPageHtml(html) {
 /* ---------------- NEW: global discovery (/products.json) ---------------- */
 
 // host -> Promise<{ products, pagesFetched }>
-const _allProductsJsonCache = new Map();
+const _allProductsJsonCache = new WeakMap(); // http client, one per run -> Map(host -> ...)
 // host|handle -> Promise<productJsJson>
 const _productJsCache = new Map();
 
@@ -347,7 +347,9 @@ async function fetchAllCraftProductsJson(ctx, perJsonPageDelayMs, maxPages) {
 	const host = String(ctx?.store?.host || "").trim();
 	if (!host) return { products: [], pagesFetched: 0 };
 
-	let p = _allProductsJsonCache.get(host);
+	if (!_allProductsJsonCache.has(ctx.http)) _allProductsJsonCache.set(ctx.http, new Map());
+	const cache = _allProductsJsonCache.get(ctx.http);
+	let p = cache.get(host);
 	if (p) return await p;
 
 	p = (async () => {
@@ -383,7 +385,7 @@ async function fetchAllCraftProductsJson(ctx, perJsonPageDelayMs, maxPages) {
 		return { products: out, pagesFetched };
 	})();
 
-	_allProductsJsonCache.set(host, p);
+	cache.set(host, p);
 	return await p;
 }
 

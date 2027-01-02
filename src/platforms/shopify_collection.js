@@ -16,7 +16,7 @@ const { removeGst } = require("../utils/price");
 const { finalizeCategoryScan } = require("../tracker/finalize");
 
 // Per-host caches shared across categories of the same store within one run.
-const _allProductsJsonCache = new Map(); // host -> Promise<{products}>
+const _allProductsJsonCache = new WeakMap(); // http client, one per run -> Map(host -> Promise<{products}>)
 const _productJsCache = new Map();       // `${host}|${handle}` -> Promise<json>
 
 function priceFromShopifyDollarsStr(s) {
@@ -79,7 +79,9 @@ async function fetchCollectionProductsJson(ctx, collectionHandle, opts) {
 async function fetchGlobalProductsJson(ctx, opts) {
 	const host = String(ctx?.store?.host || "").trim();
 
-	let p = _allProductsJsonCache.get(host);
+	if (!_allProductsJsonCache.has(ctx.http)) _allProductsJsonCache.set(ctx.http, new Map());
+	const cache = _allProductsJsonCache.get(ctx.http);
+	let p = cache.get(host);
 	if (p) return await p;
 
 	p = (async () => {
@@ -110,7 +112,7 @@ async function fetchGlobalProductsJson(ctx, opts) {
 		return { products: out, pagesFetched };
 	})();
 
-	_allProductsJsonCache.set(host, p);
+	cache.set(host, p);
 	return await p;
 }
 

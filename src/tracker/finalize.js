@@ -10,6 +10,11 @@ const { secStr } = require("../utils/format");
  * Returns merge result for stores that need newItems/etc after the call.
  */
 function finalizeCategoryScan(ctx, prevDb, discovered, report, { t0, scannedPages }) {
+	if (ctx.takeDiscovered) {
+		// tools/lib/kept_by_scraper.mjs only asks what this scraper would keep.
+		ctx.takeDiscovered(discovered);
+		return { merged: new Map(), newItems: [], updatedItems: [], removedItems: [], restoredItems: [], metaChangedItems: [], skuUpgrades: [] };
+	}
 	guardLargeCategoryOnly(prevDb, discovered, ctx, "central finalize guard", report);
 	const { merged, newItems, updatedItems, removedItems, restoredItems, metaChangedItems, skuUpgrades } =
 		mergeDiscoveredIntoDb(prevDb, discovered, { storeLabel: ctx.store.name });
