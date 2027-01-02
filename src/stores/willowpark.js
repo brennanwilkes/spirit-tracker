@@ -81,8 +81,24 @@ function extractWillowCardPrice(block) {
 	return extractPriceFromSlice(b);
 }
 
+/** The collection's own part of the page. The cart panel above it recommends products of any kind, with the same kind of card. */
+function collectionSection(html) {
+	const start = html.search(/id="shopify-section-[^"]*__main-collection"/);
+	if (start < 0) throw new Error("Willow Park: no collection section on the page");
+	const length = html.slice(start + 1).search(/id="shopify-section-/);
+	return length < 0 ? html.slice(start) : html.slice(start, start + 1 + length);
+}
+
+/** One bottle as we save it, from a card on the collection page or from Shopify's own product data. */
+function willowItem({ title, href, img, price, pid, block }) {
+	const name = cleanText(decodeHtml(stripTags(title)));
+	if (!name) return null;
+	const url = canonicalizeWillowUrl(href);
+	return { name, price, url, sku: extractSkuFromUrlOrHref(href) || extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(block), img, pid };
+}
+
 function parseProductsWillowPark(html, ctx, finalUrl) {
-	const s = String(html || "");
+	const s = collectionSection(String(html || ""));
 	const items = [];
 
 	const base = `https://${(ctx && ctx.store && ctx.store.host) || "www.willowpark.net"}/`;
@@ -104,27 +120,19 @@ function parseProductsWillowPark(html, ctx, finalUrl) {
 			block.match(/<a\b[^>]*href=["']([^"']*\/products\/[^"']+)["']/i)?.[1];
 		if (!href) continue;
 
-		let url;
+		let fullHref;
 		try {
-			url = new URL(decodeHtml(href), base).toString();
+			fullHref = new URL(decodeHtml(href), base).toString();
 		} catch {
 			continue;
 		}
-		url = canonicalizeWillowUrl(url);
 
 		const titleHtml =
 			block.match(/<div\b[^>]*class=["'][^"']*\bgrid-product__title\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] ||
 			"";
-		const name = cleanText(decodeHtml(stripTags(titleHtml)));
-		if (!name) continue;
-
-		const price = extractWillowCardPrice(block);
-		const img = extractFirstImgUrl(block, base);
 		const pid = block.match(/\bdata-product-id=["'](\d+)["']/i)?.[1] || "";
-
-		const sku = extractSkuFromUrlOrHref(href) || extractSkuFromUrlOrHref(url) || extractSkuFromWillowBlock(block);
-
-		items.push({ name, price, url, sku, img, pid });
+		const item = willowItem({ title: titleHtml, href: fullHref, img: extractFirstImgUrl(block, base), price: extractWillowCardPrice(block), pid, block });
+		if (item) items.push(item);
 	}
 
 	const uniq = new Map();
@@ -278,9 +286,18 @@ async function willowRepairDiscoveredItems(ctx, discovered, prevDb) {
 	ctx.logger.ok(`${ctx.catPrefixOut} | Willow SKU repair (GQL): used=${used}/${budget}`);
 }
 
+/** For tools/lib/kept_by_scraper.mjs. The variant's code stands in for the SKU repair. */
+function willowItemFromShopify(p, variant) {
+	const img = p.images[0]?.src ?? "";
+	const price = `$${Number(variant.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+	const item = willowItem({ title: p.title, href: `https://www.willowpark.net/products/${p.handle}`, img, price, pid: String(p.id), block: img });
+	return { ...item, sku: item.sku || normalizeWillowGqlSku(variant.sku) };
+}
+
 function createStore(defaultUa) {
 	return {
 		key: "willowpark",
+		itemFromShopify: willowItemFromShopify,
 		region: "AB",
 		name: "Willow Park",
 		host: "www.willowpark.net",

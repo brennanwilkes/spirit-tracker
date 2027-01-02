@@ -172,7 +172,7 @@ const tests = {
 		const m = world(A, 30, (s, b) => (b === 0 ? 0 : 80));
 		m[0].brief.set(A[0], new Set([150]));
 		const first = firstDays(m.slice(1));
-		assert.deepEqual(arrivals([m[0]], DAYS, first, outages(m, DAYS, first), {}), [{ store: A[0], start: 150, days: 1, gone: true }]);
+		assert.deepEqual(arrivals([m[0]], DAYS, first, outages(m, DAYS, first), {}), [{ store: A[0], start: 150, days: 1, gone: true, age: 1 }]);
 	},
 	"sell-outs: editions are one product, different bottles are not"() {
 		const list = [

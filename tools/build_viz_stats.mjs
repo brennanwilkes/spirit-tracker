@@ -220,8 +220,12 @@ export function outages(items, days, firstDay) {
 	return down;
 }
 
+/** Days off the shelf that still count as the same stay: many shops drop a bottle for a few days and relist it. */
+export const GAP = 7;
+
 /**
- * Every stay of a bottle on a store's shelf, restocks and same-day sell-outs (item.brief) included: { store, start, days, gone }.
+ * Every stay of a bottle on a store's shelf, restocks and same-day sell-outs (item.brief) included: { store, start, days, gone, age }.
+ * age = days since it was first seen on that shelf, which is longer than `days` when it was there before the watch began.
  * Stock that was there before the store could be watched (or that came back from an outage) is followed from the first good day: with new
  * arrivals only, a shop that never runs out would never count, and Canadian Club 40s read 11% left with 11 shops holding one.
  * Days a store could not be read say nothing: a bottle there before and after never left, and one gone when the store came back sold, on the last day it was
@@ -229,7 +233,6 @@ export function outages(items, days, firstDay) {
  * settle: days off the shelf before a bottle that has not come back counts as sold. Rarity waits less than the curves do.
  */
 export function arrivals(items, days, firstDay, down, frozen, settle = 7) {
-	const GAP = 7; // days off the shelf that still count as the same stay: many shops drop a bottle for a few days and relist it
 	const watchFrom = (s) => Math.max(35, firstDay[s] + 15);
 	const settled = days - 1 - settle; // the last days cannot tell a sell-out from a short gap, so the watch ends before them
 	const out = [];
@@ -256,7 +259,7 @@ export function arrivals(items, days, firstDay, down, frozen, settle = 7) {
 				const open = off <= settle || down[s].has(end) || down[s].has(end + 1);
 				let start = Math.max(i, watchFrom(s));
 				while (down[s].has(start) || unread(start)) start++;
-				if (start <= end && start < settled) out.push({ store: s, start, days: Math.min(end, settled) - start + 1, gone: !open });
+				if (start <= end && start < settled) out.push({ store: s, start, days: Math.min(end, settled) - start + 1, gone: !open, age: Math.min(end, settled) - i + 1 });
 				i = end + 1;
 			}
 		}

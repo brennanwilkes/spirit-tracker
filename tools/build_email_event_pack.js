@@ -478,6 +478,16 @@ async function main() {
     return { baseSeen, baseInCount, headInCount, marketNew, marketReturn, marketOut };
   }
 
+  // The pack's canonical sku may differ from the raw sku used at a store, and per-SKU cache files are keyed by raw sku: every raw sku that
+  // links to this group, plus any sku keys observed at base/head.
+  function rawSkusOf(canonSku) {
+    const out = new Set([canonSku]);
+    for (const m of skuMap.groupMembersForCanonical(canonSku)) if (m) out.add(m);
+    for (const k of headIdx.skuKeysByCanon.get(canonSku) || []) if (k) out.add(k);
+    for (const k of baseIdx.skuKeysByCanon.get(canonSku) || []) if (k) out.add(k);
+    return out;
+  }
+
   // 24h flip-flop suppression: returns true if a transition of the same kind
   // (and, for price drops, to an equal-or-lower price) already fired for this
   // (sku, store) pair within the prior 24 hours. We walk consecutive pairs in
@@ -489,17 +499,7 @@ async function main() {
     const newN = ev.eventType === "PRICE_DROP" ? priceToNumber(ev.newPrice) : NaN;
     if (ev.eventType === "PRICE_DROP" && !Number.isFinite(newN)) return false;
 
-    // The pack's canonical sku may differ from the raw sku used at this store,
-    // and per-SKU cache files are keyed by raw sku. Probe every raw sku that
-    // links to this canonical group, plus any sku keys observed at base/head.
-    const candidates = new Set([ev.sku]);
-    for (const m of skuMap.groupMembersForCanonical(ev.sku)) if (m) candidates.add(m);
-    const hk = headIdx.skuKeysByCanon.get(ev.sku);
-    if (hk) for (const k of hk) if (k) candidates.add(k);
-    const bk = baseIdx.skuKeysByCanon.get(ev.sku);
-    if (bk) for (const k of bk) if (k) candidates.add(k);
-
-    for (const rawSku of candidates) {
+    for (const rawSku of rawSkusOf(ev.sku)) {
       const hist = loadSkuHistory(rawSku);
       if (!hist || !hist.stores) continue;
       for (const [key, entry] of Object.entries(hist.stores)) {
@@ -630,6 +630,10 @@ async function main() {
         suppressedByType[eventType] = (suppressedByType[eventType] || 0) + 1;
         continue;
       }
+
+      // Only a full run links new bottles (and its price history, restored from its Release file, then has them). Before that we cannot say what
+      // other shops have, so the alert goes out without "new to market", "gone everywhere" or "best price".
+      if (![...rawSkusOf(canonSku)].some((m) => loadSkuHistory(m) !== null)) eventObj.unlinked = true;
 
       events.push(eventObj);
       affectedCanon.add(canonSku);

@@ -30,6 +30,11 @@ else
 	out "failed=$(grep -aoE '\[\[FAILED-STORES\]\] .+' "$LOG" | tail -n1 | sed -E 's/^\[\[FAILED-STORES\]\] //')"
 fi
 set -e
+if [[ "$STEP" == "sightings" && $rc -eq 4 ]]; then
+	echo "nothing this store's scraper keeps: no scan needed"
+	out "not_ours=true"
+	exit 0
+fi
 if [[ $rc -eq 3 ]]; then
 	echo "nothing new"
 	git reset -q --hard

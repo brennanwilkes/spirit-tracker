@@ -7,6 +7,10 @@ on:
         description: "Data commit SHA to build pack from (defaults to tip of data)"
         type: string
         required: false
+      site_has_it:
+        description: "The site can already show these listings (tools/tell_site.mjs), so do not wait for its deploy"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,11 +32,6 @@ jobs:
           ref: ${{ inputs.data_sha || 'data' }}
           fetch-depth: 2
           lfs: false   # viz/data/* is plain git now; the pack reads skus/** as plain files. No smudge.
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
 
       - name: Get the download script
         uses: brennanwilkes/spirit-tracker/.github/actions/fetch-release@main
@@ -81,18 +80,11 @@ jobs:
           node tools/build_email_event_pack.js "$sha" --out pack.json
 
       # The links in an alert must already work, so it goes out after the deploy that was started just before this job.
-      # A broken or stuck deploy must not hold alerts back for long.
       - name: Wait for the site deploy
-        shell: bash
+        if: ${{ !inputs.site_has_it }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in $(seq 1 60); do
-            busy="$(gh run list --repo "$GITHUB_REPOSITORY" -w pages.yaml -L 10 --json status --jq '[.[] | select(.status != "completed")] | length')" || busy="?"
-            if [ "$busy" = "0" ]; then echo "site is up to date"; exit 0; fi
-            sleep 5
-          done
-          echo "::warning::the site deploy is still running after 5 minutes; sending the alerts anyway"
+        run: bash "$WAIT_FOR_DEPLOY"
 
       - name: Post email pack
         shell: bash

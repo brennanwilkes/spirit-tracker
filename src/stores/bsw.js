@@ -303,9 +303,15 @@ async function scanCategoryBSWAlgolia(ctx, prevDb, report) {
 	ctx.logger.ok(`${ctx.catPrefixOut} | DB saved: ${ctx.logger.dim(ctx.dbFile)} (${merged.size} items)`);
 }
 
+/** The same item the search service gives, from a Shopify product: tools/lib/kept_by_scraper.mjs. */
+function bswItemFromShopify(p, variant) {
+	return bswHitToItem({ title: p.title, handle: p.handle, sku: variant.sku, price: Number(variant.price), image: p.images[0]?.src });
+}
+
 function createStore(defaultUa) {
 	return {
 		key: "bsw",
+		itemFromShopify: bswItemFromShopify,
 		region: "AB",
 		name: "BSW",
 		host: "www.bswliquor.com",

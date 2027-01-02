@@ -25,7 +25,7 @@ const require = createRequire(import.meta.url);
 const { createHttpClient } = require("../src/core/http.js");
 const { isNonSpiritName } = require("../src/utils/nonspirit_names.js");
 
-const { values } = parseArgs({ options: { skip: { type: "string", default: "" }, "per-store": { type: "string", default: "12" }, "github-output": { type: "string" }, memory: { type: "string" } } });
+const { values } = parseArgs({ options: { skip: { type: "string", default: "" }, "per-store": { type: "string", default: "12" }, "github-output": { type: "string" }, memory: { type: "string" }, pass: { type: "string" } } });
 const LOOKUP = "https://spirit.codexwilkes.com/data/api/v1/lookup";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36"; // as in src/main.js
 const IN_ONE_REQUEST = 90; // WooCommerce returns at most 100
@@ -150,6 +150,7 @@ const byStore = new Map();
 const { pages: listed, examples } = (await http.fetchJsonWithRetry(`${LOOKUP}/hot.json`, "list")).json;
 for (const [store, url, name, score] of listed) {
 	if (skip.has(store) || memory[store]?.next > Date.now()) continue;
+	if (values.pass !== undefined && (memory[store]?.how === "one request") !== (values.pass === "quick")) continue;
 	if (!byStore.has(store)) byStore.set(store, []);
 	byStore.get(store).push({ url, name, score });
 }
@@ -165,6 +166,7 @@ for (const r of results) for (const p of r.newest?.unknown ?? []) console.log(`h
 if (values.memory !== undefined) {
 	for (const r of results) {
 		const m = (memory[r.store] ??= {});
+		if (r.refused === null && r.how !== "not read today") m.how = r.how;
 		m.next = Date.now() + (r.refused !== null ? AFTER_REFUSAL : r.asked * PACE);
 		if (r.refused === null && r.signs.length === 0 && r.how !== "not read today") m.unreadable = Date.now() + READ_AGAIN;
 	}
@@ -176,4 +178,4 @@ const turn = Math.floor(Date.now() / QUARTER) % TURNS;
 const inTurn = unread.filter((store) => !often.includes(store)).sort().filter((_, i) => i % TURNS === turn);
 console.log(`to be read by their own scraper: ${often.join(", ") || "none"}; their turn now: ${inTurn.join(", ") || "none"}`);
 if (values["github-output"] !== undefined) fs.appendFileSync(values["github-output"], `often=${often.join(",")}\nin_turn=${inTurn.join(",")}\n`);
-if (results.length > 0 && results.every((r) => r.refused !== null)) throw new Error("every shop refused us");
+if (results.length > 2 && results.every((r) => r.refused !== null)) throw new Error("every shop refused us");

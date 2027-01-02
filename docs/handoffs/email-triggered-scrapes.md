@@ -11,11 +11,14 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 1. **Watcher** (API repo `src/drops/`, every minute): reads the mail, follows each link, looks at every linked bottle we do not have in stock once a minute for 6 h. Wine is dropped after one look.
 2. **Hand-off** (`handoff.ts`): a bottle coming in stock gets a `drop_handoff` row, retried every minute until GitHub accepts it. It carries the price and time SEEN, so a bottle that has sold out meanwhile
    is still saved. Every newsletter also gets one store scan; after a drop, scans every 15 min for 2 h, then hourly to 24 h. A shop that answers 403 goes through the VPN.
-3. **Fast lane** (`fast_lane.yaml`, `scripts/fast_lane.sh`; outside the `tracker-cron` queue, one queue per store, one for the VPN): `tools/apply_sightings.mjs` writes the bottles, commit `run: <ts> | EMAIL: <Store>`,
+3. **Fast lane** (`fast_lane.yaml`, `scripts/fast_lane.sh`; outside the `tracker-cron` queue, one queue per store, one for the VPN): `tools/apply_sightings.mjs` writes the bottles that the store's own scraper would keep (`tools/lib/kept_by_scraper.mjs` runs the scraper on just those bottles; no second set of rules), commit `run: <ts> | EMAIL: <Store>`,
    push, deploy, alert; then a scan of the whole store, same path. A failed scan is tried once with the other egress. Only Shopify pages give a price; for other shops the scan is the save.
 4. **Merging** (`tools/push_data_commit.js`, used by `run_daily.sh` too): listing by listing, other run's tip as first parent. Test: `node tools/check_push_merge.js`.
 5. **Site**: the deploy replays `| EMAIL: ` commits of the last 4 days into the price history and `index.json` (`build_viz_sku_cache.js --replay-only`, `patch_index.js`); the next full run does the same first.
-6. **Alerts** (`scripts/ship_data.sh`): dispatches retried, sent for the run's own commit, queued (`queue: max`), and held until the deploy is done (at most 5 min).
+6. **Alerts** (`scripts/ship_data.sh`): dispatches retried, sent for the run's own commit, queued (`queue: max`). A fast lane save goes straight to the Worker first (`tools/tell_site.mjs` -> `/fresh`, table
+   `fresh_rows`, kept 15 min) and the site adds those rows to its own list (`viz/app/fresh.js`), so the email does not wait for the deploy. If that fails, it waits for its own deploy (`wait_for_deploy.sh`), never for a later one.
+   Zyn on 2027-01-02, before this: seen to email 1 min 57 s, of which 79 s was waiting for deploys, another run's among them.
+   A bottle that no full run has linked yet is marked `unlinked` in the pack: it still alerts, but without "new to market", "gone everywhere" or "best price", because we do not know yet what other shops have.
 7. **Why was it missed?** `node scripts/why_missed.mjs <part of the address | store key>` in the API repo: mail, links, looks, gaps, hand-offs, refusals, data commits, and a one-line verdict. Kept in D1 for good.
 8. **Quiet drops at Shopify shops** (`quiet.ts`, starts the fast lane): one request per shop every 10 min, "which 50 products changed last?", to Shopify's public Storefront API (`/api/<version>/graphql.json`, no key;
    tested on Craft Cellars 2027-01-02). `updatedAt` there is real and moves with every sale, restock and new page, so this covers every bottle of the shop, not a list. Owner's rule: ask one small question, read more
@@ -39,6 +42,11 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
      coop, rmwsb, devine and some Barnet shops with 1-3 listed bottles; KWM unsteady (it sells its rare bottles by ballot, so the owner does not mind).
    - Brand-new bottles at WooCommerce shops (added 2027-01-01): the same job asks each for its 50 newest products and logs `hot new` for a whisky, rum or gin in stock that our store file lacks. Covers
      Sierra Springs, Silver Springs, Color de Vino, Highlander, Crestwood, Liberty and Strath. Checked by hiding our data from it: 14 real bottles at Sierra Springs. Repeats every 15 min until a scan saves the bottle.
+   - Finds at shops that need the VPN are scanned in the same job (`scripts/scan_here.sh`), straight after the shops that answer in one request (`--pass quick`); the others get a fast lane job without VPN.
+   - **Barnet shops** (`tools/check_stock_counts.mjs`, same job): one request per shop, "how many spirits do you list?"; a number that went up starts a real scan, at most one per 30 min. The question is the scraper's own first
+     request, found by running the scraper with a client that answers nothing. All 44 single-location shops answered on 2027-01-02, twice. Misses: a bottle arriving while another sells out between two looks. Logan's, Liquor Mart,
+     LightHouse Bay, Borden's, Fox & Hounds and Drinks 4 Less keep sold-out bottles listed, so only new products show there. Not asked: Mid Island (5 shops), Neighbourhood (6), Angry Otter (50). Barnet has no "last changed"
+     sort, no in-stock filter and no change time.
    - `hot.json` is made by the deploy and never committed.
    - Cannot see: brand-new pages at shops that are neither Shopify (`quiet.ts` sees those), WooCommerce, nor read by their own scraper.
    - Arrivals cluster in the same scan, not over the next days: when a sought-after bottle came back, another one had at the same store in the same scan 43% of the time (chance ~0%); within the next
@@ -49,8 +57,8 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
   2 of 2 alert emails sent. Save to alert: 52 s.
 - Overlap proven on a real run: 53193059550 started before the Crown Cellars save and the owner's link commit `791a0b8c9d`, had its push rejected, and merged as `09ca7002fe`. All 18 changed listings and
   every link group checked: nothing lost. (Two of its links are not in the file because the owner's links already joined those bottles.)
-- Worker hand-off: GitHub jobs started within ~3 s of the bottle being seen. The first live minute sent tequilas and a cognac, whose descriptions mention whisky barrels; `kindOf` in `handoff.ts` now decides
-  on title, type and tags first. No commits or alerts came from it.
+- Worker hand-off: GitHub jobs started within ~3 s of the bottle being seen. The first live minute sent tequilas and a cognac, whose descriptions mention whisky barrels. A word list tried to fix that and let through moonshine and a Scotch *ale*, so it was removed on 2027-01-02:
+  **nothing in the watcher looks at words.** `ours.ts` asks the shop which collections a product is in (7 products per request) and compares them with `shelves` in `lookup/store-<key>.json`, which the site build gets by running each scraper (`shelvesOf`). 18 of 26 Shopify stores are settled that way; 8 scrapers go through the whole shop (`shelves: null`), so there the job runs the scraper on the product. The job reports back what the scraper keeps (`tools/tell_watcher.mjs` -> `/drops/verdict`). A no holds until the product's title, type, tags, description or collections change; a job that failed is not a no.
 - First live restock check, 23:50 UTC (4:50 pm owner time): green in 3 min 8 s, third VPN key up. All the shops that matter were read (Sierra Springs, Color de Vino, Highlander, Silver Springs, Crown Cellars, BSW;
   Liquorama and Legacy by their own scraper, 0 back or new). Logged 2 `hot restock` (both KWM, unsteady) and 6 `hot new`: 4 noise (2 Silver Springs club / dinner tickets, a Strath tasting package and a beer) and
   2 rums at Liberty (Zacapa XO, Matusalem 23), unconfirmed: see whether the next full scan saves them. 17 small shops with 1-5 listed bottles each were "CANNOT TELL" (Co-op and RMWSB among them).
@@ -60,13 +68,13 @@ Benchmark: Springbank 12 CS at Craft Cellars, 2026-12-29 (linked in the mail, pa
 Open, in this order:
 1. **A real drop:** measure mail-to-alert (target 2-3 min), then delete `newsletter_trigger.ts` (it still starts a full small run per newsletter). The two "bottle in stock" runs of 2027-01-01 20:55 UTC were
    tequila and cognac, sent before the fix `e32a4fb` (21:00), so they measure nothing.
-2. **Watch the first days of quiet finds** (live since 2027-01-02; the first half hour started scans for Coke, a deposit fee and dinner tickets, so a product that only changed must now say it is whisky, rum or gin, and hidden ones are skipped; a `quiet skip` line in `drop_log` = its page did not say): false or repeated alerts, refusals, number of fast lane runs a day.
+2. **Watch the first days of quiet finds** (live since 2027-01-02): false or repeated alerts, refusals, fast lane runs a day, Worker CPU (each shop with changes reads its store file). A `not ours` line in `drop_log` = rejected, with the collections it was in. New sold-out pages at the 8 whole-shop stores are watched every minute for 6 h, wine included.
 3. **Linking by name in the fast lane** (medium): the same store code joins its group at once, other bottles wait for the next full run and have no rarity in the alert until then. Linker v2 and the classifier
    need the index, embeddings and a model download, so it takes either a light single-bottle path or that setup time.
 4. **Full runs side by side** (medium): the merge is ready, but they share one queue and overwrite each other's Release files; needs one rebuild job for the latest commit.
 5. **Liberty's "Spirits" shelf** (small): bottles filed only under the parent shelf (category 312), not under whisky, rum or gin, are never scraped. Found 2027-01-02: Zacapa XO and Matusalem 23, "Private Cellar December 2026".
    Keep only products in none of the three sub-shelves, and type them by name.
-6. New products at Barnet shops, and the ~15 small shops the restock check cannot read. Push notifications.
+6. Multi-location Barnet shops, and the small shops the restock check cannot read. Push notifications. Send the email from the fast lane job itself (saves ~15 s).
 
 ## Next version: drop pipeline (design agreed 2026-12-29; the log-only watcher is live, the build is planned for Friday 2027-01-01)
 

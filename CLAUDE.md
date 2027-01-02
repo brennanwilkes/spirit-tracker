@@ -114,7 +114,7 @@ Two different products can share one SKU when store numbering overlaps (BC vs AB
 
 ## Rarity Scoring
 
-`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, rebuilt 2027-01-01 on the `#/stats` history.
+`tools/build_viz_rarity.mjs` (after `auto_link_classify.mjs`) writes `viz/data/rarity.json`: `r` = how few shops have a bottle on an average day x how fast it sells, less up to 25% for standing on a shelf at its usual price, rebuilt 2027-01-01 on the `#/stats` history.
 Formula, owner rulings and measurements: `docs/rarity-scoring.md`. Why a bottle scores what it does: `--explain "<words>"`.
 
 - One score for the site, emails, API, MCP and the drop watcher; `q` (repeated fast sell-outs) ranks the quiet-drop pages. Do not add a second formula or a confidence number.
@@ -261,8 +261,14 @@ Watcher in `~/spirit-tracker-api/src/drops/` → `fast_lane.yaml` → `scripts/f
 - The other run's tip is the merge's FIRST parent: the email pack diffs against it. Code that walks data history must use `--first-parent`, or an overlap reads as "sold out and back".
 - Dispatch emails with the run's own `data_sha`, never the branch tip, through `scripts/ship_data.sh`.
 - `| EMAIL: ` in a commit's first line is load-bearing: `tools/lib/email_commits.js` finds those commits to replay them into the price history and `index.json`. They skip the index, embeddings and linker.
+- **The store's scraper decides what the fast lane saves** (2027-01-02): `tools/lib/kept_by_scraper.mjs` runs the real scraper on only the seen bottles (`ctx.takeDiscovered` in `finalize.js`), with the collections the Worker got from Shopify's
+  Storefront API. Never add a price, name, word or type rule there or in the Worker: a second opinion saves what the scan then removes, and both get emailed. The Worker only compares collections with the ones each scraper reads
+  (`shelves` in `lookup/store-<key>.json`, found by running the scraper). A scraper that reads web pages or a search service needs `itemFromShopify` on its store object. After changing a Shopify adapter run `tools/check_kept_rule.mjs`; against real shops: `check_kept_rule.yaml`.
 - A Shopify store whose prices include GST sets `gstIncluded: true` on the STORE object (read by the adapter and `apply_sightings.mjs`).
 - Quiet drops between scrapes start the fast lane too (2027-01-02): one "what changed last?" request per Shopify shop from the Worker; `hot_pages.yaml` for the rest, whose page list (`tools/lib/hot_pages.mjs`) is picked by repeated quick sell-outs, never by name or rarity alone. Keep requests low: one small question first, read more only when the answer moved (owner).
+- Alerts from the fast lane do not wait for the site build: `tools/tell_site.mjs` gives the saved rows to the Worker and `viz/app/fresh.js` adds them to the page. Keep `addRows` shared with `tools/patch_index.js`.
+- An alert may say "new to market", "gone everywhere" or "best price" only for a bottle a full run has linked (`unlinked` in the pack).
+- Barnet shops: `tools/check_stock_counts.mjs` asks each one how many spirits it lists every 15 min; a rise starts a real scan. `VPN_STORES` in `hot_pages.yaml` must match `VPN_FIRST_STORES` in `cron_tracker.yaml`.
 - Second VPN key: secret `PROTONVPN_WG_CONF_FAST`, only for `fast_lane.yaml`'s own VPN queue.
 
 ## Link audits (`scripts/audit_new_listings.js` and friends)

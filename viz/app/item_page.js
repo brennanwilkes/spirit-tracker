@@ -641,6 +641,8 @@ export async function renderItem($app, skuInput) {
 	const liveRows = allRows.filter((x) => !Boolean(x?.removed));
 
 	if (!allRows.length) {
+		// An app left open since before the bottle arrived, opened again from an alert.
+		if (performance.now() > 60_000) return location.reload();
 		$title.textContent = "Item not found";
 		setStatusText("No matching SKU in index.");
 		if ($thumbBox) $thumbBox.innerHTML = `<div class="thumbPlaceholder"></div>`;

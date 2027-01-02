@@ -67,15 +67,18 @@ jobs:
         if: inputs.sightings != '[]'
         env:
           SIGHTINGS: ${{ inputs.sightings }}
+          VERDICT: /tmp/verdict.json
         run: bash scripts/fast_lane.sh sightings
 
       - name: Deploy and alert
         if: steps.seen.outputs.data_sha != ''
-        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}"
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/ship_data.sh "${{ steps.seen.outputs.data_sha }}" fast
 
       - name: Connect the second VPN
         id: wg
-        if: inputs.vpn && !cancelled()
+        if: inputs.vpn && !cancelled() && steps.seen.outputs.not_ours != 'true'
         env:
           WG_CONF: ${{ secrets.PROTONVPN_WG_CONF_FAST }}
           PROBE_URL: "https://highlanderwine.com/wp-json/wc/store/v1/products?category=200&per_page=3"
@@ -84,14 +87,23 @@ jobs:
       # Runs even if saving the bottles failed: it is the second chance to catch them.
       - name: Scan the whole store
         id: scan
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.seen.outputs.not_ours != 'true' }}
         env:
           VPN_DIAG_FILE: ${{ steps.wg.outputs.vpn_diag_file }}
         run: bash scripts/fast_lane.sh scan
 
       - name: Deploy and alert (scan)
         if: ${{ !cancelled() && steps.scan.outputs.data_sha != '' }}
-        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}"
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: bash scripts/ship_data.sh "${{ steps.scan.outputs.data_sha }}" fast
+
+      # Last, so that a fault here cannot hold up a bottle. Without an answer the watcher sends the product again at its next change.
+      - name: Tell the watcher what the scraper keeps
+        if: ${{ !cancelled() && steps.seen.outcome == 'success' }}
+        env:
+          EMAIL_PACK_HMAC_SECRET: ${{ secrets.EMAIL_PACK_HMAC_SECRET }}
+        run: node tools/tell_watcher.mjs /tmp/verdict.json
 
       - name: Try a failed scan once the other way
         if: ${{ !cancelled() && !inputs.is_retry && (steps.scan.outputs.failed != '' || steps.scan.outcome == 'failure') }}

@@ -1,4 +1,5 @@
 import { fetchJson } from "./api.js";
+import { addRows, fetchFreshRows } from "./fresh.js";
 import { loadSkuRules } from "./mapping.js";
 import { showListingsFailed } from "./components/status.js";
 
@@ -9,7 +10,10 @@ let RARITY = null;
 // These hold promises, so a page opened while a file is still loading does not fetch and parse it again.
 export function loadIndex() {
 	if (INDEX === null) {
-		INDEX = fetchJson("./data/index.json");
+		INDEX = Promise.all([fetchJson("./data/index.json"), fetchFreshRows()]).then(([index, rows]) => {
+			addRows(index, rows);
+			return index;
+		});
 		INDEX.catch(() => {
 			INDEX = null;
 			showListingsFailed();

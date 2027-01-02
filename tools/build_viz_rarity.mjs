@@ -13,16 +13,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadHistory, median } from "./lib/stats_history.mjs";
-import { arrivals, outages } from "./build_viz_stats.mjs";
+import { arrivals, GAP, outages } from "./build_viz_stats.mjs";
 
 export const RULES = {
 	window: 60, // readable days per shop that decide how many shops have it on an average day
 	sold: 30, // days: a bottle gone in a few days counts nearly 1, one gone in a month 0.37
-	doubt: 4, // average arrivals mixed into every bottle's own, so one lucky sale weighs less than a habit
-	speed: 0.4, // share of the score that is selling speed; the rest is how few shops have it
+	doubt: 12, // average arrivals mixed into every bottle's own, so one lucky sale weighs less than a habit
+	speed: 0.5, // share of the score that is selling speed; the rest is how few shops have it
 	settle: 3, // days off the shelf that count as sold: past the 48 h flip-flop rule
 	dear: [1.25, 1.75], // times the usual price: full weight up to the first, `dearWeight` from the second on
 	dearWeight: 0.6,
+	sitting: 0.25, // taken off a bottle that stood on some shelf for `sold` days or more, at its usual price, all through the window
 };
 // Shares of all bottles. Rare stops just after the allocated bourbons (Weller Antique at 7.3%); by 10% it took in Compass Box and Hinch.
 const RARE_SHARE = 0.075;
@@ -56,7 +57,31 @@ export function priceWeight(price, usual, rules = RULES) {
 	return 1 - over * (1 - rules.dearWeight);
 }
 
-/** Takes what loadHistory returns. Map(key -> { r, q, shops, speed, seen, sold, usual }). */
+/** Share of the window in which anyone could have bought it: on a shelf for a month counts fully, the first days hardly, far over the usual price not at all. */
+function sittingShare(it, usual, days, frozen, dropped, rules) {
+	const from = days - rules.window;
+	const best = new Float64Array(rules.window);
+	for (const [s, a] of it.st) {
+		if (dropped.has(s)) continue;
+		let since = 0;
+		let off = GAP + 1;
+		for (let d = 0; d < days; d++) {
+			if (frozen[s]?.has(d)) continue;
+			if (!(a[d] > 0)) {
+				off++;
+				continue;
+			}
+			if (off > GAP) since = d;
+			off = 0;
+			if (d < from) continue;
+			const x = priceWeight(a[d], usual, { ...rules, dearWeight: 0 }) * Math.min(1, (d - since + 1) / rules.sold);
+			best[d - from] = Math.max(best[d - from], x);
+		}
+	}
+	return best.reduce((x, y) => x + y, 0) / rules.window;
+}
+
+/** Takes what loadHistory returns. Map(key -> { r, q, shops, speed, sitting, seen, sold, usual }). */
 export function scoreRarity({ items, days, firstDay, frozen }, rules = RULES) {
 	const down = outages(items, days, firstDay);
 	const readable = new Map();
@@ -87,8 +112,8 @@ export function scoreRarity({ items, days, firstDay, frozen }, rules = RULES) {
 			if (x.gone) {
 				sold++;
 				seen += w;
-				fast += w * Math.exp(-x.days / rules.sold);
-			} else seen += w * Math.min(1, x.days / rules.sold); // one still on the shelf says little in its first days
+				fast += w * Math.exp(-x.age / rules.sold);
+			} else seen += w * Math.min(1, x.age / rules.sold); // one still on the shelf says little in its first days
 		}
 		evidence.set(it.key, { fast, seen, sold, usual });
 		allFast += fast;
@@ -110,8 +135,9 @@ export function scoreRarity({ items, days, firstDay, frozen }, rules = RULES) {
 		}
 		const few = Math.max(0, 1 - Math.log1p(shops) / Math.log1p(tracked));
 		const speed = (fast + rules.doubt * average) / (seen + rules.doubt);
-		const r = few ** (1 - rules.speed) * speed ** rules.speed;
-		out.set(it.key, { r, q: speed > average ? speed * Math.log1p(seen) : 0, shops, speed, seen, sold, usual });
+		const sitting = sittingShare(it, usual, days, frozen, dropped, rules);
+		const r = few ** (1 - rules.speed) * speed ** rules.speed * (1 - rules.sitting * sitting);
+		out.set(it.key, { r, q: speed > average ? speed * Math.log1p(seen) : 0, shops, speed, sitting, seen, sold, usual });
 	}
 	return out;
 }
@@ -139,7 +165,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const it = ranked[i];
 		const x = scores.get(it.key);
 		const tier = x.r >= t.rareMin ? "rare" : x.r <= t.stapleMax ? "staple" : "";
-		return `${x.r.toFixed(3)} ${tier.padEnd(6)} rarer than ${String(Math.floor((100 * (ranked.length - 1 - i)) / ranked.length)).padStart(2)}%  shops ${x.shops.toFixed(1)}  speed ${x.speed.toFixed(2)}  sold out ${x.sold}x  usual ${x.usual === null ? "-" : `$${x.usual.toFixed(0)}`}  ${it.key}  ${it.names[0].slice(0, 50)}`;
+		return `${x.r.toFixed(3)} ${tier.padEnd(6)} rarer than ${String(Math.floor((100 * (ranked.length - 1 - i)) / ranked.length)).padStart(2)}%  shops ${x.shops.toFixed(1)}  speed ${x.speed.toFixed(2)}  sitting ${Math.round(100 * x.sitting)}%  sold out ${x.sold}x  usual ${x.usual === null ? "-" : `$${x.usual.toFixed(0)}`}  ${it.key}  ${it.names[0].slice(0, 50)}`;
 	};
 	if (arg("--explain") !== null) {
 		const words = arg("--explain").toLowerCase().split(/\s+/);

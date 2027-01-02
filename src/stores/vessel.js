@@ -45,16 +45,23 @@ function vesselExtractPrice(block) {
 }
 
 
+/** One bottle as we save it, from a card on the collection page or from Shopify's own product data. */
+function vesselItem({ title, href, img, price, block }) {
+	const name = cleanText(decodeHtml(title));
+	if (!name) return null;
+	// Prefer numeric filename SKU like 67424.jpg (works for 5-digit too)
+	return { name, price, url: normalizeShopifyProductUrl(href, { keepVariant: true }), sku: extractShopifySkuFromImgPath(img, block), img };
+}
+
 function vesselCardToItem(block, base) {
 	if (!vesselLooksInStock(block)) return null;
 
 	const hrefM = block.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
 	if (!hrefM || !hrefM[1]) return null;
 
-	let url = "";
+	let href = "";
 	try {
-		url = new URL(decodeHtml(hrefM[1]), base).toString();
-		url = normalizeShopifyProductUrl(url, { keepVariant: true });
+		href = new URL(decodeHtml(hrefM[1]), base).toString();
 	} catch {
 		return null;
 	}
@@ -63,16 +70,7 @@ function vesselCardToItem(block, base) {
 		block.match(/product-card__title[\s\S]*?<a\b[^>]*>([\s\S]*?)<\/a>/i) ||
 		block.match(/<img\b[^>]*\balt=["']([^"']+)["']/i);
 
-	const name = cleanText(decodeHtml(titleM ? titleM[1] : ""));
-	if (!name) return null;
-
-	const img = normalizeAbsUrl(extractFirstImgUrl(block, base));
-	const price = vesselExtractPrice(block);
-
-	// Prefer numeric filename SKU like 67424.jpg (works for 5-digit too)
-	const sku = extractShopifySkuFromImgPath(img, block);
-
-	return { name, price, url, sku, img };
+	return vesselItem({ title: titleM ? titleM[1] : "", href, img: normalizeAbsUrl(extractFirstImgUrl(block, base)), price: vesselExtractPrice(block), block });
 }
 
 function parseProductsVessel(html, ctx) {
@@ -94,9 +92,16 @@ function parseProductsVessel(html, ctx) {
 	return [...uniq.values()];
 }
 
+/** For tools/lib/kept_by_scraper.mjs. */
+function vesselItemFromShopify(p, variant) {
+	const img = p.images[0]?.src ?? "";
+	return vesselItem({ title: p.title, href: `https://vesselliquor.com/products/${p.handle}`, img, price: `$${variant.price}`, block: img });
+}
+
 function createStore(defaultUa) {
 	return {
 		key: "vessel",
+		itemFromShopify: vesselItemFromShopify,
 		region: "BC",
 		name: "Vessel Liquor",
 		host: "vesselliquor.com",

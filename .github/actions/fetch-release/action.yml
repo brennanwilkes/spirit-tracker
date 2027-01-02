@@ -1,7 +1,9 @@
 name: fetch-release
-description: Sets FETCH_RELEASE to a script that downloads Release files with retries. An action, because these workflows check out the data branch.
+description: Sets FETCH_RELEASE to a script that downloads Release files with retries, and WAIT_FOR_DEPLOY to one that waits for the site. An action, because these workflows check out the data branch.
 runs:
   using: composite
   steps:
     - shell: bash
-      run: echo "FETCH_RELEASE=$GITHUB_ACTION_PATH/fetch_release.sh" >> "$GITHUB_ENV"
+      run: |
+        echo "FETCH_RELEASE=$GITHUB_ACTION_PATH/fetch_release.sh" >> "$GITHUB_ENV"
+        echo "WAIT_FOR_DEPLOY=$GITHUB_ACTION_PATH/wait_for_deploy.sh" >> "$GITHUB_ENV"
