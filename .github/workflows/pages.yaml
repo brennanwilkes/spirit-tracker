@@ -38,84 +38,27 @@ jobs:
       - name: Get the download script
         uses: brennanwilkes/spirit-tracker/.github/actions/fetch-release@main
 
-      # viz/data/index.json is a GitHub Release asset (tag index-latest), NOT committed — it was
-      # the largest single source of data-branch growth (~85 MiB/mo; HEAD-only, regenerable). Pull
-      # it into the site artifact so the SPA keeps fetching ./data/index.json SAME-ORIGIN (zero
-      # frontend change). Same cross-origin-CORS constraint as the stats bundles below: a browser
-      # cannot fetch a Release asset (the download 302s to release-assets.githubusercontent.com,
-      # which sends no access-control-allow-origin), so deploy-time staging is REQUIRED.
-      #
-      # Unlike the stats step this FAILS LOUDLY instead of warning: every page calls loadIndex(),
-      # so a site without index.json is a broken site. Failing the deploy keeps the last good
-      # deployment live (deploy-pages only swaps on success).
-      - name: Stage index.json into site artifact
-        shell: bash
+      # These files are Release assets, not commits (CLAUDE.md "Data branch"), and a browser cannot read a Release asset (no CORS header), so the
+      # site carries copies. Without index.json or rarity.json the deploy fails, which keeps the last good site live. Without one of the others
+      # a single page is poorer, so those only warn. All at once: alerts wait for this job.
+      - name: Get the Release files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p viz/data
-          if bash "$FETCH_RELEASE" index-latest \
-               --repo "$GITHUB_REPOSITORY" \
-               --dir viz/data --pattern 'index.json' --clobber; then
-            echo "staged index.json ($(wc -c < viz/data/index.json) bytes)"
-          else
-            echo "ERROR: index-latest asset not found or download failed; aborting deploy (last good deployment stays live)" >&2
-            exit 1
-          fi
-
-      # viz/data/recent.json is a GitHub Release asset (tag recent-latest), NOT committed — it's
-      # HEAD-only (state.js) and wholesale-regenerated each run, so its git history is dead weight
-      # (~6.5 MiB/mo). Stage it into the site artifact so the SPA serves ./data/recent.json
-      # SAME-ORIGIN. WARN-level (unlike index): loadRecent() has a catch fallback, so a missing
-      # asset just empties the activity feed rather than breaking the site.
-      - name: Stage recent.json into site artifact
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p viz/data
-          if bash "$FETCH_RELEASE" recent-latest \
-               --repo "$GITHUB_REPOSITORY" \
-               --dir viz/data --pattern 'recent.json' --clobber; then
-            echo "staged recent.json ($(wc -c < viz/data/recent.json) bytes)"
-          else
-            echo "WARN: recent-latest asset not found; recent activity feed will be empty" >&2
-          fi
-
-      # viz/data/skus/** is a GitHub Release asset (tag skus-latest) stored as ONE tar.gz, NOT
-      # committed — the per-SKU price-history cache is HEAD-only (fetched per item page) and
-      # incremental, so its git history is dead weight (~11.8 MiB/mo). The SPA requests
-      # ./data/skus/<sku>.json SAME-ORIGIN, so this step downloads + extracts the tarball into the
-      # site artifact. WARN-level: item_page.js catches a missing cache file (chart silently
-      # omitted), so a missing asset degrades one page feature, not the whole site.
-      - name: Stage per-SKU history cache into site artifact
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p viz/data
-          if bash "$FETCH_RELEASE" skus-latest \
-               --repo "$GITHUB_REPOSITORY" \
-               --pattern 'skus.tar.gz' --output /tmp/skus.tar.gz --clobber; then
-            tar xzf /tmp/skus.tar.gz -C viz/data
-            echo "staged skus cache ($(find viz/data/skus -name '*.json' | wc -l) SKU files)"
-          else
-            echo "WARN: skus-latest asset not found; item pages will render without price history charts" >&2
-          fi
-
-      # Rarity scores (Release asset, not committed). Fails the deploy like index.json: the public API build needs them.
-      - name: Stage rarity.json into site artifact
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          bash "$FETCH_RELEASE" rarity-latest \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern 'rarity.json' --output viz/data/rarity.json --clobber
+          get() { bash "$FETCH_RELEASE" "$1" --repo "$GITHUB_REPOSITORY" --pattern "$2" --output "$3" --clobber; }
+          get index-latest index.json viz/data/index.json & index=$!
+          get rarity-latest rarity.json viz/data/rarity.json & rarity=$!
+          get recent-latest recent.json viz/data/recent.json & recent=$!
+          get stats-latest stats.json viz/data/stats.json & stats=$!
+          { get skus-latest skus.tar.gz /tmp/skus.tar.gz && tar xzf /tmp/skus.tar.gz -C viz/data; } & skus=$!
+          wait $recent || echo "::warning::no recent-latest asset; the activity feed will be empty"
+          wait $stats || echo "::warning::no stats-latest asset; #/stats will show an error until the next run"
+          wait $skus || echo "::warning::no skus-latest asset; item pages will have no price charts"
+          wait $index
+          wait $rarity
+          ls -l viz/data
 
       # The fast lane commits store data without rebuilding the files above, so add what it saw since the last full run.
       - name: Add fast lane sightings to the index and price history
@@ -152,33 +95,18 @@ jobs:
           EOF
           fi
 
-      # #/stats data, built every run. A browser cannot fetch a Release asset (no CORS header), so it is staged here. Warn only: the page shows an error without it, the rest of the site is fine.
-      - name: "Stage #/stats data into site artifact"
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Share pages: one static page per item (viz/i/<sku>/) with its title and photo, so a shared link previews as the bottle.
+      # Public API: data/api/v1/ (docs/public-api.md), also read by the spirit-tracker-api worker.
+      # Store status: the "!" on stores we cannot read, and the dashed stretches of the item chart.
+      # Bad data fails the deploy, which keeps the last good site live.
+      - name: Build share pages, public API and store status
         run: |
-          set -euo pipefail
-          bash "$FETCH_RELEASE" stats-latest \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern 'stats.json' --output viz/data/stats.json --clobber \
-            || echo "::warning::no stats-latest asset; #/stats will show an error until the next run"
-
-      # One static page per item (viz/i/<sku>/) carrying that listing's Open Graph title +
-      # image, so shared item links preview as the bottle, not the site. Needs index.json and
-      # the sku_*.json files staged above. Fails the deploy on bad data, like the index step.
-      - name: Build item share pages
-        run: node tools/build_share_pages.mjs viz "${{ steps.pages.outputs.base_url }}"
-
-      # Public data files under data/api/v1/ (docs/public-api.md); the spirit-tracker-api worker's
-      # /v1/ routes read them too. Fails the deploy on bad data, which keeps the last good files live.
-      - name: Build public API files
-        run: node tools/build_public_api.mjs viz data/db
-
-      # The "!" on stores we cannot read, and the dashed stretches of the item chart. Skipped while the data branch does not have
-      # the script yet: workflow steps come from main at once, code only with the next tracker run.
-      - name: Build store status
-        run: if [ -f tools/build_store_status.mjs ]; then node tools/build_store_status.mjs viz data/db; fi
+          node tools/build_share_pages.mjs viz "${{ steps.pages.outputs.base_url }}" & share=$!
+          node tools/build_public_api.mjs viz data/db & api=$!
+          node tools/build_store_status.mjs viz data/db & status=$!
+          wait $share
+          wait $api
+          wait $status
 
       # Fills sw.js's BUILD + precache list and index.html's st-build meta. BUILD hashes the
       # shell files, not the commit, so the ~8 data-only deploys a day leave installed apps'
