@@ -43,9 +43,14 @@ Consumers union both files via:
 
 Tools that build local DSUs (`tools/build_email_event_pack.js`) go through `src/utils/sku_canonical.js` (CJS) / `viz/app/sku_canonical.js` (ESM) — parallel files that must stay in sync. Every canonical loader folds `id:N` ≡ `N`.
 
+The email pack has its own git-based map and must union both files too: until 2027-01-01 it read only `sku_links.json`, so a listing whose code changed in place was emailed as sold out plus just landed.
+
 The orphan-DB-file auto-flip in `src/tracker/orphan_dbs.js` handles the case where a store's category URL changes and the old DB file becomes stranded — runs at the end of every `node bin/tracker.js` invocation. It also retires a DROPPED store: any DB file whose store key has no adapter in the full registry gets every listing flipped to removed (how a live store is dropped: delete the adapter + its `index.js` line, KEEP its `viz/app/stores.js` entry and logo so its history still renders; High Point, 2026-12-12). It and `category_scan.js` must both derive filenames via `db.js::dbFileForCategory()` (drift once flipped whole categories to removed; see `docs/history-flip-flop-root-causes.md`).
 
 **Readers of `sku_links.json` must not swallow errors.** `build_email_event_pack.js` once read it via `git show` with the default 1 MiB `maxBuffer`, swallowed ENOBUFS, and lost every link for 5 days (2026-10-04→09). Now 512 MiB buffer; only "path absent at that commit" returns null; a missing links file throws (`diff_report.js` too).
+
+**Alert email subject and summary** (`spirit-tracker-api/src/email_summary.ts`, 2027-01-01): rare arrivals first, then a store with 10+ listings cut 5-60% as ONE line with its best deal, then the rest by star, score,
+rarity and discount. Counted over the whole pack, not one user's rows. A cut over 60% is taken for a price correction. A bottle new to the whole market is never called rare (no history to score). Stars and scores only rank.
 
 ### SKU collision splits (`data/sku_collisions.json`)
 
