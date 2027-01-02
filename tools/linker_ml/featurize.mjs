@@ -60,7 +60,8 @@ const HIDDEN_PATH = path.join(WORKTREE, "data/sku_hidden.json");
 // (storeId,rawSku) listings curated as "never track" in sku_hidden.json. The LINKER ML
 // excludes them from EVERYTHING (training/eval/analysis) — stricter than the rest of the
 // system where hide is presentation-only. Mirror viz/app/hidden.js's key + catalog.js's
-// per-listing filter. See [[feedback_notrain_and_hidden_exclusion]].
+// per-listing filter. "products" (whole products hidden for everyone) are NOT excluded: a new
+// spelling of one must still be linked to it, or it shows up on the site. See [[feedback_notrain_and_hidden_exclusion]].
 function loadHiddenSet() {
 	const obj = readJson(HIDDEN_PATH);
 	if (!Array.isArray(obj?.hidden)) throw new Error(`${HIDDEN_PATH}: "hidden" is not an array`);

@@ -36,7 +36,7 @@ import { keySkuForRow } from "../viz/app/sku.js";
 import { buildGroupsAndCanonicalMap, normalizeImplicitSkuKey } from "../viz/app/sku_canonical.js";
 
 const require = createRequire(import.meta.url);
-const { loadHiddenSet } = require("../src/utils/sku_hidden.js");
+const { buildHiddenSet } = require("../src/utils/sku_hidden.js");
 
 const argv = process.argv.slice(2);
 const arg = (k) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : null);
@@ -54,7 +54,8 @@ const PROXY_K = 6;
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
 const allRows = readJson("viz/data/index.json").items;
-const hiddenSet = loadHiddenSet(path.join(ROOT, "data"));
+// Product-wide hides stay in: a new spelling of one must still be linked to it, or it shows up on the site.
+const hiddenSet = buildHiddenSet({ hidden: readJson("data/sku_hidden.json").hidden }, null);
 const linksFile = readJson("data/sku_links.json");
 const links = [...linksFile.links, ...readJson("data/sku_links_auto.json").links];
 
